@@ -31,6 +31,7 @@ export const P = {
     CLIENT_MANAGE: "client:manage",
     CLIENT_ACCESS_MANAGE: "client_access:manage",
     CLIENT_PORTAL_MANAGE: "client_portal:manage",
+    BOA_MANAGE: "boa:manage",
     PROJECT_FILES_MANAGE: "project_files:manage",
     FINANCIAL_VIEW: "financial:view",
     FINANCIAL_WRITE: "financial:write",

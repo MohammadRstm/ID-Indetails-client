@@ -36,6 +36,9 @@ export const keys = {
         project: (projectId: number) => ["requirements", projectId] as const,
         mine: ["requirements", "mine"] as const,
     },
+    boa: {
+        project: (projectId: number) => ["boa", projectId] as const,
+    },
     meetings: {
         all: ["meetings"] as const,
         list: (params: object) => ["meetings", "list", params] as const,

@@ -52,7 +52,7 @@ import EditProjectModal from "./EditProjectModal";
 import ProjectStatusItems from "./ProjectStatusItems";
 import { useChangeProjectStatus, useProject, useUpdateProject, type Project, type StatusAction } from "./projectsApi";
 
-type TabKey = "financials" | "payments" | "vos" | "insights" | "overview" | "analytics" | "contributors" | "requirements" | "timeline" | "meetings" | "files" | "portal";
+type TabKey = "financials" | "payments" | "vos" | "insights" | "overview" | "analytics" | "contributors" | "requirements" | "timeline" | "meetings" | "files" | "portal" | "boa";
 
 /**
  * What goes on a project's Overview tab and Timeline tab, and the domain's own bits of its head. Each domain
@@ -81,6 +81,8 @@ export type ProjectPanels = {
     vos?: (project: Project) => ReactNode;
     /** Design only: the client portal's files (client_portal:manage, or client_access:manage to look) and who of the client's contacts can follow it (client_access:manage). */
     portal?: (project: Project) => ReactNode;
+    /** Design only: the BOA, the dated record for the client of requests, submissions, meetings and comments (boa:manage). */
+    boa?: (project: Project) => ReactNode;
     timeline?: (project: Project) => ReactNode;
     /** Beside the project's own buttons, such as Log work. */
     actions?: (project: Project) => ReactNode;
@@ -179,8 +181,9 @@ function ProjectView({ project, panels }: { project: Project; panels: ProjectPan
         requirements: permissions.has(P.REQUIREMENT_VIEW),
         timeline: timelineTab,
         meetings: true,
+        boa: !site && permissions.has(P.BOA_MANAGE) && panels.boa != null,
     };
-    const tabOrder: TabKey[] = ["financials", "payments", "vos", "insights", "overview", "analytics", "contributors", "requirements", "timeline", "meetings", "files", "portal"];
+    const tabOrder: TabKey[] = ["financials", "payments", "vos", "insights", "overview", "analytics", "contributors", "requirements", "timeline", "meetings", "files", "portal", "boa"];
     const firstTab = tabOrder.find((k) => allowed[k]) ?? "meetings";
     // A tab the person may not open falls back to their first one, even when the link asks for it.
     const tab: TabKey = requested && allowed[requested] ? requested : firstTab;
@@ -367,6 +370,7 @@ function ProjectView({ project, panels }: { project: Project; panels: ProjectPan
                 { key: "meetings" as TabKey, label: "Meetings", icon: "calendar" as const, count: meetings.data?.length },
                 ...(allowed.files ? [{ key: "files" as TabKey, label: "Project files", icon: "folder" as const }] : []),
                 ...(allowed.portal ? [{ key: "portal" as TabKey, label: "Client portal", icon: "browser" as const }] : []),
+                ...(allowed.boa ? [{ key: "boa" as TabKey, label: "BOA", icon: "list" as const }] : []),
             ]} />
 
             {waitingForPortal ? <SkeletonLines lines={6} />
@@ -375,6 +379,7 @@ function ProjectView({ project, panels }: { project: Project; panels: ProjectPan
                     : tab === "meetings" ? <ProjectMeetingsTab project={project} />
                     : tab === "files" && panels.files ? panels.files(project)
                     : tab === "portal" && panels.portal ? panels.portal(project)
+                    : tab === "boa" && panels.boa ? panels.boa(project)
                         : tab === "financials" && panels.financials ? panels.financials(project)
                         : tab === "payments" && panels.payments ? panels.payments(project)
                         : tab === "vos" && panels.vos ? panels.vos(project)
