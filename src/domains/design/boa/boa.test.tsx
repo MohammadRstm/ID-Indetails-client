@@ -74,6 +74,38 @@ describe("a Design project's BOA tab", () => {
         }]));
     });
 
+    it("goes from field to field with Enter, saves on Save and opens the next row on the same day", async () => {
+        const sent: { date: string; receipts: string; submissions: string }[] = [];
+        renderApp(path, rana,
+            http.get("/api/projects/:id/boa", () => HttpResponse.json(boa(rows))),
+            http.post("/api/projects/:id/boa", async ({ request }) => {
+                const body = await request.json() as (typeof sent)[number];
+                sent.push(body);
+                return HttpResponse.json(entry(10 + sent.length, body.date, { receipts: body.receipts }), { status: 201 });
+            }),
+            ...projectWorkHandlers);
+        await table();
+        await userEvent.click(screen.getByRole("button", { name: "Add row" }));
+        const date = screen.getByLabelText("Date");
+        await userEvent.clear(date);
+        await userEvent.type(date, "2026-09-15{Enter}");
+        expect(screen.getByLabelText("Receipts")).toHaveFocus();
+
+        await userEvent.keyboard("New façade{Shift>}{Enter}{/Shift}louvers{Enter}");
+        expect(screen.getByLabelText("Submissions")).toHaveFocus();
+        await userEvent.keyboard("Plan rev 2{Enter}{Enter}{Enter}");
+        expect(screen.getByRole("button", { name: "Save" })).toHaveFocus();
+        await userEvent.keyboard("{Enter}");
+
+        await waitFor(() => expect(sent).toEqual([expect.objectContaining({
+            date: "2026-09-15", receipts: "New façade
+louvers", submissions: "Plan rev 2",
+        })]));
+        // the next row is open, empty, on the same day
+        await waitFor(() => expect(screen.getByLabelText("Receipts")).toHaveValue(""));
+        expect(screen.getByLabelText("Date")).toHaveValue("Sep 15, 2026");
+    });
+
     it("moves a row to another day", async () => {
         const sent: unknown[] = [];
         renderApp(path, rana,

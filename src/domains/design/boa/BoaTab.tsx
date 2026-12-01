@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 import { downloadFile } from "@/api/download";
 import { errorMessage } from "@/api/errors";
 import { loadFailed } from "@/api/queryState";
@@ -19,7 +19,8 @@ import { boaPath, useAddBoaEntry, useBoa, useDeleteBoaEntry, useUpdateBoaEntry, 
 /*
  * A Design project's BOA tab (boa:manage): the CEO's own dated record for the client, laid out like the sheet it
  * replaces (Date, Receipts, Submissions, Minutes of meetings, Client comments). Rows are typed in place, any row's day
- * can be changed, and a row can be marked outside the agreed scope. The whole BOA, or a period of it, downloads as
+ * can be changed, and a row can be marked outside the agreed scope. Enter goes from field to field and, on Save, saves
+ * and opens the next row; Shift+Enter is a new line in a text. The whole BOA, or a period of it, downloads as
  * Excel or as a PDF for the client.
  */
 
@@ -178,51 +179,89 @@ function BoaRow({ projectId, entry, month, editing, onEdit, onDone }: {
     );
 }
 
-/** A row typed in place: a new one (no entry) or an existing one, its day included. */
+/**
+ * A row typed in place: a new one (no entry) or an existing one, its day included. Enter moves through the date, the
+ * four texts and Save (the fields' steps); Enter on Save, or Ctrl+Enter anywhere, saves. A new row saved opens the next
+ * one, on the same day.
+ */
 function BoaEditor({ projectId, entry, onDone }: { projectId: number; entry?: BoaEntry; onDone: () => void }) {
     const add = useAddBoaEntry(projectId);
     const update = useUpdateBoaEntry(projectId);
+    const row = useRef<HTMLTableRowElement>(null);
     const [draft, setDraft] = useState<Draft>(() => (entry ? draftOf(entry) : emptyDraft()));
     const [failure, setFailure] = useState<string>();
     const found = problems(draft);
     const saving = add.isPending || update.isPending;
     const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft((d) => ({ ...d, [key]: value }));
 
+    /** Puts the cursor in the field of a step: the date's input, a text, or Save. */
+    function focusStep(step: number) {
+        const field = row.current?.querySelector<HTMLElement>(`[data-step="${step}"]`);
+        (field?.matches("input, textarea, button") ? field : field?.querySelector<HTMLElement>("input"))?.focus();
+    }
+
     function save() {
         if (Object.keys(found).length) return;
         setFailure(undefined);
-        const done = { onSuccess: () => { toast({ text: entry ? "Row saved" : "Row added", icon: "checkCircle" }); onDone(); }, onError: (e: unknown) => setFailure(errorMessage(e)) };
-        if (entry) update.mutate({ id: entry.id, body: bodyOf(draft) }, done);
-        else add.mutate(bodyOf(draft), done);
+        const onError = (e: unknown) => setFailure(errorMessage(e));
+        if (entry) {
+            update.mutate({ id: entry.id, body: bodyOf(draft) }, { onSuccess: () => { toast({ text: "Row saved", icon: "checkCircle" }); onDone(); }, onError });
+            return;
+        }
+        add.mutate(bodyOf(draft), {
+            onSuccess: () => {
+                toast({ text: "Row added", icon: "checkCircle" });
+                setDraft({ ...emptyDraft(), date: draft.date });
+                requestAnimationFrame(() => focusStep(0));
+            },
+            onError,
+        });
     }
 
-    const text = (key: "receipts" | "submissions" | "minutes" | "clientComments", label: string) => (
+    function onKeys(e: KeyboardEvent<HTMLTableRowElement>) {
+        const target = e.target as HTMLElement;
+        if (e.key === "Escape" && target.tagName === "TEXTAREA") return onDone();
+        if (e.key !== "Enter" || e.shiftKey || e.altKey) return;
+        if (e.ctrlKey || e.metaKey) {
+            e.preventDefault();
+            return save();
+        }
+        // Save takes Enter as a click; the calendar's year field keeps its own Enter
+        if (target.tagName === "BUTTON" || target.classList.contains("cal-year")) return;
+        const step = Number(target.closest<HTMLElement>("[data-step]")?.dataset.step);
+        if (Number.isNaN(step)) return;
+        e.preventDefault();
+        focusStep(step + 1);
+    }
+
+    const text = (key: "receipts" | "submissions" | "minutes" | "clientComments", label: string, step: number) => (
         <td className="boa-text">
-            <AutoGrowTextarea className="textarea" minRows={3} maxRows={14} aria-label={label} value={draft[key]}
-                onChange={(e) => set(key, e.target.value)}
-                onKeyDown={(e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) save(); if (e.key === "Escape") onDone(); }} />
+            <AutoGrowTextarea className="textarea" minRows={3} maxRows={14} aria-label={label} value={draft[key]} data-step={step}
+                placeholder="Shift+Enter for a new line" onChange={(e) => set(key, e.target.value)} />
             {key !== "receipts" && <FieldError message={found[key]} />}
         </td>
     );
 
     return (
         <>
-        <tr className="boa-row boa-editing">
+        <tr className="boa-row boa-editing" ref={row} onKeyDown={onKeys}>
             <td className="boa-date">
-                <DateInput value={draft.date} onChange={(v) => set("date", v)} aria-label="Date" required />
+                <div data-step={0}>
+                    <DateInput value={draft.date} onChange={(v) => set("date", v)} aria-label="Date" required />
+                </div>
                 <FieldError message={found.date} />
                 <div className="row boa-scope-toggle" style={{ gap: 6 }}>
                     <Toggle checked={draft.outsideScope} onChange={(v) => set("outsideScope", v)} label="Outside the agreed scope" />
                     <span className="muted">Outside scope</span>
                 </div>
             </td>
-            {text("receipts", "Receipts")}
-            {text("submissions", "Submissions")}
-            {text("minutes", "Minutes of meetings")}
-            {text("clientComments", "Client comments")}
+            {text("receipts", "Receipts", 1)}
+            {text("submissions", "Submissions", 2)}
+            {text("minutes", "Minutes of meetings", 3)}
+            {text("clientComments", "Client comments", 4)}
             <td className="boa-actions">
                 <div className="stack" style={{ gap: 6 }}>
-                    <button className="btn btn-primary btn-sm" onClick={save} disabled={saving || Object.keys(found).length > 0}>{saving ? "Saving…" : "Save"}</button>
+                    <button className="btn btn-primary btn-sm" data-step={5} onClick={save} disabled={saving || Object.keys(found).length > 0}>{saving ? "Saving…" : "Save"}</button>
                     <button className="btn btn-sm" onClick={onDone} disabled={saving}>Cancel</button>
                 </div>
             </td>
