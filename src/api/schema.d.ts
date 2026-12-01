@@ -23121,6 +23121,7 @@ export interface components {
         };
         SetProjectDepartmentsRequest: {
             departmentIds?: number[];
+            voMoney?: components["schemas"]["VoMoneyMoveRequest"][];
         };
         SetScheduleRequest: {
             days?: components["schemas"]["ScheduleDayRequest"][];
@@ -24019,6 +24020,11 @@ export interface components {
             /** Format: double */
             longitude?: null | number;
             phone?: string;
+        };
+        VoMoneyMoveRequest: {
+            amounts: components["schemas"]["DesignVoAllocationRequest"][];
+            /** Format: int64 */
+            designVoId: number;
         };
         WebsiteLocationResponse: {
             address: string;
