@@ -98,8 +98,7 @@ describe("a Design project's BOA tab", () => {
         await userEvent.keyboard("{Enter}");
 
         await waitFor(() => expect(sent).toEqual([expect.objectContaining({
-            date: "2026-09-15", receipts: "New façade
-louvers", submissions: "Plan rev 2",
+            date: "2026-09-15", receipts: "New façade\nlouvers", submissions: "Plan rev 2",
         })]));
         // the next row is open, empty, on the same day
         await waitFor(() => expect(screen.getByLabelText("Receipts")).toHaveValue(""));
