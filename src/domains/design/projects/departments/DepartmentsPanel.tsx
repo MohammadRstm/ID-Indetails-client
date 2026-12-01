@@ -32,6 +32,9 @@ import {
 
 const REASON_MAX = 500;
 
+/** A dollar amount with its cents: $3,334.00. */
+const usd = (amount: number) => exact(amount, "USD", { cents: true, twoDecimals: true });
+
 const MONTH = new Intl.DateTimeFormat("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 
 const OTHER_NOTE = "Logged by people in no department, or in one no longer on the project: in the project's cost, in no budget.";
@@ -336,7 +339,7 @@ export function DepartmentsModal({ project, current, onClose }: { project: Proje
 
     const moneyError = (voId: number, total: number) => {
         const sum = Math.round(staying.reduce((s, id) => s + (amounts[voId]?.[id] ?? 0), 0) * 100);
-        return sum !== Math.round(total * 100) && `These must add up to ${exact(total)}; they add up to ${exact(sum / 100)}.`;
+        return sum !== Math.round(total * 100) && `These must add up to ${usd(total)}; they add up to ${usd(sum / 100)}.`;
     };
     const hasMoneyError = owed.some((o) => moneyError(o.vo.id, o.amount));
     const cannotMove = owed.length > 0 && !permissions.has(P.FINANCIAL_WRITE);
@@ -384,7 +387,7 @@ export function DepartmentsModal({ project, current, onClose }: { project: Proje
                         return (
                             <div key={o.vo.id} className="vo-money-order">
                                 <div className="hint">
-                                    <b>{o.vo.number}</b> {o.vo.title}: {o.from.map((a) => `${a.name}'s ${exact(a.amount)}`).join(", ")} goes to
+                                    <b>{o.vo.number}</b> {o.vo.title}: {o.from.map((a) => `${a.name}'s ${usd(a.amount)}`).join(", ")} goes to
                                 </div>
                                 {staying.map((id) => (
                                     <div key={id} className="row vo-money-row">
