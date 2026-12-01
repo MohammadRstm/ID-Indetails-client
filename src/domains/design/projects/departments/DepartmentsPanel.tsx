@@ -9,21 +9,24 @@ import { MixedCurrency } from "@/shared/components/Data/Money";
 import LoadError from "@/shared/components/Feedback/LoadError";
 import { SkeletonLines } from "@/shared/components/Feedback/Skeleton";
 import { toast } from "@/shared/components/Feedback/toast";
+import AmountField from "@/shared/components/Forms/AmountField";
 import AutoGrowTextarea from "@/shared/components/Forms/AutoGrowTextarea";
 import { FieldError } from "@/shared/components/Forms/Field";
 import { PersonLine } from "@/shared/components/Identity/People";
 import Modal from "@/shared/components/Overlays/Modal";
-import { money } from "@/shared/format/money";
+import { exact, money } from "@/shared/format/money";
 import { fmtDateY, fmtH } from "@/shared/format/time";
 import { useFormErrors } from "@/shared/hooks/useFormErrors";
 import Icon from "@/shared/icons/Icon";
 import { clickable } from "@/shared/utils/clickable";
 import { cx } from "@/shared/utils/cx";
 import type { Project } from "../../../shared/projects/projectsApi";
+import { useTeams } from "../../people/peopleWorkApi";
+import { useDesignVos } from "../vos/designVosApi";
 import { DepartmentPicker } from "./DepartmentPicker";
 import { PlanHoursModal, PlannedHoursCell } from "./PlannedHours";
 import {
-    sharePct, useDepartmentHistory, useProjectDepartments, useSetDepartments, useSetShares,
+    sharePct, splitEqually, useDepartmentHistory, useProjectDepartments, useSetDepartments, useSetShares,
     type DepartmentChange, type DepartmentMoney, type ProjectDepartment,
 } from "./departmentsApi";
 
@@ -298,20 +301,55 @@ function HistoryModal({ project, onClose }: { project: Project; onClose: () => v
 
 /**
  * Which departments work on the project (project:edit). Any change puts the shares back to equal, and hours waiting for
- * an added department go through. A department with hours logged on the project stays.
+ * an added department go through. A department with hours logged on the project stays. One an applied variation order
+ * gives money to can come off: the window then asks which departments staying get that money, equally by default
+ * (financial:write).
  */
 export function DepartmentsModal({ project, current, onClose }: { project: Project; current: number[]; onClose: () => void }) {
+    const permissions = usePermissions();
     const save = useSetDepartments(project.id);
     const errors = useFormErrors();
     const [chosen, setChosen] = useState<number[]>(current);
+    const vos = useDesignVos(project.id, permissions.has(P.FINANCIAL_VIEW));
+    const teams = useTeams("design");
     const chosenError = chosen.length === 0 && "Choose at least one department.";
     const changed = chosen.length !== current.length || chosen.some((id) => !current.includes(id));
 
+    const nameOf = (id: number) => teams.data?.find((t) => t.id === id)?.name ?? "";
+    const removed = current.filter((id) => !chosen.includes(id));
+    const staying = chosen.toSorted((a, b) => nameOf(a).localeCompare(nameOf(b)));
+    const owed = (vos.data ?? [])
+        .filter((vo) => vo.status === "applied")
+        .map((vo) => ({ vo, from: vo.allocations.filter((a) => removed.includes(a.departmentId)) }))
+        .filter((o) => o.from.length > 0)
+        .map((o) => ({ ...o, amount: Math.round(o.from.reduce((sum, a) => sum + a.amount, 0) * 100) / 100 }));
+
+    // the amounts typed for each VO's money, by department; a new choice of departments starts them over, equal
+    const basis = `${removed.join(",")}|${staying.join(",")}`;
+    const [split, setSplit] = useState<{ basis: string; amounts: Record<number, Record<number, number>> }>({ basis: "", amounts: {} });
+    const amounts = split.basis === basis ? split.amounts : Object.fromEntries(owed.map((o) => {
+        const parts = splitEqually(o.amount, staying.length);
+        return [o.vo.id, Object.fromEntries(staying.map((id, i) => [id, parts[i]]))];
+    }));
+    const setAmount = (voId: number, departmentId: number, value: number) =>
+        setSplit({ basis, amounts: { ...amounts, [voId]: { ...amounts[voId], [departmentId]: value } } });
+
+    const moneyError = (voId: number, total: number) => {
+        const sum = Math.round(staying.reduce((s, id) => s + (amounts[voId]?.[id] ?? 0), 0) * 100);
+        return sum !== Math.round(total * 100) && `These must add up to ${exact(total)}; they add up to ${exact(sum / 100)}.`;
+    };
+    const hasMoneyError = owed.some((o) => moneyError(o.vo.id, o.amount));
+    const cannotMove = owed.length > 0 && !permissions.has(P.FINANCIAL_WRITE);
+
     function submit() {
         if (save.isPending) return;
-        if (chosenError) return errors.tried();
+        if (chosenError || hasMoneyError || cannotMove) return errors.tried();
         if (!changed) return onClose();
-        save.mutate(chosen, {
+        const voMoney = owed.map((o) => ({
+            designVoId: o.vo.id,
+            amounts: staying.map((id) => ({ departmentId: id, amount: amounts[o.vo.id]?.[id] ?? 0 })).filter((a) => a.amount !== 0),
+        }));
+        save.mutate({ departmentIds: chosen, voMoney }, {
             onSuccess: () => {
                 toast({ text: "Departments saved", sub: `${project.title} · shares back to equal`, icon: "checkCircle" });
                 onClose();
@@ -325,7 +363,9 @@ export function DepartmentsModal({ project, current, onClose }: { project: Proje
                 <>
                     <div className="grow">{save.error ? <FormFailure error={save.error} onForced={onClose} /> : null}</div>
                     <button className="btn" onClick={onClose}>Cancel</button>
-                    <button className="btn btn-primary" disabled={save.isPending} onClick={submit}>{save.isPending ? "Saving…" : "Save"}</button>
+                    <button className="btn btn-primary" disabled={save.isPending || cannotMove || hasMoneyError} onClick={submit}>
+                        {save.isPending ? "Saving…" : "Save"}
+                    </button>
                 </>
             }>
             <div className="field">
@@ -334,6 +374,34 @@ export function DepartmentsModal({ project, current, onClose }: { project: Proje
                 {errors.show("departments", chosenError) ? <FieldError message={errors.show("departments", chosenError)} />
                     : <div className="hint">Only their people log hours on it. A change puts the shares back to equal; hours waiting for an added department go through.</div>}
             </div>
+            {owed.length > 0 && staying.length > 0 && (
+                <div className="field vo-money">
+                    <div className="label">Where their variation order money goes</div>
+                    {cannotMove ? (
+                        <FieldError message="A department taken off has money from a variation order. Only someone who sets the money (financial:write) can choose who gets it." />
+                    ) : owed.map((o) => {
+                        const problem = moneyError(o.vo.id, o.amount);
+                        return (
+                            <div key={o.vo.id} className="vo-money-order">
+                                <div className="hint">
+                                    <b>{o.vo.number}</b> {o.vo.title}: {o.from.map((a) => `${a.name}'s ${exact(a.amount)}`).join(", ")} goes to
+                                </div>
+                                {staying.map((id) => (
+                                    <div key={id} className="row vo-money-row">
+                                        <span className="grow">{nameOf(id)}</span>
+                                        <div className="vo-money-amount">
+                                            <AmountField currencies={false} value={amounts[o.vo.id]?.[id] ?? 0}
+                                                aria-label={`${o.vo.number} money for ${nameOf(id)}`}
+                                                onChange={(v) => setAmount(o.vo.id, id, v)} />
+                                        </div>
+                                    </div>
+                                ))}
+                                {problem && <FieldError message={problem} />}
+                            </div>
+                        );
+                    })}
+                </div>
+            )}
         </Modal>
     );
 }

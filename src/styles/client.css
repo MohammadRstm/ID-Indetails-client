@@ -946,6 +946,11 @@ button.pc-comments { border: 0; cursor: pointer; }
 /* A Design project's departments: a row each, with its budget, what its hours cost and what's left; one over its budget
    is marked in red down its edge. */
 .dept-name { font-weight: 650; }
+/* Departments window: where a removed department's variation order money goes */
+.vo-money-order { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.vo-money-order:first-of-type { border-top: 0; padding-top: 0; }
+.vo-money-row { gap: 10px; align-items: center; margin-top: 6px; }
+.vo-money-amount { width: 160px; flex: none; }
 .tbl tbody tr.dept-over > td:first-child { box-shadow: inset 3px 0 0 var(--loss); }
 .bar.loss i { background: var(--loss); }
 

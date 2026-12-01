@@ -10,6 +10,7 @@ import { projectWork, projectWorkHandlers } from "@/test/fixtures/project";
 import { work } from "@/test/fixtures/work";
 import { personas, withPermissions } from "@/test/personas";
 import { renderApp } from "@/test/renderApp";
+import { splitEqually } from "./departmentsApi";
 
 const project = projectWork.project;
 const path = `/design/projects/${project.id}`;
@@ -126,7 +127,62 @@ describe("a Design project's departments", () => {
         await userEvent.click(within(dialog).getByRole("button", { name: "Architecture" }));
         await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
         await waitFor(() => expect(screen.queryByRole("dialog", { name: "Departments" })).toBeNull());
-        expect(sent).toEqual([{ departmentIds: [13] }, { departmentIds: [13, 12] }]);
+        // Architecture's money from the applied VO-2026-001 went with the first try, to the one department staying
+        expect(sent).toEqual([
+            { departmentIds: [13], voMoney: [{ designVoId: 21, amounts: [{ departmentId: 13, amount: 8000 }] }] },
+            { departmentIds: [13, 12], voMoney: [] },
+        ]);
+    });
+
+    it("ask where a removed department's variation order money goes, equally by default, adding up to what it had", async () => {
+        const sent: unknown[] = [];
+        const three = {
+            ...project,
+            departments: [{ id: 12, name: "Architecture" }, { id: 13, name: "Interiors" }, { id: 14, name: "Visualisation" }],
+            departmentsName: null,
+        };
+        renderApp(`${path}?departments=edit`, rana,
+            http.get(`/api/projects/${project.id}`, () => HttpResponse.json(three)),
+            http.put("/api/projects/:id/departments", async ({ request }) => {
+                sent.push(await request.json());
+                return HttpResponse.json(projectWork.departments);
+            }),
+            ...projectWorkHandlers);
+        const dialog = await screen.findByRole("dialog", { name: "Departments" });
+        expect(await within(dialog).findByRole("button", { name: "Architecture" })).toHaveAttribute("aria-pressed", "true");
+        expect(within(dialog).queryByText("Where their variation order money goes")).toBeNull();
+
+        await userEvent.click(within(dialog).getByRole("button", { name: "Architecture" }));
+        expect(await within(dialog).findByText("Where their variation order money goes")).toBeInTheDocument();
+        expect(within(dialog).getByText(/Architecture's \$8,000\.00 goes to/)).toBeInTheDocument();
+        const interiors = within(dialog).getByLabelText("VO-2026-001 money for Interiors");
+        const visualisation = within(dialog).getByLabelText("VO-2026-001 money for Visualisation");
+        expect(interiors).toHaveValue("4,000");
+        expect(visualisation).toHaveValue("4,000");
+
+        await userEvent.clear(interiors);
+        await userEvent.type(interiors, "5000");
+        expect(within(dialog).getByText("These must add up to $8,000.00; they add up to $9,000.00.")).toBeInTheDocument();
+        expect(within(dialog).getByRole("button", { name: "Save" })).toBeDisabled();
+
+        await userEvent.clear(visualisation);
+        await userEvent.type(visualisation, "3000");
+        expect(within(dialog).queryByText(/These must add up to/)).toBeNull();
+        await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+        await waitFor(() => expect(sent).toEqual([{
+            departmentIds: [13, 14],
+            voMoney: [{ designVoId: 21, amounts: [{ departmentId: 13, amount: 5000 }, { departmentId: 14, amount: 3000 }] }],
+        }]));
+    });
+
+    it("leave choosing where variation order money goes to whoever sets the money", async () => {
+        const editor = withPermissions(personas.designAdmin, { grant: [P.FINANCIAL_VIEW, P.PROJECT_EDIT], revoke: [P.FINANCIAL_WRITE] });
+        const two = { ...project, departments: [{ id: 12, name: "Architecture" }, { id: 13, name: "Interiors" }], departmentsName: null };
+        renderApp(`${path}?departments=edit`, editor, http.get(`/api/projects/${project.id}`, () => HttpResponse.json(two)), ...projectWorkHandlers);
+        const dialog = await screen.findByRole("dialog", { name: "Departments" });
+        await userEvent.click(await within(dialog).findByRole("button", { name: "Architecture" }));
+        expect(await within(dialog).findByText(/Only someone who sets the money \(financial:write\) can choose who gets it/)).toBeInTheDocument();
+        expect(within(dialog).getByRole("button", { name: "Save" })).toBeDisabled();
     });
 });
 
@@ -248,5 +304,14 @@ describe("hours waiting for a department", () => {
             .toMatchObject({ text: "Your hours waiting on Studio Nour brand space went through", route: "/design/my-work" });
         expect(words(note("work_entry_released", { projectTitle: studio.title, released: false, reason: "That month is closed." }, { project: studio }), designer))
             .toMatchObject({ text: "Your hours waiting on Studio Nour brand space couldn't be added", sub: "That month is closed. Log them again." });
+    });
+});
+
+describe("an amount split equally", () => {
+    it("goes to the cent, what rounding leaves going to the first ones", () => {
+        expect(splitEqually(3333, 3)).toEqual([1111, 1111, 1111]);
+        expect(splitEqually(3334, 3)).toEqual([1111.34, 1111.33, 1111.33]);
+        expect(splitEqually(-100, 3)).toEqual([-33.34, -33.33, -33.33]);
+        expect(splitEqually(50, 0)).toEqual([]);
     });
 });
