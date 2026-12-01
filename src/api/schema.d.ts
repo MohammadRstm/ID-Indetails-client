@@ -21649,6 +21649,9 @@ export interface components {
             photoFileId: null | number;
             /** Format: int32 */
             progressPct: number;
+            /** Format: date-time */
+            progressSetAt: null | string;
+            progressSetBy: null | components["schemas"]["PersonRefResponse"];
             projectCode: string;
             staff: null | components["schemas"]["PersonRefResponse"][];
             /** Format: date */

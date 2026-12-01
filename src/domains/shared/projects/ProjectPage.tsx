@@ -49,6 +49,7 @@ import CompleteProjectModal from "./CompleteProjectModal";
 import DeleteProjectModal from "./DeleteProjectModal";
 import { useUrlFlag } from "@/shared/hooks/useUrlFlag";
 import EditProjectModal from "./EditProjectModal";
+import ProgressModal from "./ProgressModal";
 import ProjectStatusItems from "./ProjectStatusItems";
 import { useChangeProjectStatus, useProject, useUpdateProject, type Project, type StatusAction } from "./projectsApi";
 
@@ -139,6 +140,7 @@ function ProjectView({ project, panels }: { project: Project; panels: ProjectPan
     const [deleting, setDeleting] = useState(false);
     // its own link (?details=1), so Proton or a shared link can open it
     const [editing, setEditing] = useUrlFlag("details");
+    const [settingProgress, setSettingProgress] = useUrlFlag("progress");
     // the details, laid out, from the tile, title or code (?about=1)
     const [about, setAbout] = useUrlFlag("about");
     // the report opens through the link too (?report=1), as the projects list's menu does
@@ -300,6 +302,7 @@ function ProjectView({ project, panels }: { project: Project; panels: ProjectPan
                             {(close) => (
                                 <div>
                                     {canEditDetails && <button className="pop-item" onClick={() => { close(); setEditing(true); }}><Icon name="edit" />Edit details</button>}
+                                    {canEditDetails && <button className="pop-item" onClick={() => { close(); setSettingProgress(true); }}><Icon name="target" />Progress</button>}
                                     {canEditDepartments && (
                                         <button className="pop-item" onClick={() => { close(); params.set("departments", "edit"); setParams(params); }}><Icon name="people" />Departments</button>
                                     )}
@@ -404,6 +407,7 @@ function ProjectView({ project, panels }: { project: Project; panels: ProjectPan
             {showReport && canReport && <ReportModal project={project} onClose={() => setShowReport(false)} />}
             {deleting && <DeleteProjectModal project={project} onClose={() => setDeleting(false)} />}
             {editing && canEditDetails && <EditProjectModal project={project} onClose={() => setEditing(false)} />}
+            {settingProgress && canEditDetails && <ProgressModal project={project} onClose={() => setSettingProgress(false)} />}
             {about && (
                 <ProjectDetailsModal project={project} panels={panels} days={days} onClose={() => setAbout(false)}
                     onEdit={canEditDetails ? () => { params.delete("about"); params.set("details", "1"); setParams(params); } : null} />
