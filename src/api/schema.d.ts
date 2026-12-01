@@ -17840,6 +17840,33 @@ export interface components {
             /** Format: double */
             valueExecuted: null | number;
         };
+        BoaEntryResponse: {
+            clientComments: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date */
+            date: string;
+            /** Format: int64 */
+            id: number;
+            minutes: null | string;
+            outsideScope: boolean;
+            receipts: null | string;
+            submissions: null | string;
+            /** Format: date-time */
+            updatedAt: null | string;
+            updatedBy: null | string;
+        };
+        BoaResponse: {
+            entries: components["schemas"]["BoaEntryResponse"][];
+            /** Format: int32 */
+            meetings: number;
+            /** Format: int32 */
+            outsideScope: number;
+            /** Format: int32 */
+            receipts: number;
+            /** Format: int32 */
+            submissions: number;
+        };
         BoqSiteResponse: {
             /** Format: int64 */
             id: number;
@@ -22821,6 +22848,15 @@ export interface components {
             people: number;
             /** Format: double */
             total: number;
+        };
+        SaveBoaEntryRequest: {
+            clientComments?: null | string;
+            /** Format: date */
+            date?: string;
+            minutes?: null | string;
+            outsideScope?: boolean;
+            receipts?: null | string;
+            submissions?: null | string;
         };
         SaveBillingSettingsRequest: {
             bankAccount?: null | string;

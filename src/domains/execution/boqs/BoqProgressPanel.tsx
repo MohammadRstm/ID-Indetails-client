@@ -11,6 +11,7 @@ import { toast } from "@/shared/components/Feedback/toast";
 import AutoGrowTextarea from "@/shared/components/Forms/AutoGrowTextarea";
 import DateInput from "@/shared/components/Forms/DateInput";
 import { FieldError } from "@/shared/components/Forms/Field";
+import GroupedNumberInput from "@/shared/components/Forms/GroupedNumberInput";
 import Modal from "@/shared/components/Overlays/Modal";
 import { plural } from "@/shared/format/labels";
 import { money } from "@/shared/format/money";
@@ -252,9 +253,9 @@ function RecordProgressModal({ project, progress, onClose }: { project: Project;
                             {l.code && <span className="mono muted">{l.code} </span>}{l.description}
                             <span className="muted" style={{ fontWeight: 400 }}> · of {fmtNumber(l.quantity)}{l.unit ? ` ${l.unit}` : ""}</span>
                         </label>
-                        <input id={`bp-${l.boqLineId}`} className="input mono" style={{ width: 120, textAlign: "right" }} inputMode="decimal"
+                        <GroupedNumberInput id={`bp-${l.boqLineId}`} className="input mono" style={{ width: 120, textAlign: "right" }}
                             value={textOf(l)} placeholder="None yet" aria-invalid={lineError(l) || fieldRefused(l) ? true : undefined}
-                            onChange={(e) => { changes(); setTyped((t) => ({ ...t, [l.boqLineId]: e.target.value })); }}
+                            onChange={(next) => { changes(); setTyped((t) => ({ ...t, [l.boqLineId]: next })); }}
                             onBlur={errors.touch(`bp-${l.boqLineId}`)} />
                         <span className="muted" style={{ minWidth: 28 }}>{l.unit ?? ""}</span>
                     </div>

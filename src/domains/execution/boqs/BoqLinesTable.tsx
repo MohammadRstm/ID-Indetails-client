@@ -1,12 +1,13 @@
 import { Fragment, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { FieldError } from "@/shared/components/Forms/Field";
+import GroupedNumberInput from "@/shared/components/Forms/GroupedNumberInput";
 import { BOQ_NUMBER, BOQ_PERCENT, type NumberShape } from "@/shared/format/limits";
 import { money } from "@/shared/format/money";
 import type { useFormErrors } from "@/shared/hooks/useFormErrors";
 import Icon from "@/shared/icons/Icon";
 import { cx } from "@/shared/utils/cx";
 import { BOQ_CODES, type BoqCode } from "./boqCodes";
-import { fitSigned, lineFigures, lineUsed, type DraftProblems, type LineDraft } from "./boqDraft";
+import { lineFigures, lineUsed, type DraftProblems, type LineDraft } from "./boqDraft";
 import { changeValue } from "./boqRules";
 import type { BoqLineChange, BoqLineNature } from "./boqsApi";
 
@@ -129,15 +130,20 @@ export default function BoqLinesTable({ label, nature, lines, first, readOnly, p
         return (
             <td key={col.field} className={cx("sh-cell", numeric && "r", bad && "bad", before && "boq-changed")}>
                 {was}
-                <input className={cx("sh-in", numeric && "mono")} data-r={r} data-c={c} aria-label={aria} aria-invalid={bad ? true : undefined}
-                    value={text} disabled={readOnly} autoComplete="off" spellCheck={false} inputMode={numeric ? "decimal" : undefined}
-                    onBlur={shared.onLeave}
-                    onKeyDown={(e) => keyNav(e, shared.onNav)}
-                    onChange={(e) => {
-                        // a minus is typed and then refused with a reason (only a VO's unit cost may be negative), not dropped
-                        const next = col.shape ? fitSigned(e.target.value, col.shape, text, col.field !== "waste") : e.target.value;
-                        if (next != null) onChange(l.key, { [col.field]: next });
-                    }} />
+                {col.shape ? (
+                    // numbers show commas between the thousands; a minus is kept (only a VO's unit cost may be negative,
+                    // which the checks say), except in Waste %
+                    <GroupedNumberInput className="sh-in mono" data-r={r} data-c={c} aria-label={aria} aria-invalid={bad ? true : undefined}
+                        value={text} disabled={readOnly} autoComplete="off" spellCheck={false} shape={col.shape} signed={col.field !== "waste"}
+                        onBlur={shared.onLeave} onKeyDown={(e) => keyNav(e, shared.onNav)}
+                        onChange={(next) => onChange(l.key, { [col.field]: next })} />
+                ) : (
+                    <input className="sh-in" data-r={r} data-c={c} aria-label={aria} aria-invalid={bad ? true : undefined}
+                        value={text} disabled={readOnly} autoComplete="off" spellCheck={false}
+                        onBlur={shared.onLeave}
+                        onKeyDown={(e) => keyNav(e, shared.onNav)}
+                        onChange={(e) => onChange(l.key, { [col.field]: e.target.value })} />
+                )}
             </td>
         );
     }

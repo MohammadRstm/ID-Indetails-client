@@ -3,6 +3,7 @@ import FormFailure from "@/domains/shared/projects/FormFailure";
 import { toast } from "@/shared/components/Feedback/toast";
 import { FieldError } from "@/shared/components/Forms/Field";
 import { Segmented } from "@/shared/components/Forms/Filters";
+import GroupedNumberInput from "@/shared/components/Forms/GroupedNumberInput";
 import Modal from "@/shared/components/Overlays/Modal";
 import { money } from "@/shared/format/money";
 import { fmtDateY, fmtH } from "@/shared/format/time";
@@ -16,6 +17,7 @@ type Line = { key: number; description: string; amount: string };
 type Split = "shares" | "departments";
 
 const cents = (n: number) => money.exact(n, "USD", { cents: true });
+
 
 /**
  * A new variation order: its lines before TVA (below zero for work taken out), how it splits between the project's
@@ -105,8 +107,9 @@ export default function NewDesignVoModal({ project, onClose, onSend }: { project
                     <div key={l.key} className="row" style={{ gap: 8, marginBottom: 6 }}>
                         <input className="input grow" aria-label={`Line ${i + 1}`} maxLength={VO_LINE_MAX} placeholder="What changes"
                             value={l.description} onChange={(e) => setLine(l.key, { description: e.target.value })} onBlur={errors.touch("lines")} />
-                        <input className="input mono" style={{ width: 130, textAlign: "right" }} inputMode="decimal" aria-label={`Amount of line ${i + 1}`}
-                            placeholder="0.00" value={l.amount} onChange={(e) => setLine(l.key, { amount: e.target.value })} onBlur={errors.touch("lines")} />
+                        <GroupedNumberInput className="input mono" style={{ width: 130, textAlign: "right" }} placeholder="0.00" signed
+                            aria-label={`Amount of line ${i + 1}`} value={l.amount}
+                            onChange={(amount) => setLine(l.key, { amount })} onBlur={errors.touch("lines")} />
                         {lines.length > 1 && (
                             <button type="button" className="icon-btn" aria-label={`Remove line ${i + 1}`} onClick={() => setLines(lines.filter((x) => x.key !== l.key))}>
                                 <Icon name="x" />
@@ -138,8 +141,9 @@ export default function NewDesignVoModal({ project, onClose, onSend }: { project
                             {departments.map((d) => (
                                 <div key={d.id} className="row" style={{ gap: 10, alignItems: "center", marginBottom: 6 }}>
                                     <label className="grow" htmlFor={`vo-dept-${d.id}`}>{d.name}</label>
-                                    <input id={`vo-dept-${d.id}`} className="input mono" style={{ width: 130, textAlign: "right" }} inputMode="decimal" placeholder="0.00"
-                                        value={given[d.id] ?? ""} onChange={(e) => setGiven({ ...given, [d.id]: e.target.value })} onBlur={errors.touch("given")} />
+                                    <GroupedNumberInput id={`vo-dept-${d.id}`} className="input mono" style={{ width: 130, textAlign: "right" }} placeholder="0.00" signed
+                                        value={given[d.id] ?? ""}
+                                        onChange={(amount) => setGiven({ ...given, [d.id]: amount })} onBlur={errors.touch("given")} />
                                 </div>
                             ))}
                             {errors.show("given", givenError) ? <FieldError message={errors.show("given", givenError)} />

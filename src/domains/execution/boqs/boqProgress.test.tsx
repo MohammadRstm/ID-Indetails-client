@@ -138,7 +138,10 @@ describe("recording a site's progress", () => {
         const dialog = await screen.findByRole("dialog", { name: "Record progress" });
         const tiles = within(dialog).getByLabelText(/Porcelain tiles/);
         await userEvent.clear(tiles);
+        // letters aren't taken at all; a number typed wrong is said
         await userEvent.type(tiles, "abc");
+        expect(tiles).toHaveValue("");
+        await userEvent.type(tiles, "1.2.3");
         await userEvent.tab();
         expect(await within(dialog).findByText("Enter a number, like 12.5.")).toBeInTheDocument();
         // twice the line's 198 m² at most

@@ -225,7 +225,7 @@ describe("a project's billing", () => {
         const date = within(dialog).getByLabelText("Date received");
         await userEvent.clear(date);
         await userEvent.type(date, "2026-09-20{Enter}");
-        await waitFor(() => expect(within(dialog).getByLabelText("Exchange rate on the day")).toHaveValue("89500"));
+        await waitFor(() => expect(within(dialog).getByLabelText("Exchange rate on the day")).toHaveValue("89,500"));
         await userEvent.click(within(dialog).getByRole("button", { name: "Record payment" }));
         await waitFor(() => expect(recorded).toEqual([expect.objectContaining({ currency: "LBP", fxRate: 89500, receivedOn: "2026-09-20" })]));
     });
