@@ -19961,6 +19961,8 @@ export interface components {
             /** Format: int32 */
             endMinute: null | number;
             /** Format: int32 */
+            expectedMinutes: number;
+            /** Format: int32 */
             insideMinutes: number;
             isWorkingDay: boolean;
             /** Format: int32 */

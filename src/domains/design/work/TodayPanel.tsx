@@ -20,6 +20,8 @@ export default function TodayPanel() {
     const r = rangeFor(list.map((e) => spanOn(e, today)), wh ? [wh.s, wh.e] : [9 * 60, 17 * 60]);
     if (nowMin > r[1] && nowMin <= 22 * 60) r[1] = Math.ceil(nowMin / 60) * 60;
     const b = breakText(sd);
+    // from 1 December 2026 the day expects its whole span: the hours to log, and the break the system adds once they are in
+    const added = sd ? sd.expectedMinutes - sd.requiredMinutes : 0;
     // a day of time off: nothing is asked of it
     const off = timeOffOn(useMyTimeOff().data, today);
 
@@ -35,9 +37,12 @@ export default function TodayPanel() {
                                 : (
                                     <span>
                                         <b className="mono sec">{fmtH(sd.loggedMinutes)}</b> logged
-                                        {sd.leftMinutes > 0
-                                            ? <> · <span className="mono">{fmtDur(sd.leftMinutes)}</span> left of your {fmtH(sd.requiredMinutes)} ({hoursText(wh)}{b ? `, ${b}` : ""})</>
-                                            : ` · your ${fmtH(sd.requiredMinutes)} for today are in`}
+                                        {added > 0 ? (sd.leftMinutes > 0
+                                            ? <> · <span className="mono">{fmtDur(sd.leftMinutes)}</span> left to log of your {fmtH(sd.requiredMinutes)} ({hoursText(wh)}) · the {fmtH(added)} break is added: {fmtH(sd.expectedMinutes)} in all</>
+                                            : ` · your ${fmtH(sd.requiredMinutes)} are in, with the ${fmtH(added)} break added: ${fmtH(sd.expectedMinutes)} today`)
+                                            : sd.leftMinutes > 0
+                                                ? <> · <span className="mono">{fmtDur(sd.leftMinutes)}</span> left of your {fmtH(sd.requiredMinutes)} ({hoursText(wh)}{b ? `, ${b}` : ""})</>
+                                                : ` · your ${fmtH(sd.requiredMinutes)} for today are in`}
                                         {sd.overtimeMinutes > 0 && <> · <span className="ot-text">{fmtDur(sd.overtimeMinutes)} overtime</span></>}
                                     </span>
                                 )}
