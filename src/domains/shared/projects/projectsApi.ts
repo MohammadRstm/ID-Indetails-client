@@ -131,6 +131,15 @@ export function useSwapProjectColor(id: number) {
     });
 }
 
+/** Sets the progress by hand (0–100), which requirements then leave alone, or puts it back to automatic (null) (project:edit). */
+export function useSetProjectProgress(id: number) {
+    const invalidate = useInvalidate();
+    return useMutation({
+        mutationFn: async (progressPct: number | null) => (await http.put<Project>(`/projects/${id}/progress`, { progressPct })).data,
+        onSuccess: () => { void invalidate(keys.projects.all, keys.activity.all, keys.dashboard.all); },
+    });
+}
+
 /** Sets the project's own photo from an uploaded file, or takes it off (null), back to its icon tile (project:edit). */
 export function useSetProjectPhoto(id: number) {
     const invalidate = useInvalidate();
