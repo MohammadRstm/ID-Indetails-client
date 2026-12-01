@@ -72,9 +72,9 @@ function Cell({ col, n, r, c, value, readOnly, bad, dash, eager, options, onComm
         if (combo) setOpen(true);
         if (eager) onCommit(combo ? t : valueOf(t), true);
     }
-    // a money cell shows its commas while it is typed in; what is kept and handed up has none
+    // a money or quantity cell shows its commas while it is typed in; what is kept and handed up has none
     const shown = dirty ? text : written;
-    const amount = col.money ? groupedNumber(shown, null) : null;
+    const amount = col.money || col.type === "num" ? groupedNumber(shown, null) : null;
     function commit(t: string) {
         editing.current = false;
         setDirty(false);

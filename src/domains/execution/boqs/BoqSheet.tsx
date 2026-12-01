@@ -3,6 +3,7 @@ import { toApiError } from "@/api/errors";
 import { toast } from "@/shared/components/Feedback/toast";
 import AutoGrowTextarea from "@/shared/components/Forms/AutoGrowTextarea";
 import { FieldError } from "@/shared/components/Forms/Field";
+import GroupedNumberInput from "@/shared/components/Forms/GroupedNumberInput";
 import { Segmented } from "@/shared/components/Forms/Filters";
 import Modal from "@/shared/components/Overlays/Modal";
 import MenuButton from "@/shared/components/Overlays/MenuButton";
@@ -294,13 +295,18 @@ export default function BoqSheet({ project, boq, onClose }: { project: BoqSite; 
                     <Segmented value={draft.adjustment} onChange={setAdjustment} disabled={!editable} aria-label="Adjust the whole BOQ" options={[
                         { value: "none", label: "None" }, { value: "percent", label: "By %" }, { value: "total", label: "To a new total" },
                     ]} />
-                    {draft.adjustment !== "none" && (
+                    {draft.adjustment === "total" && (
+                        <GroupedNumberInput className="input mono" style={{ width: 130 }} disabled={!editable} aria-label="New total"
+                            placeholder="e.g. 90,000" value={draft.adjustmentValue} shape={AMOUNT} signed
+                            onBlur={errors.touch("adjustment")} onChange={(next) => change({ adjustmentValue: next })} />
+                    )}
+                    {draft.adjustment === "percent" && (
                         <input className="input mono" style={{ width: 130 }} inputMode="decimal" disabled={!editable}
                             aria-label={draft.adjustment === "percent" ? "Adjustment percent" : "New total"}
                             placeholder={draft.adjustment === "percent" ? "e.g. -5" : "e.g. 90000"} value={draft.adjustmentValue}
                             onBlur={errors.touch("adjustment")}
                             onChange={(e) => {
-                                const next = fitSigned(e.target.value, draft.adjustment === "percent" ? BOQ_PERCENT : AMOUNT, draft.adjustmentValue, true);
+                                const next = fitSigned(e.target.value, BOQ_PERCENT, draft.adjustmentValue, true);
                                 if (next != null) change({ adjustmentValue: next });
                             }} />
                     )}

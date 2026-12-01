@@ -326,7 +326,7 @@ describe("a number field", () => {
         render(<Workers />);
         const box = screen.getByLabelText("Workers");
         await userEvent.type(box, "12345");
-        expect(box).toHaveValue("1234");
+        expect(box).toHaveValue("1,234");
         expect(onChange).not.toHaveBeenCalledWith("12345");
         expect(screen.getByText("Up to 10,000.")).toBeInTheDocument();
         await userEvent.tab();

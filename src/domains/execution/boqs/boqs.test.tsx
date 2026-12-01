@@ -528,7 +528,7 @@ describe("the BOQ editor", () => {
         expect(within(within(dialog).getByRole("table", { name: "Lines" })).getByLabelText("Description 1")).toHaveValue("Drawings for the permit");
         const permits = within(dialog).getByRole("table", { name: "Permits" });
         expect(within(permits).getByLabelText("Permit description 1")).toHaveValue("Building permit fee");
-        expect(within(permits).getByLabelText("Price 1")).toHaveValue("3000");
+        expect(within(permits).getByLabelText("Price 1")).toHaveValue("3,000");
         // no quantity, waste or unit to type for a permit
         for (const cell of ["Quantity 1", "Waste % 1", "Unit 1", "Unit cost 1"]) expect(within(permits).queryByLabelText(cell)).not.toBeInTheDocument();
 

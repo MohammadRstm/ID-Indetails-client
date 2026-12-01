@@ -72,6 +72,12 @@ describe("a Design project's variation orders", () => {
         await userEvent.click(within(dialog).getByRole("button", { name: "Add a line" }));
         await userEvent.type(within(dialog).getByLabelText("Line 2"), "No balcony");
         await userEvent.type(within(dialog).getByLabelText("Amount of line 2"), "-500");
+        // amounts show commas between the thousands as they're typed, a minus kept in front
+        expect(within(dialog).getByLabelText("Amount of line 1")).toHaveValue("2,500");
+        await userEvent.type(within(dialog).getByLabelText("Amount of line 2"), "0");
+        expect(within(dialog).getByLabelText("Amount of line 2")).toHaveValue("-5,000");
+        await userEvent.type(within(dialog).getByLabelText("Amount of line 2"), "{Backspace}");
+        expect(within(dialog).getByLabelText("Amount of line 2")).toHaveValue("-500");
         await userEvent.click(within(dialog).getByRole("checkbox"));
 
         // sent for approval: the window to send it opens next

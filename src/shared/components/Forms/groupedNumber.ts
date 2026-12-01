@@ -8,15 +8,15 @@ export function grouped(plain: string): string {
     return whole.replace(/\B(?=(\d{3})+(?!\d))/g, ",") + (point < 0 ? "" : plain.slice(point));
 }
 
-// how many digits and points come before a place in the text: what the caret is beside, commas or not
-const kept = (text: string) => text.replace(/[^0-9.]/g, "").length;
+// how many digits, points and minus signs come before a place in the text: what the caret is beside, commas or not
+const kept = (text: string) => text.replace(/[^0-9.-]/g, "").length;
 
 /** The place in grouped text that has `count` digits and points before it. */
 function placeOf(text: string, count: number): number {
     if (count <= 0) return 0;
     let seen = 0;
     for (let i = 0; i < text.length; i++) {
-        if (/[0-9.]/.test(text[i]) && ++seen === count) return i + 1;
+        if (/[0-9.-]/.test(text[i]) && ++seen === count) return i + 1;
     }
     return text.length;
 }
@@ -26,22 +26,26 @@ function placeOf(text: string, count: number): number {
  * stays beside the digit it was beside as commas come and go. `plain` is the number without commas. In the
  * input's onChange, `next(e)` gives the next one, or null when the key was refused because the number would no
  * longer fit its shape. Without a shape any digits and points are taken, for fields that say what is wrong under
- * themselves. Pasting "400,000" or "400000" gives the same number.
+ * themselves. Pasting "400,000" or "400000" gives the same number. `signed` keeps a minus typed in front, for amounts
+ * that can be below zero (-1,500).
  */
-export function groupedNumber(plain: string, shape: NumberShape | null) {
+export function groupedNumber(plain: string, shape: NumberShape | null, signed = false) {
     const text = grouped(plain);
     return {
         value: text,
         next(e: ChangeEvent<HTMLInputElement>): string | null {
             const el = e.target, raw = el.value, at = el.selectionStart ?? raw.length;
-            let next = shape ? fitNumber(raw, shape, plain) : raw.replace(/[^0-9.]/g, "");
-            let before = kept(raw.slice(0, at));
+            const minus = signed && /^\s*-/.test(raw) ? "-" : "";
+            const unsigned = plain.replace(/^-/, "");
+            let next = shape ? fitNumber(signed ? raw.replace(/-/g, "") : raw, shape, unsigned) : raw.replace(/[^0-9.]/g, "");
+            let before = kept(signed ? raw.slice(0, at) : raw.slice(0, at).replace(/-/g, ""));
             // zeros in front of the number go, so a field showing 0 reads 5 once 5 is typed, not 05
             const zeros = next?.match(/^0+(?=\d)/)?.[0].length ?? 0;
             if (next != null && zeros) {
                 next = next.slice(zeros);
                 before = Math.max(0, before - zeros);
             }
+            if (next != null) next = minus + next;
             // The text and caret are put in place here, so the value React sets next is already there and the
             // caret isn't sent to the end. A refused key leaves the caret where it was.
             const shown = next == null ? text : grouped(next);
