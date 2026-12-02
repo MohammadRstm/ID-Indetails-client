@@ -19,6 +19,7 @@ import TeamsSettings from "../shared/settings/TeamsSettings";
 import { useCompanyOverview, type CompanyOverview } from "./companyApi";
 import { companyPeriod, lastChoice, rememberChoice, type PeriodChoice } from "./companyPeriod";
 import PeriodBar from "./PeriodBar";
+import HolidaysCard from "./holidays/HolidaysCard";
 import CompanyPeople from "./people/CompanyPeople";
 import { MeetingsBoard } from "../shared/meetings/Meetings";
 import { loadFailed } from "@/api/queryState";
@@ -240,6 +241,7 @@ function Figures({ tabs }: { tabs: ReactNode }) {
                         { key: "keeps", label: "What the company keeps", span: 8, node: keeps },
                         { key: "across", label: "Across both", span: 4, node: across },
                         ...(t?.domains ?? []).map((d) => ({ key: d.domain, label: label(d.domain), span: 6, node: business(d) })),
+                        { key: "holidays", label: "Holidays", span: 12, node: <HolidaysCard /> },
                     ]} />
                 )}
             </div>

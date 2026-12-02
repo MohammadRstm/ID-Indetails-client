@@ -59,6 +59,12 @@ export const keys = {
     advances: {
         mine: ["advances", "mine"] as const,
     },
+    /** Company holidays: everyone reads them, super admins set them on the company overview. */
+    holidays: {
+        all: ["holidays"] as const,
+        year: (year: number) => ["holidays", "year", year] as const,
+        hours: (days: string) => ["holidays", "hours", days] as const,
+    },
     timeOff: {
         all: ["time-off"] as const,
         mine: () => ["time-off", "mine"] as const,

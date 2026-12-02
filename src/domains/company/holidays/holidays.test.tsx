@@ -1,0 +1,108 @@
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { http, HttpResponse } from "msw";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { P } from "@/app/permissions/codes";
+import { fmtDayDateY } from "@/shared/format/time";
+import { projectHandlers } from "@/test/fixtures";
+import { companyHandlers } from "@/test/fixtures/company";
+import { work, workHandlers } from "@/test/fixtures/work";
+import { personas, withPermissions } from "@/test/personas";
+import { renderApp } from "@/test/renderApp";
+import type { Holiday } from "../../shared/holidays/holidaysApi";
+
+const rana = personas.superAdmin;
+const christmas: Holiday = { id: 4, name: "Christmas", days: ["2026-12-25"] };
+const listed = (...holidays: Holiday[]) => http.get("/api/holidays", () => HttpResponse.json(holidays));
+
+beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    // Wednesday 2 December 2026, noon in Beirut
+    vi.setSystemTime(new Date("2026-12-02T10:00:00Z"));
+});
+afterEach(() => vi.useRealTimers());
+
+const card = async () => (await screen.findByText("Holidays", { selector: ".panel-title" })).closest(".panel") as HTMLElement;
+
+describe("Company holidays on the overview", () => {
+    it("shows the month's holidays and adds one on the days picked, saying whose hours become overtime", async () => {
+        const sent: unknown[] = [];
+        renderApp("/company/overview", rana, listed(christmas),
+            http.get("/api/holidays/hours", () => HttpResponse.json({ people: 2 })),
+            http.post("/api/holidays", async ({ request }) => {
+                sent.push(await request.json());
+                return HttpResponse.json({ id: 9, name: "Independence day", days: ["2026-12-07"] }, { status: 201 });
+            }),
+            ...companyHandlers);
+        const holidays = await card();
+        expect(await within(holidays).findByRole("group", { name: `${fmtDayDateY("2026-12-25")}, Christmas` })).toBeInTheDocument();
+
+        await userEvent.click(within(holidays).getByRole("button", { name: "Add holiday" }));
+        const dialog = await screen.findByRole("dialog", { name: "Add holiday" });
+        await userEvent.type(within(dialog).getByLabelText("Name"), "Independence day");
+        // a day another holiday covers can't be picked
+        expect(within(dialog).getByRole("button", { name: `${fmtDayDateY("2026-12-25")}, Christmas` })).toBeDisabled();
+        await userEvent.click(within(dialog).getByRole("button", { name: fmtDayDateY("2026-12-07") }));
+        expect(await within(dialog).findByText(/2 people already logged hours on these days/)).toBeInTheDocument();
+
+        await userEvent.click(within(dialog).getByRole("button", { name: "Add holiday" }));
+        await waitFor(() => expect(sent).toEqual([{ name: "Independence day", days: ["2026-12-07"] }]));
+    });
+
+    it("asks for a name and a day before saving", async () => {
+        const sent: unknown[] = [];
+        renderApp("/company/overview", rana, listed(),
+            http.post("/api/holidays", async ({ request }) => { sent.push(await request.json()); return HttpResponse.json(christmas, { status: 201 }); }),
+            ...companyHandlers);
+        await userEvent.click(within(await card()).getByRole("button", { name: "Add holiday" }));
+        const dialog = await screen.findByRole("dialog", { name: "Add holiday" });
+        await userEvent.click(within(dialog).getByRole("button", { name: "Add holiday" }));
+        expect(within(dialog).getByText("Name the holiday.")).toBeInTheDocument();
+        expect(within(dialog).getByText("Pick at least one day.")).toBeInTheDocument();
+        expect(sent).toEqual([]);
+    });
+
+    it("opens a holiday to remove it", async () => {
+        const removed: string[] = [];
+        renderApp("/company/overview", rana, listed(christmas),
+            http.delete("/api/holidays/:id", ({ params }) => { removed.push(String(params.id)); return new HttpResponse(null, { status: 204 }); }),
+            ...companyHandlers);
+        await userEvent.click(await within(await card()).findByRole("button", { name: "Christmas" }));
+        const dialog = await screen.findByRole("dialog", { name: "Holiday" });
+        expect(within(dialog).getByLabelText("Name")).toHaveValue("Christmas");
+        await userEvent.click(within(dialog).getByRole("button", { name: "Remove" }));
+        await userEvent.click(within(dialog).getByRole("button", { name: "Remove Christmas" }));
+        await waitFor(() => expect(removed).toEqual(["4"]));
+    });
+
+    it("lets only those who set the working time change holidays", async () => {
+        renderApp("/company/overview", withPermissions(rana, { revoke: [P.WORKING_TIME_MANAGE] }), listed(christmas), ...companyHandlers);
+        const holidays = await card();
+        expect(await within(holidays).findByText("Christmas")).toBeInTheDocument();
+        expect(within(holidays).queryByRole("button", { name: "Add holiday" })).toBeNull();
+        expect(within(holidays).queryByRole("button", { name: "Christmas" })).toBeNull();
+    });
+});
+
+describe("Company holidays for the staff", () => {
+    it("names the holiday on its day in the calendar", async () => {
+        renderApp("/design/calendar", personas.designEmployee, listed(christmas), http.get("/api/meetings", () => HttpResponse.json([])), ...projectHandlers);
+        expect(await screen.findByRole("group", { name: `${fmtDayDateY("2026-12-25")}, Christmas` })).toHaveTextContent("Christmas");
+    });
+
+    it("tells them on the day that nothing is expected", async () => {
+        vi.setSystemTime(new Date("2026-12-25T08:00:00Z"));
+        renderApp("/design/log-hours", personas.designEmployee,
+            http.get("/api/me/schedule", ({ request }) => HttpResponse.json({
+                ...work.schedule,
+                day: {
+                    ...work.schedule.day, date: new URL(request.url).searchParams.get("date"), isWorkingDay: false, startMinute: null, endMinute: null,
+                    requiredMinutes: 0, expectedMinutes: 0, paidBreakMinutes: 0, leftMinutes: 0, holiday: "Christmas",
+                },
+            })),
+            http.get("/api/me/time-off", () => HttpResponse.json([])),
+            ...workHandlers);
+        expect(await screen.findByText(/Today is a holiday \(Christmas\)/)).toBeInTheDocument();
+        expect(screen.queryByText(/Nothing logged yet today/)).not.toBeInTheDocument();
+    });
+});

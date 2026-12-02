@@ -19187,6 +19187,21 @@ export interface components {
             hours: null | number;
             reason: null | string;
         };
+        HolidayDayResponse: {
+            /** Format: date */
+            day: string;
+            name: string;
+        };
+        HolidayHoursResponse: {
+            /** Format: int32 */
+            people: number;
+        };
+        HolidayResponse: {
+            days: string[];
+            /** Format: int64 */
+            id: number;
+            name: string;
+        };
         HourExcuseResponse: {
             /** Format: date-time */
             createdAt: string;
@@ -19989,6 +20004,7 @@ export interface components {
             endMinute: null | number;
             /** Format: int32 */
             expectedMinutes: number;
+            holiday: null | string;
             /** Format: int32 */
             insideMinutes: number;
             isWorkingDay: boolean;
@@ -22670,6 +22686,7 @@ export interface components {
             /** Format: int32 */
             deductionMinutes: number;
             excuses: components["schemas"]["HourExcuseResponse"][];
+            holidays: components["schemas"]["HolidayDayResponse"][];
             inProgress: boolean;
             missedDays: string[];
             overtimeWork: components["schemas"]["OvertimeWorkResponse"][];

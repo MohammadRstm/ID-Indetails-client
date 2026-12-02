@@ -16,6 +16,13 @@ import { fillEmpty, useProtonForm } from "@/domains/shared/proton/formFill";
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const dayList = (days: string[]) => days.map((d) => fmtDate(d)).join(", ");
 
+/** The month's company holiday days, one row per holiday: paid already, so never excused here. */
+function groupHolidays(days: SalaryDetail["holidays"]): { name: string; days: string[] }[] {
+    const byName = new Map<string, string[]>();
+    for (const d of days) byName.set(d.name, [...(byName.get(d.name) ?? []), d.day]);
+    return [...byName].map(([name, list]) => ({ name, days: list }));
+}
+
 /** "2 days off excused · Sep 3, Sep 4", "Whole month unpaid", "3h excused". */
 function excuseText(x: HourExcuse): string {
     if (x.kind === "whole_month") return x.isPaid ? "Whole month excused" : "Whole month unpaid";
@@ -128,6 +135,15 @@ export default function ExcuseHours({ detail, month, canExcuse }: ExcuseHoursPro
                     <div className="grow">
                         <b>Time off · {fmtDate(t.firstDay)}–{fmtDate(t.lastDay)} · {plural(t.days.length, "day")} · {t.isPaid ? "Paid" : "Unpaid"}</b>
                         <div className="muted" style={{ fontSize: "11.5px" }}>Decided on Company › Time off</div>
+                    </div>
+                </div>
+            ))}
+            {groupHolidays(detail.holidays).map((h) => (
+                <div key={h.name + h.days[0]} className="hl-excuse-row">
+                    <Icon name="sun" />
+                    <div className="grow">
+                        <b>Holiday · {h.name} · {dayList(h.days)} · Paid</b>
+                        <div className="muted" style={{ fontSize: "11.5px" }}>Set on the company overview</div>
                     </div>
                 </div>
             ))}

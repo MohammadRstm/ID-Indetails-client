@@ -684,6 +684,16 @@ table { line-height: normal; font-weight: normal; }
 .mcal-facts dt { color: var(--ink-3); }
 .mcal-facts dd { margin: 0; min-width: 0; }
 .mcal-facts .desc { white-space: pre-wrap; }
+/* Company holidays on the calendar grid: the day tinted and named; in the holiday form each day is a toggle */
+.mcal-cell.holiday { background: var(--ok-soft); border-color: color-mix(in srgb, var(--ok) 35%, var(--line)); }
+.mcal-hol { display: block; width: 100%; min-width: 0; text-align: left; border: 0; border-left: 3px solid var(--ok); border-radius: 5px; padding: 2px 5px;
+  background: color-mix(in srgb, var(--ok) 12%, var(--surface)); font: inherit; font-size: 10.5px; font-weight: 600; line-height: 1.3; color: var(--ok);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+button.mcal-hol { cursor: pointer; }
+.hcal .mcal-cell { min-height: 64px; }
+.hcal-pick { font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.hcal-pick.on { background: var(--ok-soft); border-color: var(--ok); box-shadow: inset 0 0 0 1px var(--ok); }
+.hcal-pick:disabled { cursor: not-allowed; opacity: .55; }
 @media (max-width: 640px) {
   .mcal-grid { gap: 2px; }
   .mcal-wd { padding: 0 1px 2px; font-size: 9.5px; }
