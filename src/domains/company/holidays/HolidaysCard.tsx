@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router";
 import { loadFailed } from "@/api/queryState";
 import { P } from "@/app/permissions/codes";
 import { usePermissions } from "@/app/permissions/usePermissions";
@@ -8,26 +9,33 @@ import { SkeletonLines } from "@/shared/components/Feedback/Skeleton";
 import { plural } from "@/shared/format/labels";
 import { addMonths, companyToday, MONTHS_LONG, partsOf } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
+import { linkedMonth } from "../../shared/holidays/holidayCalendar";
 import HolidayMonth from "../../shared/holidays/HolidayMonth";
 import { holidayDays, useHolidays, type Holiday } from "../../shared/holidays/holidaysApi";
 import HolidayModal from "./HolidayModal";
 
 /**
  * The company holidays on the overview, a month at a time: each holiday's name on its days. Whoever sets the working
- * time (super admins) adds one, and opens one to change or remove it.
+ * time (super admins) adds one, and opens one to change or remove it. A link with `holidays` (a holiday notification,
+ * Proton, search) scrolls to the card, on the month it names.
  */
 export default function HolidaysCard() {
     const permissions = usePermissions();
     const canSet = permissions.has(P.WORKING_TIME_MANAGE);
     const today = companyToday();
-    const [month, setMonth] = useState(today.slice(0, 7));
+    const [params] = useSearchParams();
+    const linked = params.get("holidays");
+    const [month, setMonth] = useState(linkedMonth(linked) ?? today.slice(0, 7));
+    useEffect(() => {
+        if (linked != null) document.getElementById("co-holidays")?.scrollIntoView?.({ block: "start" });
+    }, [linked]);
     const [open, setOpen] = useState<Holiday | "new" | null>(null);
     const p = partsOf(`${month}-01`);
     const holidays = useHolidays(p.year);
     const inMonth = (holidays.data ?? []).filter((h) => h.days.some((d) => d.startsWith(month)));
 
     return (
-        <Panel title="Holidays"
+        <Panel id="co-holidays" title="Holidays"
             sub={holidays.data ? `${MONTHS_LONG[p.month]} ${p.year} · ${plural(inMonth.length, "holiday")} this month, ${holidays.data.length} in ${p.year}` : "Paid days off for everyone"}
             tools={
                 <div className="row" style={{ gap: 6 }}>

@@ -99,6 +99,15 @@ describe("what the activity feed says", () => {
         expect(say(event("working_time_changed", { project: null, payload: { effectiveFrom: "2026-11-01" } }))).toBe("changed the company's working hours from Nov 1");
     });
 
+    it("words company holidays added, changed and removed, with their days", () => {
+        const holiday = (payload: Record<string, unknown>) => say(event("holiday_changed", { project: null, subjectType: "holiday", subjectId: 4, payload }));
+        expect(holiday({ change: "added", name: "Christmas", days: ["2026-12-25"] })).toBe("added the company holiday “Christmas” (Fri, Dec 25)");
+        expect(holiday({ change: "changed", name: "Eid al-Adha", days: ["2027-05-18", "2027-05-16", "2027-05-17"] }))
+            .toBe("changed the company holiday “Eid al-Adha” (3 days, May 16 to May 18)");
+        expect(holiday({ change: "removed", name: "Christmas", days: ["2026-12-25"] })).toBe("removed the company holiday “Christmas” (Fri, Dec 25)");
+        expect(holiday({})).toBe("changed a company holiday");
+    });
+
     it("words company expenses, with their amounts for people who see money", () => {
         const line = (kind: string, details: object | null = null, extra: Partial<FeedEvent> = {}) =>
             say(event(kind, { project: null, subjectType: "overhead_item", subjectId: 5, payload: { name: "Figma", currency: "USD", details }, ...extra }));

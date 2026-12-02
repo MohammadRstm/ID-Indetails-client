@@ -64,6 +64,35 @@ export const work: Article[] = [
         related: ["log-work"],
     },
     {
+        id: "holidays",
+        title: "Company holidays",
+        category: "work",
+        who: hasAny(P.PROJECT_VIEW, P.COMPANY_VIEW),
+        summary: "Days the whole company has off with pay. They show on your Calendar and on the company overview, and you're told when one is added, changed or removed.",
+        ask: ["holiday", "holidays", "company holidays", "public holidays", "bank holiday", "office closed", "day off for everyone", "next holiday", "add holiday", "remove holiday"],
+        blocks: [
+            list(
+                "A holiday is a paid day off for every Design employee who works that day: nothing is expected, and the day doesn't count as time off.",
+                "A holiday on a weekend or on your own day off changes nothing. Admins, super admins and site staff are on a fixed salary, so a holiday changes nothing for their pay either.",
+                "Hours logged on a holiday wait for a super admin, who approves them as overtime or as normal hours, or declines them; you're told which.",
+                "Everyone is told when a holiday is added, changed or removed. Clients never see holidays.",
+            ),
+            only(isEmployee, links(link("Open your calendar", { business: "calendar" }))),
+            only(has(P.WORKING_TIME_MANAGE),
+                steps(
+                    step("Open the **Company overview** and find the **Holidays** card.", "Company", "Overview"),
+                    step("Choose **Add holiday**, name it and pick its days on the calendar, then save. Open a holiday to change or remove it."),
+                ),
+                list(
+                    "Holidays start from 1 November 2026 and can be set in closed months too: pay follows at once.",
+                    "Hours already logged on a new holiday become overtime; the form says how many people that reaches before you save.",
+                ),
+            ),
+            only(has(P.COMPANY_VIEW), links(link("Open the holidays", { company: "overview?holidays=" }))),
+        ],
+        related: ["request-time-off", "overtime"],
+    },
+    {
         id: "timer",
         title: "Timing your work with the timer",
         category: "work",

@@ -2,6 +2,7 @@ import type { Schemas } from "@/api/types";
 import { AREAS } from "@/app/routing/areas";
 import { companyToday, daysBetween, fmtDate, fmtDayDate, fmtDur, fmtH, fmtMonthY, fmtRange, fmtTime, dayKey } from "@/shared/format/time";
 import type { IconName } from "@/shared/icons/icons";
+import { holidayDaysText } from "../holidays/holidayCalendar";
 
 export type Notification = Schemas["NotificationResponse"];
 
@@ -72,6 +73,14 @@ export function describe(note: Notification, reader: Reader): NotificationView {
     const topic = p.topic ? `: ${s(p.topic)}` : "";
     // a project meeting's people are told its project; a general meeting has none
     const onProject = title ? ` on ${title}` : "";
+    // a company holiday: super admins set them on the company overview's card, employees see them on their calendar
+    const holiday = (text: string): NotificationView => {
+        const days = Array.isArray(p.days) ? (p.days as unknown[]).filter((x): x is string => typeof x === "string") : [];
+        const month = (s(p.firstDay) || days[0] || "").slice(0, 7);
+        const route = reader.isSuperAdmin ? `/company/overview?holidays=${month}`
+            : !reader.isAdmin && reader.domain ? `/${reader.domain}/calendar${month ? `?month=${month}` : ""}` : undefined;
+        return { text, sub: [holidayDaysText(days), by].filter(Boolean).join(" · ") || undefined, icon: "sun", route };
+    };
 
     switch (note.kind) {
         case "requirement_assigned":
@@ -379,10 +388,18 @@ export function describe(note: Notification, reader: Reader): NotificationView {
                 return { text: `${s(p.name) || who} is on time off but tried to log hours`, sub: p.lastDay ? `Off until ${fmtDate(s(p.lastDay))}` : undefined, icon: "alert", route: `/company/overview?tab=people&person=${n(p.userId)}` };
             }
             return {
-                text: `${s(p.name) || who} logged hours on a day of their time off${title ? ` on ${title}` : ""}`,
+                text: p.holiday
+                    ? `${s(p.name) || who} logged hours on ${s(p.holiday)}, a company holiday${title ? `, on ${title}` : ""}`
+                    : `${s(p.name) || who} logged hours on a day of their time off${title ? ` on ${title}` : ""}`,
                 sub: `${p.day ? `${fmtDate(s(p.day))}: a` : "A"}pprove them as overtime or as normal hours, or decline them`,
                 icon: "clock", route: project && note.subjectId ? `${project}?blocked=${note.subjectId}` : undefined,
             };
+        case "holiday_added":
+            return holiday(`${s(p.name) || "A holiday"} is a company holiday`);
+        case "holiday_changed":
+            return holiday(`${s(p.name) || "A company holiday"} changed`);
+        case "holiday_removed":
+            return holiday(`${s(p.name) || "A holiday"} is no longer a company holiday`);
         case "time_off_hours_decided": {
             const hours = `Your hours${title ? ` on ${title}` : ""}${p.day ? ` on ${fmtDate(s(p.day))}` : ""}`;
             if (p.approved !== true) {

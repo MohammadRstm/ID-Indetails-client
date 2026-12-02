@@ -75,6 +75,13 @@ describe("Company holidays on the overview", () => {
         await waitFor(() => expect(removed).toEqual(["4"]));
     });
 
+    it("opens on the month a link names", async () => {
+        renderApp("/company/overview?holidays=2027-05", rana, listed({ id: 6, name: "Eid al-Adha", days: ["2027-05-16"] }), ...companyHandlers);
+        const holidays = await card();
+        expect(await within(holidays).findByText(/May 2027/)).toBeInTheDocument();
+        expect(await within(holidays).findByText("Eid al-Adha")).toBeInTheDocument();
+    });
+
     it("lets only those who set the working time change holidays", async () => {
         renderApp("/company/overview", withPermissions(rana, { revoke: [P.WORKING_TIME_MANAGE] }), listed(christmas), ...companyHandlers);
         const holidays = await card();
@@ -88,6 +95,12 @@ describe("Company holidays for the staff", () => {
     it("names the holiday on its day in the calendar", async () => {
         renderApp("/design/calendar", personas.designEmployee, listed(christmas), http.get("/api/meetings", () => HttpResponse.json([])), ...projectHandlers);
         expect(await screen.findByRole("group", { name: `${fmtDayDateY("2026-12-25")}, Christmas` })).toHaveTextContent("Christmas");
+    });
+
+    it("opens the calendar on the month a holiday notification names", async () => {
+        renderApp("/design/calendar?month=2027-05", personas.designEmployee, listed({ id: 6, name: "Eid al-Adha", days: ["2027-05-16"] }),
+            http.get("/api/meetings", () => HttpResponse.json([])), ...projectHandlers);
+        expect(await screen.findByRole("group", { name: `${fmtDayDateY("2027-05-16")}, Eid al-Adha` })).toHaveTextContent("Eid al-Adha");
     });
 
     it("tells them on the day that nothing is expected", async () => {
