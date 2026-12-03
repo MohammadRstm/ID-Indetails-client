@@ -946,6 +946,11 @@ button.pc-comments { border: 0; cursor: pointer; }
 /* A Design project's departments: a row each, with its budget, what its hours cost and what's left; one over its budget
    is marked in red down its edge. */
 .dept-name { font-weight: 650; }
+/* Departments window: where a removed department's variation order money goes */
+.vo-money-order { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.vo-money-order:first-of-type { border-top: 0; padding-top: 0; }
+.vo-money-row { gap: 10px; align-items: center; margin-top: 6px; }
+.vo-money-amount { width: 160px; flex: none; }
 .tbl tbody tr.dept-over > td:first-child { box-shadow: inset 3px 0 0 var(--loss); }
 .bar.loss i { background: var(--loss); }
 
@@ -1344,3 +1349,22 @@ button.pc-comments { border: 0; cursor: pointer; }
 .msg-bubble:has(> .msg-att) > .msg-time { padding: 0 7px 3px; }
 /* over a picture, the three dots need a backing to be seen */
 .msg-bubble:has(> .msg-att) .msg-more .icon-btn { background: rgba(9, 15, 16, .5); color: #fff; }
+
+/* A Design project's BOA tab: the sheet's columns, rows typed in place, months as bands */
+.boa-tools { gap: 8px; justify-content: flex-end; }
+.boa-period { gap: 6px; }
+.boa-period .input { width: 138px; }
+.boa-counts { padding: 10px 16px 0; font-size: 12.5px; }
+.boa-note { padding: 12px 16px; }
+.boa-table { table-layout: fixed; min-width: 980px; }
+.boa-table th, .boa-table td { vertical-align: top; }
+.boa-table .boa-date { width: 150px; }
+.boa-table .boa-actions { width: 92px; text-align: right; }
+.boa-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 12.5px; line-height: 1.5; }
+.boa-month td { background: var(--surface-2); font-weight: 650; font-size: 12px; letter-spacing: .02em; color: var(--ink-2); }
+.boa-row:hover td { background: color-mix(in srgb, var(--surface-2) 60%, transparent); }
+.boa-scope { margin-top: 6px; }
+.boa-editing td { background: var(--surface-2); }
+.boa-editing .textarea { width: 100%; font-size: 12.5px; }
+.boa-scope-toggle { margin-top: 8px; font-size: 12px; }
+.boa-row-error td { padding-top: 0; background: var(--surface-2); }

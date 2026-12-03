@@ -13,10 +13,11 @@ export const VO_LINE_MAX = 500;
 const vosKey = (projectId: number) => [...keys.projects.detail(projectId), "design-vos"] as const;
 
 /** A Design project's variation orders, newest first (financial:view). */
-export function useDesignVos(projectId: number) {
+export function useDesignVos(projectId: number, enabled = true) {
     return useQuery({
         queryKey: vosKey(projectId),
         queryFn: async () => (await http.get<DesignVo[]>(`/projects/${projectId}/design-vos`)).data,
+        enabled,
     });
 }
 

@@ -17840,6 +17840,33 @@ export interface components {
             /** Format: double */
             valueExecuted: null | number;
         };
+        BoaEntryResponse: {
+            clientComments: null | string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date */
+            date: string;
+            /** Format: int64 */
+            id: number;
+            minutes: null | string;
+            outsideScope: boolean;
+            receipts: null | string;
+            submissions: null | string;
+            /** Format: date-time */
+            updatedAt: null | string;
+            updatedBy: null | string;
+        };
+        BoaResponse: {
+            entries: components["schemas"]["BoaEntryResponse"][];
+            /** Format: int32 */
+            meetings: number;
+            /** Format: int32 */
+            outsideScope: number;
+            /** Format: int32 */
+            receipts: number;
+            /** Format: int32 */
+            submissions: number;
+        };
         BoqSiteResponse: {
             /** Format: int64 */
             id: number;
@@ -19961,6 +19988,8 @@ export interface components {
             /** Format: int32 */
             endMinute: null | number;
             /** Format: int32 */
+            expectedMinutes: number;
+            /** Format: int32 */
             insideMinutes: number;
             isWorkingDay: boolean;
             /** Format: int32 */
@@ -21620,6 +21649,9 @@ export interface components {
             photoFileId: null | number;
             /** Format: int32 */
             progressPct: number;
+            /** Format: date-time */
+            progressSetAt: null | string;
+            progressSetBy: null | components["schemas"]["PersonRefResponse"];
             projectCode: string;
             staff: null | components["schemas"]["PersonRefResponse"][];
             /** Format: date */
@@ -22822,6 +22854,15 @@ export interface components {
             /** Format: double */
             total: number;
         };
+        SaveBoaEntryRequest: {
+            clientComments?: null | string;
+            /** Format: date */
+            date?: string;
+            minutes?: null | string;
+            outsideScope?: boolean;
+            receipts?: null | string;
+            submissions?: null | string;
+        };
         SaveBillingSettingsRequest: {
             bankAccount?: null | string;
             bankName?: null | string;
@@ -23083,6 +23124,7 @@ export interface components {
         };
         SetProjectDepartmentsRequest: {
             departmentIds?: number[];
+            voMoney?: components["schemas"]["VoMoneyMoveRequest"][];
         };
         SetScheduleRequest: {
             days?: components["schemas"]["ScheduleDayRequest"][];
@@ -23981,6 +24023,11 @@ export interface components {
             /** Format: double */
             longitude?: null | number;
             phone?: string;
+        };
+        VoMoneyMoveRequest: {
+            amounts: components["schemas"]["DesignVoAllocationRequest"][];
+            /** Format: int64 */
+            designVoId: number;
         };
         WebsiteLocationResponse: {
             address: string;

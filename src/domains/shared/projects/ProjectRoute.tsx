@@ -3,6 +3,7 @@ import type { Domain } from "@/app/permissions/permissions";
 import { usePermissions } from "@/app/permissions/usePermissions";
 import { useDomain } from "@/app/routing/domainContext";
 import { DesignAnalytics, DesignContributors, DesignFinancials, DesignProgress } from "../../design/projects/DesignOverview";
+import BoaTab from "../../design/boa/BoaTab";
 import ClientPortalTab from "../../design/projects/portal/ClientPortalTab";
 import ProjectFilesTab from "../../design/projects/portal/ProjectFilesTab";
 import ProjectHistoryTab from "../../design/projects/history/ProjectHistoryTab";
@@ -29,6 +30,7 @@ const PANELS: Record<Domain, ProjectPanels> = {
         contributors: (project) => <DesignContributors project={project} />,
         files: (project) => <ProjectFilesTab project={project} />,
         portal: (project) => <ClientPortalTab project={project} />,
+        boa: (project) => <BoaTab project={project} />,
         timeline: (project) => <ProjectHistoryTab project={project} />,
         actions: (project) => <LogWorkAction project={project} />,
         meta: (project) => <MyTeamLine project={project} />,

@@ -49,10 +49,11 @@ import CompleteProjectModal from "./CompleteProjectModal";
 import DeleteProjectModal from "./DeleteProjectModal";
 import { useUrlFlag } from "@/shared/hooks/useUrlFlag";
 import EditProjectModal from "./EditProjectModal";
+import ProgressModal from "./ProgressModal";
 import ProjectStatusItems from "./ProjectStatusItems";
 import { useChangeProjectStatus, useProject, useUpdateProject, type Project, type StatusAction } from "./projectsApi";
 
-type TabKey = "financials" | "payments" | "vos" | "insights" | "overview" | "analytics" | "contributors" | "requirements" | "timeline" | "meetings" | "files" | "portal";
+type TabKey = "financials" | "payments" | "vos" | "insights" | "overview" | "analytics" | "contributors" | "requirements" | "timeline" | "meetings" | "files" | "portal" | "boa";
 
 /**
  * What goes on a project's Overview tab and Timeline tab, and the domain's own bits of its head. Each domain
@@ -81,6 +82,8 @@ export type ProjectPanels = {
     vos?: (project: Project) => ReactNode;
     /** Design only: the client portal's files (client_portal:manage, or client_access:manage to look) and who of the client's contacts can follow it (client_access:manage). */
     portal?: (project: Project) => ReactNode;
+    /** Design only: the BOA, the dated record for the client of requests, submissions, meetings and comments (boa:manage). */
+    boa?: (project: Project) => ReactNode;
     timeline?: (project: Project) => ReactNode;
     /** Beside the project's own buttons, such as Log work. */
     actions?: (project: Project) => ReactNode;
@@ -137,6 +140,7 @@ function ProjectView({ project, panels }: { project: Project; panels: ProjectPan
     const [deleting, setDeleting] = useState(false);
     // its own link (?details=1), so Proton or a shared link can open it
     const [editing, setEditing] = useUrlFlag("details");
+    const [settingProgress, setSettingProgress] = useUrlFlag("progress");
     // the details, laid out, from the tile, title or code (?about=1)
     const [about, setAbout] = useUrlFlag("about");
     // the report opens through the link too (?report=1), as the projects list's menu does
@@ -179,8 +183,9 @@ function ProjectView({ project, panels }: { project: Project; panels: ProjectPan
         requirements: permissions.has(P.REQUIREMENT_VIEW),
         timeline: timelineTab,
         meetings: true,
+        boa: !site && permissions.has(P.BOA_MANAGE) && panels.boa != null,
     };
-    const tabOrder: TabKey[] = ["financials", "payments", "vos", "insights", "overview", "analytics", "contributors", "requirements", "timeline", "meetings", "files", "portal"];
+    const tabOrder: TabKey[] = ["financials", "payments", "vos", "insights", "overview", "analytics", "contributors", "requirements", "timeline", "meetings", "files", "portal", "boa"];
     const firstTab = tabOrder.find((k) => allowed[k]) ?? "meetings";
     // A tab the person may not open falls back to their first one, even when the link asks for it.
     const tab: TabKey = requested && allowed[requested] ? requested : firstTab;
@@ -297,6 +302,7 @@ function ProjectView({ project, panels }: { project: Project; panels: ProjectPan
                             {(close) => (
                                 <div>
                                     {canEditDetails && <button className="pop-item" onClick={() => { close(); setEditing(true); }}><Icon name="edit" />Edit details</button>}
+                                    {canEditDetails && <button className="pop-item" onClick={() => { close(); setSettingProgress(true); }}><Icon name="target" />Progress</button>}
                                     {canEditDepartments && (
                                         <button className="pop-item" onClick={() => { close(); params.set("departments", "edit"); setParams(params); }}><Icon name="people" />Departments</button>
                                     )}
@@ -367,6 +373,7 @@ function ProjectView({ project, panels }: { project: Project; panels: ProjectPan
                 { key: "meetings" as TabKey, label: "Meetings", icon: "calendar" as const, count: meetings.data?.length },
                 ...(allowed.files ? [{ key: "files" as TabKey, label: "Project files", icon: "folder" as const }] : []),
                 ...(allowed.portal ? [{ key: "portal" as TabKey, label: "Client portal", icon: "browser" as const }] : []),
+                ...(allowed.boa ? [{ key: "boa" as TabKey, label: "BOA", icon: "list" as const }] : []),
             ]} />
 
             {waitingForPortal ? <SkeletonLines lines={6} />
@@ -375,6 +382,7 @@ function ProjectView({ project, panels }: { project: Project; panels: ProjectPan
                     : tab === "meetings" ? <ProjectMeetingsTab project={project} />
                     : tab === "files" && panels.files ? panels.files(project)
                     : tab === "portal" && panels.portal ? panels.portal(project)
+                    : tab === "boa" && panels.boa ? panels.boa(project)
                         : tab === "financials" && panels.financials ? panels.financials(project)
                         : tab === "payments" && panels.payments ? panels.payments(project)
                         : tab === "vos" && panels.vos ? panels.vos(project)
@@ -399,6 +407,7 @@ function ProjectView({ project, panels }: { project: Project; panels: ProjectPan
             {showReport && canReport && <ReportModal project={project} onClose={() => setShowReport(false)} />}
             {deleting && <DeleteProjectModal project={project} onClose={() => setDeleting(false)} />}
             {editing && canEditDetails && <EditProjectModal project={project} onClose={() => setEditing(false)} />}
+            {settingProgress && canEditDetails && <ProgressModal project={project} onClose={() => setSettingProgress(false)} />}
             {about && (
                 <ProjectDetailsModal project={project} panels={panels} days={days} onClose={() => setAbout(false)}
                     onEdit={canEditDetails ? () => { params.delete("about"); params.set("details", "1"); setParams(params); } : null} />

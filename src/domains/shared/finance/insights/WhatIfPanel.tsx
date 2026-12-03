@@ -7,6 +7,7 @@ import LoadError from "@/shared/components/Feedback/LoadError";
 import { SkeletonLines } from "@/shared/components/Feedback/Skeleton";
 import AmountField from "@/shared/components/Forms/AmountField";
 import { FieldError } from "@/shared/components/Forms/Field";
+import GroupedNumberInput from "@/shared/components/Forms/GroupedNumberInput";
 import NumberField from "@/shared/components/Forms/NumberField";
 import Select, { type SelectOption } from "@/shared/components/Forms/Select";
 import { TVA_PERCENT, type NumberShape } from "@/shared/format/limits";
@@ -100,8 +101,8 @@ function WhatIf({ insight, onClear }: { insight: ProjectInsight; onClear: () => 
                     {client && (
                         <div className="field">
                             <label className="label" htmlFor="wi-vo">Variation order</label>
-                            <input id="wi-vo" className="input mono" inputMode="decimal" placeholder="0.00" value={vo} disabled={settle !== ""}
-                                onChange={(e) => setVo(e.target.value)} onBlur={errors.touch("vo")} />
+                            <GroupedNumberInput id="wi-vo" className="input mono" placeholder="0.00" value={vo} disabled={settle !== ""} signed
+                                onChange={setVo} onBlur={errors.touch("vo")} />
                             {settle ? <div className="hint">A settlement sets the price to what the client paid: try a variation order on its own.</div>
                                 : <div className="hint">Before TVA, on the {site ? "work price" : "price"}. A minus amount takes work out, e.g. -1,500.</div>}
                             <FieldError message={errors.show("vo", voError) ?? refused.voAmount} />

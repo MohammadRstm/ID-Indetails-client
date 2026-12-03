@@ -40,6 +40,19 @@ describe("the Design employee home", () => {
         expect(screen.queryByText("Hours balance")).toBeNull();
     });
 
+    it("says from 1 December that 7h are logged and the break hour is added, 8h in all", async () => {
+        const december = http.get("/api/me/schedule", ({ request }) => HttpResponse.json({
+            ...work.schedule,
+            day: {
+                ...work.schedule.day, date: new URL(request.url).searchParams.get("date"),
+                requiredMinutes: 420, expectedMinutes: 480, paidBreakMinutes: 60, loggedMinutes: 300, insideMinutes: 300, overtimeMinutes: 0, leftMinutes: 120,
+            },
+        }));
+        renderApp("/design/log-hours", sarah, december, ...workHandlers);
+        expect(await screen.findByText(/left to log of your 7h/)).toBeInTheDocument();
+        expect(screen.getByText(/the 1h break is added: 8h in all/)).toBeInTheDocument();
+    });
+
     it("offers New project to an employee given project:create, and opens it on the Projects page", async () => {
         renderApp("/design/log-hours", withPermissions(sarah, { grant: [P.PROJECT_CREATE] }), ...workHandlers, ...projectHandlers);
         await userEvent.click(await screen.findByRole("button", { name: "New project" }));

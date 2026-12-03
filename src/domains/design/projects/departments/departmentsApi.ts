@@ -68,12 +68,27 @@ function useDepartmentsChanged() {
     return () => { void invalidate(keys.projects.all, keys.work.all, keys.finance.all, keys.activity.all, keys.dashboard.all); };
 }
 
-/** Sets the departments (project:edit): the shares go back to equal, and hours waiting for an added one go through. */
+export type VoMoneyMove = Schemas["VoMoneyMoveRequest"];
+
+/** An amount split equally, to the cent: what rounding leaves goes to the first ones, so the parts add up exactly. */
+export function splitEqually(total: number, count: number): number[] {
+    if (count === 0) return [];
+    const cents = Math.round(total * 100);
+    const each = Math.trunc(cents / count);
+    const left = cents - each * count;
+    return Array.from({ length: count }, (_, i) => (each + (i < Math.abs(left) ? Math.sign(left) : 0)) / 100);
+}
+
+/**
+ * Sets the departments (project:edit): the shares go back to equal, and hours waiting for an added one go through. A
+ * removed department's money from applied variation orders goes to the departments staying, as voMoney says
+ * (financial:write).
+ */
 export function useSetDepartments(projectId: number) {
     const changed = useDepartmentsChanged();
     return useMutation({
-        mutationFn: async (departmentIds: number[]) =>
-            (await http.put<ProjectDepartments>(`/projects/${projectId}/departments`, { departmentIds })).data,
+        mutationFn: async ({ departmentIds, voMoney = [] }: { departmentIds: number[]; voMoney?: VoMoneyMove[] }) =>
+            (await http.put<ProjectDepartments>(`/projects/${projectId}/departments`, { departmentIds, voMoney })).data,
         onSuccess: changed,
     });
 }

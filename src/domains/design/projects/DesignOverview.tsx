@@ -167,7 +167,15 @@ function Kpis({ project, work: w }: { project: Project; work: ProjectWork | unde
     const m = permissions.has(P.FINANCIAL_VIEW) && project.billingType === "client" ? project.money : null;
     const b = m?.billing;
     const last = latest.data;
-    const progress = { key: "progress", label: "Progress", value: `${project.progressPct}%`, sub: <div style={{ width: 88 }}><Bar value={project.progressPct} hideValue /></div> };
+    const progress = {
+        key: "progress", label: "Progress", value: `${project.progressPct}%`,
+        sub: (
+            <div style={{ width: 88 }} title={project.progressSetBy ? `Set by hand by ${project.progressSetBy.name}` : undefined}>
+                <Bar value={project.progressPct} hideValue />
+                {project.progressSetAt && <div className="muted" style={{ fontSize: 11, marginTop: 2 }}>Set by hand</div>}
+            </div>
+        ),
+    };
     if (!seesWork) return <KpiStrip items={[progress]} />;
     const normal = (w?.totalMinutes ?? 0) - (w?.totalOvertimeMinutes ?? 0);
 
