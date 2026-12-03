@@ -18221,12 +18221,15 @@ export interface components {
             /** Format: int32 */
             minutes: number;
             projects: components["schemas"]["CompanyCalendarProjectResponse"][];
+            timeOff: components["schemas"]["CompanyCalendarTimeOffResponse"][];
         };
         CompanyCalendarDayTotalResponse: {
             /** Format: date */
             day: string;
             /** Format: int32 */
             minutes: number;
+            /** Format: int32 */
+            off: number;
             /** Format: int32 */
             people: number;
         };
@@ -18266,6 +18269,13 @@ export interface components {
             people: components["schemas"]["CompanyCalendarPersonResponse"][];
             tint: null | string;
             title: string;
+        };
+        CompanyCalendarTimeOffResponse: {
+            department: null | string;
+            /** Format: int64 */
+            id: number;
+            name: string;
+            paid: boolean;
         };
         CompanyCalendarYearResponse: {
             days: components["schemas"]["CompanyCalendarDayTotalResponse"][];

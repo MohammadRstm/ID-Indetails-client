@@ -1,18 +1,23 @@
-import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { PersonAvatar, PersonName, Avatars } from "@/shared/components/Identity/People";
 import Modal from "@/shared/components/Overlays/Modal";
 import { dayKey, fmtDayDateY, fmtDur, fmtHourLabel, fmtTime } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import { cx } from "@/shared/utils/cx";
 import { meetingTitle } from "../../../shared/meetings/meetingsApi";
-import { dayStart, type Day, type DayItem, type History, type Meeting } from "./history";
+import { dayStart, type Day, type DayItem, type Meeting } from "./history";
 import { firstName, list } from "./words";
 
 /*
  * One day of a project as a horizontal card timeline (the prototype's UI.DayStory): one swimlane per team,
  * in the order each picked the work up; every task a card at its real start; work at the same time stacks;
- * meetings in their own lane. A strip above tells the day in stages.
+ * meetings in their own lane. A strip above tells the day in stages. The company calendar shows a day of
+ * every project the same way, each card in its project's colour.
  */
+
+/** What a day story is drawn from: a project's history, or one day of the company calendar. */
+export type StoryDay = Pick<Day, "key" | "items" | "meetings">;
+export type StorySource = { days: StoryDay[]; people: ReadonlyMap<number, { name: string }>; color: string; now: number };
 
 const MIN = 60_000;
 const HOUR_PX = 190;
@@ -58,7 +63,7 @@ function stagesOf(items: Item[], meetings: Meeting[]): Stage[] {
     return out.filter((s, i) => !(s.idle && s.end - s.start < 10 * MIN && i > 0 && i < out.length - 1));
 }
 
-function layout(day: Day, h: History) {
+function layout(day: StoryDay, h: StorySource) {
     const items: Item[] = day.items
         .map((it) => ({ ...it, team: it.entry.team || "Other", name: h.people.get(it.entry.userId)?.name ?? it.entry.userName }))
         .sort((a, b) => a.s - b.s || a.e - b.e);
@@ -102,11 +107,25 @@ function layout(day: Day, h: History) {
     return { items, meetings, teams, mCards, mRows, lo, hi, X, width: (hi - lo) * HOUR_PX, stages: stagesOf(items, meetings) };
 }
 
-type DayStoryProps = { history: History; projectTitle: string; dayKey: string; onEntry: (id: number) => void; onClose: () => void };
+type DayStoryProps = {
+    history: StorySource;
+    /** The project the day belongs to; none on the company calendar, where every card names its project. */
+    projectTitle?: string;
+    dayKey: string;
+    onEntry: (id: number) => void;
+    onClose: () => void;
+    /** The company calendar: each entry's project, whose colour its card takes and whose name it shows. */
+    projectOf?: (entryId: number) => { title: string; color: string } | undefined;
+    /** The company calendar loads each day on its own, so it moves between days itself. */
+    move?: { prev: (() => void) | null; next: (() => void) | null };
+    /** Shown above the day (the company calendar's holiday and time off). */
+    extra?: ReactNode;
+};
 
-export default function DayStory({ history: h, projectTitle, dayKey: initial, onEntry, onClose }: DayStoryProps) {
+export default function DayStory({ history: h, projectTitle, dayKey: initial, onEntry, onClose, projectOf, move, extra }: DayStoryProps) {
     const days = h.days;
-    const [key, setKey] = useState(initial);
+    const [own, setKey] = useState(initial);
+    const key = move ? initial : own;
     const idx = days.findIndex((d) => d.key === key);
     const day = days[idx];
     const scrollRef = useRef<HTMLDivElement>(null);
@@ -196,8 +215,10 @@ export default function DayStory({ history: h, projectTitle, dayKey: initial, on
 
     const nav = (
         <div className="row" style={{ gap: 4 }}>
-            <button className="icon-btn" disabled={idx <= 0} aria-label="Previous day with activity" title="Previous day" onClick={() => setKey(days[idx - 1].key)}><Icon name="chevronLeft" /></button>
-            <button className="icon-btn" disabled={idx >= days.length - 1} aria-label="Next day with activity" title="Next day" onClick={() => setKey(days[idx + 1].key)}><Icon name="chevronRight" /></button>
+            <button className="icon-btn" disabled={move ? !move.prev : idx <= 0} aria-label="Previous day with activity" title="Previous day"
+                onClick={() => (move ? move.prev?.() : setKey(days[idx - 1].key))}><Icon name="chevronLeft" /></button>
+            <button className="icon-btn" disabled={move ? !move.next : idx >= days.length - 1} aria-label="Next day with activity" title="Next day"
+                onClick={() => (move ? move.next?.() : setKey(days[idx + 1].key))}><Icon name="chevronRight" /></button>
         </div>
     );
 
@@ -205,12 +226,13 @@ export default function DayStory({ history: h, projectTitle, dayKey: initial, on
         <Modal size="xl ds-modal" flush onClose={onClose} headTools={nav} title={fmtDayDateY(day.key)}
             sub={
                 <span>
-                    {projectTitle} · <b className="mono">{fmtDur(total)}</b> logged by {people.length} {people.length === 1 ? "person" : "people"}{" "}
+                    {projectTitle && `${projectTitle} · `}<b className="mono">{fmtDur(total)}</b> logged by {people.length} {people.length === 1 ? "person" : "people"}{" "}
                     across {L.teams.length} {L.teams.length === 1 ? "department" : "departments"}
                     {L.meetings.length ? ` · ${L.meetings.length} meeting${L.meetings.length === 1 ? "" : "s"}` : ""}
                 </span>
             }>
             <div className="ds">
+                {extra}
                 <div className="ds-facts">
                     {first != null && <span><span className="muted">First work</span> <b className="mono">{fmtTime(first)}</b></span>}
                     {last != null && <span><span className="muted">Last work ended</span> <b className="mono">{fmtTime(last)}</b></span>}
@@ -300,9 +322,10 @@ export default function DayStory({ history: h, projectTitle, dayKey: initial, on
                                         <div className="ds-lane-body" style={{ width: L.width }}>
                                             {t.cards.map((c) => {
                                                 const e = c.it.entry;
+                                                const project = projectOf?.(e.id);
                                                 return (
                                                     <div key={`${e.id}:${c.it.s}`} className="ds-card" role="button" tabIndex={0}
-                                                        style={{ left: c.x, width: c.w, top: c.row * (ROW_H + ROW_GAP), height: ROW_H, ["--dc" as string]: t.color }}
+                                                        style={{ left: c.x, width: c.w, top: c.row * (ROW_H + ROW_GAP), height: ROW_H, ["--dc" as string]: project?.color ?? t.color }}
                                                         title={`${e.description} - open the entry`} onClick={() => onEntry(e.id)} onKeyDown={(ev) => { if (ev.key === "Enter") onEntry(e.id); }}>
                                                         <div className="ds-card-time mono">
                                                             {c.it.continued && <span className="ds-cont" title="Started the day before">↤</span>}
@@ -312,7 +335,7 @@ export default function DayStory({ history: h, projectTitle, dayKey: initial, on
                                                         <div className="ds-card-task">{e.description || "No description"}</div>
                                                         <div className="ds-card-who">
                                                             <PersonAvatar person={{ id: e.userId, name: c.it.name }} size={18} />
-                                                            <span className="trunc"><PersonName person={{ id: e.userId, name: c.it.name }} /></span>
+                                                            <span className="trunc"><PersonName person={{ id: e.userId, name: c.it.name }} />{project && <span className="muted"> · {project.title}</span>}</span>
                                                         </div>
                                                         <span className="ds-true" style={{ width: Math.min(c.trueW, c.w) }} />
                                                     </div>

@@ -715,6 +715,16 @@ button.mcal-hol { cursor: pointer; }
 .cc-cell.lv2, .cc-day.lv2 { background: var(--heat-2); color: var(--on-lv2); border-color: transparent; }
 .cc-cell.lv3, .cc-day.lv3 { background: var(--heat-3); color: var(--on-lv3); border-color: transparent; }
 .cc-cell.lv4, .cc-day.lv4 { background: var(--heat-4); color: var(--on-lv4); border-color: transparent; }
+/* time off: yellow, half green and half yellow when hours were logged too */
+.cc-year, .cc-big, .cc-legend { --cc-off: color-mix(in srgb, var(--warn-mark) 55%, var(--surface)); }
+.cc-cell.off, .cc-day.off { background: var(--cc-off); color: var(--ink); border-color: transparent; }
+.cc-cell.off.lv1, .cc-day.off.lv1 { background: linear-gradient(135deg, var(--heat-1) 50%, var(--cc-off) 50%); }
+.cc-cell.off.lv2, .cc-day.off.lv2 { background: linear-gradient(135deg, var(--heat-2) 50%, var(--cc-off) 50%); }
+.cc-cell.off.lv3, .cc-day.off.lv3 { background: linear-gradient(135deg, var(--heat-3) 50%, var(--cc-off) 50%); }
+.cc-cell.off.lv4, .cc-day.off.lv4 { background: linear-gradient(135deg, var(--heat-4) 50%, var(--cc-off) 50%); }
+.cc-cell.off[class*="lv"] { color: var(--ink); font-weight: 600; text-shadow: 0 0 3px var(--surface); }
+.cc-day.off[class*="lv"] .cc-day-num, .cc-day.off[class*="lv"] .cc-day-hours { text-shadow: 0 0 4px var(--surface); }
+.cc-day-off { font-size: 11px; font-weight: 600; }
 .cc-cell.holiday, .cc-day.holiday { background: var(--now-soft); color: var(--now); border-color: var(--now); font-weight: 600; }
 .cc-cell.today, .cc-day.today { box-shadow: inset 0 0 0 2px var(--accent); }
 .cc-big { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
@@ -733,6 +743,10 @@ button.mcal-hol { cursor: pointer; }
 .cc-swatch { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: middle; }
 .cc-swatch.lv1 { background: var(--heat-1); } .cc-swatch.lv2 { background: var(--heat-2); } .cc-swatch.lv3 { background: var(--heat-3); } .cc-swatch.lv4 { background: var(--heat-4); }
 .cc-swatch.holiday { background: var(--now-soft); border: 1px solid var(--now); margin-right: 4px; }
+.cc-swatch.off { background: var(--cc-off); margin-right: 4px; }
+.cc-swatch.off.lv2 { background: linear-gradient(135deg, var(--heat-2) 50%, var(--cc-off) 50%); }
+.cc-notes { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.cc-off-banner { background: color-mix(in srgb, var(--warn-mark) 14%, var(--surface)); border-color: color-mix(in srgb, var(--warn-mark) 45%, var(--line)); }
 .cc-legend-gap { margin-left: 14px; display: inline-flex; align-items: center; }
 .cc-dayview { display: flex; flex-direction: column; gap: 14px; }
 .cc-holiday-banner { background: var(--now-soft); color: var(--now); border-color: color-mix(in srgb, var(--now) 40%, var(--line)); }

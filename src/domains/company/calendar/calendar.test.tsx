@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { companyHandlers } from "@/test/fixtures/company";
 import { personas } from "@/test/personas";
 import { renderApp } from "@/test/renderApp";
-import { fmtDayDateY, fmtTime } from "@/shared/format/time";
+import { fmtDayDateY } from "@/shared/format/time";
 import { shadeOf, type CalendarDay } from "./companyCalendarApi";
 
 const rana = personas.superAdmin;
@@ -13,8 +13,9 @@ const rana = personas.superAdmin;
 const year = {
     year: 2026,
     days: [
-        { day: "2026-11-30", minutes: 120, people: 1 },
-        { day: "2026-12-01", minutes: 960, people: 3 },
+        { day: "2026-11-30", minutes: 120, people: 1, off: 0 },
+        { day: "2026-12-01", minutes: 960, people: 3, off: 1 },
+        { day: "2026-12-03", minutes: 0, people: 0, off: 2 },
     ],
 };
 
@@ -36,6 +37,7 @@ const tuesday: CalendarDay = {
             ],
         }],
     }],
+    timeOff: [{ id: 30, name: "Georges Rahme", department: "Structure", paid: true }],
 };
 
 const handlers = [
@@ -53,11 +55,17 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 describe("The company calendar", () => {
-    it("shades each day by its hours against the busiest, and shows the holidays in red", async () => {
+    it("shades each day by its hours against the busiest, the holidays in red and time off in yellow", async () => {
         renderApp("/company/calendar", rana, ...handlers);
-        const busiest = await screen.findByRole("button", { name: `${fmtDayDateY("2026-12-01")}, 16h by 3 people` });
-        expect(busiest).toHaveClass("lv4");
+        // hours and time off: half green, half yellow
+        const busiest = await screen.findByRole("button", { name: `${fmtDayDateY("2026-12-01")}, 16h by 3 people, 1 on time off` });
+        expect(busiest).toHaveClass("lv4", "off");
         expect(screen.getByRole("button", { name: `${fmtDayDateY("2026-11-30")}, 2h by 1 person` })).toHaveClass("lv1");
+        expect(screen.getByRole("button", { name: `${fmtDayDateY("2026-11-30")}, 2h by 1 person` })).not.toHaveClass("off");
+        // time off only: yellow
+        const away = screen.getByRole("button", { name: `${fmtDayDateY("2026-12-03")}, no hours, 2 on time off` });
+        expect(away).toHaveClass("off");
+        expect(away.className).not.toMatch(/lv\d/);
         expect(screen.getByRole("button", { name: `${fmtDayDateY("2026-12-25")}, Christmas, no hours` })).toHaveClass("holiday");
         expect(within(busiest.closest(".cc-year") as HTMLElement).getAllByRole("button", { name: /^Open / })).toHaveLength(12);
         expect(screen.getByText("Busiest day").parentElement).toHaveTextContent("16h");
@@ -71,19 +79,23 @@ describe("The company calendar", () => {
         expect(screen.getByRole("button", { name: "Christmas" })).toBeInTheDocument();
     });
 
-    it("opens a day with its hours by department, project and person, each entry at its time", async () => {
+    it("opens a day as the project Timeline does, across every project, with who was on time off", async () => {
         renderApp("/company/calendar?month=2026-12", rana, ...handlers);
-        await userEvent.click(await screen.findByRole("button", { name: `${fmtDayDateY("2026-12-01")}, 16h by 3 people` }));
+        await userEvent.click(await screen.findByRole("button", { name: `${fmtDayDateY("2026-12-01")}, 16h by 3 people, 1 on time off` }));
         const dialog = await screen.findByRole("dialog", { name: fmtDayDateY("2026-12-01") });
-        expect(await within(dialog).findByText("16h by 1 person on 1 project")).toBeInTheDocument();
-        expect(within(dialog).getByLabelText("Hours by department")).toHaveTextContent(/Interior10h2 people/);
-        expect(within(dialog).getByLabelText("Hours by department")).toHaveTextContent(/No department6h1 person/);
-        const project = within(dialog).getByRole("region", { name: "Villa Kadmous" });
-        const row = within(project).getByRole("row", { name: /Maya Aoun/ });
-        expect(row).toHaveTextContent("Interior");
-        expect(row).toHaveTextContent(`${fmtTime("2026-12-01T07:00:00Z")}–${fmtTime("2026-12-01T09:00:00Z")}`);
-        expect(row).toHaveTextContent("Kitchen plans");
-        expect(row).toHaveTextContent("No description");
+        expect(await within(dialog).findByText("How the day moved")).toBeInTheDocument();
+        expect(within(dialog).getByText(/logged by 1 person across 1 department/)).toBeInTheDocument();
+        // a card per entry, naming its person and project, in the department's lane
+        const cards = dialog.querySelectorAll(".ds-card");
+        expect(cards).toHaveLength(2);
+        expect(cards[0]).toHaveTextContent("Kitchen plans");
+        expect(cards[0]).toHaveTextContent("Maya Aoun · Villa Kadmous");
+        expect(cards[1]).toHaveTextContent("No description");
+        expect(within(dialog).getAllByText("Interior").length).toBeGreaterThan(0);
+        expect(within(dialog).getByLabelText("On time off")).toHaveTextContent("1 person on time off: Georges Rahme (Structure)");
+        // the days with work, time off or a holiday either side
+        expect(within(dialog).getByRole("button", { name: "Previous day with activity" })).toBeEnabled();
+        expect(within(dialog).getByRole("button", { name: "Next day with activity" })).toBeEnabled();
     });
 
 });
