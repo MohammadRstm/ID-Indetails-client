@@ -2,11 +2,13 @@ import { useState } from "react";
 import { errorMessage } from "@/api/errors";
 import { toast } from "@/shared/components/Feedback/toast";
 import { FieldError } from "@/shared/components/Forms/Field";
+import Select from "@/shared/components/Forms/Select";
 import Modal from "@/shared/components/Overlays/Modal";
 import { plural } from "@/shared/format/labels";
 import { addMonths, companyToday, fmtDate, MONTHS_LONG, partsOf } from "@/shared/format/time";
 import { useFormErrors } from "@/shared/hooks/useFormErrors";
 import Icon from "@/shared/icons/Icon";
+import { holidayMonths } from "../../shared/holidays/holidayCalendar";
 import HolidayMonth from "../../shared/holidays/HolidayMonth";
 import {
     HOLIDAY_DAYS_MAX, HOLIDAY_FIRST_DAY, HOLIDAY_NAME_MAX, holidayDays, useHolidayHours, useHolidays, useRemoveHoliday, useSaveHoliday, type Holiday,
@@ -17,12 +19,16 @@ import {
  * day is a paid day off with nothing to log. The API marks hours already logged on new days as overtime, so the form
  * says how many people that reaches, and warns when a day is in a closed month, whose pay then changes.
  */
-/** `month` ("yyyy-MM") is where a new holiday's grid opens: the month the calendar shows. */
-export default function HolidayModal({ holiday, month: shown, onClose }: { holiday?: Holiday; month?: string; onClose: () => void }) {
+/**
+ * `month` ("yyyy-MM") is where a new holiday's grid opens: the month the calendar shows. From the year view, `year`
+ * asks for the month first, from a list of that year's months, and the grid follows once one is picked.
+ */
+export default function HolidayModal({ holiday, month: shown, year, onClose }: { holiday?: Holiday; month?: string; year?: number; onClose: () => void }) {
     const today = companyToday();
     const [name, setName] = useState(holiday?.name ?? "");
     const [picked, setPicked] = useState(() => new Set(holiday?.days ?? []));
-    const [month, setMonth] = useState(holiday?.days[0]?.slice(0, 7) ?? shown ?? today.slice(0, 7));
+    const [chosen, setMonth] = useState<string | null>(holiday?.days[0]?.slice(0, 7) ?? shown ?? (year != null ? null : today.slice(0, 7)));
+    const month = chosen ?? today.slice(0, 7);
     const [removing, setRemoving] = useState(false);
     const save = useSaveHoliday();
     const remove = useRemoveHoliday();
@@ -82,7 +88,16 @@ export default function HolidayModal({ holiday, month: shown, onClose }: { holid
                 <FieldError message={errors.show("name", nameError)} />
             </div>
 
-            <div className="field">
+            {year != null && (
+                <div className="field">
+                    <label className="label required" htmlFor="holiday-month">Month</label>
+                    <Select id="holiday-month" aria-label="Month" value={chosen ?? ""} onChange={(v) => v && setMonth(v)}
+                        options={[{ value: "", label: "Choose a month…" }, ...holidayMonths(year).map((m) => ({ value: m, label: `${MONTHS_LONG[partsOf(`${m}-01`).month]} ${partsOf(`${m}-01`).year}` }))]} />
+                    {chosen == null && <p className="hint mt-s">Pick the month first, then click the days the holiday covers.</p>}
+                </div>
+            )}
+
+            {chosen != null && <div className="field">
                 <div className="row" style={{ justifyContent: "space-between" }}>
                     <span className="label required">Days</span>
                     <div className="row" style={{ gap: 6 }}>
@@ -97,7 +112,8 @@ export default function HolidayModal({ holiday, month: shown, onClose }: { holid
                         : `${plural(days.length, "day")}: ${days.map(fmtDate).join(", ")}`}
                 </p>
                 <FieldError message={errors.show("days", daysError)} />
-            </div>
+            </div>}
+            {chosen == null && <FieldError message={errors.show("days", daysError)} />}
 
             {(hours.data?.people ?? 0) > 0 && (
                 <div className="banner hold mt-s">
