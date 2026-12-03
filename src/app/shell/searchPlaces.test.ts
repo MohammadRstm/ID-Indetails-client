@@ -113,7 +113,7 @@ describe("finding a page by what people call it", () => {
     });
 
     it("finds the company holidays where each person sees them", () => {
-        expect(top(personas.superAdmin, company, "company holidays")).toMatchObject({ label: "Company holidays", path: "/company/overview?holidays=" });
+        expect(top(personas.superAdmin, company, "company holidays")).toMatchObject({ label: "Company holidays", path: "/company/calendar" });
         expect(top(personas.designEmployee, design, "public holidays")).toMatchObject({ label: "Company holidays", path: "/design/calendar" });
         // a Design admin has neither the company overview nor a calendar
         expect(labels(personas.designAdmin, design, "company holidays")).not.toContain("Company holidays");

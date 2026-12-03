@@ -73,11 +73,11 @@ export function describe(note: Notification, reader: Reader): NotificationView {
     const topic = p.topic ? `: ${s(p.topic)}` : "";
     // a project meeting's people are told its project; a general meeting has none
     const onProject = title ? ` on ${title}` : "";
-    // a company holiday: super admins set them on the company overview's card, employees see them on their calendar
+    // a company holiday: super admins set them on the company calendar, employees see them on their own calendar
     const holiday = (text: string): NotificationView => {
         const days = Array.isArray(p.days) ? (p.days as unknown[]).filter((x): x is string => typeof x === "string") : [];
         const month = (s(p.firstDay) || days[0] || "").slice(0, 7);
-        const route = reader.isSuperAdmin ? `/company/overview?holidays=${month}`
+        const route = reader.isSuperAdmin ? `/company/calendar${month ? `?month=${month}` : ""}`
             : !reader.isAdmin && reader.domain ? `/${reader.domain}/calendar${month ? `?month=${month}` : ""}` : undefined;
         return { text, sub: [holidayDaysText(days), by].filter(Boolean).join(" · ") || undefined, icon: "sun", route };
     };

@@ -22,22 +22,23 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 
-const card = async () => (await screen.findByText("Holidays", { selector: ".panel-title" })).closest(".panel") as HTMLElement;
+// the company calendar's month view, where super admins set holidays
+const calendar = (path: string, ...handlers: Parameters<typeof renderApp>[2][]) => renderApp(path, rana,
+    http.get("/api/company/calendar", ({ request }) => HttpResponse.json({ year: Number(new URL(request.url).searchParams.get("year")), days: [] })),
+    ...handlers, ...companyHandlers);
 
-describe("Company holidays on the overview", () => {
+describe("Company holidays on the company calendar", () => {
     it("shows the month's holidays and adds one on the days picked, saying whose hours become overtime", async () => {
         const sent: unknown[] = [];
-        renderApp("/company/overview", rana, listed(christmas),
+        calendar("/company/calendar?month=2026-12", listed(christmas),
             http.get("/api/holidays/hours", () => HttpResponse.json({ people: 2 })),
             http.post("/api/holidays", async ({ request }) => {
                 sent.push(await request.json());
                 return HttpResponse.json({ id: 9, name: "Independence day", days: ["2026-12-07"] }, { status: 201 });
-            }),
-            ...companyHandlers);
-        const holidays = await card();
-        expect(await within(holidays).findByRole("group", { name: `${fmtDayDateY("2026-12-25")}, Christmas` })).toBeInTheDocument();
+            }));
+        expect(await screen.findByRole("button", { name: "Christmas" })).toBeInTheDocument();
 
-        await userEvent.click(within(holidays).getByRole("button", { name: "Add holiday" }));
+        await userEvent.click(screen.getByRole("button", { name: "Add holiday" }));
         const dialog = await screen.findByRole("dialog", { name: "Add holiday" });
         await userEvent.type(within(dialog).getByLabelText("Name"), "Independence day");
         // a day another holiday covers can't be picked
@@ -49,13 +50,13 @@ describe("Company holidays on the overview", () => {
         await waitFor(() => expect(sent).toEqual([{ name: "Independence day", days: ["2026-12-07"] }]));
     });
 
-    it("asks for a name and a day before saving", async () => {
+    it("opens the holiday form on the month shown, and asks for a name and a day before saving", async () => {
         const sent: unknown[] = [];
-        renderApp("/company/overview", rana, listed(),
-            http.post("/api/holidays", async ({ request }) => { sent.push(await request.json()); return HttpResponse.json(christmas, { status: 201 }); }),
-            ...companyHandlers);
-        await userEvent.click(within(await card()).getByRole("button", { name: "Add holiday" }));
+        calendar("/company/calendar?month=2027-03", listed(),
+            http.post("/api/holidays", async ({ request }) => { sent.push(await request.json()); return HttpResponse.json(christmas, { status: 201 }); }));
+        await userEvent.click(await screen.findByRole("button", { name: "Add holiday" }));
         const dialog = await screen.findByRole("dialog", { name: "Add holiday" });
+        expect(within(dialog).getByText("March 2027")).toBeInTheDocument();
         await userEvent.click(within(dialog).getByRole("button", { name: "Add holiday" }));
         expect(within(dialog).getByText("Name the holiday.")).toBeInTheDocument();
         expect(within(dialog).getByText("Pick at least one day.")).toBeInTheDocument();
@@ -64,10 +65,9 @@ describe("Company holidays on the overview", () => {
 
     it("opens a holiday to remove it", async () => {
         const removed: string[] = [];
-        renderApp("/company/overview", rana, listed(christmas),
-            http.delete("/api/holidays/:id", ({ params }) => { removed.push(String(params.id)); return new HttpResponse(null, { status: 204 }); }),
-            ...companyHandlers);
-        await userEvent.click(await within(await card()).findByRole("button", { name: "Christmas" }));
+        calendar("/company/calendar?month=2026-12", listed(christmas),
+            http.delete("/api/holidays/:id", ({ params }) => { removed.push(String(params.id)); return new HttpResponse(null, { status: 204 }); }));
+        await userEvent.click(await screen.findByRole("button", { name: "Christmas" }));
         const dialog = await screen.findByRole("dialog", { name: "Holiday" });
         expect(within(dialog).getByLabelText("Name")).toHaveValue("Christmas");
         await userEvent.click(within(dialog).getByRole("button", { name: "Remove" }));
@@ -75,19 +75,18 @@ describe("Company holidays on the overview", () => {
         await waitFor(() => expect(removed).toEqual(["4"]));
     });
 
-    it("opens on the month a link names", async () => {
-        renderApp("/company/overview?holidays=2027-05", rana, listed({ id: 6, name: "Eid al-Adha", days: ["2027-05-16"] }), ...companyHandlers);
-        const holidays = await card();
-        expect(await within(holidays).findByText(/May 2027/)).toBeInTheDocument();
-        expect(await within(holidays).findByText("Eid al-Adha")).toBeInTheDocument();
+    it("opens on the month a holiday link names", async () => {
+        calendar("/company/calendar?holidays=2027-05", listed({ id: 6, name: "Eid al-Adha", days: ["2027-05-16"] }));
+        expect(await screen.findByText("Eid al-Adha")).toBeInTheDocument();
+        expect(screen.getByText("May 2027")).toBeInTheDocument();
     });
 
     it("lets only those who set the working time change holidays", async () => {
-        renderApp("/company/overview", withPermissions(rana, { revoke: [P.WORKING_TIME_MANAGE] }), listed(christmas), ...companyHandlers);
-        const holidays = await card();
-        expect(await within(holidays).findByText("Christmas")).toBeInTheDocument();
-        expect(within(holidays).queryByRole("button", { name: "Add holiday" })).toBeNull();
-        expect(within(holidays).queryByRole("button", { name: "Christmas" })).toBeNull();
+        renderApp("/company/calendar?month=2026-12", withPermissions(rana, { revoke: [P.WORKING_TIME_MANAGE] }), listed(christmas),
+            http.get("/api/company/calendar", () => HttpResponse.json({ year: 2026, days: [] })), ...companyHandlers);
+        expect(await screen.findByText("Christmas")).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Add holiday" })).toBeNull();
+        expect(screen.queryByRole("button", { name: "Christmas" })).toBeNull();
     });
 });
 

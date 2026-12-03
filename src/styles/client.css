@@ -684,16 +684,85 @@ table { line-height: normal; font-weight: normal; }
 .mcal-facts dt { color: var(--ink-3); }
 .mcal-facts dd { margin: 0; min-width: 0; }
 .mcal-facts .desc { white-space: pre-wrap; }
-/* Company holidays on the calendar grid: the day tinted and named; in the holiday form each day is a toggle */
-.mcal-cell.holiday { background: var(--ok-soft); border-color: color-mix(in srgb, var(--ok) 35%, var(--line)); }
-.mcal-hol { display: block; width: 100%; min-width: 0; text-align: left; border: 0; border-left: 3px solid var(--ok); border-radius: 5px; padding: 2px 5px;
-  background: color-mix(in srgb, var(--ok) 12%, var(--surface)); font: inherit; font-size: 10.5px; font-weight: 600; line-height: 1.3; color: var(--ok);
+/* Company holidays on the calendar grid: the day tinted red and named; in the holiday form each day is a toggle */
+.mcal-cell.holiday { background: var(--now-soft); border-color: color-mix(in srgb, var(--now) 40%, var(--line)); }
+.mcal-hol { display: block; width: 100%; min-width: 0; text-align: left; border: 0; border-left: 3px solid var(--now); border-radius: 5px; padding: 2px 5px;
+  background: color-mix(in srgb, var(--now) 12%, var(--surface)); font: inherit; font-size: 10.5px; font-weight: 600; line-height: 1.3; color: var(--now);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 button.mcal-hol { cursor: pointer; }
 .hcal .mcal-cell { min-height: 64px; }
 .hcal-pick { font: inherit; color: inherit; text-align: left; cursor: pointer; }
-.hcal-pick.on { background: var(--ok-soft); border-color: var(--ok); box-shadow: inset 0 0 0 1px var(--ok); }
+.hcal-pick.on { background: var(--now-soft); border-color: var(--now); box-shadow: inset 0 0 0 1px var(--now); }
 .hcal-pick:disabled { cursor: not-allowed; opacity: .55; }
+/* The company calendar: a year of everyone's Design hours, each day a shade of green, the holidays red */
+.cc-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.cc-summary > div { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.cc-summary b { font-size: 20px; font-variant-numeric: tabular-nums; }
+.cc-summary .muted { font-size: 12px; }
+.cc-year { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.cc-month { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px 12px; background: var(--surface); }
+.cc-month-title { display: flex; width: 100%; align-items: baseline; justify-content: space-between; gap: 8px; border: 0; background: none; padding: 2px 2px 8px;
+  font: inherit; font-size: 13px; color: inherit; cursor: pointer; text-align: left; }
+.cc-month-title:hover b, .cc-month-title:focus-visible b { color: var(--accent-ink); text-decoration: underline; }
+.cc-month-title .muted { font-size: 11.5px; }
+.cc-mgrid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.cc-wd { font-size: 10px; color: var(--ink-3); text-align: center; padding-bottom: 2px; }
+.cc-cell { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 6px; background: var(--surface);
+  font: inherit; font-size: 10.5px; font-variant-numeric: tabular-nums; color: var(--ink-2); padding: 0; cursor: pointer; min-width: 0; }
+.cc-cell.out { border: 0; background: transparent; cursor: default; }
+.cc-cell:not(.out):hover, .cc-cell:not(.out):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.cc-cell.lv1, .cc-day.lv1 { background: var(--heat-1); color: var(--on-lv1); border-color: transparent; }
+.cc-cell.lv2, .cc-day.lv2 { background: var(--heat-2); color: var(--on-lv2); border-color: transparent; }
+.cc-cell.lv3, .cc-day.lv3 { background: var(--heat-3); color: var(--on-lv3); border-color: transparent; }
+.cc-cell.lv4, .cc-day.lv4 { background: var(--heat-4); color: var(--on-lv4); border-color: transparent; }
+.cc-cell.holiday, .cc-day.holiday { background: var(--now-soft); color: var(--now); border-color: var(--now); font-weight: 600; }
+.cc-cell.today, .cc-day.today { box-shadow: inset 0 0 0 2px var(--accent); }
+.cc-big { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
+.cc-day { min-height: 96px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); display: flex; flex-direction: column; gap: 4px; padding: 0 0 6px; min-width: 0; }
+.cc-day.out { background: transparent; border-style: dashed; border-color: color-mix(in srgb, var(--line) 60%, transparent); }
+.cc-day-open { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; flex: 1; width: 100%; border: 0; background: none; padding: 6px 7px 0;
+  font: inherit; color: inherit; text-align: left; cursor: pointer; border-radius: 10px; }
+.cc-day-open:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.cc-day:hover { border-color: var(--accent); }
+.cc-day-num { display: flex; width: 100%; justify-content: space-between; gap: 4px; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cc-today { font-size: 10px; font-weight: 600; }
+.cc-day-hours { font-size: 15px; font-weight: 600; }
+.cc-day-people { font-size: 11px; opacity: .85; }
+.cc-day .mcal-hol { width: auto; margin: 0 6px; }
+.cc-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; font-size: 12px; color: var(--ink-3); }
+.cc-swatch { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: middle; }
+.cc-swatch.lv1 { background: var(--heat-1); } .cc-swatch.lv2 { background: var(--heat-2); } .cc-swatch.lv3 { background: var(--heat-3); } .cc-swatch.lv4 { background: var(--heat-4); }
+.cc-swatch.holiday { background: var(--now-soft); border: 1px solid var(--now); margin-right: 4px; }
+.cc-legend-gap { margin-left: 14px; display: inline-flex; align-items: center; }
+.cc-dayview { display: flex; flex-direction: column; gap: 14px; }
+.cc-holiday-banner { background: var(--now-soft); color: var(--now); border-color: color-mix(in srgb, var(--now) 40%, var(--line)); }
+.cc-depts { display: flex; flex-wrap: wrap; gap: 8px; }
+.cc-dept { display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 99px; font-size: 12.5px; }
+.cc-proj { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.cc-proj-head { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: color-mix(in srgb, var(--line) 25%, var(--surface)); }
+.cc-proj-title { border: 0; background: none; padding: 0; font: inherit; font-weight: 600; color: inherit; cursor: pointer; text-align: left; }
+button.cc-proj-title:hover, button.cc-proj-title:focus-visible { color: var(--accent-ink); text-decoration: underline; }
+.cc-proj-code { font-size: 11px; }
+.cc-people { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.cc-people th { text-align: left; font-weight: 600; font-size: 11px; color: var(--ink-3); padding: 6px 12px; border-bottom: 1px solid var(--line); }
+.cc-people td { padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.cc-people tr:last-child td { border-bottom: 0; }
+.cc-people .num { text-align: right; white-space: nowrap; }
+.cc-entry { display: flex; flex-wrap: wrap; gap: 4px 8px; }
+.cc-entry + .cc-entry { margin-top: 4px; }
+.cc-entry-what { color: var(--ink-2); min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .cc-big { gap: 2px; }
+  .cc-day { min-height: 64px; border-radius: 6px; }
+  .cc-day-open { padding: 4px 4px 0; }
+  .cc-day-hours { font-size: 12px; }
+  .cc-day-people { display: none; }
+  .cc-day .mcal-hol { margin: 0 2px; font-size: 9.5px; }
+  .cc-people thead { display: none; }
+  .cc-people tr { display: block; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+  .cc-people td { display: block; padding: 1px 0; border: 0; }
+  .cc-people .num { text-align: left; font-weight: 600; }
+}
 @media (max-width: 640px) {
   .mcal-grid { gap: 2px; }
   .mcal-wd { padding: 0 1px 2px; font-size: 9.5px; }

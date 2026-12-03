@@ -120,7 +120,7 @@ describe("Proton opening forms and windows", () => {
         expect(stepOf(surface("settings_section", { domain: "design", settingsSection: "finance" }), superAdmin, "design"))
             .toMatchObject({ path: "/design/settings?section=finance" });
         expect(stepOf(surface("company_overview_tab", { companyTab: "teams" }), superAdmin, null)).toMatchObject({ path: "/company/overview?tab=teams" });
-        expect(stepOf(surface("holidays"), superAdmin, null)).toMatchObject({ path: "/company/overview?holidays=" });
+        expect(stepOf(surface("holidays"), superAdmin, null)).toMatchObject({ path: "/company/calendar" });
         expect(stepOf(surface("report_bug"), designAdmin, "design")).toEqual({ kind: "opener", id: "report_bug", label: "It" });
         expect(stepOf(surface("log_work", { domain: "design" }), permissionsOf(personas.designEmployee), "design")).toEqual({ kind: "log_work", label: "It" });
     });
@@ -131,7 +131,7 @@ describe("Proton opening forms and windows", () => {
         expect(stepOf(surface("project_report", { id: 42, domain: "design" }), designAdmin, "design")).toBeNull();
         expect(stepOf(surface("site_pricing", { id: 7, domain: "execution" }), designAdmin, "design")).toBeNull();
         expect(stepOf(surface("add_company_expense"), designAdmin, "design")).toBeNull();
-        // the holidays' card is on the company overview, which the Design admin doesn't see
+        // the holidays are set on the company calendar, which the Design admin doesn't see
         expect(stepOf(surface("holidays"), designAdmin, "design")).toBeNull();
         // a made-up section, a missing id, an unknown surface
         expect(stepOf(surface("settings_section", { domain: "design", settingsSection: "x\"><script>" }), superAdmin, "design")).toBeNull();

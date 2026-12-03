@@ -121,7 +121,7 @@ group("A notification's words", () => {
         const sup: Reader = { ...admin, isSuperAdmin: true };
         const added = note("holiday_added", { name: "Christmas", days: ["2026-12-25"], firstDay: "2026-12-25", lastDay: "2026-12-25" }, { actor: nadia, subjectType: "holiday", subjectId: 4 });
         expect(describe(added, designer)).toMatchObject({ text: "Christmas is a company holiday", sub: "Fri, Dec 25 · By Nadia Karam", icon: "sun", route: "/design/calendar?month=2026-12" });
-        expect(describe(added, sup).route).toBe("/company/overview?holidays=2026-12");
+        expect(describe(added, sup).route).toBe("/company/calendar?month=2026-12");
         // an admin has neither a calendar nor the company overview
         expect(describe(added, admin).route).toBeUndefined();
         expect(describe(added, { ...designer, domain: "execution" }).route).toBe("/execution/calendar?month=2026-12");

@@ -59,7 +59,7 @@ export const keys = {
     advances: {
         mine: ["advances", "mine"] as const,
     },
-    /** Company holidays: everyone reads them, super admins set them on the company overview. */
+    /** Company holidays: everyone reads them, super admins set them on the company calendar. */
     holidays: {
         all: ["holidays"] as const,
         year: (year: number) => ["holidays", "year", year] as const,
@@ -108,6 +108,9 @@ export const keys = {
         /** Reports are built from logged work, so they refresh with it. */
         report: (params: object) => ["work", "report", params] as const,
         reportEntries: (params: object) => ["work", "report-entries", params] as const,
+        /** The company calendar: everyone's Design hours, a year at a time and one day in full. */
+        companyYear: (year: number) => ["work", "company-calendar", year] as const,
+        companyDay: (day: string) => ["work", "company-calendar", "day", day] as const,
         /** The Reports page's utilization: a month's logged against expected hours, which excuses change as well. */
         utilization: (month: string) => ["work", "utilization", month] as const,
     },
