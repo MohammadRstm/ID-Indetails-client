@@ -20,6 +20,9 @@ const keys = {
     socialCalendar: ["social", "calendar", "range", "2026-12-01", "2026-12-31"],
     socialGrid: ["social", "calendar", "grid"],
     socialLibrary: ["social", "assets", "list", {}],
+    socialCampaigns: ["social", "campaigns", "list"],
+    socialCampaign: ["social", "campaigns", 3],
+    socialIdeas: ["social", "ideas"],
     socialSettings: ["social", "settings"],
 };
 
@@ -52,15 +55,15 @@ describe("the staff's live connection", () => {
         act(() => live.restore());
         expect(outOfDate(client)).toEqual([
             "villaDiscussion", "villaChat", "pavilionDiscussion", "bell", "chats",
-            "socialPost", "socialPosts", "socialOptions", "socialCalendar", "socialGrid", "socialLibrary",
+            "socialPost", "socialPosts", "socialOptions", "socialCalendar", "socialGrid", "socialLibrary", "socialCampaigns", "socialCampaign", "socialIdeas",
         ]);
     });
 
-    it("reloads the posts, the calendar with its grid and the library when a social media post changes, and not the settings", async () => {
+    it("reloads the posts, the calendar with its grid, the library, the campaigns and the ideas when a social media post changes, and not the settings", async () => {
         const client = mount();
         await act(async () => {});
 
         act(() => live.emit("social"));
-        expect(outOfDate(client)).toEqual(["socialPost", "socialPosts", "socialOptions", "socialCalendar", "socialGrid", "socialLibrary"]);
+        expect(outOfDate(client)).toEqual(["socialPost", "socialPosts", "socialOptions", "socialCalendar", "socialGrid", "socialLibrary", "socialCampaigns", "socialCampaign", "socialIdeas"]);
     });
 });

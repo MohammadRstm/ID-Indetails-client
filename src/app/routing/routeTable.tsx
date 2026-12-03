@@ -46,6 +46,8 @@ import {
     SettingsPage,
     SocialAccountsPage,
     SocialCalendarPage,
+    SocialCampaignPage,
+    SocialCampaignsPage,
     SocialLibraryPage,
     SocialPostPage,
     SocialPostsPage,
@@ -349,6 +351,9 @@ export const socialRoutes: CompanyRoute[] = [
     // one post, or a new one (the page itself says what the caller may do with it)
     { path: "posts/new", element: <SocialPostPage />, access: social },
     { path: "posts/:id", element: <SocialPostPage />, access: social },
+    // the plan: campaigns of posts, seen with any of the three permissions, written with social:manage
+    { path: "campaigns", nav: { label: "Plan", icon: "flag" }, element: <SocialCampaignsPage />, access: social },
+    { path: "campaigns/:id", element: <SocialCampaignPage />, access: social },
     // the connected accounts: seeing them is any of the three permissions, checking the connection is social:publish
     { path: "accounts", nav: { label: "Accounts", icon: "megaphone" }, element: <SocialAccountsPage />, access: social },
     // the area's own staff, for whoever may see people

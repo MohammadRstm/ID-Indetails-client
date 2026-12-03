@@ -15,6 +15,7 @@ import CharCount from "@/shared/components/Forms/CharCount";
 import { FieldError } from "@/shared/components/Forms/Field";
 import { useFormErrors } from "@/shared/hooks/useFormErrors";
 import Icon from "@/shared/icons/Icon";
+import CampaignField from "./CampaignField";
 import ClosingLineButton from "./ClosingLineButton";
 import PicturePicker from "./PicturePicker";
 import PictureStrip from "./PictureStrip";
@@ -53,6 +54,9 @@ function ComposerForm({ post, options }: { post: SocialPost | null; options: Soc
     const [params] = useSearchParams();
     const chosen = params.get("day");
     const startDay = chosen && /^\d{4}-\d{2}-\d{2}$/.test(chosen) && chosen >= companyToday() ? chosen : null;
+    // a campaign's "New post in this campaign" names it: a new post starts in it
+    const named = Number(params.get("campaign"));
+    const [campaignId, setCampaignId] = useState<number | null>(() => (!post && Number.isInteger(named) && named > 0 ? named : null));
     const canSend = usePermissions().has(P.SOCIAL_PUBLISH);
     const save = useSavePost(post?.id ?? null);
     const live = usePost(post?.id ?? null);
@@ -113,7 +117,8 @@ function ComposerForm({ post, options }: { post: SocialPost | null; options: Soc
         }
         const sent = draft;
         try {
-            const saved = await save.mutateAsync(bodyOf(sent));
+            // only a new post names its campaign in its body: a saved post's campaign is changed by its own call
+            const saved = await save.mutateAsync(post || campaignId == null ? bodyOf(sent) : { ...bodyOf(sent), campaignId });
             setBaseline(sent);
             // someone who doesn't publish takes a scheduled post back to approval by changing it
             const waits = post?.status === "scheduled" && saved.status === "awaiting_approval";
@@ -176,6 +181,8 @@ function ComposerForm({ post, options }: { post: SocialPost | null; options: Soc
                             <ClosingLineButton line={closingLine} text={draft.caption} onChange={(caption) => edit({ caption })} />
                             <FieldError message={refusedFor("caption")} />
                         </div>
+
+                        <CampaignField post={post} value={campaignId} onChange={setCampaignId} />
 
                         <div className="field">
                             <label className="label" htmlFor="post-pillar">Kind of content</label>

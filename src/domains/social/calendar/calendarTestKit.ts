@@ -1,4 +1,5 @@
 import { http, HttpResponse, type RequestHandler } from "msw";
+import type { SocialIdeas } from "../campaigns/campaignsApi";
 import type { CalendarPost, GridPost, SocialCalendar, SocialGrid } from "./calendarApi";
 
 /** What the calendar's tests share: the API's shapes as small builders, and a calendar that answers what a test puts in it. */
@@ -26,8 +27,9 @@ export const gridOf = (change: Partial<SocialGrid> = {}): SocialGrid => ({
 
 /** The calendar answering `box.calendar` for whatever days are asked, keeping each `from` and `to`; and the grid answering `box.grid`. */
 export function liveCalendar(initial: SocialCalendar = calendarOf([]), grid: SocialGrid = gridOf()) {
-    const box = { calendar: initial, grid, asked: [] as { from: string; to: string }[], gridAsked: 0 };
+    const box = { calendar: initial, grid, asked: [] as { from: string; to: string }[], gridAsked: 0, ideas: { websiteProjects: [], holidays: [] } as SocialIdeas };
     const handlers: RequestHandler[] = [
+        http.get("/api/social/ideas", () => HttpResponse.json(box.ideas)),
         http.get(calendarPath, ({ request }) => {
             const url = new URL(request.url);
             box.asked.push({ from: url.searchParams.get("from")!, to: url.searchParams.get("to")! });

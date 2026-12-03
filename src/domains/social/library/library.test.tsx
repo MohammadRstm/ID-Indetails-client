@@ -16,10 +16,11 @@ const viewer = withPermissions(personas.designAdmin, { grant: [P.SOCIAL_VIEW] })
 
 const lobby = assetOf(1, "Lobby", { source: "website" });
 const facade = assetOf(2, "Facade at dusk");
+const plan = assetOf(5, "Floor plan", { source: "project" });
 const preparing = assetOf(3, "Rooftop", { status: "processing", thumbnailUrl: null, width: null, height: null, deletesOn: null });
 const broken = assetOf(4, "Scan", { status: "failed", thumbnailUrl: null, failureNote: "The picture couldn't be read.", width: null, height: null });
 
-const library = libraryOf([lobby, facade, preparing, broken]);
+const library = libraryOf([lobby, facade, preparing, broken, plan]);
 
 const detailOf = (asset: SocialAsset, change: Partial<SocialAssetDetail> = {}): SocialAssetDetail => ({
     asset, workingUrl: `/api/content-store/previews/${asset.id}`, workingContentType: "image/webp", linksExpireAt: "2099-01-01T00:00:00Z", ...change,
@@ -48,7 +49,7 @@ describe("the library page", () => {
         renderApp("/social/library", maya, servedLibrary(library));
         expect(await screen.findByRole("heading", { name: "Library" })).toBeInTheDocument();
         expect(screen.getByText("The pictures your posts are made from.")).toBeInTheDocument();
-        expect(await screen.findByText("4 items · 3.1 MB in storage · media is kept for 365 days")).toBeInTheDocument();
+        expect(await screen.findByText("5 items · 3.1 MB in storage · media is kept for 365 days")).toBeInTheDocument();
 
         const ready = tile("Lobby");
         expect(within(ready).getByText("1200 × 800")).toBeInTheDocument();
@@ -56,6 +57,10 @@ describe("the library page", () => {
         expect(within(ready).getByText("Website")).toBeInTheDocument();
         expect(ready.querySelector("img")).toHaveAttribute("src", "/api/content-store/thumbnails/1");
         expect(within(tile("Facade at dusk")).queryByText("Website")).toBeNull();
+        expect(within(tile("Facade at dusk")).queryByText("Project")).toBeNull();
+        // a picture brought in from a project is marked as one, and not as the website's
+        expect(within(tile("Floor plan")).getByText("Project")).toBeInTheDocument();
+        expect(within(tile("Floor plan")).queryByText("Website")).toBeNull();
 
         // a picture being prepared can't be opened yet
         const wait = screen.getByText("Rooftop").closest("li") as HTMLElement;
@@ -111,10 +116,12 @@ describe("the library page", () => {
         await waitFor(() => expect(last().get("search")).toBe("lobby"));
 
         const source = screen.getByRole("group", { name: "Source" });
-        expect(within(source).getAllByRole("button").map((b) => b.textContent)).toEqual(["All", "Uploaded", "From the website"]);
+        expect(within(source).getAllByRole("button").map((b) => b.textContent)).toEqual(["All", "Uploaded", "From the website", "From a project"]);
         await userEvent.click(within(source).getByRole("button", { name: "From the website" }));
         await waitFor(() => expect(last().get("source")).toBe("website"));
         expect(last().get("search")).toBe("lobby");
+        await userEvent.click(within(source).getByRole("button", { name: "From a project" }));
+        await waitFor(() => expect(last().get("source")).toBe("project"));
         await userEvent.click(within(source).getByRole("button", { name: "Uploaded" }));
         await waitFor(() => expect(last().get("source")).toBe("upload"));
 

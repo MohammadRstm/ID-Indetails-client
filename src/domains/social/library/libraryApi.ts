@@ -9,6 +9,8 @@ export type SocialAssetDetail = Schemas["SocialAssetDetailResponse"];
 export type SocialAssetBody = Schemas["UpdateSocialAssetRequest"];
 export type WebsitePicturesProject = Schemas["WebsitePicturesProjectResponse"];
 export type WebsitePicture = Schemas["WebsitePictureResponse"];
+export type ProjectPictures = Schemas["ProjectPicturesResponse"];
+export type ProjectPicture = Schemas["ProjectPictureResponse"];
 
 export const ASSETS = "/social/assets";
 
@@ -18,13 +20,16 @@ export const LIBRARY_PAGE_SIZE = 60;
 /** The most website pictures that can be brought in at once (the API's limit). */
 export const IMPORT_LIMIT = 50;
 
+/** The most pictures of a project that can be brought in at once (the API's limit). */
+export const PROJECT_IMPORT_LIMIT = 30;
+
 /** The longest each text of an item may be (the API's limits), so the form can say so while it is typed. */
 export const ASSET_LIMITS = { name: 200, note: 500, credit: 150 };
 
 /** Waits in milliseconds, so a test can shorten them: how often the list is asked again while an item is being prepared. */
 export const LIBRARY_MS = { poll: 3000 };
 
-export type LibrarySource = "all" | "upload" | "website";
+export type LibrarySource = "all" | "upload" | "website" | "project";
 
 export type LibraryQuery = {
     search: string;
@@ -34,7 +39,7 @@ export type LibraryQuery = {
     ready?: boolean;
 };
 
-type ListParams = { search?: string; source?: "upload" | "website"; status?: "ready"; page: number; pageSize: number };
+type ListParams = { search?: string; source?: "upload" | "website" | "project"; status?: "ready"; page: number; pageSize: number };
 
 const paramsOf = ({ search, source, page, ready }: LibraryQuery): ListParams => ({
     ...(search ? { search } : {}),
@@ -131,6 +136,32 @@ export function useImportWebsitePictures() {
     });
 }
 
+/** A Design project's JPEG, PNG and WebP pictures, and which the library already has (social:manage, and the right to open the project's files). */
+export function useProjectPictures(projectId: number | null) {
+    return useQuery({
+        queryKey: keys.social.assets.projectPictures(projectId ?? 0),
+        queryFn: async () => (await http.get<ProjectPictures>(`${ASSETS}/project-pictures/${projectId}`)).data,
+        enabled: projectId != null,
+        // what is in the library changes under it: it is asked again each time the project is opened
+        staleTime: 0,
+        // a refusal (the project isn't theirs to open) is final: asking again changes nothing
+        retry: false,
+    });
+}
+
+/** Brings a project's pictures into the library (social:manage); the API answers with the items it added. */
+export function useImportProjectPictures() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async ({ projectId, itemIds }: { projectId: number; itemIds: number[] }) =>
+            (await http.post<SocialAsset[]>(`${ASSETS}/project-pictures/import`, { projectId, itemIds })).data,
+        onSuccess: () => {
+            void queryClient.invalidateQueries({ queryKey: keys.social.assets.lists });
+            void queryClient.invalidateQueries({ queryKey: [...keys.social.assets.all, "project-pictures"] });
+        },
+    });
+}
+
 /**
  * A new item, shown at once: put first on the library's first page (as it was uploaded, not searched for), and the
  * lists are asked again for the API's own order and counts.
@@ -138,7 +169,7 @@ export function useImportWebsitePictures() {
 export function showUploaded(queryClient: QueryClient, asset: SocialAsset) {
     for (const cached of queryClient.getQueryCache().findAll({ queryKey: keys.social.assets.lists })) {
         const params = cached.queryKey[3] as ListParams;
-        if (params.page !== 1 || params.search || params.status || params.source === "website") continue;
+        if (params.page !== 1 || params.search || params.status || params.source === "website" || params.source === "project") continue;
         queryClient.setQueryData<SocialAssets>(cached.queryKey, (list) => list && !list.items.some((i) => i.id === asset.id)
             ? { ...list, items: [asset, ...list.items].slice(0, list.pageSize), totalCount: list.totalCount + 1 }
             : list);

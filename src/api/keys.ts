@@ -143,6 +143,8 @@ export const keys = {
             list: (params: object) => ["social", "assets", "list", params] as const,
             one: (id: number) => ["social", "assets", id] as const,
             websitePictures: ["social", "assets", "website-pictures"] as const,
+            /** A Design project's pictures the library can take. */
+            projectPictures: (projectId: number) => ["social", "assets", "project-pictures", projectId] as const,
         },
         posts: {
             all: ["social", "posts"] as const,
@@ -153,6 +155,14 @@ export const keys = {
             /** What the composer offers: the accounts and where they take posts, the limits and the kinds of content in use. */
             options: ["social", "posts", "options"] as const,
         },
+        /** The campaigns: the Plan page's list, and one campaign with its posts. */
+        campaigns: {
+            all: ["social", "campaigns"] as const,
+            list: ["social", "campaigns", "list"] as const,
+            one: (id: number) => ["social", "campaigns", id] as const,
+        },
+        /** What could be posted about: website projects nobody planned posts for, and the holidays coming up. */
+        ideas: ["social", "ideas"] as const,
         /** The posts calendar: the days it was asked for, and the Instagram grid. */
         calendar: {
             all: ["social", "calendar"] as const,

@@ -5,7 +5,7 @@ import type { Schemas } from "@/api/types";
 import { P } from "@/app/permissions/codes";
 import type { Domain, Permissions } from "@/app/permissions/permissions";
 import { usePermissions } from "@/app/permissions/usePermissions";
-import { canOpen, companyRoutes, websiteRoutes } from "@/app/routing/routeTable";
+import { canOpen, companyRoutes, socialRoutes, websiteRoutes } from "@/app/routing/routeTable";
 import { useArea } from "@/app/shell/useArea";
 import { openLogWork } from "@/domains/design/work/logWorkStore";
 import { setMessageSounds } from "@/domains/shared/messages/messageSounds";
@@ -61,9 +61,9 @@ const FILLS: Record<FormFill["form"], keyof FormFill> = {
 
 /**
  * Every page Proton may name, and where it lives here. The company ones are checked against the company routes, the
- * Website ones against the Website area's.
+ * Website ones against the Website area's and the Social media ones against that area's.
  */
-const PAGES: Record<NonNullable<Schemas["ProtonPage"]>, { path: string; company?: true; website?: true }> = {
+const PAGES: Record<NonNullable<Schemas["ProtonPage"]>, { path: string; company?: true; website?: true; social?: true }> = {
     dashboard: { path: "overview" },
     projects: { path: "projects" },
     clients: { path: "clients" },
@@ -103,6 +103,12 @@ const PAGES: Record<NonNullable<Schemas["ProtonPage"]>, { path: string; company?
     website_contact: { path: "contact", website: true },
     website_site: { path: "site", website: true },
     website_staff: { path: "staff", website: true },
+    // the Social media area: no business of its own either
+    social_calendar: { path: "calendar", social: true },
+    social_posts: { path: "posts", social: true },
+    social_library: { path: "library", social: true },
+    social_campaigns: { path: "campaigns", social: true },
+    social_accounts: { path: "accounts", social: true },
 };
 
 const isId = (v: unknown): v is number => typeof v === "number" && Number.isSafeInteger(v) && v > 0;
@@ -146,6 +152,9 @@ export function stepOf(command: unknown, p: Permissions, current: Domain | null)
             if (c.page === "launcher") return { kind: "go", path: "/company", label };
             if (page.website) {
                 return p.hasWebsiteArea && websiteRoutes.find((r) => r.path === page.path)?.access(p) ? { kind: "go", path: `/website/${page.path}`, label } : null;
+            }
+            if (page.social) {
+                return p.hasSocialArea && socialRoutes.find((r) => r.path === page.path)?.access(p) ? { kind: "go", path: `/social/${page.path}`, label } : null;
             }
             if (page.company) {
                 return companyRoutes.find((r) => r.path === page.path)?.access(p) ? { kind: "go", path: `/company/${page.path}`, label } : null;

@@ -162,6 +162,25 @@ describe("Help's content", () => {
         expect(resolveLink({ label: "x", to: { social: "calendar" } }, ctxOf("socialAdmin"), personas.socialAdmin.id).map((l) => l.path)).toEqual(["/social/calendar"]);
     });
 
+    it("tells the campaigns guide's writing parts to whoever writes, Proton's to whoever has it and project pictures to whoever sees Design", () => {
+        const text = (name: PersonaName, article = "social-media-campaigns", user?: Parameters<typeof ctxOf>[1]) => JSON.stringify(visibleBlocks(ARTICLE_BY_ID.get(article)!.blocks, ctxOf(name, user)));
+        const viewer = withPermissions(personas.designAdmin, { grant: [P.SOCIAL_VIEW] });
+        expect(readable(ctxOf("socialAdmin"))).toContain("social-media-campaigns");
+        expect(readable(ctxOf("designAdmin"))).not.toContain("social-media-campaigns");
+        expect(readable(ctxOf("designAdmin", viewer))).toContain("social-media-campaigns");
+        // writing a campaign needs social:manage; a viewer is told so
+        expect(text("socialAdmin")).toContain("New campaign");
+        expect(text("designAdmin", "social-media-campaigns", viewer)).not.toContain("New campaign");
+        expect(text("designAdmin", "social-media-campaigns", viewer)).toContain("Starting, changing and deleting campaigns needs");
+        // Proton plans drafts only, for whoever has Proton and writes posts
+        expect(text("superAdmin")).toContain("never publishes one");
+        expect(text("designAdmin", "social-media-campaigns", viewer)).not.toContain("never publishes one");
+        // a Design project's pictures: for whoever sees Design and manages social media, not social media's own staff
+        expect(text("superAdmin", "social-media-library")).toContain("Project pictures");
+        expect(text("socialAdmin", "social-media-library")).not.toContain("Project pictures** brings in");
+        expect(resolveLink({ label: "x", to: { social: "campaigns" } }, ctxOf("socialAdmin"), personas.socialAdmin.id).map((l) => l.path)).toEqual(["/social/campaigns"]);
+    });
+
     it("follows a person's own permissions, not only their role", () => {
         const money = withPermissions(personas.designAdmin, { grant: [P.FINANCIAL_VIEW] });
         expect(readable(ctxOf("designAdmin", money))).toContain("billing-terms");

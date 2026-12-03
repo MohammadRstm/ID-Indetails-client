@@ -1,6 +1,8 @@
 import { useEffect, useEffectEvent, useRef, useState, type ChangeEvent, type DragEvent } from "react";
 import { useSearchParams } from "react-router";
 import { loadFailed } from "@/api/queryState";
+import { usePermissions } from "@/app/permissions/usePermissions";
+import { P } from "@/app/permissions/codes";
 import { Banner } from "@/shared/components/Data/Bits";
 import Pager from "@/shared/components/Data-Tables/Pager";
 import Panel, { PageHead } from "@/shared/components/Data/Panel";
@@ -18,12 +20,14 @@ import LibraryGrid from "./LibraryGrid";
 import LibraryUploadQueue from "./LibraryUploadQueue";
 import { LIBRARY_PAGE_SIZE, useSocialAssets, type LibrarySource } from "./libraryApi";
 import { useUploads } from "./useUploads";
+import ProjectPicturesWindow from "./ProjectPicturesWindow";
 import WebsitePicturesWindow from "./WebsitePicturesWindow";
 
 const SOURCES: { value: LibrarySource; label: string }[] = [
     { value: "all", label: "All" },
     { value: "upload", label: "Uploaded" },
     { value: "website", label: "From the website" },
+    { value: "project", label: "From a project" },
 ];
 
 const MAX_TIMER_MS = 2 ** 31 - 1;
@@ -42,6 +46,10 @@ export default function LibraryPage() {
     const [source, setSource] = useState<LibrarySource>("all");
     const [page, setPage] = useState(1);
     const [bringing, setBringing] = useState(false);
+    const [fromProject, setFromProject] = useState(false);
+    // a project's pictures are Design's to open: social media's own staff don't see Design, so they have no such button
+    const permissions = usePermissions();
+    const canTakeFromProjects = permissions.canSeeDomain("design") && permissions.has(P.SOCIAL_MANAGE);
     const query = useSocialAssets({ search, source, page });
     const uploads = useUploads();
     const top = useRef<HTMLDivElement>(null);
@@ -122,6 +130,7 @@ export default function LibraryPage() {
                 actions={canUpload && (
                     <>
                         <button type="button" className="btn" onClick={() => setBringing(true)}><Icon name="browser" />Website pictures</button>
+                        {canTakeFromProjects && <button type="button" className="btn" onClick={() => setFromProject(true)}><Icon name="folder" />Project pictures</button>}
                         <button type="button" className="btn btn-primary" onClick={() => chooser.current?.click()}><Icon name="upload" />Add pictures</button>
                         <input ref={chooser} type="file" multiple hidden accept={accept} aria-label="Pictures to add" onChange={chosen} />
                     </>
@@ -160,6 +169,7 @@ export default function LibraryPage() {
                     )}
             {data && openId != null && <AssetWindow id={openId} canManage={data.canManage} onClose={() => open(null)} />}
             {data && bringing && <WebsitePicturesWindow onClose={() => setBringing(false)} />}
+            {data && fromProject && <ProjectPicturesWindow onClose={() => setFromProject(false)} />}
         </div>
     );
 }

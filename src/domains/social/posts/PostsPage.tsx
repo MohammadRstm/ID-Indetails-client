@@ -100,7 +100,7 @@ export default function PostsPage() {
     );
 }
 
-function PostRow({ post, onImageFailed }: { post: SocialPostSummary; onImageFailed: () => void }) {
+export function PostRow({ post, onImageFailed }: { post: SocialPostSummary; onImageFailed: () => void }) {
     const status = POST_STATUS[post.status];
     return (
         <li>

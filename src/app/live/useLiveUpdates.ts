@@ -17,8 +17,8 @@ const threadOf = (chat?: LiveChat) =>
 const RETRY_MS = 15_000;
 /** The client discussions of every project, as the staff's pages key them. */
 const DISCUSSIONS = ["portal-discussion", "staff"] as const;
-/** What a change to a social media post reloads: the posts, the calendar with its grid, and the library (which says what is in a post). */
-const SOCIAL = [keys.social.posts.all, keys.social.calendar.all, keys.social.assets.lists] as const;
+/** What a change to a social media post reloads: the posts, the calendar with its grid, the library (which says what is in a post), and the campaigns and ideas (which count posts). */
+const SOCIAL = [keys.social.posts.all, keys.social.calendar.all, keys.social.assets.lists, keys.social.campaigns.all, keys.social.ideas] as const;
 
 /** A token good for the next minute, refreshed first when it isn't. */
 async function freshToken(): Promise<string> {
