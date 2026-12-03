@@ -43,10 +43,10 @@ describe("the route table", () => {
         expect(website(withPermissions(personas.designAdmin, { grant: [P.WEBSITE_MANAGE] })))
             .toEqual(["Projects", "Services", "Locations", "Contact & social", "Site", "Staff", "Settings"]);
         expect(website(withPermissions(personas.designAdmin, { grant: [P.WEBSITE_ANALYTICS_VIEW] }))).toEqual(["Analytics", "Staff", "Settings"]);
-        // social media is one too: its calendar, library, posts, plan and accounts, and its staff for whoever may see people
+        // social media is one too: its calendar, library, posts, plan, analytics and accounts, and its staff for whoever may see people
         const social = (u: typeof personas.superAdmin) => socialNav(permissionsOf(u)).map((i) => i.label);
-        expect(social(personas.superAdmin)).toEqual(["Calendar", "Library", "Posts", "Plan", "Accounts", "Staff", "Settings"]);
-        expect(social(personas.socialAdmin)).toEqual(["Calendar", "Library", "Posts", "Plan", "Accounts", "Settings"]);
+        expect(social(personas.superAdmin)).toEqual(["Calendar", "Library", "Posts", "Plan", "Analytics", "Accounts", "Staff", "Settings"]);
+        expect(social(personas.socialAdmin)).toEqual(["Calendar", "Library", "Posts", "Plan", "Analytics", "Accounts", "Settings"]);
         expect(social(personas.designAdmin)).toEqual([]);
         expect(social(withPermissions(personas.designAdmin, { grant: [P.SOCIAL_VIEW] }))).toEqual(["Calendar", "Library", "Posts", "Plan", "Accounts", "Staff", "Settings"]);
     });

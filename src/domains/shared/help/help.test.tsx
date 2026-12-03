@@ -181,6 +181,17 @@ describe("Help's content", () => {
         expect(resolveLink({ label: "x", to: { social: "campaigns" } }, ctxOf("socialAdmin"), personas.socialAdmin.id).map((l) => l.path)).toEqual(["/social/campaigns"]);
     });
 
+    it("gives the analytics guide to whoever may see how the posts do, and sends them to the page", () => {
+        const viewer = withPermissions(personas.designAdmin, { grant: [P.SOCIAL_VIEW] });
+        expect(readable(ctxOf("socialAdmin"))).toContain("social-media-analytics");
+        expect(readable(ctxOf("superAdmin"))).toContain("social-media-analytics");
+        expect(readable(ctxOf("designAdmin"))).not.toContain("social-media-analytics");
+        expect(readable(ctxOf("designAdmin", viewer))).not.toContain("social-media-analytics");
+        expect(JSON.stringify(visibleBlocks(ARTICLE_BY_ID.get("social-media-analytics")!.blocks, ctxOf("socialAdmin")))).toContain("A dash (–) means the platform didn't give that figure");
+        expect(resolveLink({ label: "x", to: { social: "analytics" } }, ctxOf("socialAdmin"), personas.socialAdmin.id).map((l) => l.path)).toEqual(["/social/analytics"]);
+        expect(resolveLink({ label: "x", to: { social: "analytics" } }, ctxOf("designAdmin", viewer), viewer.id)).toEqual([]);
+    });
+
     it("follows a person's own permissions, not only their role", () => {
         const money = withPermissions(personas.designAdmin, { grant: [P.FINANCIAL_VIEW] });
         expect(readable(ctxOf("designAdmin", money))).toContain("billing-terms");

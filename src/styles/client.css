@@ -1638,3 +1638,16 @@ a.post-row:hover { background: var(--surface-2); }
 .pic-editor-body { flex: 1 1 auto; min-height: 0; position: relative; }
 .pic-editor-body > [aria-busy="true"] { padding: 24px; }
 .pic-editor-body .FIE_root { height: 100%; }
+
+/* Social media's Analytics: the account cards, the stacked sections, a top post's figures and a spinning refresh icon */
+.sa { display: flex; flex-direction: column; gap: 16px; }
+.sa-title { margin: 0 0 8px; font-size: 14px; font-weight: 650; }
+.sa-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.sa-card-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin-bottom: 10px; }
+.sa-facts { display: flex; gap: 24px; margin: 8px 0 10px; }
+.sa-facts dt { font-size: 11.5px; color: var(--ink-3); }
+.sa-facts dd { margin: 0; font-weight: 600; }
+.sa-top-figures { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: 12.5px; text-align: right; }
+.sa-caption { display: block; max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ic.spin { animation: spin 1s linear infinite; }
+@media (max-width: 640px) { .sa-top-figures { align-items: flex-start; text-align: left; } }

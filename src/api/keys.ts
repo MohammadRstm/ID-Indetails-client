@@ -169,6 +169,12 @@ export const keys = {
             range: (from: string, to: string) => ["social", "calendar", "range", from, to] as const,
             grid: ["social", "calendar", "grid"] as const,
         },
+        /** How the posts and accounts do: a span's report, and one post's figures. */
+        analytics: {
+            all: ["social", "analytics"] as const,
+            span: (from: string, to: string) => ["social", "analytics", "span", from, to] as const,
+            post: (postId: number) => ["social", "analytics", "post", postId] as const,
+        },
     },
     search: (q: string) => ["search", q] as const,
     /** Whether this browser gets the signed-in person's notifications (app/pwa/push.ts). */

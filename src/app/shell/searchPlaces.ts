@@ -504,6 +504,12 @@ export const PLACES: Place[] = [
         targets: (ctx) => social(ctx, "campaigns"),
     },
     {
+        key: "social-analytics", icon: "chartTile", label: "Open social media's analytics", starter: "social",
+        words: ["social media analytics", "analytics", "figures", "social media figures", "reach", "followers", "insights", "likes", "views", "interactions",
+            "how posts do", "how posts are doing", "post performance", "top posts", "instagram insights", "facebook insights"],
+        targets: (ctx) => social(ctx, "analytics"),
+    },
+    {
         key: "social-new-post", icon: "plus", label: "Write a new social media post",
         words: ["new post", "write a post", "write a social media post", "new social media post", "create a post", "compose a post", "post to instagram",
             "post to facebook", "publish a post"],
