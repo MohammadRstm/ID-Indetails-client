@@ -155,7 +155,7 @@ function SmallMonth({ month, totals, busiest, holidays, onDay, onMonth }: GridPr
                     const total = totals.get(k), holiday = holidays.get(k);
                     const shade = holiday ? 0 : shadeOf(total?.minutes ?? 0, busiest);
                     return (
-                        <button key={k} type="button" className={cx("cc-cell", shade && `lv${shade}`, holiday && "holiday", k === today && "today")}
+                        <button key={k} type="button" className={cx("cc-cell", shade > 0 && `lv${shade}`, holiday && "holiday", k === today && "today")}
                             aria-label={dayLabel(k, total, holiday)} title={dayLabel(k, total, holiday)} onClick={() => onDay(k)}>
                             {partsOf(k).day}
                         </button>
@@ -179,7 +179,7 @@ function MonthView({ month, totals, busiest, holidays, onDay, onHoliday }: GridP
                     const total = totals.get(k), holiday = holidays.get(k);
                     const shade = holiday ? 0 : shadeOf(total?.minutes ?? 0, busiest);
                     return (
-                        <div key={k} className={cx("cc-day", shade && `lv${shade}`, holiday && "holiday", k === today && "today")}>
+                        <div key={k} className={cx("cc-day", shade > 0 && `lv${shade}`, holiday && "holiday", k === today && "today")}>
                             <button type="button" className="cc-day-open" aria-label={dayLabel(k, total, holiday)} onClick={() => onDay(k)}>
                                 <span className="cc-day-num">{partsOf(k).day}{k === today && <span className="cc-today">Today</span>}</span>
                                 {total && <span className="cc-day-hours mono">{fmtH(total.minutes)}</span>}

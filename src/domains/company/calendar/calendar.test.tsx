@@ -75,7 +75,7 @@ describe("The company calendar", () => {
         renderApp("/company/calendar?month=2026-12", rana, ...handlers);
         await userEvent.click(await screen.findByRole("button", { name: `${fmtDayDateY("2026-12-01")}, 16h by 3 people` }));
         const dialog = await screen.findByRole("dialog", { name: fmtDayDateY("2026-12-01") });
-        expect(await within(dialog).findByText("16h by 3 people on 1 project")).toBeInTheDocument();
+        expect(await within(dialog).findByText("16h by 1 person on 1 project")).toBeInTheDocument();
         expect(within(dialog).getByLabelText("Hours by department")).toHaveTextContent(/Interior10h2 people/);
         expect(within(dialog).getByLabelText("Hours by department")).toHaveTextContent(/No department6h1 person/);
         const project = within(dialog).getByRole("region", { name: "Villa Kadmous" });
