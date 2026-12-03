@@ -308,12 +308,12 @@ export const company: Article[] = [
         who: (ctx) => ctx.p.hasWebsiteArea && ctx.p.hasAny(P.EMPLOYEE_VIEW, P.EMPLOYEE_INVITE, P.PERMISSION_MANAGE),
         summary: "The website's own staff reach only the Website area. Anyone in Design or Execution can be given the website's permissions too.",
         ask: ["website staff", "website admin", "add website staff", "invite website staff", "who can edit the website", "give website access",
-            "website permission", "social media"],
+            "website permission"],
         blocks: [
             list(
                 "The website's staff are admins who look after the website and nothing else: they sign in straight to it, and see no projects, clients or money.",
                 "Someone in Design or Execution given “View the company website's content”, “Edit the company website” or the website's visitor statistics keeps their business and also gets the **Website** card on Home.",
-                "Social media will be a service of its own, the same way.",
+                "Social media is a service of its own, the same way: it has its own staff and its own card on Home.",
             ),
             only(has(P.EMPLOYEE_INVITE), steps(
                 step("Open **Staff** in the Website area and choose **Add staff**.", "Website", "Staff"),
@@ -321,7 +321,32 @@ export const company: Article[] = [
             )),
             only(has(P.EMPLOYEE_INVITE), links(link("Open the website's staff", { website: "staff" }))),
         ],
-        related: ["company-website"],
+        related: ["company-website", "social-media-area"],
+    },
+    {
+        id: "social-media-area",
+        title: "The Social media area",
+        category: "social",
+        who: hasAny(P.SOCIAL_VIEW, P.SOCIAL_MANAGE, P.SOCIAL_PUBLISH),
+        summary: "The Social media area shows the company's connected Facebook Page and Instagram account, and the settings for the pictures and videos its posts will use. Posts themselves come later.",
+        ask: ["social media", "facebook", "instagram", "meta", "connected accounts", "check connection", "access token", "instagram allowance",
+            "media storage", "keep originals", "how long media is kept", "social media settings"],
+        blocks: [
+            steps(
+                step("Open the **Social media** card on Home, or go straight there if social media is all you look after.", "Home", "Social media"),
+                step("**Accounts** lists the Facebook Page and Instagram account the company has connected, whether each is working, and when it was last checked."),
+            ),
+            list(
+                "Each account says **Connected**, **Needs attention** or **Disconnected**, with the reason under it. Anything the connection needs fixed is shown above the list.",
+                "Instagram allows a limited number of posts in any 24 hours: the page shows how many are used. The access token ends on the date shown, and has to be renewed before then.",
+                "The company's Meta app, access token and Facebook Page are set up on the server by the developer. Until then the page says social media isn't connected yet.",
+                "**Settings → Media storage** says whether to keep each picture and video exactly as it was uploaded, and for how many days media is kept after its post was published. The post itself stays.",
+            ),
+            only(has(P.SOCIAL_PUBLISH), para("You can press **Check connection** to ask Meta how the accounts are doing right now, and change the media storage settings.")),
+            only(not(has(P.SOCIAL_PUBLISH)), para("Checking the connection and changing the media storage settings need “Approve, schedule and publish social media posts, and change the social media settings”.")),
+            links(link("Open social media's accounts", { social: "accounts" })),
+        ],
+        related: ["website-staff"],
     },
 ];
 

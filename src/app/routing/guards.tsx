@@ -5,7 +5,7 @@ import { useSession } from "@/app/session/useSession";
 import NotAuthorized from "@/app/pages/NotAuthorized";
 import BootScreen from "@/app/pages/BootScreen";
 import { DomainContext, useDomain } from "./domainContext";
-import { homePath, websiteHome } from "./home";
+import { homePath, socialHome, websiteHome } from "./home";
 import { pageFor, type CompanyRoute, type DomainRoute } from "./routeTable";
 
 /** Signed in, or off to the sign-in page (coming back here afterwards). */
@@ -59,6 +59,18 @@ export function WebsiteGuard() {
 /** /website on its own: the area's first page. */
 export function WebsiteHome() {
     return <Navigate to={websiteHome(usePermissions())} replace />;
+}
+
+/** The Social media area, for whoever may enter it (its staff, super admins, anyone given a social media permission). */
+export function SocialGuard() {
+    const permissions = usePermissions();
+    if (!permissions.hasSocialArea) return <HomeRedirect />;
+    return <Outlet />;
+}
+
+/** /social on its own: the area's first page. */
+export function SocialHome() {
+    return <Navigate to={socialHome(usePermissions())} replace />;
 }
 
 /**

@@ -28,6 +28,8 @@ export type LinkTo =
     | { company: string }
     /** A page of the Website area ("services"). */
     | { website: string }
+    /** A page of the Social media area ("accounts"). */
+    | { social: string }
     /** A Settings section, in the company area for those who reach it. */
     | { settings: SettingsSection }
     /** A fixed path ("/change-password"). */
@@ -59,6 +61,7 @@ export const CATEGORIES = {
     people: "People and access",
     company: "The company",
     website: "The website",
+    social: "Social media",
     settings: "Settings",
     pay: "Hours and pay, explained",
     money: "Money, explained",

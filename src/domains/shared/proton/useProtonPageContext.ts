@@ -42,12 +42,13 @@ const isId = (v: string | null | undefined): v is string => v != null && /^\d+$/
  */
 export function pageContextOf(pathname: string, search: string, surface: string | null = null): ProtonPageContext | null {
     const [area, page, id] = pathname.split("/").filter(Boolean);
-    if (area !== "design" && area !== "execution" && area !== "company" && area !== "website") return null;
-    const pages = area === "company" ? COMPANY_PAGES : area === "website" ? WEBSITE_PAGES : DOMAIN_PAGES;
+    if (area !== "design" && area !== "execution" && area !== "company" && area !== "website" && area !== "social") return null;
+    // social media has no pages Proton knows yet: it is told the area only
+    const pages = area === "company" ? COMPANY_PAGES : area === "website" ? WEBSITE_PAGES : area === "social" ? {} : DOMAIN_PAGES;
     const known = pages[page ?? ""] ?? null;
     const query = new URLSearchParams(search);
     const tab = query.get("tab");
-    const entityType = area !== "company" && area !== "website" && isId(id) ? RECORDS[page ?? ""] ?? null : null;
+    const entityType = area !== "company" && area !== "website" && area !== "social" && isId(id) ? RECORDS[page ?? ""] ?? null : null;
     // a site's page opens on its Financials tab, where everything about the site is a part
     const site = entityType === "project" && area === "execution";
     const section = entityType === "project" && SECTIONS.includes(tab as Section) ? (tab as Section) : site && tab == null ? "financials" : null;

@@ -5,7 +5,7 @@ import { accessLabel } from "@/app/permissions/permissions";
 import { usePermissions } from "@/app/permissions/usePermissions";
 import { hasSeveralAreas } from "@/app/routing/areas";
 import { homePath } from "@/app/routing/home";
-import { companyNav, domainNav, websiteNav, type NavItem } from "@/app/routing/routeTable";
+import { companyNav, domainNav, socialNav, websiteNav, type NavItem } from "@/app/routing/routeTable";
 import { fullName, useCurrentUser, useSession } from "@/app/session/useSession";
 import Avatar from "@/shared/components/Identity/Avatar";
 import Logo from "@/shared/components/Identity/Logo";
@@ -47,7 +47,7 @@ export default function Sidebar({ area }: { area: ShellArea }) {
     const counts = useNavCounts(domain, permissions);
 
     const base = areaBase(area);
-    const items = domain ? domainNav(permissions, domain) : area.kind === "website" ? websiteNav(permissions) : companyNav(permissions);
+    const items = domain ? domainNav(permissions, domain) : area.kind === "website" ? websiteNav(permissions) : area.kind === "social" ? socialNav(permissions) : companyNav(permissions);
     const main = items.filter((item) => item.section !== "workspace");
     const workspace = items.filter((item) => item.section === "workspace");
     const me = { name: fullName(user), photoFileId: user.photoFileId, online: true };

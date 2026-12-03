@@ -4,7 +4,7 @@ import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import { P } from "@/app/permissions/codes";
 import { permissionsOf } from "@/app/permissions/permissions";
-import { companyRoutes, domainRoutes, websiteRoutes } from "@/app/routing/routeTable";
+import { companyRoutes, domainRoutes, socialRoutes, websiteRoutes } from "@/app/routing/routeTable";
 import type { ShellArea } from "@/app/shell/useArea";
 import { settings } from "@/test/fixtures/settings";
 import { MONEY_AND_HIRING, personas, withPermissions, type PersonaName } from "@/test/personas";
@@ -23,6 +23,7 @@ const HOME: Record<PersonaName, ShellArea> = {
     designEmployee: { kind: "domain", domain: "design", section: "help" },
     executionEmployee: { kind: "domain", domain: "execution", section: "help" },
     websiteAdmin: { kind: "website", section: "help" },
+    socialAdmin: { kind: "social", section: "help" },
 };
 const NAMES = Object.keys(HOME) as PersonaName[];
 
@@ -44,13 +45,13 @@ describe("Help's content", () => {
     });
 
     it("never offers a link nobody who reads the article can follow (so no link points at a page that doesn't exist)", () => {
-        const routes = new Set([...domainRoutes.map((r) => r.path), ...companyRoutes.map((r) => r.path), ...websiteRoutes.map((r) => r.path)]);
+        const routes = new Set([...domainRoutes.map((r) => r.path), ...companyRoutes.map((r) => r.path), ...websiteRoutes.map((r) => r.path), ...socialRoutes.map((r) => r.path)]);
         for (const a of ARTICLES) {
             const readers = NAMES.filter((n) => a.who(ctxOf(n)));
             for (const l of a.blocks.flatMap(function all(b): HelpLink[] { return b.kind === "links" ? b.links : b.kind === "only" ? b.blocks.flatMap(all) : []; })) {
                 const followed = readers.some((n) => resolveLink(l, ctxOf(n), personas[n].id).length > 0);
                 expect(followed, `${a.id}: ${l.label}`).toBe(true);
-                const path = "business" in l.to ? l.to.business : "company" in l.to ? l.to.company : "website" in l.to ? l.to.website : "here" in l.to ? l.to.here : null;
+                const path = "business" in l.to ? l.to.business : "company" in l.to ? l.to.company : "website" in l.to ? l.to.website : "social" in l.to ? l.to.social : "here" in l.to ? l.to.here : null;
                 if (path) expect([...routes].some((r) => r.split("/")[0] === path.split(/[?/]/)[0]), `${a.id}: ${path}`).toBe(true);
             }
         }
@@ -113,6 +114,18 @@ describe("Help's content", () => {
         // its link opens the Website area
         const link = resolveLink({ label: "x", to: { website: "projects" } }, ctxOf("websiteAdmin"), personas.websiteAdmin.id);
         expect(link.map((l) => l.path)).toEqual(["/website/projects"]);
+    });
+
+    it("gives social media's staff the social media guide and none of the businesses'", () => {
+        const sa = readable(ctxOf("socialAdmin"));
+        expect(sa).toContain("social-media-area");
+        for (const id of ["log-work", "company-details", "create-invoice", "company-website"]) expect(sa, id).not.toContain(id);
+        expect(readable(ctxOf("superAdmin"))).toContain("social-media-area");
+        expect(readable(ctxOf("designAdmin"))).not.toContain("social-media-area");
+        expect(readable(ctxOf("designAdmin", withPermissions(personas.designAdmin, { grant: [P.SOCIAL_VIEW] })))).toContain("social-media-area");
+        // its link opens the Social media area
+        const link = resolveLink({ label: "x", to: { social: "accounts" } }, ctxOf("socialAdmin"), personas.socialAdmin.id);
+        expect(link.map((l) => l.path)).toEqual(["/social/accounts"]);
     });
 
     it("follows a person's own permissions, not only their role", () => {

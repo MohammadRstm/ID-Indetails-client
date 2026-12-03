@@ -97,6 +97,11 @@ describe("the page context", () => {
         expect(pageContextOf("/website/projects/8", "")).toMatchObject({ entityType: null, entityId: null });
     });
 
+    it("tells Proton the Social media area and nothing of its pages", () => {
+        expect(pageContextOf("/social/accounts", "")).toEqual({ area: "social", page: null, entityType: null, entityId: null, section: null, part: null, surface: null });
+        expect(pageContextOf("/social/settings", "?section=media")).toMatchObject({ area: "social", page: null });
+    });
+
     it("names an Execution site's part, ground labour included, and Execution's own pages", () => {
         // a site's page is its Financials tab unless another tab is open
         expect(pageContextOf("/execution/projects/7", "?part=boqs")).toMatchObject({ entityType: "project", entityId: 7, section: "financials", part: "boqs" });

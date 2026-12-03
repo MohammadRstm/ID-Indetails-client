@@ -65,8 +65,8 @@ export default function PersonActions({ account }: { account: Account }) {
     const manage = permissions.has(P.EMPLOYEE_MANAGE) && guarded;
     const deactivated = account.status === "deactivated";
     const invited = account.status === "invited";
-    // between the two businesses only: the website's staff stay with the website
-    const canMove = manage && !deactivated && account.role !== "super_admin" && account.domain !== "website"
+    // between the two businesses only: a service's staff stay with their service
+    const canMove = manage && !deactivated && account.role !== "super_admin" && account.domain !== "website" && account.domain !== "social"
         && permissions.canSeeDomain("design") && permissions.canSeeDomain("execution");
     const canResend = invited && permissions.hasAny(P.EMPLOYEE_INVITE, P.EMPLOYEE_INVITE_SUPER_ADMIN);
     const suspended = !!account.sessionsRevokedAt;
@@ -135,8 +135,8 @@ function RoleModal({ account, onClose }: { account: Account; onClose: () => void
     const permissions = usePermissions();
     const change = useChangeRole(account.id);
     const supers = permissions.has(P.EMPLOYEE_INVITE_SUPER_ADMIN);
-    // the website's staff are admins: they can only become super admins
-    const options = ROLES.filter((r) => r.value !== account.role && (r.value !== "super_admin" || supers) && !(account.domain === "website" && r.value === "employee"));
+    // a service's staff are admins: they can only become super admins
+    const options = ROLES.filter((r) => r.value !== account.role && (r.value !== "super_admin" || supers) && !((account.domain === "website" || account.domain === "social") && r.value === "employee"));
     const [role, setRole] = useState<string>(options[0]?.value ?? "employee");
     // a super admin belongs to no business, so stepping down means joining one
     const needsDomain = account.role === "super_admin" && role !== "super_admin";

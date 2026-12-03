@@ -1,12 +1,13 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import { P } from "@/app/permissions/codes";
 import { permissionsOf } from "@/app/permissions/permissions";
 import { MONEY_AND_HIRING, personas, withPermissions } from "@/test/personas";
 import { renderApp } from "@/test/renderApp";
 import { homePath } from "./home";
-import { canOpen, companyNav, domainNav, domainRoutes, pageFor, websiteNav } from "./routeTable";
+import { canOpen, companyNav, domainNav, domainRoutes, pageFor, socialNav, websiteNav } from "./routeTable";
 
 const navLabels = (user: typeof personas.designAdmin, domain: "design" | "execution") =>
     domainNav(permissionsOf(user), domain).map((item) => item.label);
@@ -42,6 +43,12 @@ describe("the route table", () => {
         expect(website(withPermissions(personas.designAdmin, { grant: [P.WEBSITE_MANAGE] })))
             .toEqual(["Projects", "Services", "Locations", "Contact & social", "Site", "Staff", "Settings"]);
         expect(website(withPermissions(personas.designAdmin, { grant: [P.WEBSITE_ANALYTICS_VIEW] }))).toEqual(["Analytics", "Staff", "Settings"]);
+        // social media is one too: its accounts, and its staff for whoever may see people
+        const social = (u: typeof personas.superAdmin) => socialNav(permissionsOf(u)).map((i) => i.label);
+        expect(social(personas.superAdmin)).toEqual(["Accounts", "Staff", "Settings"]);
+        expect(social(personas.socialAdmin)).toEqual(["Accounts", "Settings"]);
+        expect(social(personas.designAdmin)).toEqual([]);
+        expect(social(withPermissions(personas.designAdmin, { grant: [P.SOCIAL_VIEW] }))).toEqual(["Accounts", "Staff", "Settings"]);
     });
 
     it("lists the BOQs page for whoever writes BOQ drafts but doesn't manage the pricing, in their own business", () => {
@@ -106,6 +113,9 @@ describe("the route table", () => {
         // the website's staff go straight to it; a Design admin given the website gets the launcher
         expect(homePath(permissionsOf(personas.websiteAdmin))).toBe("/website/projects");
         expect(homePath(permissionsOf(withPermissions(personas.designAdmin, { grant: [P.WEBSITE_VIEW] })))).toBe("/company");
+        // so do social media's, and a Design admin given it gets the launcher
+        expect(homePath(permissionsOf(personas.socialAdmin))).toBe("/social/accounts");
+        expect(homePath(permissionsOf(withPermissions(personas.designAdmin, { grant: [P.SOCIAL_VIEW] })))).toBe("/company");
     });
 
     it("says which pages a person may open, from a path", () => {
@@ -188,7 +198,7 @@ describe("the guards", () => {
         expect(await screen.findByRole("heading", { name: "What would you like to manage?" })).toBeInTheDocument();
         expect(screen.getByText("Company overview")).toBeInTheDocument();
     });
-    it("shows super admins the services: the website, and social media coming soon", async () => {
+    it("shows super admins the services, and the website's card opens the website", async () => {
         renderApp("/", personas.superAdmin);
         expect(await screen.findByRole("heading", { name: "Services" })).toBeInTheDocument();
         await userEvent.click(screen.getByText("Website").closest("button") as HTMLElement);
@@ -196,11 +206,25 @@ describe("the guards", () => {
         expect(window.location.pathname).toBe("/website/projects");
     });
 
-    it("marks social media as coming soon, with nothing to open", async () => {
-        renderApp("/", personas.superAdmin);
-        const soon = (await screen.findByText("Social media")).closest(".launch-tile") as HTMLElement;
-        expect(within(soon).getByText("Coming soon")).toBeInTheDocument();
-        expect(soon.tagName).not.toBe("BUTTON");
+    it("opens social media from its card for a super admin", async () => {
+        renderApp("/", personas.superAdmin, http.get("/api/social/connection", () => HttpResponse.json({
+            configured: false, accounts: [], problems: [], tokenExpiresAt: null, instagramQuota: null, checkedAt: null,
+        })));
+        const tile = (await screen.findByText("Social media")).closest("button") as HTMLElement;
+        expect(tile).toBeInTheDocument();
+        expect(within(tile).queryByText("Coming soon")).not.toBeInTheDocument();
+        await userEvent.click(tile);
+        expect(await screen.findByRole("heading", { name: "Accounts" })).toBeInTheDocument();
+        expect(window.location.pathname).toBe("/social/accounts");
+    });
+
+    it("lands social media's staff on social media, with nothing else in reach", async () => {
+        renderApp("/", personas.socialAdmin, http.get("/api/social/connection", () => HttpResponse.json({
+            configured: false, accounts: [], problems: [], tokenExpiresAt: null, instagramQuota: null, checkedAt: null,
+        })));
+        expect(await screen.findByRole("heading", { name: "Accounts" })).toBeInTheDocument();
+        expect(window.location.pathname).toBe("/social/accounts");
+        expect(screen.queryByRole("button", { name: "Home" })).not.toBeInTheDocument();
     });
 
     it("gives a Design admin granted the website their business and the Website card, without social media", async () => {

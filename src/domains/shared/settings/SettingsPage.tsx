@@ -21,17 +21,20 @@ import ExpenseCategoriesPanel from "./ExpenseCategoriesPanel";
 import { seesSettingsSection, type SettingsSection as Section } from "./settingsSections";
 import TeamsSettings from "./TeamsSettings";
 import TimeSettings from "./TimeSettings";
+import MediaStorageSettings from "../../social/MediaStorageSettings";
 
 // Teams is the API's, not the prototype's: the prototype had them fixed.
 const SECTIONS: [Section, string, IconName][] = [
     ["general", "Company", "building"], ["time", "Time tracking", "clock"], ["finance", "Finance", "card"], ["projects", "Projects", "projects"],
     ["notifications", "Notifications", "bell"], ["teams", "Departments", "people"], ["labels", "Account labels", "list"], ["admins", "Admins & access", "shield"], ["data", "Data & export", "database"],
-    ["contact", "Contact", "mail"],
+    ["media", "Media storage", "folder"], ["contact", "Contact", "mail"],
 ];
 /** The same whichever business is being looked at. */
 const COMPANY_WIDE: Section[] = ["general", "labels", "admins", "contact"];
 /** What the Website area's Settings have: it is no business, so none of a business's sections. */
 const WEBSITE: Section[] = ["general", "contact"];
+/** What the Social media area's Settings have: the same, and where its media is stored. */
+const SOCIAL: Section[] = ["general", "media", "contact"];
 
 type Choice = { domains: Domain[]; pick: (domain: Domain) => void };
 
@@ -42,7 +45,12 @@ export default function SettingsPage() {
 
 /** The Website area's Settings: how the app looks, and Contact the developer. */
 export function WebsiteSettingsPage() {
-    return <Settings domain={null} />;
+    return <Settings domain={null} only={WEBSITE} />;
+}
+
+/** The Social media area's Settings: how the app looks, media storage, and Contact the developer. */
+export function SocialSettingsPage() {
+    return <Settings domain={null} only={SOCIAL} />;
 }
 
 /**
@@ -68,13 +76,13 @@ export function CompanySettingsPage() {
  * the domain's rules, billing and teams for its admins, the company's name, week, working time, exchange
  * rates and anyone's permissions for a super admin. The theme and Contact the developer are everyone's, so everyone
  * has Settings. Whoever reaches the company overview manages the teams there instead. Without a business (the
- * Website area), only the theme and Contact.
+ * Website area), only the theme and Contact, and in Social media's also its media storage.
  */
-function Settings({ domain, choice }: { domain: Domain | null; choice?: Choice }) {
+function Settings({ domain, choice, only }: { domain: Domain | null; choice?: Choice; only?: Section[] }) {
     const permissions = usePermissions();
     const [params, setParams] = useSearchParams();
     const sections = SECTIONS
-        .filter(([k]) => (domain != null || WEBSITE.includes(k)) && (k !== "teams" || !permissions.has(P.COMPANY_VIEW)) && seesSettingsSection(permissions, k))
+        .filter(([k]) => (domain != null ? k !== "media" : only?.includes(k)) && (k !== "teams" || !permissions.has(P.COMPANY_VIEW)) && seesSettingsSection(permissions, k))
         // without the company's settings to change, the first section is only the theme
         .map(([k, label, icon]): [Section, string, IconName] => (k === "general" && !permissions.has(P.COMPANY_SETTINGS_MANAGE) ? [k, "Appearance", "sun"] : [k, label, icon]));
     const requested = params.get("section") as Section | null;
@@ -119,6 +127,7 @@ function Settings({ domain, choice }: { domain: Domain | null; choice?: Choice }
                     {section === "labels" && <AccountLabelsSettings />}
                     {domain && section === "admins" && <AccessSettings domain={domain} />}
                     {domain && section === "data" && <DataSettings domain={domain} />}
+                    {section === "media" && <MediaStorageSettings />}
                     {section === "contact" && <ContactSection />}
                 </div>
             </div>
