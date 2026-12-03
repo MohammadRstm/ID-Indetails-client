@@ -15,12 +15,13 @@ import HolidayModal from "../holidays/HolidayModal";
 import { CALENDAR_FIRST_YEAR, shadeOf, useCalendarYear } from "./companyCalendarApi";
 import DayModal from "./DayModal";
 
-type DayTotal = { minutes: number; people: number };
+type DayTotal = { minutes: number; people: number; off: number };
 
 /**
  * The company calendar (company:view): a year of Design hours across every project, each day a shade of green the
- * darker the more hours, and the company holidays in red. Execution logs no hours, so it has none here. A month opens
- * on its own (`?month=`), where super admins add holidays; a day opens with its hours by project, person and department
+ * darker the more hours, the company holidays in red, and the days someone was on time off in yellow (half green, half
+ * yellow when hours were logged too). Execution logs no hours, so it has none here. A month opens on its own
+ * (`?month=`), where super admins add holidays; a day opens as the project Timeline's day does, across every project
  * (`?day=`). A holiday link (`?holidays=` from a notification, Proton or search) opens on its month.
  */
 export default function CompanyCalendarPage() {
@@ -50,10 +51,14 @@ export default function CompanyCalendarPage() {
         return out;
     });
     const openDay = (key: string) => go({ day: key });
+    // the days a day's window moves between: those with work, time off or a holiday
+    const marked = useMemo(() => [...new Set([...totals.keys(), ...offDays.keys()])].filter((k) => k.startsWith(String(year))).sort(), [totals, offDays, year]);
+    const prevDay = day ? (marked.filter((k) => k < day).pop() ?? null) : null;
+    const nextDay = day ? (marked.find((k) => k > day) ?? null) : null;
     const failed = loadFailed(work) ? work : loadFailed(holidays) ? holidays : null;
 
     return (
-        <>
+        <div className="page">
             <div className="page-head">
                 <div>
                     <h1 className="page-title">Calendar</h1>
@@ -96,9 +101,9 @@ export default function CompanyCalendarPage() {
                         </>
                     )}
 
-            {day && <DayModal day={day} onClose={() => go({ day: null })} />}
+            {day && <DayModal day={day} prev={prevDay} next={nextDay} onDay={openDay} onClose={() => go({ day: null })} />}
             {holiday && <HolidayModal holiday={holiday === "new" ? undefined : holiday} month={month ?? undefined} onClose={() => setHoliday(null)} />}
-        </>
+        </div>
     );
 }
 
@@ -106,14 +111,17 @@ export default function CompanyCalendarPage() {
 function Summary({ year, month, totals, holidays }: { year: number; month: string | null; totals: Map<string, DayTotal>; holidays: Map<string, Holiday> }) {
     const prefix = month ?? String(year);
     const days = [...totals.entries()].filter(([k]) => k.startsWith(prefix));
+    const worked = days.filter(([, d]) => d.minutes > 0);
     const minutes = days.reduce((s, [, d]) => s + d.minutes, 0);
     const busiest = days.reduce<[string, DayTotal] | null>((best, d) => (!best || d[1].minutes > best[1].minutes ? d : best), null);
     const offDays = [...holidays.keys()].filter((k) => k.startsWith(prefix)).length;
+    const away = days.filter(([, d]) => d.off > 0).length;
     return (
         <div className="cc-summary">
-            <div><span className="label">{month ? `${MONTHS_LONG[partsOf(`${month}-01`).month]} ${year}` : year}</span><b>{fmtH(minutes)}</b><span className="muted">logged on {plural(days.length, "day")}</span></div>
+            <div><span className="label">{month ? `${MONTHS_LONG[partsOf(`${month}-01`).month]} ${year}` : year}</span><b>{fmtH(minutes)}</b><span className="muted">logged on {plural(worked.length, "day")}</span></div>
             <div><span className="label">Busiest day</span>{busiest ? <><b>{fmtH(busiest[1].minutes)}</b><span className="muted">{fmtDayDateY(busiest[0])}</span></> : <span className="muted">No hours yet</span>}</div>
             <div><span className="label">Holidays</span><b>{offDays}</b><span className="muted">{offDays === 1 ? "paid day off" : "paid days off"}</span></div>
+            <div><span className="label">Time off</span><b>{away}</b><span className="muted">{away === 1 ? "day with someone away" : "days with someone away"}</span></div>
         </div>
     );
 }
@@ -125,14 +133,17 @@ function Legend() {
             {[1, 2, 3, 4].map((l) => <i key={l} className={`cc-swatch lv${l}`} />)}
             <span>More hours</span>
             <span className="cc-legend-gap"><i className="cc-swatch holiday" />Holiday</span>
+            <span className="cc-legend-gap"><i className="cc-swatch off" />Time off</span>
+            <span className="cc-legend-gap"><i className="cc-swatch off lv2" />Hours and time off</span>
         </div>
     );
 }
 
 /** What a day says to a screen reader and on hover. */
 function dayLabel(key: string, total: DayTotal | undefined, holiday: Holiday | undefined) {
-    const hours = total ? `${fmtH(total.minutes)} by ${plural(total.people, "person", "people")}` : "no hours";
-    return `${fmtDayDateY(key)}, ${holiday ? `${holiday.name}, ` : ""}${hours}`;
+    const hours = total?.minutes ? `${fmtH(total.minutes)} by ${plural(total.people, "person", "people")}` : "no hours";
+    const off = total?.off ? `, ${total.off} on time off` : "";
+    return `${fmtDayDateY(key)}, ${holiday ? `${holiday.name}, ` : ""}${hours}${off}`;
 }
 
 type GridProps = { month: string; totals: Map<string, DayTotal>; busiest: number; holidays: Map<string, Holiday>; onDay: (key: string) => void };
@@ -155,7 +166,7 @@ function SmallMonth({ month, totals, busiest, holidays, onDay, onMonth }: GridPr
                     const total = totals.get(k), holiday = holidays.get(k);
                     const shade = holiday ? 0 : shadeOf(total?.minutes ?? 0, busiest);
                     return (
-                        <button key={k} type="button" className={cx("cc-cell", shade > 0 && `lv${shade}`, holiday && "holiday", k === today && "today")}
+                        <button key={k} type="button" className={cx("cc-cell", shade > 0 && `lv${shade}`, !holiday && (total?.off ?? 0) > 0 && "off", holiday && "holiday", k === today && "today")}
                             aria-label={dayLabel(k, total, holiday)} title={dayLabel(k, total, holiday)} onClick={() => onDay(k)}>
                             {partsOf(k).day}
                         </button>
@@ -179,11 +190,12 @@ function MonthView({ month, totals, busiest, holidays, onDay, onHoliday }: GridP
                     const total = totals.get(k), holiday = holidays.get(k);
                     const shade = holiday ? 0 : shadeOf(total?.minutes ?? 0, busiest);
                     return (
-                        <div key={k} className={cx("cc-day", shade > 0 && `lv${shade}`, holiday && "holiday", k === today && "today")}>
+                        <div key={k} className={cx("cc-day", shade > 0 && `lv${shade}`, !holiday && (total?.off ?? 0) > 0 && "off", holiday && "holiday", k === today && "today")}>
                             <button type="button" className="cc-day-open" aria-label={dayLabel(k, total, holiday)} onClick={() => onDay(k)}>
                                 <span className="cc-day-num">{partsOf(k).day}{k === today && <span className="cc-today">Today</span>}</span>
-                                {total && <span className="cc-day-hours mono">{fmtH(total.minutes)}</span>}
-                                {total && <span className="cc-day-people">{plural(total.people, "person", "people")}</span>}
+                                {total && total.minutes > 0 && <span className="cc-day-hours mono">{fmtH(total.minutes)}</span>}
+                                {total && total.minutes > 0 && <span className="cc-day-people">{plural(total.people, "person", "people")}</span>}
+                                {total && total.off > 0 && <span className="cc-day-off">{total.off} on time off</span>}
                             </button>
                             {holiday && (onHoliday
                                 ? <button type="button" className="mcal-hol" title="Change or remove this holiday" onClick={() => onHoliday(holiday)}>{holiday.name}</button>

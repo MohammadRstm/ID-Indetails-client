@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { http } from "@/api/http";
 import { keys } from "@/api/keys";
 import type { Schemas } from "@/api/types";
@@ -25,6 +25,7 @@ export function useCalendarDay(day: string | null) {
         queryKey: keys.work.companyDay(day ?? ""),
         queryFn: async () => (await http.get<CalendarDay>(`/company/calendar/days/${day}`)).data,
         enabled: day != null,
+        placeholderData: keepPreviousData,
     });
 }
 
