@@ -181,6 +181,14 @@ describe("Help's content", () => {
         expect(resolveLink({ label: "x", to: { social: "campaigns" } }, ctxOf("socialAdmin"), personas.socialAdmin.id).map((l) => l.path)).toEqual(["/social/campaigns"]);
     });
 
+    it("gives the permission letter guide to whoever writes posts, and sends them to the plan", () => {
+        const viewer = withPermissions(personas.designAdmin, { grant: [P.SOCIAL_VIEW] });
+        expect(readable(ctxOf("socialAdmin"))).toContain("social-media-permission-letter");
+        expect(readable(ctxOf("superAdmin"))).toContain("social-media-permission-letter");
+        expect(readable(ctxOf("designAdmin", viewer))).not.toContain("social-media-permission-letter");
+        expect(JSON.stringify(visibleBlocks(ARTICLE_BY_ID.get("social-media-permission-letter")!.blocks, ctxOf("socialAdmin")))).toContain("never holds a post");
+    });
+
     it("gives the analytics guide to whoever may see how the posts do, and sends them to the page", () => {
         const viewer = withPermissions(personas.designAdmin, { grant: [P.SOCIAL_VIEW] });
         expect(readable(ctxOf("socialAdmin"))).toContain("social-media-analytics");

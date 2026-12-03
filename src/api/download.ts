@@ -92,7 +92,7 @@ export function saveBlob(blob: Blob, fileName: string) {
     setTimeout(() => URL.revokeObjectURL(href), 1000);
 }
 
-function fileNameOf(disposition: string | undefined): string | null {
+export function fileNameOf(disposition: string | undefined): string | null {
     if (!disposition) return null;
     const star = /filename\*=UTF-8''([^;]+)/i.exec(disposition);
     if (star) return decodeURIComponent(star[1]);
