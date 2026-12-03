@@ -50,6 +50,26 @@ describe("Company holidays on the company calendar", () => {
         await waitFor(() => expect(sent).toEqual([{ name: "Independence day", days: ["2026-12-07"] }]));
     });
 
+    it("adds one from the year: the month first, from a list, then its days", async () => {
+        const sent: unknown[] = [];
+        calendar("/company/calendar", listed(christmas),
+            http.post("/api/holidays", async ({ request }) => {
+                sent.push(await request.json());
+                return HttpResponse.json({ id: 9, name: "Boxing day", days: ["2026-12-26"] }, { status: 201 });
+            }));
+        await userEvent.click(await screen.findByRole("button", { name: "Add holiday" }));
+        const dialog = await screen.findByRole("dialog", { name: "Add holiday" });
+        // no days to pick until a month is chosen; holidays start from November 2026
+        expect(within(dialog).queryByRole("button", { name: fmtDayDateY("2026-12-26") })).toBeNull();
+        await userEvent.type(within(dialog).getByLabelText("Name"), "Boxing day");
+        await userEvent.click(within(dialog).getByRole("button", { name: "Month" }));
+        expect(screen.queryByRole("option", { name: "October 2026" })).toBeNull();
+        await userEvent.click(screen.getByRole("option", { name: "December 2026" }));
+        await userEvent.click(within(dialog).getByRole("button", { name: fmtDayDateY("2026-12-26") }));
+        await userEvent.click(within(dialog).getByRole("button", { name: "Add holiday" }));
+        await waitFor(() => expect(sent).toEqual([{ name: "Boxing day", days: ["2026-12-26"] }]));
+    });
+
     it("opens the holiday form on the month shown, and asks for a name and a day before saving", async () => {
         const sent: unknown[] = [];
         calendar("/company/calendar?month=2027-03", listed(),

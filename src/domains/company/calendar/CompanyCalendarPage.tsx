@@ -9,7 +9,7 @@ import { plural } from "@/shared/format/labels";
 import { addMonths, companyToday, DAYS, fmtDayDateY, fmtH, MONTHS_LONG, partsOf } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import { cx } from "@/shared/utils/cx";
-import { linkedMonth, monthGrid } from "../../shared/holidays/holidayCalendar";
+import { holidayMonths, linkedMonth, monthGrid } from "../../shared/holidays/holidayCalendar";
 import { holidayDays, useHolidays, type Holiday } from "../../shared/holidays/holidaysApi";
 import HolidayModal from "../holidays/HolidayModal";
 import { CALENDAR_FIRST_YEAR, shadeOf, useCalendarYear } from "./companyCalendarApi";
@@ -80,6 +80,7 @@ export default function CompanyCalendarPage() {
                             <button className="btn btn-quiet" aria-label="Previous year" disabled={year <= CALENDAR_FIRST_YEAR} onClick={() => go({ year: String(year - 1) })}><Icon name="chevronLeft" /></button>
                             <b className="cc-period" aria-live="polite">{year}</b>
                             <button className="btn btn-quiet" aria-label="Next year" disabled={year >= thisYear + 1} onClick={() => go({ year: String(year + 1) })}><Icon name="chevronRight" /></button>
+                            {canSet && holidayMonths(year).length > 0 && <button className="btn btn-primary" onClick={() => setHoliday("new")}><Icon name="plus" />Add holiday</button>}
                         </>
                     )}
                 </div>
@@ -104,7 +105,8 @@ export default function CompanyCalendarPage() {
                     )}
 
             {day && <DayModal day={day} prev={prevDay} next={nextDay} onDay={openDay} onClose={() => go({ day: null })} />}
-            {holiday && <HolidayModal holiday={holiday === "new" ? undefined : holiday} month={month ?? undefined} onClose={() => setHoliday(null)} />}
+            {holiday && <HolidayModal holiday={holiday === "new" ? undefined : holiday} month={month ?? undefined}
+                year={holiday === "new" && !month ? year : undefined} onClose={() => setHoliday(null)} />}
         </div>
     );
 }
