@@ -18213,6 +18213,65 @@ export interface components {
             /** Format: int32 */
             unread: number;
         };
+        CompanyCalendarDayResponse: {
+            /** Format: date */
+            day: string;
+            departments: components["schemas"]["CompanyCalendarDepartmentResponse"][];
+            holiday: null | string;
+            /** Format: int32 */
+            minutes: number;
+            projects: components["schemas"]["CompanyCalendarProjectResponse"][];
+        };
+        CompanyCalendarDayTotalResponse: {
+            /** Format: date */
+            day: string;
+            /** Format: int32 */
+            minutes: number;
+            /** Format: int32 */
+            people: number;
+        };
+        CompanyCalendarDepartmentResponse: {
+            /** Format: int32 */
+            minutes: number;
+            name: null | string;
+            /** Format: int32 */
+            people: number;
+        };
+        CompanyCalendarEntryResponse: {
+            description: string;
+            /** Format: date-time */
+            endedAt: string;
+            /** Format: int64 */
+            id: number;
+            /** Format: int32 */
+            minutes: number;
+            /** Format: date-time */
+            startedAt: string;
+        };
+        CompanyCalendarPersonResponse: {
+            department: null | string;
+            entries: components["schemas"]["CompanyCalendarEntryResponse"][];
+            /** Format: int64 */
+            id: number;
+            /** Format: int32 */
+            minutes: number;
+            name: string;
+        };
+        CompanyCalendarProjectResponse: {
+            code: string;
+            /** Format: int64 */
+            id: number;
+            /** Format: int32 */
+            minutes: number;
+            people: components["schemas"]["CompanyCalendarPersonResponse"][];
+            tint: null | string;
+            title: string;
+        };
+        CompanyCalendarYearResponse: {
+            days: components["schemas"]["CompanyCalendarDayTotalResponse"][];
+            /** Format: int32 */
+            year: number;
+        };
         CompanyContactEmailRequest: {
             email?: null | string;
         };

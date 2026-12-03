@@ -413,11 +413,17 @@ export const PLACES: Place[] = [
         targets: (ctx) => company(ctx, "time-off"),
     },
     {
-        // the company overview's card for those who see the company (super admins set holidays there), an employee's calendar otherwise
+        key: "company-calendar", icon: "calendar", label: "Open the company calendar",
+        words: ["company calendar", "hours calendar", "work calendar", "year calendar", "hours heatmap", "who worked when",
+            "busiest day", "hours per day", "daily hours", "hours by day"],
+        targets: (ctx) => company(ctx, "calendar"),
+    },
+    {
+        // the company calendar for those who see the company (super admins set holidays there), an employee's calendar otherwise
         key: "holidays", icon: "sun", label: "Company holidays",
         words: ["company holidays", "public holidays", "bank holidays", "national holidays", "official holidays", "holiday calendar",
             "paid holidays", "office closed", "closed days", "next holiday", "add holiday", "set holidays"],
-        targets: (ctx) => (ctx.p.has(P.COMPANY_VIEW) ? company(ctx, "overview?holidays=") : when(!ctx.p.isAdmin, () => inBusinesses(ctx, "calendar"))),
+        targets: (ctx) => (ctx.p.has(P.COMPANY_VIEW) ? company(ctx, "calendar") : when(!ctx.p.isAdmin, () => inBusinesses(ctx, "calendar"))),
     },
 
     // ---- the website area ----

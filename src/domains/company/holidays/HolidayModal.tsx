@@ -17,11 +17,12 @@ import {
  * day is a paid day off with nothing to log. The API marks hours already logged on new days as overtime, so the form
  * says how many people that reaches, and warns when a day is in a closed month, whose pay then changes.
  */
-export default function HolidayModal({ holiday, onClose }: { holiday?: Holiday; onClose: () => void }) {
+/** `month` ("yyyy-MM") is where a new holiday's grid opens: the month the calendar shows. */
+export default function HolidayModal({ holiday, month: shown, onClose }: { holiday?: Holiday; month?: string; onClose: () => void }) {
     const today = companyToday();
     const [name, setName] = useState(holiday?.name ?? "");
     const [picked, setPicked] = useState(() => new Set(holiday?.days ?? []));
-    const [month, setMonth] = useState((holiday?.days[0] ?? today).slice(0, 7));
+    const [month, setMonth] = useState(holiday?.days[0]?.slice(0, 7) ?? shown ?? today.slice(0, 7));
     const [removing, setRemoving] = useState(false);
     const save = useSaveHoliday();
     const remove = useRemoveHoliday();

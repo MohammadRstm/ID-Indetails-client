@@ -57,7 +57,7 @@ export const shellHandlers = [
     http.get("/api/clients", () => HttpResponse.json({ items: [], page: 1, pageSize: 1, totalCount: 5 })),
     http.get("/api/employees", () => HttpResponse.json({ items: [], page: 1, pageSize: 1, totalCount: 9 })),
     http.get("/api/company/overview", () => HttpResponse.json({ netProfit: 12000, domains: [] })),
-    // no company holidays unless a test sets some (the overview's card and the staff calendar show them)
+    // no company holidays unless a test sets some (the company calendar and the staff calendar show them)
     http.get("/api/holidays", () => HttpResponse.json([])),
     // Proton is off unless a test switches it on, so its blob stays out of the way
     http.get("/api/proton/usage", () => HttpResponse.json({
