@@ -330,7 +330,7 @@ export const company: Article[] = [
         who: hasAny(P.SOCIAL_VIEW, P.SOCIAL_MANAGE, P.SOCIAL_PUBLISH),
         summary: "The Social media area holds the library of pictures its posts are made from, the posts themselves (written, previewed and published to Facebook and Instagram), the company's connected Facebook Page and Instagram account, and the settings for the media its posts will use.",
         ask: ["social media", "facebook", "instagram", "meta", "connected accounts", "check connection", "access token", "instagram allowance",
-            "media storage", "keep originals", "how long media is kept", "social media settings", "social media posts"],
+            "media storage", "keep originals", "how long media is kept", "social media settings", "social media posts", "logo", "closing line", "on your posts"],
         blocks: [
             steps(
                 step("Open the **Social media** card on Home, or go straight there if social media is all you look after.", "Home", "Social media"),
@@ -343,10 +343,10 @@ export const company: Article[] = [
                 "Each account says **Connected**, **Needs attention** or **Disconnected**, with the reason under it. Anything the connection needs fixed is shown above the list.",
                 "Instagram allows a limited number of posts in any 24 hours: the page shows how many are used. The access token ends on the date shown, and has to be renewed before then.",
                 "The company's Meta app, access token and Facebook Page are set up on the server by the developer. Until then the page says social media isn't connected yet.",
-                "**Settings → Media storage** says whether to keep each picture and video exactly as it was uploaded, and for how many days media is kept after its post was published. The post itself stays.",
+                "**Settings → Media storage** says whether to keep each picture and video exactly as it was uploaded, and for how many days media is kept after its post was published. The post itself stays. Under it, **On your posts** holds the company **Logo**, chosen from the library (a PNG with a see-through background works best, and the picture is kept in the library while it is the logo), and the **Closing line** (up to 500 characters) a post's text can add.",
             ),
-            only(has(P.SOCIAL_PUBLISH), para("You can press **Check connection** to ask Meta how the accounts are doing right now, and change the media storage settings.")),
-            only(not(has(P.SOCIAL_PUBLISH)), para("Checking the connection and changing the media storage settings need “Approve, schedule and publish social media posts, and change the social media settings”.")),
+            only(has(P.SOCIAL_PUBLISH), para("You can press **Check connection** to ask Meta how the accounts are doing right now, and change the media storage settings, the logo and the closing line.")),
+            only(not(has(P.SOCIAL_PUBLISH)), para("Checking the connection and changing the media storage, the logo and the closing line need “Approve, schedule and publish social media posts, and change the social media settings”.")),
             links(link("Open social media's accounts", { social: "accounts" })),
         ],
         related: ["social-media-library", "social-media-posts", "social-media-planning", "website-staff"],
@@ -384,7 +384,8 @@ export const company: Article[] = [
         summary: "A post is a text, pictures from the library and the places it goes: a Facebook post or story, an Instagram post or story. It is written as a draft, checked, and published now by someone who may publish.",
         ask: ["social media post", "write a post", "new post", "draft", "publish", "publish now", "post to instagram", "post to facebook", "instagram story",
             "facebook story", "preview", "alt text", "picture description", "hashtags", "mentions", "kind of content", "pillar", "send again", "retry",
-            "failed post", "partly published", "it is there", "view on instagram"],
+            "failed post", "partly published", "it is there", "view on instagram", "edit a picture", "crop a picture", "image editor", "add the logo", "closing line",
+            "automatic fit", "edited picture"],
         blocks: [
             list(
                 "**Posts** lists every post, the most recently changed first. Filter it by **Drafts**, **Scheduled**, **Published**, **Partly published** or **Failed**. Each row shows its first words, the places it goes with how each stands, its status and date, and who wrote it. Click a row to open the post.",
@@ -402,6 +403,14 @@ export const company: Article[] = [
                 "Instagram needs at least one picture, each at least 320 pixels wide. A story takes exactly one picture. A Facebook post needs a picture or some text.",
                 "A draft or a failed post can be changed and saved again, or deleted. A failed post that is saved becomes a draft again. A post that is out can't be changed here, and Instagram posts can't be deleted from Hourline.",
                 "A picture in a post that hasn't gone out stays in the library until the post has gone out, or is deleted.",
+            )),
+            only(has(P.SOCIAL_MANAGE), list(
+                "**Edit for feed** and **Edit for story** open a picture in the editor, for each shape the post's places take. Save the post first: the buttons are off until then.",
+                "The crop is locked to what the place takes. A feed picture is 4:5 (tall), 1:1 or 1.91:1 (wide), chosen above the editor, and starts in the one nearest the picture's own shape. A story is always 9:16. The editor also turns and flips the picture, changes its light and colour, applies filters and adds text. When the company has a logo, it can be put on the picture too.",
+                "**Save** in the editor keeps the result as a JPEG of at most 4096 pixels on its longest side, and that is exactly the picture that goes out for that shape, so the preview shows it. The picture is marked **Edited for feed** or **Edited for story**. Edit it again later and the editor carries on from what you did before.",
+                "**Use the automatic fit** drops an edit, after asking, and the picture is cut from the middle again. What was edited is lost.",
+                "An edit is a change to the post. It can't be made once the post is going out, and when someone who doesn't publish edits a scheduled post, it goes back to waiting for approval.",
+                "**Add closing line**, under the text, adds the company's closing line on a paragraph of its own, once. A place's own text has the same button. The line is set in **Settings → Media storage**, under **On your posts**.",
             )),
             only(not(has(P.SOCIAL_MANAGE)), para("Writing and changing posts needs the permission to manage social media. Ask a super admin if you need it.")),
             only(has(P.SOCIAL_PUBLISH), list(

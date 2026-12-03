@@ -1628,3 +1628,13 @@ a.post-row:hover { background: var(--surface-2); }
   .scal-day-list .scal-move { display: grid; }
   .scal-week .mcal-cell { min-height: 90px; }
 }
+
+/* The picture editor: a full-window layer over the composer */
+.pic-editor { position: fixed; inset: 0; z-index: 120; display: flex; flex-direction: column; background: var(--surface); }
+.pic-editor:focus { outline: none; }
+.pic-editor-bar { flex: none; display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.pic-editor-bar .trunc { max-width: 30ch; }
+.pic-editor-note { flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-bottom: 1px solid var(--line); background: var(--surface-2); font-size: 13px; }
+.pic-editor-body { flex: 1 1 auto; min-height: 0; position: relative; }
+.pic-editor-body > [aria-busy="true"] { padding: 24px; }
+.pic-editor-body .FIE_root { height: 100%; }

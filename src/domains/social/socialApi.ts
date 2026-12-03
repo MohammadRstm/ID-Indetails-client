@@ -6,6 +6,8 @@ import type { NumberShape } from "@/shared/format/limits";
 
 export type SocialSettings = Schemas["SocialSettingsResponse"];
 export type SocialSettingsBody = Schemas["UpdateSocialSettingsRequest"];
+export type SocialBrandingBody = Schemas["UpdateSocialBrandingRequest"];
+export type SocialLogo = Schemas["SocialLogoResponse"];
 export type SocialConnection = Schemas["SocialConnectionResponse"];
 export type SocialAccount = Schemas["SocialAccountResponse"];
 
@@ -23,6 +25,19 @@ export function useSaveSocialSettings() {
     return useMutation({
         mutationFn: async (body: SocialSettingsBody) => (await http.put<SocialSettings>("/social/settings", body)).data,
         onSuccess: (saved) => queryClient.setQueryData(keys.social.settings, saved),
+    });
+}
+
+/** Changes the logo and the closing line (social:publish); both are sent each time, and the API answers with the settings as they now are. */
+export function useSaveSocialBranding() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async (body: SocialBrandingBody) => (await http.put<SocialSettings>("/social/settings/branding", body)).data,
+        onSuccess: (saved) => {
+            queryClient.setQueryData(keys.social.settings, saved);
+            // a picture that is the logo is kept like one in a post: the library says so
+            void queryClient.invalidateQueries({ queryKey: keys.social.assets.lists });
+        },
     });
 }
 

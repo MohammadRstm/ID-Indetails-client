@@ -38,6 +38,7 @@ const connected = connection({
 
 const settings = (change: Partial<SocialSettings> = {}): SocialSettings => ({
     keepOriginals: false, retentionDays: 365, minRetentionDays: 30, maxRetentionDays: 730, updatedAt: null,
+    logo: null, captionSignOff: null, maxSignOffLength: 500,
     ...change,
 });
 

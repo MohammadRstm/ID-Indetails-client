@@ -4,6 +4,7 @@ import CharCount from "@/shared/components/Forms/CharCount";
 import { Toggle } from "@/shared/components/Forms/Filters";
 import { FieldError } from "@/shared/components/Forms/Field";
 import Icon from "@/shared/icons/Icon";
+import ClosingLineButton from "./ClosingLineButton";
 import { PLACEMENT_LABEL, PLATFORM_NAME, whereOf, type DraftTarget } from "./postRules";
 import type { Placement, SocialPostAccount, SocialPostLimits } from "./postsApi";
 
@@ -13,6 +14,8 @@ type Props = {
     targets: DraftTarget[];
     /** A refusal of the API's to show under the list. */
     error: string | undefined;
+    /** The company's closing line, which a place's own text can add. */
+    closingLine?: string | null;
     onChange: (targets: DraftTarget[]) => void;
 };
 
@@ -26,7 +29,7 @@ const NEEDS: Record<SocialPostAccount["status"], string | null> = {
  * Where the post goes: each connected account with a tick for each place on it (a post, a story). An account that
  * can't be posted to is shown with a link to Accounts, and can only be unticked. A ticked place can carry its own text.
  */
-export default function TargetPicker({ accounts, limits, targets, error, onChange }: Props) {
+export default function TargetPicker({ accounts, limits, targets, error, closingLine, onChange }: Props) {
     const find = (accountId: number, placement: Placement) => targets.find((t) => t.accountId === accountId && t.placement === placement);
     const set = (accountId: number, placement: Placement, change: Partial<DraftTarget> | null) => {
         const rest = targets.filter((t) => !(t.accountId === accountId && t.placement === placement));
@@ -79,6 +82,8 @@ export default function TargetPicker({ accounts, limits, targets, error, onChang
                                                 placeholder="Leave empty to use the post's text"
                                                 onChange={(e) => set(account.id, placement, { caption: e.target.value })} />
                                             <CharCount length={target.caption.length} max={max} />
+                                            <ClosingLineButton line={closingLine} text={target.caption} label={`Add the closing line to the text for the ${where} on ${account.name}`}
+                                                onChange={(caption) => set(account.id, placement, { caption })} />
                                         </>
                                     )}
                                 </div>

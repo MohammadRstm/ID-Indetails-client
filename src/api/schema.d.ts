@@ -15859,6 +15859,105 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/social/posts/{id}/media/{mediaId}/renders/{shape}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                    mediaId: number;
+                    shape: components["schemas"]["SocialShape"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialRenderDetailResponse"];
+                        "text/json": components["schemas"]["SocialRenderDetailResponse"];
+                        "text/plain": components["schemas"]["SocialRenderDetailResponse"];
+                    };
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                    mediaId: number;
+                    shape: components["schemas"]["SocialShape"];
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "multipart/form-data": {
+                        file?: components["schemas"]["IFormFile"];
+                    } & {
+                        designState?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialPostResponse"];
+                        "text/json": components["schemas"]["SocialPostResponse"];
+                        "text/plain": components["schemas"]["SocialPostResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                    mediaId: number;
+                    shape: components["schemas"]["SocialShape"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialPostResponse"];
+                        "text/json": components["schemas"]["SocialPostResponse"];
+                        "text/plain": components["schemas"]["SocialPostResponse"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/social/posts/{id}/publish": {
         parameters: {
             query?: never;
@@ -16235,6 +16334,49 @@ export interface paths {
                     "application/*+json": components["schemas"]["UpdateSocialSettingsRequest"];
                     "application/json": components["schemas"]["UpdateSocialSettingsRequest"];
                     "text/json": components["schemas"]["UpdateSocialSettingsRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialSettingsResponse"];
+                        "text/json": components["schemas"]["SocialSettingsResponse"];
+                        "text/plain": components["schemas"]["SocialSettingsResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/settings/branding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["UpdateSocialBrandingRequest"];
+                    "application/json": components["schemas"]["UpdateSocialBrandingRequest"];
+                    "text/json": components["schemas"]["UpdateSocialBrandingRequest"];
                 };
             };
             responses: {
@@ -24740,6 +24882,19 @@ export interface components {
             published: components["schemas"]["SocialGridPostResponse"][];
             upcoming: components["schemas"]["SocialGridPostResponse"][];
         };
+        SocialLogoResponse: {
+            /** Format: int64 */
+            assetId: number;
+            /** Format: int32 */
+            height: null | number;
+            /** Format: date-time */
+            linksExpireAt: string;
+            name: string;
+            thumbnailUrl: null | string;
+            url: null | string;
+            /** Format: int32 */
+            width: null | number;
+        };
         SocialPartLinkResponse: {
             /** Format: int32 */
             partNumber: number;
@@ -24808,6 +24963,7 @@ export interface components {
             assetId: number;
             available: boolean;
             feed: null | components["schemas"]["SocialPictureFitResponse"];
+            feedRender: null | components["schemas"]["SocialRenderResponse"];
             /** Format: int32 */
             height: null | number;
             /** Format: int64 */
@@ -24815,6 +24971,7 @@ export interface components {
             name: string;
             thumbnailUrl: null | string;
             vertical: null | components["schemas"]["SocialPictureFitResponse"];
+            verticalRender: null | components["schemas"]["SocialRenderResponse"];
             /** Format: int32 */
             width: null | number;
             workingUrl: null | string;
@@ -24934,10 +25091,36 @@ export interface components {
             /** Format: int32 */
             used: number;
         };
+        SocialRenderDetailResponse: {
+            designState: null | string;
+            edited: boolean;
+            /** Format: int32 */
+            height: number;
+            /** Format: date-time */
+            linksExpireAt: string;
+            shape: components["schemas"]["SocialShape"];
+            url: null | string;
+            /** Format: int32 */
+            width: number;
+        };
+        SocialRenderResponse: {
+            edited: boolean;
+            /** Format: int32 */
+            height: number;
+            /** Format: int64 */
+            sizeBytes: number;
+            url: null | string;
+            /** Format: int32 */
+            width: number;
+        };
         SocialSettingsResponse: {
+            captionSignOff: null | string;
             keepOriginals: boolean;
+            logo: null | components["schemas"]["SocialLogoResponse"];
             /** Format: int32 */
             maxRetentionDays: number;
+            /** Format: int32 */
+            maxSignOffLength: number;
             /** Format: int32 */
             minRetentionDays: number;
             /** Format: int32 */
@@ -24945,6 +25128,8 @@ export interface components {
             /** Format: date-time */
             updatedAt: null | string;
         };
+        /** @enum {unknown} */
+        SocialShape: "feed" | "vertical";
         /** @enum {unknown} */
         SocialTargetStatus: "pending" | "publishing" | "published" | "failed" | "unknown" | "missed";
         SocialUploadStartedResponse: {
@@ -25290,6 +25475,11 @@ export interface components {
             credit?: null | string;
             name?: string;
             note?: null | string;
+        };
+        UpdateSocialBrandingRequest: {
+            captionSignOff?: null | string;
+            /** Format: int64 */
+            logoAssetId?: null | number;
         };
         UpdateSocialSettingsRequest: {
             keepOriginals?: boolean;

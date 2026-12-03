@@ -198,3 +198,41 @@ export function useMovePost() {
         onSuccess: (post) => changed(queryClient, post),
     });
 }
+
+export type SocialRenderDetail = Schemas["SocialRenderDetailResponse"];
+export type SocialShape = Schemas["SocialShape"];
+
+const renderPath = (postId: number, mediaId: number, shape: SocialShape) => `${POSTS}/${postId}/media/${mediaId}/renders/${shape}`;
+
+/** The edited picture of a post for a shape, with the editor's saved state to carry on from (any social media permission). It is a 404 while the picture is only fitted automatically. */
+export async function fetchRender(postId: number, mediaId: number, shape: SocialShape): Promise<SocialRenderDetail> {
+    return (await http.get<SocialRenderDetail>(renderPath(postId, mediaId, shape))).data;
+}
+
+export type RenderFile = { mediaId: number; shape: SocialShape; file: Blob; designState: string | null };
+
+/**
+ * Keeps an edited picture as the one that goes out for a shape (social:manage). The API answers with the whole post.
+ * Editing a scheduled post as someone who doesn't publish sends it back to wait for approval.
+ */
+export function useSaveRender(postId: number) {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async ({ mediaId, shape, file, designState }: RenderFile) => {
+            const form = new FormData();
+            form.append("file", file, "edited.jpg");
+            if (designState) form.append("designState", designState);
+            return (await http.put<SocialPost>(renderPath(postId, mediaId, shape), form)).data;
+        },
+        onSuccess: (post) => changed(queryClient, post),
+    });
+}
+
+/** Drops an edit, so the picture is fitted automatically again for that shape (social:manage). The API answers with the whole post. */
+export function useDeleteRender(postId: number) {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async ({ mediaId, shape }: { mediaId: number; shape: SocialShape }) => (await http.delete<SocialPost>(renderPath(postId, mediaId, shape))).data,
+        onSuccess: (post) => changed(queryClient, post),
+    });
+}

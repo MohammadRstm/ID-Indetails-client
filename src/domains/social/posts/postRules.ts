@@ -123,3 +123,9 @@ export function statusLineOf(post: SocialPost): string | null {
     if (post.status === "draft" && asked) return `Time asked for: ${asked}`;
     return null;
 }
+
+/** Whether a text already ends with the closing line. */
+export const endsWithClosingLine = (text: string, line: string) => text.trimEnd().endsWith(line.trim());
+
+/** The text with the closing line on a paragraph of its own after it. */
+export const withClosingLine = (text: string, line: string) => (text.trim() ? `${text.trimEnd()}\n\n${line.trim()}` : line.trim());

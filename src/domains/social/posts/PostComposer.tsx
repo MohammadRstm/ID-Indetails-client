@@ -15,6 +15,7 @@ import CharCount from "@/shared/components/Forms/CharCount";
 import { FieldError } from "@/shared/components/Forms/Field";
 import { useFormErrors } from "@/shared/hooks/useFormErrors";
 import Icon from "@/shared/icons/Icon";
+import ClosingLineButton from "./ClosingLineButton";
 import PicturePicker from "./PicturePicker";
 import PictureStrip from "./PictureStrip";
 import PostActions from "./PostActions";
@@ -23,9 +24,13 @@ import PostOutcome from "./PostOutcome";
 import PostPreview from "./PostPreview";
 import PostStatusLine from "./PostStatusLine";
 import TargetPicker from "./TargetPicker";
+import { shapesOf, type Shape } from "./editor/editorRules";
+import PictureEditor from "./editor/PictureEditor";
+import UndoEditWindow from "./editor/UndoEditWindow";
 import { POST_STATUS, bodyOf, draftOf, emptyDraft, sameDraft, type Draft, type DraftPicture } from "./postRules";
 import { usePost, usePostOptions, useSavePost, type SocialPost, type SocialPostOptions } from "./postsApi";
 import type { SocialAsset } from "../library/libraryApi";
+import { useSocialSettings } from "../socialApi";
 import { companyToday } from "@/shared/format/time";
 
 const MAX_TIMER_MS = 2 ** 31 - 1;
@@ -57,6 +62,9 @@ function ComposerForm({ post, options }: { post: SocialPost | null; options: Soc
     const [baseline, setBaseline] = useState<Draft>(draft);
     const [picking, setPicking] = useState(false);
     const [held, setHeld] = useState(false);
+    const [editing, setEditing] = useState<{ assetId: number; shape: Shape } | null>(null);
+    const [undoing, setUndoing] = useState<{ assetId: number; shape: Shape } | null>(null);
+    const closingLine = useSocialSettings().data?.captionSignOff;
     const checks = useRef<HTMLDivElement>(null);
     const dirty = !sameDraft(draft, baseline);
 
@@ -129,6 +137,9 @@ function ComposerForm({ post, options }: { post: SocialPost | null; options: Soc
         checks.current?.focus();
     }
 
+    const editMedia = editing && post?.media.find((m) => m.assetId === editing.assetId);
+    const undoMedia = undoing && post?.media.find((m) => m.assetId === undoing.assetId);
+
     return (
         <div className="page">
             <PageHead title={post ? "Edit post" : "New post"}
@@ -162,6 +173,7 @@ function ComposerForm({ post, options }: { post: SocialPost | null; options: Soc
                             <AutoGrowTextarea id="post-caption" className="textarea" minRows={5} maxRows={16} value={draft.caption} placeholder="What the post says"
                                 onChange={(e) => edit({ caption: e.target.value })} />
                             <div className="char-count">{draft.caption.length.toLocaleString("en-US")} characters</div>
+                            <ClosingLineButton line={closingLine} text={draft.caption} onChange={(caption) => edit({ caption })} />
                             <FieldError message={refusedFor("caption")} />
                         </div>
 
@@ -181,13 +193,14 @@ function ComposerForm({ post, options }: { post: SocialPost | null; options: Soc
                                 <button type="button" className="btn btn-sm" disabled={draft.pictures.length >= limits.pictures} onClick={() => setPicking(true)}><Icon name="plus" />Add pictures</button>
                             </div>
                             <PictureStrip pictures={draft.pictures} thumbnailOf={thumbnailOf} altMax={limits.altText}
-                                onChange={(pictures) => edit({ pictures })} onImageFailed={imageFailed} />
+                                onChange={(pictures) => edit({ pictures })} onImageFailed={imageFailed}
+                                saved={post} shapes={shapesOf(draft)} onEdit={(assetId, shape) => setEditing({ assetId, shape })} onUndoEdit={(assetId, shape) => setUndoing({ assetId, shape })} />
                             <FieldError message={refusedFor("media")} />
                         </div>
 
                         <div className="field">
                             <span className="label">Where it goes</span>
-                            <TargetPicker accounts={options.accounts} limits={limits} targets={draft.targets} error={refusedFor("targets")}
+                            <TargetPicker accounts={options.accounts} limits={limits} targets={draft.targets} error={refusedFor("targets")} closingLine={closingLine}
                                 onChange={(targets) => edit({ targets })} />
                         </div>
                         {save.error != null && unplaced && <div className="err" role="alert"><Icon name="alert" /><ErrorMessage error={save.error} /></div>}
@@ -205,6 +218,8 @@ function ComposerForm({ post, options }: { post: SocialPost | null; options: Soc
                     </Panel>
                 </div>
             </div>
+            {post && editing && editMedia && <PictureEditor post={post} media={editMedia} shape={editing.shape} onClose={() => setEditing(null)} />}
+            {post && undoing && undoMedia && <UndoEditWindow post={post} mediaId={undoMedia.id} name={undoMedia.name} shape={undoing.shape} onClose={() => setUndoing(null)} />}
             {picking && <PicturePicker taken={draft.pictures.map((p) => p.assetId)} max={limits.pictures} onAdd={add} onClose={() => setPicking(false)} />}
         </div>
     );

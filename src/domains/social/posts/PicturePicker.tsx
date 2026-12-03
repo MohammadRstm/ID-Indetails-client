@@ -19,13 +19,15 @@ type Props = {
     max: number;
     onAdd: (assets: SocialAsset[]) => void;
     onClose: () => void;
+    /** Choosing one picture rather than several (the company logo): ticking another takes the first one's place. */
+    single?: { title: string; sub: string; confirm: string };
 };
 
 /**
  * The library's ready pictures, to choose some for a post. Pictures already in the post are marked and can't be
  * chosen again, and no more can be chosen than the post has room for.
  */
-export default function PicturePicker({ taken, max, onAdd, onClose }: Props) {
+export default function PicturePicker({ taken, max, onAdd, onClose, single }: Props) {
     const [typed, setTyped] = useState("");
     const search = useDebounce({ debounceTimeMs: 300, value: typed.trim() });
     const [page, setPage] = useState(1);
@@ -33,7 +35,7 @@ export default function PicturePicker({ taken, max, onAdd, onClose }: Props) {
     const [chosen, setChosen] = useState<SocialAsset[]>([]);
     const data = query.data;
     const room = Math.max(0, max - taken.length);
-    const full = chosen.length >= room;
+    const full = !single && chosen.length >= room;
 
     // thumbnail links are short-lived: the list is asked again when they have run out, or when a picture fails to load, once
     const expires = data?.linksExpireAt;
@@ -50,16 +52,16 @@ export default function PicturePicker({ taken, max, onAdd, onClose }: Props) {
         void query.refetch();
     };
 
-    const toggle = (asset: SocialAsset) => setChosen((now) => now.some((a) => a.id === asset.id) ? now.filter((a) => a.id !== asset.id) : [...now, asset]);
+    const toggle = (asset: SocialAsset) => single ? setChosen([asset]) : setChosen((now) => now.some((a) => a.id === asset.id) ? now.filter((a) => a.id !== asset.id) : [...now, asset]);
 
     return (
-        <Modal title="Add pictures" sub="Choose pictures from the library." size="lg" onClose={onClose}
+        <Modal title={single?.title ?? "Add pictures"} sub={single?.sub ?? "Choose pictures from the library."} size="lg" onClose={onClose}
             foot={
                 <>
-                    <div className="grow muted">{room === 0 ? `The post holds ${max} pictures already.` : full ? `The post has room for ${plural(room, "more picture")}.` : null}</div>
+                    <div className="grow muted">{single ? null : room === 0 ? `The post holds ${max} pictures already.` : full ? `The post has room for ${plural(room, "more picture")}.` : null}</div>
                     <button type="button" className="btn" onClick={onClose}>Cancel</button>
                     <button type="button" className="btn btn-primary" disabled={chosen.length === 0} onClick={() => onAdd(chosen)}>
-                        Add {plural(chosen.length, "picture")}
+                        {single?.confirm ?? `Add ${plural(chosen.length, "picture")}`}
                     </button>
                 </>
             }>
@@ -84,7 +86,7 @@ export default function PicturePicker({ taken, max, onAdd, onClose }: Props) {
                                                     {asset.thumbnailUrl && <img src={asset.thumbnailUrl} alt="" loading="lazy" onError={imageFailed} />}
                                                 </span>
                                                 <span className="lib-pick-row">
-                                                    <input type="checkbox" checked={ticked} disabled={inPost || (!ticked && full)} aria-label={asset.name} onChange={() => toggle(asset)} />
+                                                    <input type={single ? "radio" : "checkbox"} name={single ? "pick-one" : undefined} checked={ticked} disabled={inPost || (!ticked && full)} aria-label={asset.name} onChange={() => toggle(asset)} />
                                                     <span className="trunc" title={asset.name}>{asset.name}</span>
                                                 </span>
                                                 {inPost && <span className="badge">In this post</span>}
