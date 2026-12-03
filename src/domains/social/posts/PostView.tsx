@@ -5,6 +5,7 @@ import Panel, { PageHead } from "@/shared/components/Data/Panel";
 import { fmtDateY, fmtTime } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import PostActions from "./PostActions";
+import PostFigures from "./PostFigures";
 import PostOutcome from "./PostOutcome";
 import PostStatusLine from "./PostStatusLine";
 import { POST_STATUS, whereOf } from "./postRules";
@@ -15,7 +16,9 @@ import type { SocialPost } from "./postsApi";
  * pictures with their descriptions, and where it went. While it is going out the page asks again until it settles (usePost).
  */
 export default function PostView({ post }: { post: SocialPost }) {
-    const canPublish = usePermissions().has(P.SOCIAL_PUBLISH);
+    const permissions = usePermissions();
+    const canPublish = permissions.has(P.SOCIAL_PUBLISH);
+    const showFigures = permissions.has(P.SOCIAL_ANALYTICS_VIEW) && (post.status === "published" || post.status === "partly_published");
     const navigate = useNavigate();
     const acts = post.canDelete || post.canWithdraw || post.canReturn || post.canSchedule || post.canSubmit || post.canPublish;
     const status = POST_STATUS[post.status];
@@ -67,6 +70,7 @@ export default function PostView({ post }: { post: SocialPost }) {
                 </div>
                 <div className="post-side">
                     <PostOutcome post={post} canPublish={canPublish} />
+                    {showFigures && <PostFigures postId={post.id} />}
                 </div>
             </div>
         </div>

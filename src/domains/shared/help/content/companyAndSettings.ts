@@ -338,6 +338,7 @@ export const company: Article[] = [
                 step("**Library** holds the pictures its posts are made from. See “The social media library”."),
                 step("**Posts** lists what has been written and what has gone out, and is where a new post is started. See “Writing and publishing a social media post”."),
                 step("**Plan** holds the campaigns: named runs of posts about one thing, usually a project. See “Planning a campaign of social media posts”."),
+                step("**Analytics** shows how the posts and accounts do, for those who may see it. See “Seeing how social media posts do”."),
                 step("**Accounts** lists the Facebook Page and Instagram account the company has connected, whether each is working, and when it was last checked."),
             ),
             list(
@@ -350,7 +351,7 @@ export const company: Article[] = [
             only(not(has(P.SOCIAL_PUBLISH)), para("Checking the connection and changing the media storage, the logo and the closing line need “Approve, schedule and publish social media posts, and change the social media settings”.")),
             links(link("Open social media's accounts", { social: "accounts" })),
         ],
-        related: ["social-media-library", "social-media-posts", "social-media-planning", "social-media-campaigns", "website-staff"],
+        related: ["social-media-library", "social-media-posts", "social-media-planning", "social-media-campaigns", "social-media-analytics", "website-staff"],
     },
     {
         id: "social-media-library",
@@ -485,6 +486,33 @@ export const company: Article[] = [
             links(link("Open social media's plan", { social: "campaigns" }), link("Open the calendar", { social: "calendar" })),
         ],
         related: ["social-media-posts", "social-media-planning", "social-media-library", "social-media-area"],
+    },
+    {
+        id: "social-media-analytics",
+        title: "Seeing how social media posts do",
+        category: "social",
+        who: and(hasAny(P.SOCIAL_VIEW, P.SOCIAL_MANAGE, P.SOCIAL_PUBLISH), has(P.SOCIAL_ANALYTICS_VIEW)),
+        summary: "Analytics shows how the company's Facebook and Instagram accounts and posts are doing: followers, reach, views and what people did with each post. The figures are the platforms' own, read once a day.",
+        ask: ["analytics", "social media analytics", "figures", "reach", "views", "followers", "likes", "comments", "shares", "saves", "interactions", "insights",
+            "top posts", "how posts do", "refresh figures", "figures read", "not read yet"],
+        blocks: [
+            list(
+                "Choose the period at the top: **7 days**, **30 days**, **90 days**, or **Custom** for any period up to 366 days. The page says when the figures were last read.",
+                "**Accounts** has a card for each account: its followers, how they moved over the period (for example **+12**), the period's reach and views, and a small chart of followers by day.",
+                "**By platform** adds up the posts that went out in the period: how many, and their reach, views and interactions. **Interactions** are likes, comments, shares and saves together.",
+                "**Top posts** are the ones people did most with, best first. Click one to open it.",
+                "**All posts** lists every place a post went out in the period, with its figures. The arrow beside a row opens it on Facebook or Instagram. A row that says **Not read yet** has had no reading so far.",
+                "A post that has gone out shows its own **Figures** on its page, for each place it went.",
+            ),
+            list(
+                "The figures are Facebook's and Instagram's own: Hourline adds up what they report and works out nothing else.",
+                "Hourline reads them from the platforms **once a day**. **Refresh** reads them now. If they were read in the last five minutes it says so instead, because the platforms' figures don't move faster.",
+                "A dash (–) means the platform didn't give that figure. It is not a zero.",
+                "Until the company's Meta connection is set up on the server, the page says Facebook and Instagram aren't connected yet. Until the first reading, it says no figures have been read yet.",
+            ),
+            links(link("Open social media's analytics", { social: "analytics" })),
+        ],
+        related: ["social-media-area", "social-media-posts"],
     },
 ];
 

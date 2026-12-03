@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { permissionsOf } from "@/app/permissions/permissions";
-import { personas } from "@/test/personas";
+import { P } from "@/app/permissions/codes";
+import { personas, withPermissions } from "@/test/personas";
 import { SURFACES, type ProtonSurface } from "./surfaces";
 import { stepOf } from "./uiCommands";
 import { pageContextOf } from "./useProtonPageContext";
@@ -102,6 +103,7 @@ describe("the page context", () => {
         expect(pageContextOf("/social/calendar", "")).toMatchObject({ area: "social", page: "social_calendar" });
         expect(pageContextOf("/social/library", "?item=4")).toMatchObject({ area: "social", page: "social_library", entityType: null, entityId: null });
         expect(pageContextOf("/social/campaigns", "")).toMatchObject({ area: "social", page: "social_campaigns" });
+        expect(pageContextOf("/social/analytics", "")).toMatchObject({ area: "social", page: "social_analytics", entityType: null, entityId: null });
         // a post or a campaign is a record of its page, but one Proton has no reference type for
         expect(pageContextOf("/social/posts/5", "")).toMatchObject({ area: "social", page: "social_posts", entityType: null, entityId: null });
         expect(pageContextOf("/social/campaigns/3", "")).toMatchObject({ page: "social_campaigns", entityId: null });
@@ -192,15 +194,19 @@ describe("Proton opening forms and windows", () => {
         expect(stepOf(surface("new_project", { domain: "website" }), superAdmin, "design")).toBeNull();
     });
 
-    it("opens the Social media area's five pages for those who may enter it", () => {
+    it("opens the Social media area's six pages for those who may enter it", () => {
         const maya = permissionsOf(personas.socialAdmin);
-        const pages = { social_calendar: "calendar", social_posts: "posts", social_library: "library", social_campaigns: "campaigns", social_accounts: "accounts" };
+        const pages = { social_calendar: "calendar", social_posts: "posts", social_library: "library", social_campaigns: "campaigns", social_accounts: "accounts", social_analytics: "analytics" };
         for (const [page, path] of Object.entries(pages)) {
             expect(stepOf(command({ type: "open_page", page }), maya, null), page).toEqual({ kind: "go", path: `/social/${path}`, label: "It" });
             expect(stepOf(command({ type: "open_page", page }), superAdmin, "design"), page).toMatchObject({ path: `/social/${path}` });
             // a Design admin has no Social media area
             expect(stepOf(command({ type: "open_page", page }), designAdmin, "design"), page).toBeNull();
         }
+        // the analytics page needs its own permission: someone who may only see the area is not taken there
+        const viewer = permissionsOf(withPermissions(personas.designAdmin, { grant: [P.SOCIAL_VIEW] }));
+        expect(stepOf(command({ type: "open_page", page: "social_analytics" }), viewer, "design")).toBeNull();
+        expect(stepOf(command({ type: "open_page", page: "social_posts" }), viewer, "design")).toMatchObject({ path: "/social/posts" });
     });
 
     it("opens a Design project's files and client portal on their parts", () => {

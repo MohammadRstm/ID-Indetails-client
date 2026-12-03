@@ -45,6 +45,7 @@ import {
     CompanyTimeOffPage,
     SettingsPage,
     SocialAccountsPage,
+    SocialAnalyticsPage,
     SocialCalendarPage,
     SocialCampaignPage,
     SocialCampaignsPage,
@@ -354,6 +355,8 @@ export const socialRoutes: CompanyRoute[] = [
     // the plan: campaigns of posts, seen with any of the three permissions, written with social:manage
     { path: "campaigns", nav: { label: "Plan", icon: "flag" }, element: <SocialCampaignsPage />, access: social },
     { path: "campaigns/:id", element: <SocialCampaignPage />, access: social },
+    // how the posts and accounts do: its own permission
+    { path: "analytics", nav: { label: "Analytics", icon: "chartTile" }, element: <SocialAnalyticsPage />, access: (p) => p.has(P.SOCIAL_ANALYTICS_VIEW) },
     // the connected accounts: seeing them is any of the three permissions, checking the connection is social:publish
     { path: "accounts", nav: { label: "Accounts", icon: "megaphone" }, element: <SocialAccountsPage />, access: social },
     // the area's own staff, for whoever may see people

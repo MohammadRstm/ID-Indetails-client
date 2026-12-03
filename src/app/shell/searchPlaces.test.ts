@@ -189,6 +189,20 @@ describe("finding social media's plan", () => {
     });
 });
 
+describe("finding social media's analytics", () => {
+    const social: ShellArea = { kind: "social", section: null };
+    const viewer = withPermissions(personas.designAdmin, { grant: [P.SOCIAL_VIEW] });
+
+    it.each([["social media analytics"], ["followers"], ["reach"], ["insights"], ["top posts"]])("leads social media's staff from %j to the analytics", (query) => {
+        expect(top(personas.socialAdmin, social, query)).toMatchObject({ label: "Open social media's analytics", path: "/social/analytics" });
+    });
+
+    it("doesn't offer the analytics to someone who may see social media but not how it does, or to anyone outside it", () => {
+        expect(labels(viewer, social, "social media analytics")).not.toContain("Open social media's analytics");
+        expect(labels(personas.designAdmin, design, "social media analytics")).not.toContain("Open social media's analytics");
+    });
+});
+
 describe("finding social media's posts", () => {
     const social: ShellArea = { kind: "social", section: null };
     const viewer = withPermissions(personas.designAdmin, { grant: [P.SOCIAL_VIEW] });

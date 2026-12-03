@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { afterEach, describe, expect, it } from "vitest";
 import { P } from "@/app/permissions/codes";
+import { liveAnalytics } from "../analytics/analyticsTestKit";
 import { assetOf, libraryOf, servedLibrary } from "../library/libraryTestKit";
 import { personas, withPermissions } from "@/test/personas";
 import { renderApp } from "@/test/renderApp";
@@ -355,7 +356,7 @@ describe("publishing", () => {
         live.box.next = saved({
             status: "publishing", canEdit: false, canPublish: false, targets: [targetOf(10, "instagram", "feed", { status: "publishing" })],
         });
-        ask("/social/posts/5", boss, servedOptions(), ...live.handlers);
+        ask("/social/posts/5", boss, servedOptions(), ...liveAnalytics().handlers, ...live.handlers);
         await userEvent.click(await screen.findByRole("button", { name: "Publish now" }));
         await userEvent.click(within(await screen.findByRole("dialog", { name: "Publish now?" })).getByRole("button", { name: "Publish now" }));
 
@@ -406,7 +407,7 @@ describe("how a post went", () => {
     it("lists each place with how it stands, its link and what went wrong, and sends the failed ones again", async () => {
         const live = livePost(partly());
         live.box.next = partly({ status: "publishing", canRetry: false, targets: [targetOf(10, "instagram", "feed", { status: "published" }), targetOf(11, "facebook", "feed", { status: "pending" })] });
-        ask("/social/posts/6", boss, servedOptions(), ...live.handlers);
+        ask("/social/posts/6", boss, servedOptions(), ...liveAnalytics().handlers, ...live.handlers);
         const where = await screen.findByRole("list", { name: "Where it went" });
         const instagram = within(where).getByRole("group", { name: "Instagram post on idindetails" });
         expect(within(instagram).getByText("Published")).toBeInTheDocument();
@@ -422,7 +423,7 @@ describe("how a post went", () => {
     });
 
     it("keeps the retry to whoever may send: the post's own flag decides", async () => {
-        ask("/social/posts/6", maya, servedOptions(), ...livePost(partly({ canRetry: false, canPublish: false })).handlers);
+        ask("/social/posts/6", maya, servedOptions(), ...liveAnalytics().handlers, ...livePost(partly({ canRetry: false, canPublish: false })).handlers);
         await screen.findByRole("list", { name: "Where it went" });
         expect(screen.queryByRole("button", { name: /Send/ })).toBeNull();
     });
@@ -433,7 +434,7 @@ describe("how a post went", () => {
         });
         const live = livePost(unsure());
         live.box.next = postOf(7, { status: "published", canEdit: false, targets: [targetOf(10, "facebook", "feed", { status: "published" })] });
-        ask("/social/posts/7", boss, servedOptions(), ...live.handlers);
+        ask("/social/posts/7", boss, servedOptions(), ...liveAnalytics().handlers, ...live.handlers);
         const target = await screen.findByRole("group", { name: "Facebook post on ID InDetails" });
         expect(within(target).getByText("Not sure")).toBeInTheDocument();
         expect(within(target).getByText("No answer came back. Look at the Page.")).toBeInTheDocument();
@@ -447,14 +448,14 @@ describe("how a post went", () => {
             status: "partly_published", canEdit: false, targets: [targetOf(10, "facebook", "feed", { status: "unknown" })],
         });
         const live = livePost(unsure());
-        ask("/social/posts/7", boss, servedOptions(), ...live.handlers);
+        ask("/social/posts/7", boss, servedOptions(), ...liveAnalytics().handlers, ...live.handlers);
         await userEvent.click(await screen.findByRole("button", { name: "It isn't there" }));
         await waitFor(() => expect(live.box.calls).toEqual(['resolve 10 {"published":false}']));
     });
 
     it("shows a maker without the right to publish the place as not sure, with no way to settle it", async () => {
         const post = postOf(7, { status: "partly_published", canEdit: false, canPublish: false, targets: [targetOf(10, "facebook", "feed", { status: "unknown" })] });
-        ask("/social/posts/7", maya, servedOptions(), ...livePost(post).handlers);
+        ask("/social/posts/7", maya, servedOptions(), ...liveAnalytics().handlers, ...livePost(post).handlers);
         expect(await screen.findByText("Not sure")).toBeInTheDocument();
         expect(screen.queryByRole("button", { name: "It is there" })).toBeNull();
     });
@@ -464,7 +465,7 @@ describe("how a post went", () => {
             status: "failed", canRetry: true, targets: [targetOf(10, "instagram", "feed", { status: "failed", errorMessage: "Instagram refused the picture." })],
         });
         const live = livePost(failed);
-        ask("/social/posts/8", boss, servedOptions(), ...live.handlers);
+        ask("/social/posts/8", boss, servedOptions(), ...liveAnalytics().handlers, ...live.handlers);
         const where = await screen.findByRole("list", { name: "Where it went" });
         expect(within(where).getByText("Instagram refused the picture.")).toBeInTheDocument();
         expect(screen.getByLabelText("Text")).toBeInTheDocument();

@@ -18,6 +18,8 @@ const COMPANY_ONLY: PermissionCode[] = [
 const WEBSITE: PermissionCode[] = [P.WEBSITE_VIEW, P.WEBSITE_MANAGE, P.WEBSITE_ANALYTICS_VIEW];
 /** Social media's own: its staff hold the first two, and anyone else only when granted (which opens the Social media area). */
 const SOCIAL: PermissionCode[] = [P.SOCIAL_VIEW, P.SOCIAL_MANAGE, P.SOCIAL_PUBLISH];
+/** Seeing how social media does: its staff hold it, but it opens no area on its own (only the three above do). */
+const SOCIAL_ANALYTICS: PermissionCode[] = [P.SOCIAL_ANALYTICS_VIEW];
 const EXECUTION_ONLY: PermissionCode[] = [
     P.PROJECT_PRICING_MANAGE, P.MATERIAL_CREATE, P.MATERIAL_MANAGE,
     P.LABOUR_REPORT_CREATE, P.LABOUR_REPORT_MANAGE, P.SITE_LOG_CREATE, P.SITE_LOG_VIEW_ALL,
@@ -63,16 +65,16 @@ function user(id: number, first: string, role: string, domain: string | null, pe
 
 export const personas: Record<PersonaName, CurrentUser> = {
     superAdmin: user(1, "Rana", "super_admin", null, without(ALL, OWN_WORK), "Managing director"),
-    designAdmin: user(2, "Nadia", "admin", "design", without(ALL, COMPANY_ONLY, SUPER_ADMIN_ONLY, EXECUTION_ONLY, OWN_WORK, CLIENT_PORTAL, WEBSITE, SOCIAL), "Design director"),
-    executionAdmin: user(3, "Karim", "admin", "execution", without(ALL, COMPANY_ONLY, SUPER_ADMIN_ONLY, DESIGN_ONLY, WEBSITE, SOCIAL), "Operations manager"),
+    designAdmin: user(2, "Nadia", "admin", "design", without(ALL, COMPANY_ONLY, SUPER_ADMIN_ONLY, EXECUTION_ONLY, OWN_WORK, CLIENT_PORTAL, WEBSITE, SOCIAL, SOCIAL_ANALYTICS), "Design director"),
+    executionAdmin: user(3, "Karim", "admin", "execution", without(ALL, COMPANY_ONLY, SUPER_ADMIN_ONLY, DESIGN_ONLY, WEBSITE, SOCIAL, SOCIAL_ANALYTICS), "Operations manager"),
     designEmployee: user(4, "Sarah", "employee", "design",
         [P.PROJECT_VIEW, P.REQUIREMENT_VIEW, P.REQUIREMENT_COMPLETE_OWN, P.MEETING_CREATE, P.WORK_ENTRY_CREATE, P.WORK_ENTRY_VIEW_OWN, P.TIME_OFF_REQUEST, P.PROTON_USE], "Interior designer"),
     executionEmployee: user(5, "Tarek", "employee", "execution",
         [P.PROJECT_VIEW, P.REQUIREMENT_VIEW, P.REQUIREMENT_COMPLETE_OWN, P.MEETING_CREATE, P.LABOUR_REPORT_CREATE, P.SITE_LOG_CREATE, P.PROTON_USE], "Site engineer"),
     // the website's staff: admins with the website's permissions and nothing else
     websiteAdmin: user(6, "Lea", "admin", "website", WEBSITE, "Web editor"),
-    // social media's staff: admins who view and draft, but cannot publish or change the settings unless it is given them
-    socialAdmin: user(7, "Maya", "admin", "social", [P.SOCIAL_VIEW, P.SOCIAL_MANAGE], "Social media manager"),
+    // social media's staff: admins who view, draft and see how their posts do, but cannot publish or change the settings unless it is given them
+    socialAdmin: user(7, "Maya", "admin", "social", [P.SOCIAL_VIEW, P.SOCIAL_MANAGE, P.SOCIAL_ANALYTICS_VIEW], "Social media manager"),
 };
 
 /** What a super admin may hand an admin back by hand: seeing money and handling it. */
