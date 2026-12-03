@@ -1,5 +1,5 @@
 import { http, HttpResponse, type RequestHandler } from "msw";
-import type { SocialPost, SocialPostBody, SocialPostMedia, SocialPostOptions, SocialPosts, SocialPostSummary, SocialPostTarget } from "./postsApi";
+import type { PostStatus, SocialPost, SocialPostBody, SocialPostMedia, SocialPostOptions, SocialPosts, SocialPostSummary, SocialPostTarget } from "./postsApi";
 
 /** What the posts' tests share: the API's shapes as small builders, and a mock of one post that a test can change. */
 
@@ -40,8 +40,10 @@ export const targetOf = (id: number, platform: "facebook" | "instagram", placeme
 export const postOf = (id: number, change: Partial<SocialPost> = {}): SocialPost => ({
     id, status: "draft", caption: "Our new villa is open", pillar: "Projects", scheduledAt: null, publishedAt: null,
     media: [mediaOf(1, "Lobby", { altText: "The lobby at dusk" })], targets: [targetOf(10, "instagram", "feed")], problems: [], warnings: [],
-    canEdit: true, canPublish: true, canRetry: false, byProton: false, createdBy: { id: 7, name: "Maya" },
-    createdAt: "2026-12-01T09:00:00Z", updatedAt: "2026-12-02T10:30:00Z", linksExpireAt: "2099-01-01T00:00:00Z",
+    canEdit: true, canPublish: true, canRetry: false, canDelete: true, canSubmit: true, canSchedule: true, canReturn: false, canWithdraw: false,
+    byProton: false, createdBy: { id: 7, name: "Maya" },
+    createdAt: "2026-12-01T09:00:00Z", updatedAt: "2026-12-02T10:30:00Z",
+    submittedBy: null, submittedAt: null, approvedBy: null, approvedAt: null, linksExpireAt: "2099-01-01T00:00:00Z",
     ...change,
 });
 
@@ -81,12 +83,20 @@ export function livePost(initial: SocialPost | null, names: Record<number, strin
         saved: [] as { method: "POST" | "PUT"; body: SocialPostBody }[],
         calls: [] as string[],
         refuse: null as { status: number; body: object } | null,
+        /** What the approval steps (send for approval, schedule, send back, back to drafts) answer with instead of their usual result. */
+        refuseStep: null as { status: number; body: object } | null,
         next: null as SocialPost | null,
+        /** The status a save leaves the post in; a draft unless a test says the post stays where it was. */
+        statusAfterSave: "draft" as PostStatus,
+        /** How many times the post was read. */
+        gets: 0,
+        /** The bodies of the approval steps, by step. */
+        bodies: [] as { step: string; body: Record<string, unknown> }[],
     };
     const made = (id: number, body: SocialPostBody): SocialPost => ({
         ...(box.post ?? postOf(id)),
         id,
-        status: "draft",
+        status: box.statusAfterSave,
         caption: body.caption ?? "",
         pillar: body.pillar ?? null,
         media: (body.media ?? []).map((m) => mediaOf(m.assetId ?? 0, names[m.assetId ?? 0] ?? `Picture ${m.assetId}`, { altText: m.altText ?? null })),
@@ -103,7 +113,7 @@ export function livePost(initial: SocialPost | null, names: Record<number, strin
         return HttpResponse.json(next);
     };
     const handlers: RequestHandler[] = [
-        http.get(`${postsPath}/:id`, () => (box.post ? HttpResponse.json(box.post) : notFound())),
+        http.get(`${postsPath}/:id`, () => { box.gets += 1; return box.post ? HttpResponse.json(box.post) : notFound(); }),
         http.post(postsPath, async ({ request }) => {
             const body = (await request.json()) as SocialPostBody;
             box.saved.push({ method: "POST", body });
@@ -124,6 +134,18 @@ export function livePost(initial: SocialPost | null, names: Record<number, strin
             return new HttpResponse(null, { status: 204 });
         }),
         http.post(`${postsPath}/:id/publish`, () => { box.calls.push("publish"); return answer()(); }),
+        ...(["submit", "schedule", "return", "withdraw"] as const).map((step) => http.post(`${postsPath}/:id/${step}`, async ({ request }) => {
+            const body = (await request.json().catch(() => ({}))) as Record<string, unknown>;
+            box.bodies.push({ step, body });
+            if (box.refuseStep) return HttpResponse.json(box.refuseStep.body, { status: box.refuseStep.status });
+            const to: Record<typeof step, Partial<SocialPost>> = {
+                submit: { status: "awaiting_approval", scheduledAt: (body.scheduledAt as string | undefined) ?? box.post?.scheduledAt ?? null },
+                schedule: { status: "scheduled", scheduledAt: body.scheduledAt as string },
+                return: { status: "draft" },
+                withdraw: { status: "draft" },
+            };
+            return answer((p) => ({ ...p, ...to[step] }))();
+        })),
         http.post(`${postsPath}/:id/retry`, () => { box.calls.push("retry"); return answer()(); }),
         http.post(`${postsPath}/:id/targets/:targetId/resolve`, async ({ request, params }) => {
             box.calls.push(`resolve ${params.targetId} ${JSON.stringify(await request.json())}`);

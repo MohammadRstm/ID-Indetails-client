@@ -334,7 +334,8 @@ export const company: Article[] = [
         blocks: [
             steps(
                 step("Open the **Social media** card on Home, or go straight there if social media is all you look after.", "Home", "Social media"),
-                step("**Library** is where the area starts: the pictures its posts are made from. See “The social media library”."),
+                step("**Calendar** is where the area starts: the posts by the day and time they go out, and the Instagram grid. See “Planning and approving social media posts”."),
+                step("**Library** holds the pictures its posts are made from. See “The social media library”."),
                 step("**Posts** lists what has been written and what has gone out, and is where a new post is started. See “Writing and publishing a social media post”."),
                 step("**Accounts** lists the Facebook Page and Instagram account the company has connected, whether each is working, and when it was last checked."),
             ),
@@ -348,7 +349,7 @@ export const company: Article[] = [
             only(not(has(P.SOCIAL_PUBLISH)), para("Checking the connection and changing the media storage settings need “Approve, schedule and publish social media posts, and change the social media settings”.")),
             links(link("Open social media's accounts", { social: "accounts" })),
         ],
-        related: ["social-media-library", "social-media-posts", "website-staff"],
+        related: ["social-media-library", "social-media-posts", "social-media-planning", "website-staff"],
     },
     {
         id: "social-media-library",
@@ -411,7 +412,41 @@ export const company: Article[] = [
             only(not(has(P.SOCIAL_PUBLISH)), para("Publishing a post, sending the failed places again and settling a place that says Not sure need “Approve, schedule and publish social media posts, and change the social media settings”. Someone who publishes sends your draft out.")),
             links(link("Open social media's posts", { social: "posts" })),
         ],
-        related: ["social-media-area", "social-media-library"],
+        related: ["social-media-area", "social-media-library", "social-media-planning"],
+    },
+    {
+        id: "social-media-planning",
+        title: "Planning and approving social media posts",
+        category: "social",
+        who: hasAny(P.SOCIAL_VIEW, P.SOCIAL_MANAGE, P.SOCIAL_PUBLISH),
+        summary: "A post is written as a draft, sent for approval, and given a time by someone who publishes. The Calendar shows every post by the day and time it goes out, and the Grid shows how Instagram's profile will look.",
+        ask: ["calendar", "social media calendar", "schedule a post", "send for approval", "approve a post", "awaiting approval", "send back", "back to drafts", "change time",
+            "move a post", "instagram grid", "grid", "nothing planned", "too late to send", "scheduled post"],
+        blocks: [
+            list(
+                "**Calendar** shows the posts that go or went out, a **Month** or a **Week** at a time, with company holidays named on their days. Each post shows its time, where it goes, its status and the start of its text. Click one to open it. A draft with no time asked for isn't on the calendar: it is on **Posts**.",
+                "**Grid** shows Instagram's profile as it will look, three squares across: the posts still to come first, marked **Scheduled** or **Awaiting approval** with their day, then the ones already out. A square opens its post.",
+                "In month view, a week from today onward with nothing scheduled or awaiting approval says **Nothing planned**, so gaps in the plan are easy to see.",
+                "A post found more than an hour after its time (the system was down) isn't sent: nobody expects this morning's post tonight. It is marked failed, the people involved are told, and it can be sent again or given a new time.",
+            ),
+            only(has(P.SOCIAL_MANAGE), steps(
+                step("Write the post and press **Send for approval**. It saves your changes first, and stops if the checks find a problem."),
+                step("Say when you would like it to go out, or leave it empty for whoever approves to choose. Whoever publishes is told."),
+                step("Until it is approved you can still change it, or press **Back to drafts**. A scheduled post asks first: it won't go out at its time."),
+            )),
+            only(has(P.SOCIAL_MANAGE), para("Changing a scheduled post takes it back to **Awaiting approval** unless you also publish. To give a post another time, drag it to another day on the Calendar (it keeps its time of day), or press its **Move** button, which also works on a phone and from the keyboard.")),
+            only(not(has(P.SOCIAL_MANAGE)), para("Writing posts and asking for a time needs the permission to manage social media. Ask a super admin if you need it.")),
+            only(has(P.SOCIAL_PUBLISH), steps(
+                step("Open a post that waits for approval. **Posts** shows how many wait for you, and **Awaiting approval** lists them."),
+                step("Press **Schedule** and choose the day and time, or **Publish now**. Doing either is approving it, and its writer is told."),
+                step("Or press **Send back** with a note of what to change: it becomes a draft again and its writer gets the note."),
+                step("**Change time** on a scheduled post gives it another time. Moving a post on the Calendar sets its new time at once."),
+            )),
+            only(not(has(P.SOCIAL_PUBLISH)), para("Approving, scheduling, publishing and sending a post back need “Approve, schedule and publish social media posts, and change the social media settings”. A time you ask for waits for someone who has it.")),
+            para("A time has to be at least a minute ahead and within a year. Times are in the company's time zone."),
+            links(link("Open the calendar", { social: "calendar" }), link("Open social media's posts", { social: "posts" })),
+        ],
+        related: ["social-media-posts", "social-media-area"],
     },
 ];
 

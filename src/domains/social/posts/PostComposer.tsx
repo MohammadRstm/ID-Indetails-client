@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { toApiError } from "@/api/errors";
 import { loadFailed } from "@/api/queryState";
 import { P } from "@/app/permissions/codes";
@@ -17,14 +17,16 @@ import { useFormErrors } from "@/shared/hooks/useFormErrors";
 import Icon from "@/shared/icons/Icon";
 import PicturePicker from "./PicturePicker";
 import PictureStrip from "./PictureStrip";
+import PostActions from "./PostActions";
 import PostChecks from "./PostChecks";
 import PostOutcome from "./PostOutcome";
 import PostPreview from "./PostPreview";
-import { DeletePostWindow, PublishWindow } from "./PostWindows";
+import PostStatusLine from "./PostStatusLine";
 import TargetPicker from "./TargetPicker";
 import { POST_STATUS, bodyOf, draftOf, emptyDraft, sameDraft, type Draft, type DraftPicture } from "./postRules";
 import { usePost, usePostOptions, useSavePost, type SocialPost, type SocialPostOptions } from "./postsApi";
 import type { SocialAsset } from "../library/libraryApi";
+import { companyToday } from "@/shared/format/time";
 
 const MAX_TIMER_MS = 2 ** 31 - 1;
 
@@ -42,6 +44,10 @@ export default function PostComposer({ post }: { post: SocialPost | null }) {
 function ComposerForm({ post, options }: { post: SocialPost | null; options: SocialPostOptions }) {
     const { limits } = options;
     const navigate = useNavigate();
+    // the calendar's "+" names a day: it is where the time of the first window starts, and it goes with the post to its own address
+    const [params] = useSearchParams();
+    const chosen = params.get("day");
+    const startDay = chosen && /^\d{4}-\d{2}-\d{2}$/.test(chosen) && chosen >= companyToday() ? chosen : null;
     const canSend = usePermissions().has(P.SOCIAL_PUBLISH);
     const save = useSavePost(post?.id ?? null);
     const live = usePost(post?.id ?? null);
@@ -50,8 +56,6 @@ function ComposerForm({ post, options }: { post: SocialPost | null; options: Soc
     // what was last saved, as the form had it: the form is dirty when it differs
     const [baseline, setBaseline] = useState<Draft>(draft);
     const [picking, setPicking] = useState(false);
-    const [confirming, setConfirming] = useState<SocialPost | null>(null);
-    const [deleting, setDeleting] = useState(false);
     const [held, setHeld] = useState(false);
     const checks = useRef<HTMLDivElement>(null);
     const dirty = !sameDraft(draft, baseline);
@@ -103,9 +107,11 @@ function ComposerForm({ post, options }: { post: SocialPost | null; options: Soc
         try {
             const saved = await save.mutateAsync(bodyOf(sent));
             setBaseline(sent);
-            toast({ text: "Draft saved", icon: "checkCircle" });
+            // someone who doesn't publish takes a scheduled post back to approval by changing it
+            const waits = post?.status === "scheduled" && saved.status === "awaiting_approval";
+            toast({ text: waits ? "Saved. It waits for approval again." : saved.status === "draft" ? "Draft saved" : "Saved", icon: "checkCircle" });
             // a first save gives the post its own address; the page there starts from what was just saved
-            if (!post) navigate(`/social/posts/${saved.id}`, { replace: true });
+            if (!post) navigate(`/social/posts/${saved.id}${startDay ? `?day=${startDay}` : ""}`, { replace: true });
             return saved;
         } catch {
             // the refusal is shown by its fields
@@ -113,17 +119,14 @@ function ComposerForm({ post, options }: { post: SocialPost | null; options: Soc
         }
     }
 
-    async function publishNow() {
-        const current = post && !dirty ? post : await submit();
-        if (!current) return;
-        // the API's checks decide: with a problem it doesn't go out, and the problems are shown
-        if (current.problems.length > 0) {
-            setHeld(true);
-            checks.current?.scrollIntoView?.({ block: "center" });
-            checks.current?.focus();
-            return;
-        }
-        setConfirming(current);
+    /** What sending, scheduling or publishing starts from: the post as saved, after saving the form if it has changes. */
+    const prepare = async () => (post && !dirty ? post : await submit());
+
+    // the API's checks decide: with a problem it doesn't go out, and the problems are shown
+    function holdBack() {
+        setHeld(true);
+        checks.current?.scrollIntoView?.({ block: "center" });
+        checks.current?.focus();
     }
 
     return (
@@ -134,19 +137,24 @@ function ComposerForm({ post, options }: { post: SocialPost | null; options: Soc
             {!options.configured && (
                 <div className="pc-note"><Banner tone="hold" icon="alert">Social media isn't connected yet, so posts can be written but not sent.</Banner></div>
             )}
+            {post && <PostStatusLine post={post} />}
             {post?.status === "failed" && <div className="pc-note"><PostOutcome post={post} canPublish={canSend} /></div>}
             <div className="post-edit">
                 <Panel title="The post"
                     foot={
-                        <>
-                            {post && <button type="button" className="btn btn-danger" onClick={() => setDeleting(true)}><Icon name="trash" />Delete</button>}
-                            <span className="grow">{dirty ? "Unsaved changes" : null}</span>
-                            {!canSend && <span>Someone who publishes sends this out.</span>}
-                            <button type="button" className="btn" disabled={save.isPending} onClick={() => void submit()}>Save draft</button>
-                            {post?.canPublish && (
-                                <button type="button" className="btn btn-primary" disabled={save.isPending} onClick={() => void publishNow()}><Icon name="send" />Publish now</button>
-                            )}
-                        </>
+                        post ? (
+                            <PostActions post={post} prepare={prepare} onHeld={holdBack} startDay={startDay}
+                                onDeleted={() => navigate("/social/posts", { replace: true })}
+                                note={<>{dirty ? "Unsaved changes" : null}{!canSend && <span> Someone who publishes sends this out.</span>}</>}>
+                                <button type="button" className="btn" disabled={save.isPending} onClick={() => void submit()}>{post.status === "draft" || post.status === "failed" ? "Save draft" : "Save changes"}</button>
+                            </PostActions>
+                        ) : (
+                            <>
+                                <span className="grow">{dirty ? "Unsaved changes" : null}</span>
+                                {!canSend && <span>Someone who publishes sends this out.</span>}
+                                <button type="button" className="btn" disabled={save.isPending} onClick={() => void submit()}>Save draft</button>
+                            </>
+                        )
                     }>
                     <div className="post-form">
                         <div className="field">
@@ -198,8 +206,6 @@ function ComposerForm({ post, options }: { post: SocialPost | null; options: Soc
                 </div>
             </div>
             {picking && <PicturePicker taken={draft.pictures.map((p) => p.assetId)} max={limits.pictures} onAdd={add} onClose={() => setPicking(false)} />}
-            {confirming && <PublishWindow post={confirming} onClose={() => setConfirming(null)} />}
-            {deleting && post && <DeletePostWindow id={post.id} onClose={() => setDeleting(false)} onDeleted={() => navigate("/social/posts", { replace: true })} />}
         </div>
     );
 }

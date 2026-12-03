@@ -59,7 +59,7 @@ describe("what each kind of person has in the bottom bar", () => {
         expect(labels("websiteAdmin", { kind: "website", section: null })).toEqual(["Home", "Search", "Analytics", "Alerts", "Chat"]);
         expect(tabs("websiteAdmin")[0].path).toBe("/website/projects");
         expect(labels("socialAdmin", { kind: "social", section: null })).toEqual(["Home", "Search", "Accounts", "Alerts", "Chat"]);
-        expect(tabs("socialAdmin")[0].path).toBe("/social/library");
+        expect(tabs("socialAdmin")[0].path).toBe("/social/calendar");
     });
 
     it("sends Alerts and Chat to the area being read", () => {

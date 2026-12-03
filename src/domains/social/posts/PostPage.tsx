@@ -8,8 +8,9 @@ import PostView from "./PostView";
 import { usePost } from "./postsApi";
 
 /**
- * A post: /social/posts/new writes one, and /social/posts/:id shows one. A draft or a failed post, for someone who
- * writes posts, is on the form; any other is read-only, with where it went.
+ * A post: /social/posts/new writes one, and /social/posts/:id shows one. One the caller may change (`canEdit`: a draft,
+ * a failed post, or one waiting or scheduled, for someone who writes posts) is on the form; any other is read-only,
+ * with where it went. Either way the buttons follow what the post says the caller may do.
  */
 export default function PostPage() {
     const { id } = useParams();

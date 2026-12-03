@@ -1,10 +1,12 @@
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { P } from "@/app/permissions/codes";
 import { usePermissions } from "@/app/permissions/usePermissions";
 import Panel, { PageHead } from "@/shared/components/Data/Panel";
 import { fmtDateY, fmtTime } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
+import PostActions from "./PostActions";
 import PostOutcome from "./PostOutcome";
+import PostStatusLine from "./PostStatusLine";
 import { POST_STATUS, whereOf } from "./postRules";
 import type { SocialPost } from "./postsApi";
 
@@ -14,6 +16,8 @@ import type { SocialPost } from "./postsApi";
  */
 export default function PostView({ post }: { post: SocialPost }) {
     const canPublish = usePermissions().has(P.SOCIAL_PUBLISH);
+    const navigate = useNavigate();
+    const acts = post.canDelete || post.canWithdraw || post.canReturn || post.canSchedule || post.canSubmit || post.canPublish;
     const status = POST_STATUS[post.status];
     return (
         <div className="page">
@@ -27,9 +31,10 @@ export default function PostView({ post }: { post: SocialPost }) {
                         <span>Changed {fmtDateY(post.updatedAt)}, {fmtTime(post.updatedAt)}</span>
                     </span>
                 } />
+            <PostStatusLine post={post} />
             <div className="post-edit">
                 <div>
-                    <Panel title="The post">
+                    <Panel title="The post" foot={acts ? <PostActions post={post} onDeleted={() => navigate("/social/posts", { replace: true })} /> : undefined}>
                         <div className="post-form">
                             {post.pillar && <div><span className="muted">Kind of content</span> <span className="badge badge-new">{post.pillar}</span></div>}
                             <p className="post-card-text">{post.caption.trim() ? post.caption : <span className="muted">No text</span>}</p>

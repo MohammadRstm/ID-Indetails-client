@@ -4,7 +4,7 @@ import Panel from "@/shared/components/Data/Panel";
 import { fmtDateY, fmtTime } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import { PLATFORM_NAME, TARGET_STATUS, whereOf } from "./postRules";
-import { useResolveTarget, useRetryPost, type SocialPost } from "./postsApi";
+import { isDue, useResolveTarget, useRetryPost, type SocialPost } from "./postsApi";
 
 type Props = {
     post: SocialPost;
@@ -19,7 +19,7 @@ type Props = {
 export default function PostOutcome({ post, canPublish }: Props) {
     const retry = useRetryPost(post.id);
     const resolve = useResolveTarget(post.id);
-    const going = post.status === "scheduled" || post.status === "publishing";
+    const going = isDue(post);
 
     return (
         <Panel title="Where it went" sub={going ? "This updates by itself while the post goes out." : undefined}>

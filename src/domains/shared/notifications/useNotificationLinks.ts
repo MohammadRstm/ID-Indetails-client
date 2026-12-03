@@ -1,10 +1,10 @@
-import { useNavigate } from "react-router";
+import { matchPath, useNavigate } from "react-router";
 import { http } from "@/api/http";
 import type { Schemas } from "@/api/types";
 import { P } from "@/app/permissions/codes";
 import type { Domain, Permissions } from "@/app/permissions/permissions";
 import { usePermissions } from "@/app/permissions/usePermissions";
-import { canOpen, companyRoutes } from "@/app/routing/routeTable";
+import { canOpen, companyRoutes, socialRoutes } from "@/app/routing/routeTable";
 import { useCurrentUser } from "@/app/session/useSession";
 import { useArea } from "@/app/shell/useArea";
 import type { NotificationView, Reader } from "./notificationWords";
@@ -22,11 +22,12 @@ export function useReader(): Reader {
     };
 }
 
-/** Whether this person may open a page: a business's page by its route's rules, a company page by its own. */
+/** Whether this person may open a page: a business's page by its route's rules, a company or social media page by its own. */
 export function openable(permissions: Permissions, route: string): boolean {
     const [first, ...rest] = route.split("?")[0].split("/").filter(Boolean);
     const path = rest.join("/");
     if (first === "company") return companyRoutes.some((r) => r.path === path && r.access(permissions));
+    if (first === "social") return permissions.hasSocialArea && socialRoutes.some((r) => !!matchPath(`/${r.path}`, `/${path}`) && r.access(permissions));
     if (first !== "design" && first !== "execution") return false;
     return path ? canOpen(permissions, first, route.slice(first.length + 2)) : permissions.canSeeDomain(first);
 }

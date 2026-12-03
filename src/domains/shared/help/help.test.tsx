@@ -128,6 +128,8 @@ describe("Help's content", () => {
         expect(readable(ctxOf("designAdmin"))).not.toContain("social-media-library");
         // so does writing and publishing posts
         expect(sa).toContain("social-media-posts");
+        expect(sa).toContain("social-media-planning");
+        expect(readable(ctxOf("designAdmin"))).not.toContain("social-media-planning");
         expect(readable(ctxOf("designAdmin"))).not.toContain("social-media-posts");
         // its links open the Social media area
         const link = resolveLink({ label: "x", to: { social: "accounts" } }, ctxOf("socialAdmin"), personas.socialAdmin.id);
@@ -145,6 +147,19 @@ describe("Help's content", () => {
         expect(text("superAdmin")).not.toContain("Someone who publishes sends your draft out");
         const viewer = withPermissions(personas.designAdmin, { grant: [P.SOCIAL_VIEW] });
         expect(JSON.stringify(visibleBlocks(ARTICLE_BY_ID.get("social-media-posts")!.blocks, ctxOf("designAdmin", viewer)))).not.toContain("Save draft");
+    });
+
+    it("tells the planning guide's approving parts to whoever publishes and its asking parts to whoever writes", () => {
+        const text = (name: PersonaName) => JSON.stringify(visibleBlocks(ARTICLE_BY_ID.get("social-media-planning")!.blocks, ctxOf(name)));
+        expect(text("socialAdmin")).toContain("Send for approval");
+        expect(text("socialAdmin")).toContain("Move");
+        expect(text("socialAdmin")).not.toContain("Send back");
+        expect(text("socialAdmin")).toContain("need “Approve, schedule and publish");
+        expect(text("superAdmin")).toContain("Send back");
+        expect(text("superAdmin")).toContain("Change time");
+        expect(text("superAdmin")).not.toContain("need “Approve, schedule and publish");
+        expect(text("socialAdmin")).toContain("more than an hour");
+        expect(resolveLink({ label: "x", to: { social: "calendar" } }, ctxOf("socialAdmin"), personas.socialAdmin.id).map((l) => l.path)).toEqual(["/social/calendar"]);
     });
 
     it("follows a person's own permissions, not only their role", () => {

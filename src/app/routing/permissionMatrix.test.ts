@@ -118,12 +118,13 @@ describe("the permission matrix", () => {
     it("opens the social media area's pages to its permissions, its staff to whoever may see people, and its settings to everyone in it", () => {
         const social = (name: PersonaName) =>
             Object.fromEntries(socialRoutes.map((r) => [r.path, r.access(permissionsOf(personas[name])) ? "open" : "denied"]));
-        const pages = { library: "open", posts: "open", "posts/new": "open", "posts/:id": "open", accounts: "open", settings: "open", profile: "open", advances: "open", notifications: "open", messages: "open", help: "open" };
+        const pages = { calendar: "open", library: "open", posts: "open", "posts/new": "open", "posts/:id": "open", accounts: "open", settings: "open", profile: "open", advances: "open", notifications: "open", messages: "open", help: "open" };
         expect(social("superAdmin")).toEqual({ ...pages, staff: "open" });
         expect(social("socialAdmin")).toEqual({ ...pages, staff: "denied" });
-        // any one of the three permissions opens the library, the posts and the accounts
+        // any one of the three permissions opens the calendar, the library, the posts and the accounts
         for (const code of [P.SOCIAL_VIEW, P.SOCIAL_MANAGE, P.SOCIAL_PUBLISH]) {
             const holder = withPermissions(personas.designAdmin, { grant: [code] });
+            expect(socialRoutes.find((r) => r.path === "calendar")!.access(permissionsOf(holder)), code).toBe(true);
             expect(socialRoutes.find((r) => r.path === "library")!.access(permissionsOf(holder)), code).toBe(true);
             expect(socialRoutes.find((r) => r.path === "accounts")!.access(permissionsOf(holder)), code).toBe(true);
             expect(socialRoutes.find((r) => r.path === "posts")!.access(permissionsOf(holder)), code).toBe(true);
@@ -131,6 +132,7 @@ describe("the permission matrix", () => {
             expect(permissionsOf(holder).hasSocialArea, code).toBe(true);
         }
         // the area guard keeps out whoever holds none of them, and the business admins don't by default
+        expect(socialRoutes.find((r) => r.path === "calendar")!.access(permissionsOf(personas.designAdmin))).toBe(false);
         expect(socialRoutes.find((r) => r.path === "library")!.access(permissionsOf(personas.designAdmin))).toBe(false);
         expect(socialRoutes.find((r) => r.path === "accounts")!.access(permissionsOf(personas.designAdmin))).toBe(false);
         expect(socialRoutes.find((r) => r.path === "posts")!.access(permissionsOf(personas.designAdmin))).toBe(false);

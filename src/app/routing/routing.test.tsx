@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { P } from "@/app/permissions/codes";
 import { permissionsOf } from "@/app/permissions/permissions";
-import { libraryOf, servedLibrary } from "@/domains/social/library/libraryTestKit";
+import { liveCalendar } from "@/domains/social/calendar/calendarTestKit";
 import { MONEY_AND_HIRING, personas, withPermissions } from "@/test/personas";
 import { renderApp } from "@/test/renderApp";
 import { homePath } from "./home";
@@ -43,12 +43,12 @@ describe("the route table", () => {
         expect(website(withPermissions(personas.designAdmin, { grant: [P.WEBSITE_MANAGE] })))
             .toEqual(["Projects", "Services", "Locations", "Contact & social", "Site", "Staff", "Settings"]);
         expect(website(withPermissions(personas.designAdmin, { grant: [P.WEBSITE_ANALYTICS_VIEW] }))).toEqual(["Analytics", "Staff", "Settings"]);
-        // social media is one too: its library, posts and accounts, and its staff for whoever may see people
+        // social media is one too: its calendar, library, posts and accounts, and its staff for whoever may see people
         const social = (u: typeof personas.superAdmin) => socialNav(permissionsOf(u)).map((i) => i.label);
-        expect(social(personas.superAdmin)).toEqual(["Library", "Posts", "Accounts", "Staff", "Settings"]);
-        expect(social(personas.socialAdmin)).toEqual(["Library", "Posts", "Accounts", "Settings"]);
+        expect(social(personas.superAdmin)).toEqual(["Calendar", "Library", "Posts", "Accounts", "Staff", "Settings"]);
+        expect(social(personas.socialAdmin)).toEqual(["Calendar", "Library", "Posts", "Accounts", "Settings"]);
         expect(social(personas.designAdmin)).toEqual([]);
-        expect(social(withPermissions(personas.designAdmin, { grant: [P.SOCIAL_VIEW] }))).toEqual(["Library", "Posts", "Accounts", "Staff", "Settings"]);
+        expect(social(withPermissions(personas.designAdmin, { grant: [P.SOCIAL_VIEW] }))).toEqual(["Calendar", "Library", "Posts", "Accounts", "Staff", "Settings"]);
     });
 
     it("lists the BOQs page for whoever writes BOQ drafts but doesn't manage the pricing, in their own business", () => {
@@ -114,7 +114,7 @@ describe("the route table", () => {
         expect(homePath(permissionsOf(personas.websiteAdmin))).toBe("/website/projects");
         expect(homePath(permissionsOf(withPermissions(personas.designAdmin, { grant: [P.WEBSITE_VIEW] })))).toBe("/company");
         // so do social media's, and a Design admin given it gets the launcher
-        expect(homePath(permissionsOf(personas.socialAdmin))).toBe("/social/library");
+        expect(homePath(permissionsOf(personas.socialAdmin))).toBe("/social/calendar");
         expect(homePath(permissionsOf(withPermissions(personas.designAdmin, { grant: [P.SOCIAL_VIEW] })))).toBe("/company");
     });
 
@@ -207,19 +207,19 @@ describe("the guards", () => {
     });
 
     it("opens social media from its card for a super admin", async () => {
-        renderApp("/", personas.superAdmin, servedLibrary(libraryOf([])));
+        renderApp("/", personas.superAdmin, ...liveCalendar().handlers);
         const tile = (await screen.findByText("Social media")).closest("button") as HTMLElement;
         expect(tile).toBeInTheDocument();
         expect(within(tile).queryByText("Coming soon")).not.toBeInTheDocument();
         await userEvent.click(tile);
-        expect(await screen.findByRole("heading", { name: "Library" })).toBeInTheDocument();
-        expect(window.location.pathname).toBe("/social/library");
+        expect(await screen.findByRole("heading", { name: "Calendar" })).toBeInTheDocument();
+        expect(window.location.pathname).toBe("/social/calendar");
     });
 
     it("lands social media's staff on social media, with nothing else in reach", async () => {
-        renderApp("/", personas.socialAdmin, servedLibrary(libraryOf([])));
-        expect(await screen.findByRole("heading", { name: "Library" })).toBeInTheDocument();
-        expect(window.location.pathname).toBe("/social/library");
+        renderApp("/", personas.socialAdmin, ...liveCalendar().handlers);
+        expect(await screen.findByRole("heading", { name: "Calendar" })).toBeInTheDocument();
+        expect(window.location.pathname).toBe("/social/calendar");
         expect(screen.queryByRole("button", { name: "Home" })).not.toBeInTheDocument();
     });
 

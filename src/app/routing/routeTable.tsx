@@ -45,6 +45,7 @@ import {
     CompanyTimeOffPage,
     SettingsPage,
     SocialAccountsPage,
+    SocialCalendarPage,
     SocialLibraryPage,
     SocialPostPage,
     SocialPostsPage,
@@ -333,13 +334,15 @@ export const websiteRoutes: CompanyRoute[] = [
 const social = (p: Permissions) => p.hasAny(P.SOCIAL_VIEW, P.SOCIAL_MANAGE, P.SOCIAL_PUBLISH);
 
 /**
- * The Social media area: the library of pictures its posts are made from, the posts themselves, the company's connected Facebook Page and
+ * The Social media area: the calendar of its posts, the library of pictures they are made from, the posts themselves, the company's connected Facebook Page and
  * Instagram account, and the settings for the media its posts will use. It is open to its own staff, super admins and
  * anyone given a social media permission (the area guard checks they may enter it). Nothing here involves projects,
  * clients or money.
  */
 export const socialRoutes: CompanyRoute[] = [
-    // the media library, the area's home: seeing it is any of the three permissions, changing it is social:manage
+    // the calendar of posts, the area's home: seeing it is any of the three permissions; giving a post another time is up to what the API says each post allows
+    { path: "calendar", nav: { label: "Calendar", icon: "calendar" }, element: <SocialCalendarPage />, access: social },
+    // the media library: seeing it is any of the three permissions, changing it is social:manage
     { path: "library", nav: { label: "Library", icon: "grid" }, element: <SocialLibraryPage />, access: social },
     // the posts: seeing them is any of the three permissions, writing one is social:manage and sending it social:publish
     { path: "posts", nav: { label: "Posts", icon: "edit" }, element: <SocialPostsPage />, access: social },
