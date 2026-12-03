@@ -71,11 +71,21 @@ describe("The company calendar", () => {
         expect(screen.getByText("Busiest day").parentElement).toHaveTextContent("16h");
     });
 
+    it("says which year it shows, and goes back to this year", async () => {
+        renderApp("/company/calendar", rana, ...handlers);
+        expect(await screen.findByText("2026", { selector: ".cc-period" })).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "This year" })).toBeNull();
+        await userEvent.click(screen.getByRole("button", { name: "Previous year" }));
+        expect(await screen.findByText("2025", { selector: ".cc-period" })).toBeInTheDocument();
+        await userEvent.click(screen.getByRole("button", { name: "This year" }));
+        expect(await screen.findByText("2026", { selector: ".cc-period" })).toBeInTheDocument();
+    });
+
     it("opens a month on its own, with Add holiday for whoever sets the working time", async () => {
         renderApp("/company/calendar", rana, ...handlers);
         await userEvent.click(await screen.findByRole("button", { name: "Open December" }));
         expect(await screen.findByRole("button", { name: "Add holiday" })).toBeInTheDocument();
-        expect(screen.getByText("December 2026")).toBeInTheDocument();
+        expect(screen.getByText("December 2026", { selector: ".cc-period" })).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Christmas" })).toBeInTheDocument();
     });
 

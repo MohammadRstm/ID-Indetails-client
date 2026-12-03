@@ -695,6 +695,7 @@ button.mcal-hol { cursor: pointer; }
 .hcal-pick.on { background: var(--now-soft); border-color: var(--now); box-shadow: inset 0 0 0 1px var(--now); }
 .hcal-pick:disabled { cursor: not-allowed; opacity: .55; }
 /* The company calendar: a year of everyone's Design hours, each day a shade of green, the holidays red */
+.cc-period { min-width: 64px; text-align: center; font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; align-self: center; }
 .cc-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px; }
 .cc-summary > div { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
 .cc-summary b { font-size: 20px; font-variant-numeric: tabular-nums; }

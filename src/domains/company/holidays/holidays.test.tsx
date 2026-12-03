@@ -78,7 +78,7 @@ describe("Company holidays on the company calendar", () => {
     it("opens on the month a holiday link names", async () => {
         calendar("/company/calendar?holidays=2027-05", listed({ id: 6, name: "Eid al-Adha", days: ["2027-05-16"] }));
         expect(await screen.findByText("Eid al-Adha")).toBeInTheDocument();
-        expect(screen.getByText("May 2027")).toBeInTheDocument();
+        expect(screen.getByText("May 2027", { selector: ".cc-period" })).toBeInTheDocument();
     });
 
     it("lets only those who set the working time change holidays", async () => {

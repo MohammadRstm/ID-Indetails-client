@@ -68,15 +68,17 @@ export default function CompanyCalendarPage() {
                     {month ? (
                         <>
                             <button className="btn" onClick={() => go({ month: null, year: String(year) })}><Icon name="chevronLeft" />{year}</button>
+                            {month !== today.slice(0, 7) && <button className="btn" onClick={() => go({ month: today.slice(0, 7) })}>Today</button>}
                             <button className="btn btn-quiet" aria-label="Previous month" onClick={() => go({ month: addMonths(month, -1) })}><Icon name="chevronLeft" /></button>
-                            <button className="btn" disabled={month === today.slice(0, 7)} onClick={() => go({ month: today.slice(0, 7) })}>Today</button>
+                            <b className="cc-period" aria-live="polite">{MONTHS_LONG[partsOf(`${month}-01`).month]} {year}</b>
                             <button className="btn btn-quiet" aria-label="Next month" onClick={() => go({ month: addMonths(month, 1) })}><Icon name="chevronRight" /></button>
                             {canSet && <button className="btn btn-primary" onClick={() => setHoliday("new")}><Icon name="plus" />Add holiday</button>}
                         </>
                     ) : (
                         <>
+                            {year !== thisYear && <button className="btn" onClick={() => go({ year: null })}>This year</button>}
                             <button className="btn btn-quiet" aria-label="Previous year" disabled={year <= CALENDAR_FIRST_YEAR} onClick={() => go({ year: String(year - 1) })}><Icon name="chevronLeft" /></button>
-                            <button className="btn" disabled={year === thisYear} onClick={() => go({ year: null })}>This year</button>
+                            <b className="cc-period" aria-live="polite">{year}</b>
                             <button className="btn btn-quiet" aria-label="Next year" disabled={year >= thisYear + 1} onClick={() => go({ year: String(year + 1) })}><Icon name="chevronRight" /></button>
                         </>
                     )}
