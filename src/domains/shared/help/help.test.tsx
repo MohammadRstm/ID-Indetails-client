@@ -123,9 +123,13 @@ describe("Help's content", () => {
         expect(readable(ctxOf("superAdmin"))).toContain("social-media-area");
         expect(readable(ctxOf("designAdmin"))).not.toContain("social-media-area");
         expect(readable(ctxOf("designAdmin", withPermissions(personas.designAdmin, { grant: [P.SOCIAL_VIEW] })))).toContain("social-media-area");
-        // its link opens the Social media area
+        // the library has its own guide, for the same people
+        expect(sa).toContain("social-media-library");
+        expect(readable(ctxOf("designAdmin"))).not.toContain("social-media-library");
+        // its links open the Social media area
         const link = resolveLink({ label: "x", to: { social: "accounts" } }, ctxOf("socialAdmin"), personas.socialAdmin.id);
         expect(link.map((l) => l.path)).toEqual(["/social/accounts"]);
+        expect(resolveLink({ label: "x", to: { social: "library" } }, ctxOf("socialAdmin"), personas.socialAdmin.id).map((l) => l.path)).toEqual(["/social/library"]);
     });
 
     it("follows a person's own permissions, not only their role", () => {

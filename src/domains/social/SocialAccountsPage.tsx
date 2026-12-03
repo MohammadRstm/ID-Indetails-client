@@ -22,7 +22,7 @@ const STATUS: Record<SocialAccount["status"], { label: string; badge: string }> 
 };
 
 /**
- * The Social media area's home: the company's Facebook Page and Instagram account as Meta last reported them
+ * The company's Facebook Page and Instagram account as Meta last reported them
  * (any social media permission), with a button to ask Meta again for whoever holds social:publish.
  */
 export default function SocialAccountsPage() {

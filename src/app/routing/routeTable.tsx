@@ -45,6 +45,7 @@ import {
     CompanyTimeOffPage,
     SettingsPage,
     SocialAccountsPage,
+    SocialLibraryPage,
     SocialSettingsPage,
     SocialStaffPage,
     WebsiteAnalyticsPage,
@@ -330,11 +331,14 @@ export const websiteRoutes: CompanyRoute[] = [
 const social = (p: Permissions) => p.hasAny(P.SOCIAL_VIEW, P.SOCIAL_MANAGE, P.SOCIAL_PUBLISH);
 
 /**
- * The Social media area: the company's connected Facebook Page and Instagram account, and the settings for the media
- * its posts will use. It is open to its own staff, super admins and anyone given a social media permission (the area
- * guard checks they may enter it). Nothing here involves projects, clients or money.
+ * The Social media area: the library of pictures its posts are made from, the company's connected Facebook Page and
+ * Instagram account, and the settings for the media its posts will use. It is open to its own staff, super admins and
+ * anyone given a social media permission (the area guard checks they may enter it). Nothing here involves projects,
+ * clients or money.
  */
 export const socialRoutes: CompanyRoute[] = [
+    // the media library, the area's home: seeing it is any of the three permissions, changing it is social:manage
+    { path: "library", nav: { label: "Library", icon: "grid" }, element: <SocialLibraryPage />, access: social },
     // the connected accounts: seeing them is any of the three permissions, checking the connection is social:publish
     { path: "accounts", nav: { label: "Accounts", icon: "megaphone" }, element: <SocialAccountsPage />, access: social },
     // the area's own staff, for whoever may see people
