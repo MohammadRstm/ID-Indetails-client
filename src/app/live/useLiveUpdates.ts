@@ -2,6 +2,7 @@ import { HubConnectionBuilder, HubConnectionState, LogLevel } from "@microsoft/s
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { refreshSession, sessionExpired } from "@/api/http";
+import { keys } from "@/api/keys";
 import { secondsLeft } from "@/api/tokenExpiry";
 import { tokenStore } from "@/api/tokenStore";
 import { refreshDiscussion } from "@/portal/discussion/discussionApi";
@@ -16,6 +17,8 @@ const threadOf = (chat?: LiveChat) =>
 const RETRY_MS = 15_000;
 /** The client discussions of every project, as the staff's pages key them. */
 const DISCUSSIONS = ["portal-discussion", "staff"] as const;
+/** What a change to a social media post reloads: the posts, the calendar with its grid, and the library (which says what is in a post). */
+const SOCIAL = [keys.social.posts.all, keys.social.calendar.all, keys.social.assets.lists] as const;
 
 /** A token good for the next minute, refreshed first when it isn't. */
 async function freshToken(): Promise<string> {
@@ -34,7 +37,7 @@ async function freshToken(): Promise<string> {
 
 /**
  * The live connection (the API's /hubs/live). It only says that something changed: the bell ("notifications"), a
- * chat ("messages") or a project's client discussion ("portal"), and the pages then reload it through the API. An
+ * chat ("messages"), a project's client discussion ("portal") or a social media post ("social"), and the pages then reload it through the API. An
  * open connection is also what shows the person as online.
  */
 export function useLiveUpdates(userId: number) {
@@ -56,6 +59,8 @@ export function useLiveUpdates(userId: number) {
 
         connection.on("notifications", () => refresh("notifications"));
         connection.on("messages", () => refresh("messages"));
+        // a social media post changed (no payload): open pages load their posts again instead of asking every few seconds
+        connection.on("social", () => refresh(...SOCIAL));
         // someone received or read messages: their ticks, "Seen by" and the chats' last messages (never the badge,
         // whose loading is what marks messages received)
         connection.on("receipts", (chat?: LiveChat) => {
@@ -68,7 +73,7 @@ export function useLiveUpdates(userId: number) {
             else refresh(DISCUSSIONS);
         });
         // anything may have changed while the connection was down
-        connection.onreconnected(() => refresh("notifications", "messages", DISCUSSIONS));
+        connection.onreconnected(() => refresh("notifications", "messages", DISCUSSIONS, ...SOCIAL));
         // the automatic retries gave up (the API was down for a while): keep trying, slowly
         connection.onclose(() => { if (!stopped) retry = setTimeout(start, RETRY_MS); });
 
@@ -76,7 +81,7 @@ export function useLiveUpdates(userId: number) {
             if (stopped || connection.state !== HubConnectionState.Disconnected) return;
             connection.start().then(() => {
                 // after a break, anything may have changed; the first time, the pages have only just loaded
-                if (connectedBefore) refresh("notifications", "messages", DISCUSSIONS);
+                if (connectedBefore) refresh("notifications", "messages", DISCUSSIONS, ...SOCIAL);
                 connectedBefore = true;
             }).catch(() => {
                 if (!stopped) retry = setTimeout(start, RETRY_MS);

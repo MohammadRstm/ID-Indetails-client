@@ -1570,3 +1570,61 @@ a.post-row:hover { background: var(--surface-2); }
   .post-row { align-items: flex-start; flex-wrap: wrap; }
   .post-pic-word { display: none; }
 }
+
+/* A post's place in its flow: its status in words, sent by and approved by, and what stopped it going out */
+.post-status { margin: -4px 0 14px; font-size: 13px; color: var(--ink-2); }
+.post-actions-err { flex: 1 0 100%; flex-wrap: wrap; }
+.post-actions-err ul { margin: 0; padding-left: 20px; flex: 1 0 100%; }
+.panel-foot { flex-wrap: wrap; }
+.post-strip { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; padding: 9px 12px; border-radius: var(--r2); background: var(--accent-soft); color: var(--accent-ink); font-size: 13px; }
+.post-strip .ic { width: 16px; height: 16px; }
+
+/* The social media calendar: the meetings calendar's grid, with a post's chip in each day */
+.scal-item { position: relative; min-width: 0; }
+.scal-chip { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 5px; width: 100%; min-width: 0; padding: 2px 22px 2px 5px; border-left: 3px solid var(--accent); border-radius: 5px;
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface)); font-size: 10.5px; line-height: 1.3; color: var(--ink); text-decoration: none; overflow: hidden; }
+.scal-chip:hover, .scal-chip:focus-visible { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); outline: none; }
+.scal-chip .t { font-family: var(--mono); color: var(--ink-2); }
+.scal-chip[draggable="true"] { cursor: grab; }
+.scal-thumb { flex: none; width: 18px; height: 18px; border-radius: 3px; object-fit: cover; }
+.scal-st { display: inline-flex; align-items: center; gap: 3px; font-weight: 600; color: var(--ink-2); }
+.scal-st .ic { width: 11px; height: 11px; }
+.scal:not(.scal-week) .scal-st-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.scal-day-list .scal-st-word { position: static; width: auto; height: auto; clip-path: none; }
+.scal-daybtn { padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 2px; }
+.scal-plats { display: inline-flex; flex-wrap: wrap; gap: 3px; }
+.scal-plat { padding: 0 4px; border: 1px solid var(--line); border-radius: 4px; font-size: 9.5px; font-weight: 650; color: var(--ink-2); background: var(--surface); }
+.scal-cap { flex: 1 0 100%; min-width: 0; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.scal-item.st-published .scal-chip { border-left-color: var(--ok); }
+.scal-item.st-partly_published .scal-chip, .scal-item.st-publishing .scal-chip { border-left-color: var(--warn); }
+.scal-item.st-failed .scal-chip { border-left-color: var(--now); }
+.scal-item.st-draft .scal-chip { border-left-color: var(--ink-3); border-left-style: dashed; }
+.scal-move { position: absolute; top: 1px; right: 1px; display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 4px; background: var(--surface); color: var(--ink-2); cursor: pointer; opacity: 0; }
+.scal-move .ic { width: 12px; height: 12px; }
+.scal-item:hover .scal-move, .scal-item:focus-within .scal-move, .scal-move:focus-visible { opacity: 1; }
+@media (hover: none) { .scal-move { opacity: 1; } }
+.scal-add { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 4px; color: var(--ink-3); opacity: 0; }
+.scal-add .ic { width: 12px; height: 12px; }
+.mcal-cell:hover .scal-add, .scal-add:focus-visible { opacity: 1; }
+@media (hover: none) { .scal-add { opacity: 1; } }
+.scal-empty { font-size: 10px; font-style: italic; color: var(--ink-3); }
+.mcal-cell.droppable { border-style: dashed; }
+.scal-week .mcal-cell { min-height: 220px; }
+.scal-week .scal-chip { font-size: 12px; padding-top: 4px; padding-bottom: 4px; }
+.scal-day-list { display: flex; flex-direction: column; gap: 6px; }
+.scal-day-list .scal-chip { font-size: 12.5px; padding: 6px 26px 6px 9px; }
+.scal-refused { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.scal-grid-head { margin: 0 0 12px; font-size: 14px; font-weight: 650; }
+.scal-squares { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; max-width: 640px; }
+.scal-squares > li { aspect-ratio: 1 / 1; min-width: 0; }
+.scal-sq { position: relative; display: grid; place-items: center; width: 100%; height: 100%; background: var(--surface-3); color: var(--ink-3); overflow: hidden; }
+.scal-sq img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.scal-sq-tag { position: absolute; left: 4px; bottom: 4px; max-width: calc(100% - 8px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; }
+@media (max-width: 640px) {
+  .scal-chip { padding-right: 3px; font-size: 9.5px; border-left-width: 2px; }
+  .scal-chip .scal-cap, .scal-chip .scal-plats, .scal-chip .scal-thumb { display: none; }
+  .scal-move { display: none; }
+  .scal-day-list .scal-chip .scal-cap, .scal-day-list .scal-chip .scal-plats, .scal-day-list .scal-chip .scal-thumb { display: inline-flex; }
+  .scal-day-list .scal-move { display: grid; }
+  .scal-week .mcal-cell { min-height: 90px; }
+}

@@ -10,12 +10,13 @@ import { ChipGroup } from "@/shared/components/Forms/Filters";
 import { fmtDateY, fmtTime } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import { POST_STATUS, TARGET_STATUS, whereOf } from "./postRules";
-import { POSTS_PAGE_SIZE, usePosts, type PostStatus, type SocialPostSummary } from "./postsApi";
+import { POSTS_PAGE_SIZE, useAwaitingCount, usePosts, type PostStatus, type SocialPostSummary } from "./postsApi";
 
 type Filter = PostStatus | "all";
 
 const FILTERS: { value: Filter; label: string }[] = [
     { value: "all", label: "All" },
+    { value: "awaiting_approval", label: "Awaiting approval" },
     { value: "draft", label: "Drafts" },
     { value: "scheduled", label: "Scheduled" },
     { value: "published", label: "Published" },
@@ -25,9 +26,10 @@ const FILTERS: { value: Filter; label: string }[] = [
 
 const MAX_TIMER_MS = 2 ** 31 - 1;
 
-/** The date a row shows: when it went out or goes out, otherwise when it was last changed. */
+/** The date a row shows: when it went out, goes out or is asked to, otherwise when it was last changed. */
 function dateOf(post: SocialPostSummary): string {
     if (post.status === "published" && post.publishedAt) return `Published ${fmtDateY(post.publishedAt)}, ${fmtTime(post.publishedAt)}`;
+    if (post.status === "awaiting_approval" && post.scheduledAt) return `Asked for ${fmtDateY(post.scheduledAt)}, ${fmtTime(post.scheduledAt)}`;
     if (post.status === "scheduled" && post.scheduledAt) return `Scheduled for ${fmtDateY(post.scheduledAt)}, ${fmtTime(post.scheduledAt)}`;
     return `Changed ${fmtDateY(post.updatedAt)}`;
 }
@@ -40,6 +42,8 @@ export default function PostsPage() {
     const [filter, setFilter] = useState<Filter>("all");
     const [page, setPage] = useState(1);
     const query = usePosts(filter, page);
+    // whoever publishes is told how many wait, whatever the page is narrowed to
+    const waiting = useAwaitingCount(query.data?.canPublish === true).data ?? 0;
     const top = useRef<HTMLDivElement>(null);
     const data = query.data;
 
@@ -67,6 +71,15 @@ export default function PostsPage() {
                 : !data ? <Loading />
                     : (
                         <Panel>
+                            {data.canPublish && waiting > 0 && (
+                                <div className="post-strip" role="status">
+                                    <Icon name="clock" />
+                                    <span className="grow">{waiting === 1 ? "1 post waits for your approval" : `${waiting} posts wait for your approval`}</span>
+                                    {filter !== "awaiting_approval" && (
+                                        <button type="button" className="btn btn-sm" onClick={() => { setFilter("awaiting_approval"); setPage(1); }}>Show {waiting === 1 ? "it" : "them"}</button>
+                                    )}
+                                </div>
+                            )}
                             <div className="filters">
                                 <ChipGroup value={filter} aria-label="Status" options={FILTERS} onChange={(v) => { setFilter(v); setPage(1); }} />
                             </div>

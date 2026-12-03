@@ -63,7 +63,7 @@ describe("the posts list", () => {
         ask("/social/posts", maya, live.handler);
         await screen.findByText("Open day");
         const status = screen.getByRole("group", { name: "Status" });
-        expect(within(status).getAllByRole("button").map((b) => b.textContent)).toEqual(["All", "Drafts", "Scheduled", "Published", "Partly published", "Failed"]);
+        expect(within(status).getAllByRole("button").map((b) => b.textContent)).toEqual(["All", "Awaiting approval", "Drafts", "Scheduled", "Published", "Partly published", "Failed"]);
         const last = () => live.box.asked[live.box.asked.length - 1];
         expect(last().has("status")).toBe(false);
         expect(last().get("pageSize")).toBe("30");
@@ -395,7 +395,7 @@ describe("publishing", () => {
 
 describe("how a post went", () => {
     const partly = (change = {}) => postOf(6, {
-        status: "partly_published", canEdit: false, canPublish: true, canRetry: true,
+        status: "partly_published", canEdit: false, canPublish: false, canRetry: true, canDelete: false, canSubmit: false, canSchedule: false,
         targets: [
             targetOf(10, "instagram", "feed", { status: "published", permalink: "https://www.instagram.com/p/abc/", publishedAt: "2026-12-03T10:00:00Z" }),
             targetOf(11, "facebook", "feed", { status: "failed", errorMessage: "The Page token was refused." }),
@@ -486,9 +486,10 @@ describe("how a post went", () => {
     });
 
     it("gives a viewer the post to read, with nothing to change", async () => {
-        ask("/social/posts/5", viewer, ...livePost(postOf(5, { canEdit: false, canPublish: false })).handlers);
+        ask("/social/posts/5", viewer, ...livePost(postOf(5, { canEdit: false, canPublish: false, canDelete: false, canSubmit: false, canSchedule: false })).handlers);
         expect(await screen.findByText("Our new villa is open")).toBeInTheDocument();
         expect(screen.queryByRole("button", { name: "Save draft" })).toBeNull();
+        for (const name of ["Send for approval", "Schedule", "Send back", "Back to drafts"]) expect(screen.queryByRole("button", { name })).toBeNull();
         expect(screen.queryByRole("button", { name: "Publish now" })).toBeNull();
         expect(screen.queryByRole("button", { name: "Delete" })).toBeNull();
     });

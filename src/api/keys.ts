@@ -153,6 +153,12 @@ export const keys = {
             /** What the composer offers: the accounts and where they take posts, the limits and the kinds of content in use. */
             options: ["social", "posts", "options"] as const,
         },
+        /** The posts calendar: the days it was asked for, and the Instagram grid. */
+        calendar: {
+            all: ["social", "calendar"] as const,
+            range: (from: string, to: string) => ["social", "calendar", "range", from, to] as const,
+            grid: ["social", "calendar", "grid"] as const,
+        },
     },
     search: (q: string) => ["search", q] as const,
     /** Whether this browser gets the signed-in person's notifications (app/pwa/push.ts). */

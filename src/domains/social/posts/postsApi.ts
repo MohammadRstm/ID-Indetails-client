@@ -1,4 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
+import { useEffect, useEffectEvent } from "react";
 import { http } from "@/api/http";
 import { keys } from "@/api/keys";
 import type { Schemas } from "@/api/types";
@@ -22,11 +23,22 @@ export const POSTS = "/social/posts";
 /** Posts on a page of the list (the API's default). */
 export const POSTS_PAGE_SIZE = 30;
 
-/** Waits in milliseconds, so a test can shorten them: how often a post is asked again while it is waiting or going out. */
-export const POSTS_MS = { poll: 3000 };
+/**
+ * Waits in milliseconds, so a test can shorten them: how often a post is asked again while it is going out, and how
+ * close to its time a scheduled post has to be before it is.
+ */
+export const POSTS_MS = { poll: 3000, soon: 2 * 60_000 };
 
-/** A post that is on its way: its places are being sent, so its page asks again until it settles. */
-export const isGoingOut = (status: PostStatus) => status === "scheduled" || status === "publishing";
+/**
+ * Whether a post's page should ask for it again every few seconds: it is going out, or it is scheduled and its time
+ * is within the next two minutes or has passed. A post scheduled for later changes through the live `social` signal.
+ */
+export function isDue(post: Pick<SocialPost, "status" | "scheduledAt">, now = Date.now()): boolean {
+    if (post.status === "publishing") return true;
+    return post.status === "scheduled" && post.scheduledAt != null && new Date(post.scheduledAt).getTime() - now <= POSTS_MS.soon;
+}
+
+const MAX_TIMER_MS = 2 ** 31 - 1;
 
 type ListParams = { status?: PostStatus; page: number; pageSize: number };
 
@@ -48,13 +60,38 @@ export function usePostOptions() {
     });
 }
 
-/** One post in full. While it is scheduled or going out it is asked again every few seconds, until it settles. */
+/**
+ * One post in full. While it is going out, or scheduled for a time that is about here, it is asked again every few
+ * seconds until it settles. A post scheduled for later isn't: it is asked again when its time gets near, and whenever
+ * the live `social` signal says it changed.
+ */
 export function usePost(id: number | null) {
-    return useQuery({
+    const query = useQuery({
         queryKey: keys.social.posts.one(id ?? 0),
         queryFn: async () => (await http.get<SocialPost>(`${POSTS}/${id}`)).data,
         enabled: id != null,
-        refetchInterval: (q) => (q.state.data && isGoingOut(q.state.data.status) ? POSTS_MS.poll : false),
+        refetchInterval: (q) => (q.state.data && isDue(q.state.data) ? POSTS_MS.poll : false),
+    });
+    const reload = useEffectEvent(() => { void query.refetch(); });
+    const status = query.data?.status;
+    const scheduledAt = query.data?.scheduledAt;
+    useEffect(() => {
+        if (status !== "scheduled" || !scheduledAt) return;
+        const wait = new Date(scheduledAt).getTime() - POSTS_MS.soon - Date.now();
+        if (wait <= 0) return;
+        const timer = setTimeout(reload, Math.min(MAX_TIMER_MS, wait));
+        return () => clearTimeout(timer);
+    }, [status, scheduledAt]);
+    return query;
+}
+
+/** How many posts wait for approval (any social media permission): a page of one, for its total. */
+export function useAwaitingCount(enabled: boolean) {
+    const params: ListParams = { status: "awaiting_approval", page: 1, pageSize: 1 };
+    return useQuery({
+        queryKey: keys.social.posts.list(params),
+        queryFn: async () => (await http.get<SocialPosts>(POSTS, { params })).data.totalCount,
+        enabled,
     });
 }
 
@@ -64,6 +101,7 @@ function changed(queryClient: QueryClient, post?: SocialPost) {
     void queryClient.invalidateQueries({ queryKey: keys.social.posts.lists });
     void queryClient.invalidateQueries({ queryKey: keys.social.posts.options });
     void queryClient.invalidateQueries({ queryKey: keys.social.assets.lists });
+    void queryClient.invalidateQueries({ queryKey: keys.social.calendar.all });
 }
 
 /** Saves a post (social:manage): a new one when it has no id yet, otherwise the whole post again. The API answers with what it holds. */
@@ -108,6 +146,55 @@ export function useResolveTarget(id: number) {
     return useMutation({
         mutationFn: async ({ targetId, published }: { targetId: number; published: boolean }) =>
             (await http.post<SocialPost>(`${POSTS}/${id}/targets/${targetId}/resolve`, { published })).data,
+        onSuccess: (post) => changed(queryClient, post),
+    });
+}
+
+/** Sends a post for approval (social:manage), with the time its writer would like it to go out, if any. */
+export function useSubmitPost(id: number) {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async (scheduledAt: string | null) => (await http.post<SocialPost>(`${POSTS}/${id}/submit`, scheduledAt ? { scheduledAt } : {})).data,
+        onSuccess: (post) => changed(queryClient, post),
+    });
+}
+
+/** Sets the time a post goes out, or gives a scheduled post another (social:publish). */
+export function useSchedulePost(id: number) {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async (scheduledAt: string) => (await http.post<SocialPost>(`${POSTS}/${id}/schedule`, { scheduledAt })).data,
+        onSuccess: (post) => changed(queryClient, post),
+    });
+}
+
+/** Sends a post that waits for approval back to its writer, with a note of what to change (social:publish). */
+export function useReturnPost(id: number) {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async (note: string) => (await http.post<SocialPost>(`${POSTS}/${id}/return`, { note: note.trim() || null })).data,
+        onSuccess: (post) => changed(queryClient, post),
+    });
+}
+
+/** Moves a waiting or scheduled post back to drafts (social:manage). */
+export function useWithdrawPost(id: number) {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async () => (await http.post<SocialPost>(`${POSTS}/${id}/withdraw`)).data,
+        onSuccess: (post) => changed(queryClient, post),
+    });
+}
+
+/**
+ * Gives a post on the calendar another time: whoever publishes sets it, anyone else asks for it and the post waits for
+ * approval. The API checks the time and says why it can't be that (`scheduledAt`).
+ */
+export function useMovePost() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async ({ id, scheduledAt, publishes }: { id: number; scheduledAt: string; publishes: boolean }) =>
+            (await http.post<SocialPost>(`${POSTS}/${id}/${publishes ? "schedule" : "submit"}`, { scheduledAt })).data,
         onSuccess: (post) => changed(queryClient, post),
     });
 }

@@ -15551,6 +15551,83 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/social/calendar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    From?: string;
+                    To?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialCalendarResponse"];
+                        "text/json": components["schemas"]["SocialCalendarResponse"];
+                        "text/plain": components["schemas"]["SocialCalendarResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/calendar/grid": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialGridResponse"];
+                        "text/json": components["schemas"]["SocialGridResponse"];
+                        "text/plain": components["schemas"]["SocialGridResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/social/connection": {
         parameters: {
             query?: never;
@@ -15860,6 +15937,141 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/social/posts/{id}/return": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["ReturnSocialPostRequest"];
+                    "application/json": components["schemas"]["ReturnSocialPostRequest"];
+                    "text/json": components["schemas"]["ReturnSocialPostRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialPostResponse"];
+                        "text/json": components["schemas"]["SocialPostResponse"];
+                        "text/plain": components["schemas"]["SocialPostResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/posts/{id}/schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["ScheduleSocialPostRequest"];
+                    "application/json": components["schemas"]["ScheduleSocialPostRequest"];
+                    "text/json": components["schemas"]["ScheduleSocialPostRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialPostResponse"];
+                        "text/json": components["schemas"]["SocialPostResponse"];
+                        "text/plain": components["schemas"]["SocialPostResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/posts/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["SubmitSocialPostRequest"];
+                    "application/json": components["schemas"]["SubmitSocialPostRequest"];
+                    "text/json": components["schemas"]["SubmitSocialPostRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialPostResponse"];
+                        "text/json": components["schemas"]["SocialPostResponse"];
+                        "text/plain": components["schemas"]["SocialPostResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/social/posts/{id}/targets/{targetId}/resolve": {
         parameters: {
             query?: never;
@@ -15886,6 +16098,45 @@ export interface paths {
                     "text/json": components["schemas"]["ResolveSocialTargetRequest"];
                 };
             };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialPostResponse"];
+                        "text/json": components["schemas"]["SocialPostResponse"];
+                        "text/plain": components["schemas"]["SocialPostResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/posts/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
             responses: {
                 /** @description OK */
                 200: {
@@ -21028,7 +21279,7 @@ export interface components {
             takenBy: null | components["schemas"]["ProjectCodeHolderResponse"];
         };
         /** @enum {unknown} */
-        NotificationCategory: "work" | "requirements" | "projects" | "meetings" | "sites" | "money" | "people" | "messages";
+        NotificationCategory: "work" | "requirements" | "projects" | "meetings" | "sites" | "money" | "people" | "messages" | "social";
         NotificationProjectResponse: {
             domain: string;
             icon: null | string;
@@ -23509,6 +23760,9 @@ export interface components {
         ResolveSocialTargetRequest: {
             published?: boolean;
         };
+        ReturnSocialPostRequest: {
+            note?: null | string;
+        };
         RiskCountResponse: {
             kind: components["schemas"]["ProjectRiskKind"];
             /** Format: int32 */
@@ -24012,6 +24266,10 @@ export interface components {
             sendOn?: string;
             sendTo?: null | string;
         };
+        ScheduleSocialPostRequest: {
+            /** Format: date-time */
+            scheduledAt?: string;
+        };
         SchedulesResponse: {
             companyWeek: components["schemas"]["WorkingTimePolicyResponse"];
             people: components["schemas"]["PersonScheduleResponse"][];
@@ -24421,6 +24679,41 @@ export interface components {
         };
         /** @enum {unknown} */
         SocialAssetStatus: "processing" | "ready" | "failed";
+        SocialCalendarHolidayResponse: {
+            /** Format: date */
+            day: string;
+            name: string;
+        };
+        SocialCalendarPostResponse: {
+            /** Format: date-time */
+            at: string;
+            byProton: boolean;
+            canMove: boolean;
+            caption: string;
+            /** Format: date */
+            day: string;
+            /** Format: int64 */
+            id: number;
+            /** Format: int32 */
+            pictures: number;
+            pillar: null | string;
+            status: components["schemas"]["SocialPostStatus"];
+            targets: components["schemas"]["SocialPostTargetSummaryResponse"][];
+            thumbnailUrl: null | string;
+            time: string;
+        };
+        SocialCalendarResponse: {
+            canManage: boolean;
+            canPublish: boolean;
+            /** Format: date */
+            from: string;
+            holidays: components["schemas"]["SocialCalendarHolidayResponse"][];
+            items: components["schemas"]["SocialCalendarPostResponse"][];
+            /** Format: date-time */
+            linksExpireAt: string;
+            /** Format: date */
+            to: string;
+        };
         SocialConnectionResponse: {
             accounts: components["schemas"]["SocialAccountResponse"][];
             /** Format: date-time */
@@ -24430,6 +24723,22 @@ export interface components {
             problems: string[];
             /** Format: date-time */
             tokenExpiresAt: null | string;
+        };
+        SocialGridPostResponse: {
+            /** Format: date-time */
+            at: string;
+            caption: string;
+            /** Format: int64 */
+            id: number;
+            status: components["schemas"]["SocialPostStatus"];
+            thumbnailUrl: null | string;
+        };
+        SocialGridResponse: {
+            accountName: null | string;
+            /** Format: date-time */
+            linksExpireAt: string;
+            published: components["schemas"]["SocialGridPostResponse"][];
+            upcoming: components["schemas"]["SocialGridPostResponse"][];
         };
         SocialPartLinkResponse: {
             /** Format: int32 */
@@ -24523,10 +24832,18 @@ export interface components {
             targets?: components["schemas"]["SocialPostTargetRequest"][];
         };
         SocialPostResponse: {
+            /** Format: date-time */
+            approvedAt: null | string;
+            approvedBy: null | components["schemas"]["PersonRefResponse"];
             byProton: boolean;
+            canDelete: boolean;
             canEdit: boolean;
             canPublish: boolean;
             canRetry: boolean;
+            canReturn: boolean;
+            canSchedule: boolean;
+            canSubmit: boolean;
+            canWithdraw: boolean;
             caption: string;
             /** Format: date-time */
             createdAt: string;
@@ -24543,6 +24860,9 @@ export interface components {
             /** Format: date-time */
             scheduledAt: null | string;
             status: components["schemas"]["SocialPostStatus"];
+            /** Format: date-time */
+            submittedAt: null | string;
+            submittedBy: null | components["schemas"]["PersonRefResponse"];
             targets: components["schemas"]["SocialPostTargetResponse"][];
             /** Format: date-time */
             updatedAt: string;
@@ -24671,6 +24991,10 @@ export interface components {
             /** Format: int32 */
             count: number;
             status: components["schemas"]["ProjectStatus"];
+        };
+        SubmitSocialPostRequest: {
+            /** Format: date-time */
+            scheduledAt?: null | string;
         };
         SwapProjectColorRequest: {
             /** Format: int64 */

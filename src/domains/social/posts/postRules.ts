@@ -1,3 +1,4 @@
+import { companyTimeToUtc, dayKey, fmtDateY, fmtTime, minutesOfDay } from "@/shared/format/time";
 import type { IconName } from "@/shared/icons/icons";
 import type { Placement, Platform, PostStatus, SocialPost, SocialPostBody, SocialPostMedia, TargetStatus } from "./postsApi";
 
@@ -94,3 +95,31 @@ export const sameDraft = (a: Draft, b: Draft) => JSON.stringify(bodyOf(a)) === J
 
 /** The fitted shape the API gave a saved picture, by its library item. */
 export const savedPicture = (post: SocialPost | undefined, assetId: number): SocialPostMedia | undefined => post?.media.find((m) => m.assetId === assetId);
+
+/** "Dec 10, 2026, 9:00 AM": a time as the posts show it, in the company's time zone. */
+export const whenText = (instant: string) => `${fmtDateY(instant)}, ${fmtTime(instant)}`;
+
+/** The day and time of day (minutes after midnight) of an instant, in company time: what the date and time fields hold. */
+export const whenOf = (instant: string) => ({ day: dayKey(instant), minutes: minutesOfDay(instant) });
+
+/** The instant (ISO, UTC) of a company-time day and time of day: the same conversion the meetings use. */
+export const instantOf = (day: string, minutes: number) => companyTimeToUtc(day, minutes).toISOString();
+
+/** Minutes after midnight of a calendar item's `HH:mm` (already company time, so no zone is worked out). */
+export const minutesOfTime = (time: string) => {
+    const [h, m] = time.split(":").map(Number);
+    return (h || 0) * 60 + (m || 0);
+};
+
+/** Where a post stands, in words: who sent it, who approved it, and the time asked for or set. Null when there is nothing to add to its status. */
+export function statusLineOf(post: SocialPost): string | null {
+    const asked = post.scheduledAt ? whenText(post.scheduledAt) : null;
+    if (post.status === "awaiting_approval") {
+        return ["Awaiting approval", post.submittedBy && `sent by ${post.submittedBy.name}`, asked && `asked for ${asked}`].filter(Boolean).join(" · ");
+    }
+    if (post.status === "scheduled" && asked) {
+        return [`Scheduled for ${asked}`, post.approvedBy && `approved by ${post.approvedBy.name}`].filter(Boolean).join(" · ");
+    }
+    if (post.status === "draft" && asked) return `Time asked for: ${asked}`;
+    return null;
+}

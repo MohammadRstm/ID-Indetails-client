@@ -165,6 +165,18 @@ describe("finding social media's library", () => {
     });
 });
 
+describe("finding social media's calendar", () => {
+    const social: ShellArea = { kind: "social", section: null };
+
+    it.each([["social media calendar"], ["content calendar"], ["instagram grid"], ["posts to approve"]])("leads social media's staff from %j to the calendar", (query) => {
+        expect(top(personas.socialAdmin, social, query)).toMatchObject({ label: "Open social media's calendar", path: "/social/calendar" });
+    });
+
+    it("doesn't offer the calendar to someone with no social media permission", () => {
+        expect(labels(personas.designAdmin, design, "social media calendar")).not.toContain("Open social media's calendar");
+    });
+});
+
 describe("finding social media's posts", () => {
     const social: ShellArea = { kind: "social", section: null };
     const viewer = withPermissions(personas.designAdmin, { grant: [P.SOCIAL_VIEW] });
