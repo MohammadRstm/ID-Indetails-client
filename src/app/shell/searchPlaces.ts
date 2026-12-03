@@ -1,8 +1,8 @@
 import { P } from "@/app/permissions/codes";
 import { DOMAINS, type Domain, type Permissions } from "@/app/permissions/permissions";
 import { hasSeveralAreas } from "@/app/routing/areas";
-import { domainHome, websiteHome } from "@/app/routing/home";
-import { canOpen, companyRoutes, websiteRoutes } from "@/app/routing/routeTable";
+import { domainHome, socialHome, websiteHome } from "@/app/routing/home";
+import { canOpen, companyRoutes, socialRoutes, websiteRoutes } from "@/app/routing/routeTable";
 import { seesSettingsSection, type SettingsSection } from "@/domains/shared/settings/settingsSections";
 import { DOMAIN_LABEL } from "@/shared/format/labels";
 import type { IconName } from "@/shared/icons/icons";
@@ -41,7 +41,7 @@ export type Place = {
     words: string[];
     targets: (ctx: PlaceContext) => Target[];
     /** Offered before anything is typed, for these people. */
-    starter?: "admin" | "employee" | "company" | "website";
+    starter?: "admin" | "employee" | "company" | "website" | "social";
 };
 
 /** A matched place, ready to list. */
@@ -70,10 +70,17 @@ export function website(ctx: Where, path: string): Target[] {
     return ctx.p.hasWebsiteArea && route?.access(ctx.p) ? [{ path: `/website/${path}` }] : [];
 }
 
+/** A Social media area page, when this person may open it. */
+export function social(ctx: Where, path: string): Target[] {
+    const route = socialRoutes.find((r) => r.path === path.split("?")[0]);
+    return ctx.p.hasSocialArea && route?.access(ctx.p) ? [{ path: `/social/${path}` }] : [];
+}
+
 /** A page every area has (messages, notifications): the one of the area being looked at. */
 function inThisArea(ctx: Where, path: string): Target[] {
     if (ctx.area.kind === "company") return company(ctx, path);
     if (ctx.area.kind === "website") return website(ctx, path);
+    if (ctx.area.kind === "social") return social(ctx, path);
     return inBusinesses(ctx, path);
 }
 
@@ -470,6 +477,29 @@ export const PLACES: Place[] = [
         words: ["website area", "go to website", "website", "services area"],
         targets: (ctx) => when(ctx.p.hasWebsiteArea && ctx.area.kind !== "website", () => [{ path: websiteHome(ctx.p) }]),
     },
+
+    // ---- the social media area ----
+    {
+        key: "social-accounts", icon: "megaphone", label: "Open social media's accounts", starter: "social",
+        words: ["social media", "social media accounts", "accounts", "connection", "meta", "facebook page", "instagram", "check connection",
+            "access token", "instagram allowance"],
+        targets: (ctx) => social(ctx, "accounts"),
+    },
+    {
+        key: "social-settings", icon: "settings", label: "Open social media's settings", starter: "social",
+        words: ["social media settings", "media storage", "keep originals", "keep media", "media retention", "how long media is kept", "stored pictures and videos"],
+        targets: (ctx) => social(ctx, "settings?section=media"),
+    },
+    {
+        key: "social-staff", icon: "people", label: "Open social media's staff",
+        words: ["social media staff", "social media team", "social media admins", "add social media staff", "invite social media staff"],
+        targets: (ctx) => social(ctx, "staff"),
+    },
+    {
+        key: "go-social", icon: "megaphone", label: "Go to Social media",
+        words: ["social media area", "go to social media", "social media", "social", "services area"],
+        targets: (ctx) => when(ctx.p.hasSocialArea && ctx.area.kind !== "social", () => [{ path: socialHome(ctx.p) }]),
+    },
     {
         key: "areas", icon: "home", label: "Home",
         words: ["all areas", "areas", "launcher", "switch business", "switch area", "choose business", "home", "start"],
@@ -547,7 +577,7 @@ export const STRONG = 75;
 /** The places this person may open that fit what they typed, best first; the starters of their area when nothing is typed. */
 export function findPlaces(ctx: PlaceContext, query: string): Found[] {
     const typed = words(query);
-    const starter = ctx.area.kind === "company" ? "company" : ctx.area.kind === "website" ? "website" : ctx.p.isAdmin ? "admin" : "employee";
+    const starter = ctx.area.kind === "company" ? "company" : ctx.area.kind === "website" ? "website" : ctx.area.kind === "social" ? "social" : ctx.p.isAdmin ? "admin" : "employee";
     const found: Found[] = [];
     PLACES.forEach((place, order) => {
         const label = typeof place.label === "function" ? place.label(ctx) : place.label;
@@ -556,7 +586,7 @@ export function findPlaces(ctx: PlaceContext, query: string): Found[] {
             : Math.max(...[label.replace(/^Open /, ""), label, ...place.words].map((t) => termScore(typed, words(t))));
         if (!score) return;
         for (const target of place.targets(ctx)) {
-            // in the company or website area its own pages win a tie with a business's
+            // in the company, website or social media area its own pages win a tie with a business's
             const home = ctx.area.kind !== "domain" && "path" in target && target.path.startsWith(areaBase(ctx.area)) ? 0.5 : 0;
             found.push({ key: `${place.key}:${"path" in target ? target.path : "act"}`, label, icon: place.icon, target, score: score + home - order / 1000 });
         }

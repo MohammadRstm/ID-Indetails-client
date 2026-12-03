@@ -27,7 +27,7 @@ const nameProblem = (name: string) => (!name.trim() ? "Give the group a name." :
 
 /** Who can be picked, by business: super admins (no business) first as "Company", then each business. */
 function byBusiness(people: Contact[]): { label: string; people: Contact[] }[] {
-    const order = ["", "design", "execution", "website"];
+    const order = ["", "design", "execution", "website", "social"];
     const groups = new Map<string, Contact[]>();
     for (const p of people) groups.set(p.domain ?? "", [...(groups.get(p.domain ?? "") ?? []), p]);
     return [...groups.entries()]

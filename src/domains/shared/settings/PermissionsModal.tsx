@@ -46,10 +46,10 @@ export default function PermissionsModal({ person, onClose }: { person: Target; 
     const held = new Set(u?.permissions ?? []);
     const defaults = new Set(u?.roleDefaults ?? []);
     const overrides = new Map((u?.overrides ?? []).map((o) => [o.code, o]));
-    // their business's permissions and the website's; the website's staff only the website's. Admins log no hours.
-    const websiteStaff = person.domain === "website";
+    // their business's permissions and the services'; a service's staff only that service's. Admins log no hours.
+    const serviceStaff = person.domain === "website" || person.domain === "social";
     const relevant = (catalog.data ?? []).filter((d) =>
-        (websiteStaff ? d.domain === "website" : d.domain == null || d.domain === person.domain || d.domain === "website")
+        (serviceStaff ? d.domain === person.domain : d.domain == null || d.domain === person.domain || d.domain === "website" || d.domain === "social")
         && !(u?.role !== "employee" && OWN_WORK.includes(d.code)));
     const changes: Schemas["PermissionChangeRequest"][] = [
         ...Object.entries(want).filter(([code, on]) => on !== held.has(code)).map(([code, on]) => ({ action: on ? "grant" as const : "revoke" as const, code, reason: reason.trim() || null })),

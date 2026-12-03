@@ -58,6 +58,11 @@ describe("the header on a phone", () => {
         expect(within(await header()).getByText("Website")).toHaveClass("top-title");
     });
 
+    it("names the social media area too", async () => {
+        renderApp("/social/help", personas.socialAdmin);
+        expect(within(await header()).getByText("Social media")).toHaveClass("top-title");
+    });
+
     it("keeps the Design timer between the name and the account for whoever logs work", async () => {
         renderApp("/design/help", personas.designEmployee);
         const top = await header();

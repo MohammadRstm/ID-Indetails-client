@@ -15138,6 +15138,144 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/social/connection": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialConnectionResponse"];
+                        "text/json": components["schemas"]["SocialConnectionResponse"];
+                        "text/plain": components["schemas"]["SocialConnectionResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/connection/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialConnectionResponse"];
+                        "text/json": components["schemas"]["SocialConnectionResponse"];
+                        "text/plain": components["schemas"]["SocialConnectionResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialSettingsResponse"];
+                        "text/json": components["schemas"]["SocialSettingsResponse"];
+                        "text/plain": components["schemas"]["SocialSettingsResponse"];
+                    };
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["UpdateSocialSettingsRequest"];
+                    "application/json": components["schemas"]["UpdateSocialSettingsRequest"];
+                    "text/json": components["schemas"]["UpdateSocialSettingsRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialSettingsResponse"];
+                        "text/json": components["schemas"]["SocialSettingsResponse"];
+                        "text/plain": components["schemas"]["SocialSettingsResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/supervision-withdrawals/{withdrawalId}": {
         parameters: {
             query?: never;
@@ -23468,6 +23606,49 @@ export interface components {
             count: number;
             people: components["schemas"]["PersonRefResponse"][];
         };
+        SocialAccountResponse: {
+            externalId: string;
+            /** Format: int64 */
+            id: number;
+            /** Format: date-time */
+            lastCheckedAt: string;
+            name: string;
+            platform: components["schemas"]["SocialPlatform"];
+            status: components["schemas"]["SocialAccountStatus"];
+            statusNote: null | string;
+            username: null | string;
+        };
+        /** @enum {unknown} */
+        SocialAccountStatus: "ok" | "needs_attention" | "disconnected";
+        SocialConnectionResponse: {
+            accounts: components["schemas"]["SocialAccountResponse"][];
+            /** Format: date-time */
+            checkedAt: null | string;
+            configured: boolean;
+            instagramQuota: null | components["schemas"]["SocialQuotaResponse"];
+            problems: string[];
+            /** Format: date-time */
+            tokenExpiresAt: null | string;
+        };
+        /** @enum {unknown} */
+        SocialPlatform: "facebook" | "instagram";
+        SocialQuotaResponse: {
+            /** Format: int32 */
+            total: number;
+            /** Format: int32 */
+            used: number;
+        };
+        SocialSettingsResponse: {
+            keepOriginals: boolean;
+            /** Format: int32 */
+            maxRetentionDays: number;
+            /** Format: int32 */
+            minRetentionDays: number;
+            /** Format: int32 */
+            retentionDays: number;
+            /** Format: date-time */
+            updatedAt: null | string;
+        };
         StartPortalUploadRequest: {
             clientToken?: string;
             fileName?: string;
@@ -23782,6 +23963,11 @@ export interface components {
         };
         UpdateProjectStaffRequest: {
             staffIds?: number[];
+        };
+        UpdateSocialSettingsRequest: {
+            keepOriginals?: boolean;
+            /** Format: int32 */
+            retentionDays?: number;
         };
         UpdateUserPermissionsRequest: {
             changes?: components["schemas"]["PermissionChangeRequest"][];

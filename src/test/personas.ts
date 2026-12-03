@@ -16,6 +16,8 @@ const COMPANY_ONLY: PermissionCode[] = [
 ];
 /** The website's own: its staff hold them, and anyone else only when granted (which opens the Website area). */
 const WEBSITE: PermissionCode[] = [P.WEBSITE_VIEW, P.WEBSITE_MANAGE, P.WEBSITE_ANALYTICS_VIEW];
+/** Social media's own: its staff hold the first two, and anyone else only when granted (which opens the Social media area). */
+const SOCIAL: PermissionCode[] = [P.SOCIAL_VIEW, P.SOCIAL_MANAGE, P.SOCIAL_PUBLISH];
 const EXECUTION_ONLY: PermissionCode[] = [
     P.PROJECT_PRICING_MANAGE, P.MATERIAL_CREATE, P.MATERIAL_MANAGE,
     P.LABOUR_REPORT_CREATE, P.LABOUR_REPORT_MANAGE, P.SITE_LOG_CREATE, P.SITE_LOG_VIEW_ALL,
@@ -36,7 +38,7 @@ const OWN_WORK: PermissionCode[] = [P.WORK_ENTRY_CREATE, P.WORK_ENTRY_VIEW_OWN, 
 
 const without = (codes: PermissionCode[], ...remove: PermissionCode[][]) => codes.filter((c) => !remove.flat().includes(c));
 
-export type PersonaName = "superAdmin" | "designAdmin" | "executionAdmin" | "designEmployee" | "executionEmployee" | "websiteAdmin";
+export type PersonaName = "superAdmin" | "designAdmin" | "executionAdmin" | "designEmployee" | "executionEmployee" | "websiteAdmin" | "socialAdmin";
 
 function user(id: number, first: string, role: string, domain: string | null, permissions: PermissionCode[], position: string | null): CurrentUser {
     return {
@@ -54,36 +56,39 @@ function user(id: number, first: string, role: string, domain: string | null, pe
         mustChangePassword: false,
         permissions: [...permissions].sort(),
         isJoker: false,
-        visibleDomains: domain ? [domain] : ["design", "execution", "website"],
+        visibleDomains: domain ? [domain] : ["design", "execution", "website", "social"],
         protonReplySuggestions: true,
     };
 }
 
 export const personas: Record<PersonaName, CurrentUser> = {
     superAdmin: user(1, "Rana", "super_admin", null, without(ALL, OWN_WORK), "Managing director"),
-    designAdmin: user(2, "Nadia", "admin", "design", without(ALL, COMPANY_ONLY, SUPER_ADMIN_ONLY, EXECUTION_ONLY, OWN_WORK, CLIENT_PORTAL, WEBSITE), "Design director"),
-    executionAdmin: user(3, "Karim", "admin", "execution", without(ALL, COMPANY_ONLY, SUPER_ADMIN_ONLY, DESIGN_ONLY, WEBSITE), "Operations manager"),
+    designAdmin: user(2, "Nadia", "admin", "design", without(ALL, COMPANY_ONLY, SUPER_ADMIN_ONLY, EXECUTION_ONLY, OWN_WORK, CLIENT_PORTAL, WEBSITE, SOCIAL), "Design director"),
+    executionAdmin: user(3, "Karim", "admin", "execution", without(ALL, COMPANY_ONLY, SUPER_ADMIN_ONLY, DESIGN_ONLY, WEBSITE, SOCIAL), "Operations manager"),
     designEmployee: user(4, "Sarah", "employee", "design",
         [P.PROJECT_VIEW, P.REQUIREMENT_VIEW, P.REQUIREMENT_COMPLETE_OWN, P.MEETING_CREATE, P.WORK_ENTRY_CREATE, P.WORK_ENTRY_VIEW_OWN, P.TIME_OFF_REQUEST, P.PROTON_USE], "Interior designer"),
     executionEmployee: user(5, "Tarek", "employee", "execution",
         [P.PROJECT_VIEW, P.REQUIREMENT_VIEW, P.REQUIREMENT_COMPLETE_OWN, P.MEETING_CREATE, P.LABOUR_REPORT_CREATE, P.SITE_LOG_CREATE, P.PROTON_USE], "Site engineer"),
     // the website's staff: admins with the website's permissions and nothing else
     websiteAdmin: user(6, "Lea", "admin", "website", WEBSITE, "Web editor"),
+    // social media's staff: admins who view and draft, but cannot publish or change the settings unless it is given them
+    socialAdmin: user(7, "Maya", "admin", "social", [P.SOCIAL_VIEW, P.SOCIAL_MANAGE], "Social media manager"),
 };
 
 /** What a super admin may hand an admin back by hand: seeing money and handling it. */
 export const MONEY_AND_HIRING = SUPER_ADMIN_ONLY;
 
-/** A persona with some permissions granted or revoked, as a personal override would. A website permission opens the website, as in the API. */
+/** A persona with some permissions granted or revoked, as a personal override would. A website or social media permission opens that area, as in the API. */
 export function withPermissions(base: CurrentUser, change: { grant?: PermissionCode[]; revoke?: PermissionCode[]; visibleDomains?: string[] }): CurrentUser {
     const held = new Set(base.permissions);
     change.grant?.forEach((c) => held.add(c));
     change.revoke?.forEach((c) => held.delete(c));
     const website = WEBSITE.some((c) => held.has(c)) && !base.visibleDomains.includes("website") ? ["website"] : [];
+    const social = SOCIAL.some((c) => held.has(c)) && !base.visibleDomains.includes("social") ? ["social"] : [];
     return {
         ...base,
         permissions: [...held].sort(),
         isJoker: true,
-        visibleDomains: change.visibleDomains ?? [...base.visibleDomains, ...website],
+        visibleDomains: change.visibleDomains ?? [...base.visibleDomains, ...website, ...social],
     };
 }

@@ -44,6 +44,9 @@ import {
     TimeOffPage,
     CompanyTimeOffPage,
     SettingsPage,
+    SocialAccountsPage,
+    SocialSettingsPage,
+    SocialStaffPage,
     WebsiteAnalyticsPage,
     WebsiteContactPage,
     WebsiteLocationsPage,
@@ -324,6 +327,27 @@ export const websiteRoutes: CompanyRoute[] = [
     { path: "help", element: <HelpPage />, access: () => true },
 ];
 
+const social = (p: Permissions) => p.hasAny(P.SOCIAL_VIEW, P.SOCIAL_MANAGE, P.SOCIAL_PUBLISH);
+
+/**
+ * The Social media area: the company's connected Facebook Page and Instagram account, and the settings for the media
+ * its posts will use. It is open to its own staff, super admins and anyone given a social media permission (the area
+ * guard checks they may enter it). Nothing here involves projects, clients or money.
+ */
+export const socialRoutes: CompanyRoute[] = [
+    // the connected accounts: seeing them is any of the three permissions, checking the connection is social:publish
+    { path: "accounts", nav: { label: "Accounts", icon: "megaphone" }, element: <SocialAccountsPage />, access: social },
+    // the area's own staff, for whoever may see people
+    { path: "staff", nav: { label: "Staff", icon: "people", section: "workspace" }, element: <SocialStaffPage />, access: (p) => p.has(P.EMPLOYEE_VIEW) },
+    // the theme, media storage and Contact the developer
+    { path: "settings", nav: { label: "Settings", icon: "settings", section: "workspace" }, element: <SocialSettingsPage />, access: () => true },
+    { path: "profile", element: <CompanyProfilePage />, access: () => true },
+    { path: "advances", element: <MySalaryAdvancesPage />, access: () => true },
+    { path: "notifications", element: <NotificationsPage />, access: () => true },
+    { path: "messages", element: <MessagesPage />, access: () => true },
+    { path: "help", element: <HelpPage />, access: () => true },
+];
+
 /**
  * The page a person gets on a route: the admin page for admins; for employees their own page, or the admin
  * page where there is no employee version (it shows them what their permissions cover).
@@ -359,6 +383,10 @@ export function companyNav(p: Permissions): NavItem[] {
 
 export function websiteNav(p: Permissions): NavItem[] {
     return p.hasWebsiteArea ? areaNav(websiteRoutes, p) : [];
+}
+
+export function socialNav(p: Permissions): NavItem[] {
+    return p.hasSocialArea ? areaNav(socialRoutes, p) : [];
 }
 
 function areaNav(routes: CompanyRoute[], p: Permissions): NavItem[] {
