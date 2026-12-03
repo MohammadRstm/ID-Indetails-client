@@ -42,8 +42,11 @@ export default function PostPreview({ draft, accounts, limits, saved, thumbnailO
     const picture = shown[at];
     const fresh = picture && saved?.media.find((m) => m.assetId === picture.assetId);
     const fit = fresh && (story ? fresh.vertical : fresh.feed);
+    // a picture somebody edited for this shape is exactly what goes out: it is shown instead of the working copy
+    const render = fresh && (story ? fresh.verticalRender : fresh.feedRender);
+    const edited = render?.edited && render.url ? render : null;
     // the saved fit is what goes out; a picture not saved yet is shown in its own shape, kept within what Instagram's feed takes
-    const ratio = fit ? fit.width / fit.height : story ? STORY_SHAPE : feedShape(picture?.width ?? null, picture?.height ?? null);
+    const ratio = edited ? edited.width / edited.height : fit ? fit.width / fit.height : story ? STORY_SHAPE : feedShape(picture?.width ?? null, picture?.height ?? null);
     const unsaved = draft.pictures.some((p) => !saved?.media.some((m) => m.assetId === p.assetId));
 
     return (
@@ -57,7 +60,7 @@ export default function PostPreview({ draft, accounts, limits, saved, thumbnailO
                 <div className="post-card-head"><Icon name="megaphone" /><strong>{accountName}</strong><span className="muted">{where}</span></div>
                 {picture ? (
                     <div className={cx("post-frame", story && "story")} style={{ aspectRatio: String(ratio) }}>
-                        {thumbnailOf(picture) && <img src={(fresh && fresh.workingUrl) || thumbnailOf(picture)!} alt={picture.altText || ""} />}
+                        {thumbnailOf(picture) && <img src={edited?.url ?? ((fresh && fresh.workingUrl) || thumbnailOf(picture)!)} alt={picture.altText || ""} />}
                         {shown.length > 1 && <span className="post-frame-count" aria-live="polite">{at + 1} / {shown.length}</span>}
                     </div>
                 ) : (

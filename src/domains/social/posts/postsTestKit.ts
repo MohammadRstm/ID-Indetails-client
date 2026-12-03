@@ -1,5 +1,6 @@
 import { http, HttpResponse, type RequestHandler } from "msw";
-import type { PostStatus, SocialPost, SocialPostBody, SocialPostMedia, SocialPostOptions, SocialPosts, SocialPostSummary, SocialPostTarget } from "./postsApi";
+import type { SocialSettings } from "../socialApi";
+import type { PostStatus, SocialPost, SocialPostBody, SocialPostMedia, SocialPostOptions, SocialPosts, SocialPostSummary, SocialPostTarget, SocialRenderDetail, SocialShape } from "./postsApi";
 
 /** What the posts' tests share: the API's shapes as small builders, and a mock of one post that a test can change. */
 
@@ -20,6 +21,13 @@ export const optionsOf = (change: Partial<SocialPostOptions> = {}): SocialPostOp
     ...change,
 });
 
+/** The media settings as the API answers them: no logo and no closing line, unless a test says otherwise. */
+export const settingsOf = (change: Partial<SocialSettings> = {}): SocialSettings => ({
+    keepOriginals: false, retentionDays: 365, minRetentionDays: 30, maxRetentionDays: 730, updatedAt: null,
+    logo: null, captionSignOff: null, maxSignOffLength: 500,
+    ...change,
+});
+
 export const servedOptions = (options: SocialPostOptions = optionsOf()) => http.get(`${postsPath}/options`, () => HttpResponse.json(options));
 
 /** A picture of a saved post, 1,200 × 800, fitted whole for the feed and cut to 9:16 for a story, unless a test says otherwise. */
@@ -28,6 +36,7 @@ export const mediaOf = (assetId: number, name: string, change: Partial<SocialPos
     thumbnailUrl: `/api/content-store/thumbnails/${assetId}`, workingUrl: `/api/content-store/previews/${assetId}`,
     feed: { x: 0, y: 0, cropWidth: 1200, cropHeight: 800, width: 1200, height: 800 },
     vertical: { x: 346, y: 0, cropWidth: 450, cropHeight: 800, width: 450, height: 800 },
+    feedRender: null, verticalRender: null,
     ...change,
 });
 
@@ -92,6 +101,8 @@ export function livePost(initial: SocialPost | null, names: Record<number, strin
         gets: 0,
         /** The bodies of the approval steps, by step. */
         bodies: [] as { step: string; body: Record<string, unknown> }[],
+        /** What the composer asks of the media settings (the logo and the closing line). */
+        settings: settingsOf(),
     };
     const made = (id: number, body: SocialPostBody): SocialPost => ({
         ...(box.post ?? postOf(id)),
@@ -113,6 +124,7 @@ export function livePost(initial: SocialPost | null, names: Record<number, strin
         return HttpResponse.json(next);
     };
     const handlers: RequestHandler[] = [
+        http.get("/api/social/settings", () => HttpResponse.json(box.settings)),
         http.get(`${postsPath}/:id`, () => { box.gets += 1; return box.post ? HttpResponse.json(box.post) : notFound(); }),
         http.post(postsPath, async ({ request }) => {
             const body = (await request.json()) as SocialPostBody;
@@ -160,3 +172,61 @@ export const refusedFields = (errors: Record<string, string[]>) => ({
     status: 400,
     body: { type: "validation", code: "validation_failed", message: "One or more values are not valid.", errors },
 });
+
+/**
+ * The edited pictures of a post, as the API keeps them: a picture's saved edit read at its address, replaced by a PUT
+ * (the file, the saved state and the shape it was sent for are kept) and dropped by a DELETE. Each answers the post, which
+ * `post.box.post` then holds. `box.refuse` makes the next PUT or DELETE refuse instead.
+ */
+export function liveRenders(post: ReturnType<typeof livePost>) {
+    const box = {
+        details: {} as Record<string, SocialRenderDetail>,
+        gets: [] as string[],
+        puts: [] as { mediaId: number; shape: string; fileType: string | null; designState: string | null }[],
+        deletes: [] as string[],
+        refuse: null as { status: number; body: object } | null,
+        /** The status the post is left in by a change, when it isn't the one it had. */
+        statusAfter: null as PostStatus | null,
+        /** The size of the picture a PUT keeps. */
+        size: { width: 1080, height: 1350 },
+    };
+    const path = `${postsPath}/:id/media/:mediaId/renders/:shape`;
+    const change = (mediaId: number, shape: SocialShape, render: SocialPostMedia["feedRender"]) => {
+        const current = post.box.post!;
+        post.box.post = {
+            ...current,
+            status: box.statusAfter ?? current.status,
+            media: current.media.map((m) => (m.id === mediaId ? { ...m, [shape === "feed" ? "feedRender" : "verticalRender"]: render } : m)),
+        };
+        return HttpResponse.json(post.box.post);
+    };
+    const handlers: RequestHandler[] = [
+        http.get(path, ({ params }) => {
+            const key = `${params.mediaId}/${params.shape}`;
+            box.gets.push(key);
+            return box.details[key] ? HttpResponse.json(box.details[key]) : notFound();
+        }),
+        http.put(path, async ({ request, params }) => {
+            // the multipart body is read as text: the test environment's files aren't ones the request can parse
+            const raw = await request.text();
+            const part = (name: string) => new RegExp(String.raw`name="${name}"(?:; filename="([^"]*)")?\r\n(?:Content-Type: ([^\r]*)\r\n)?\r\n([\s\S]*?)\r\n--`).exec(raw);
+            const file = part("file");
+            box.puts.push({
+                mediaId: Number(params.mediaId), shape: String(params.shape), designState: part("designState")?.[3] ?? null,
+                fileType: file?.[2] ?? null,
+            });
+            if (box.refuse) return HttpResponse.json(box.refuse.body, { status: box.refuse.status });
+            const shape = params.shape as SocialShape;
+            return change(Number(params.mediaId), shape, {
+                edited: true, sizeBytes: 90_000, url: `/api/content-store/renders/${params.mediaId}-${shape}-edited`,
+                width: shape === "feed" ? box.size.width : 1080, height: shape === "feed" ? box.size.height : 1920,
+            });
+        }),
+        http.delete(path, ({ params }) => {
+            box.deletes.push(`${params.mediaId}/${params.shape}`);
+            if (box.refuse) return HttpResponse.json(box.refuse.body, { status: box.refuse.status });
+            return change(Number(params.mediaId), params.shape as SocialShape, null);
+        }),
+    ];
+    return { box, handlers };
+}
