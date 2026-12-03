@@ -118,7 +118,7 @@ describe("the permission matrix", () => {
     it("opens the social media area's pages to its permissions, its staff to whoever may see people, and its settings to everyone in it", () => {
         const social = (name: PersonaName) =>
             Object.fromEntries(socialRoutes.map((r) => [r.path, r.access(permissionsOf(personas[name])) ? "open" : "denied"]));
-        const pages = { calendar: "open", library: "open", posts: "open", "posts/new": "open", "posts/:id": "open", accounts: "open", settings: "open", profile: "open", advances: "open", notifications: "open", messages: "open", help: "open" };
+        const pages = { calendar: "open", library: "open", posts: "open", "posts/new": "open", "posts/:id": "open", campaigns: "open", "campaigns/:id": "open", accounts: "open", settings: "open", profile: "open", advances: "open", notifications: "open", messages: "open", help: "open" };
         expect(social("superAdmin")).toEqual({ ...pages, staff: "open" });
         expect(social("socialAdmin")).toEqual({ ...pages, staff: "denied" });
         // any one of the three permissions opens the calendar, the library, the posts and the accounts
@@ -129,6 +129,8 @@ describe("the permission matrix", () => {
             expect(socialRoutes.find((r) => r.path === "accounts")!.access(permissionsOf(holder)), code).toBe(true);
             expect(socialRoutes.find((r) => r.path === "posts")!.access(permissionsOf(holder)), code).toBe(true);
             expect(socialRoutes.find((r) => r.path === "posts/:id")!.access(permissionsOf(holder)), code).toBe(true);
+            expect(socialRoutes.find((r) => r.path === "campaigns")!.access(permissionsOf(holder)), code).toBe(true);
+            expect(socialRoutes.find((r) => r.path === "campaigns/:id")!.access(permissionsOf(holder)), code).toBe(true);
             expect(permissionsOf(holder).hasSocialArea, code).toBe(true);
         }
         // the area guard keeps out whoever holds none of them, and the business admins don't by default
@@ -136,6 +138,7 @@ describe("the permission matrix", () => {
         expect(socialRoutes.find((r) => r.path === "library")!.access(permissionsOf(personas.designAdmin))).toBe(false);
         expect(socialRoutes.find((r) => r.path === "accounts")!.access(permissionsOf(personas.designAdmin))).toBe(false);
         expect(socialRoutes.find((r) => r.path === "posts")!.access(permissionsOf(personas.designAdmin))).toBe(false);
+        expect(socialRoutes.find((r) => r.path === "campaigns")!.access(permissionsOf(personas.designAdmin))).toBe(false);
         expect(permissionsOf(personas.designAdmin).hasSocialArea).toBe(false);
         expect(permissionsOf(personas.executionAdmin).hasSocialArea).toBe(false);
         expect(permissionsOf(personas.socialAdmin).hasSocialArea).toBe(true);

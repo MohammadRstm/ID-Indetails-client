@@ -28,6 +28,7 @@ export default function PostView({ post }: { post: SocialPost }) {
                         <span className={status.badge}><Icon name={status.icon} />{status.label}</span>
                         {post.createdBy && <span>{post.createdBy.name}</span>}
                         {post.byProton && <span className="badge">Proton</span>}
+                        {post.campaign && <span>Campaign: <Link to={`/social/campaigns/${post.campaign.id}`}>{post.campaign.name}</Link></span>}
                         <span>Changed {fmtDateY(post.updatedAt)}, {fmtTime(post.updatedAt)}</span>
                     </span>
                 } />

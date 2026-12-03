@@ -33,6 +33,7 @@ function ReadyTile({ asset, onOpen, onImageFailed }: { asset: SocialAsset; onOpe
             <button type="button" className="lib-thumb" aria-label={`Open ${asset.name}`} onClick={() => onOpen(asset.id)}>
                 {asset.thumbnailUrl && <img src={asset.thumbnailUrl} alt="" loading="lazy" onError={onImageFailed} />}
                 {asset.source === "website" && <span className="badge lib-source">Website</span>}
+                {asset.source === "project" && <span className="badge lib-source">Project</span>}
             </button>
             <div className="lib-body">
                 <div className="lib-name trunc" title={asset.name}>{asset.name}</div>

@@ -1,4 +1,5 @@
 import { http, HttpResponse, type RequestHandler } from "msw";
+import type { SocialCampaigns } from "../campaigns/campaignsApi";
 import type { SocialSettings } from "../socialApi";
 import type { PostStatus, SocialPost, SocialPostBody, SocialPostMedia, SocialPostOptions, SocialPosts, SocialPostSummary, SocialPostTarget, SocialRenderDetail, SocialShape } from "./postsApi";
 
@@ -50,7 +51,7 @@ export const postOf = (id: number, change: Partial<SocialPost> = {}): SocialPost
     id, status: "draft", caption: "Our new villa is open", pillar: "Projects", scheduledAt: null, publishedAt: null,
     media: [mediaOf(1, "Lobby", { altText: "The lobby at dusk" })], targets: [targetOf(10, "instagram", "feed")], problems: [], warnings: [],
     canEdit: true, canPublish: true, canRetry: false, canDelete: true, canSubmit: true, canSchedule: true, canReturn: false, canWithdraw: false,
-    byProton: false, createdBy: { id: 7, name: "Maya" },
+    byProton: false, campaign: null, createdBy: { id: 7, name: "Maya" },
     createdAt: "2026-12-01T09:00:00Z", updatedAt: "2026-12-02T10:30:00Z",
     submittedBy: null, submittedAt: null, approvedBy: null, approvedAt: null, linksExpireAt: "2099-01-01T00:00:00Z",
     ...change,
@@ -103,6 +104,9 @@ export function livePost(initial: SocialPost | null, names: Record<number, strin
         bodies: [] as { step: string; body: Record<string, unknown> }[],
         /** What the composer asks of the media settings (the logo and the closing line). */
         settings: settingsOf(),
+        /** The campaigns the composer offers, and the campaign calls made on a saved post. */
+        campaigns: { items: [], canManage: true } as SocialCampaigns,
+        campaignCalls: [] as (number | null)[],
     };
     const made = (id: number, body: SocialPostBody): SocialPost => ({
         ...(box.post ?? postOf(id)),
@@ -125,6 +129,14 @@ export function livePost(initial: SocialPost | null, names: Record<number, strin
     };
     const handlers: RequestHandler[] = [
         http.get("/api/social/settings", () => HttpResponse.json(box.settings)),
+        http.get("/api/social/campaigns", () => HttpResponse.json(box.campaigns)),
+        http.put(`${postsPath}/:id/campaign`, async ({ request }) => {
+            const { campaignId } = (await request.json()) as { campaignId: number | null };
+            box.campaignCalls.push(campaignId);
+            const named = box.campaigns.items.find((c) => c.id === campaignId);
+            box.post = { ...box.post!, campaign: named ? { id: named.id, name: named.name } : null };
+            return HttpResponse.json(box.post);
+        }),
         http.get(`${postsPath}/:id`, () => { box.gets += 1; return box.post ? HttpResponse.json(box.post) : notFound(); }),
         http.post(postsPath, async ({ request }) => {
             const body = (await request.json()) as SocialPostBody;

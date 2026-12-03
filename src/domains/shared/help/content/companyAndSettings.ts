@@ -337,6 +337,7 @@ export const company: Article[] = [
                 step("**Calendar** is where the area starts: the posts by the day and time they go out, and the Instagram grid. See “Planning and approving social media posts”."),
                 step("**Library** holds the pictures its posts are made from. See “The social media library”."),
                 step("**Posts** lists what has been written and what has gone out, and is where a new post is started. See “Writing and publishing a social media post”."),
+                step("**Plan** holds the campaigns: named runs of posts about one thing, usually a project. See “Planning a campaign of social media posts”."),
                 step("**Accounts** lists the Facebook Page and Instagram account the company has connected, whether each is working, and when it was last checked."),
             ),
             list(
@@ -349,19 +350,19 @@ export const company: Article[] = [
             only(not(has(P.SOCIAL_PUBLISH)), para("Checking the connection and changing the media storage, the logo and the closing line need “Approve, schedule and publish social media posts, and change the social media settings”.")),
             links(link("Open social media's accounts", { social: "accounts" })),
         ],
-        related: ["social-media-library", "social-media-posts", "social-media-planning", "website-staff"],
+        related: ["social-media-library", "social-media-posts", "social-media-planning", "social-media-campaigns", "website-staff"],
     },
     {
         id: "social-media-library",
         title: "The social media library",
         category: "social",
         who: hasAny(P.SOCIAL_VIEW, P.SOCIAL_MANAGE, P.SOCIAL_PUBLISH),
-        summary: "The Library holds the pictures the company's social media posts are made from. Pictures are added by upload or brought in from the website, and each gets a working copy and a thumbnail.",
-        ask: ["social media library", "media library", "add pictures", "upload pictures", "website pictures", "bring in website pictures", "working copy",
+        summary: "The Library holds the pictures the company's social media posts are made from. Pictures are added by upload or brought in from the website or from a project, and each gets a working copy and a thumbnail.",
+        ask: ["social media library", "media library", "add pictures", "upload pictures", "website pictures", "bring in website pictures", "project pictures", "bring in project pictures", "working copy",
             "thumbnail", "how long pictures are kept", "delete a picture", "credit", "download original", "preparing"],
         blocks: [
             list(
-                "The Library shows each picture as a tile, newest first, with its name, its size in pixels and the day it will be deleted unless a post uses it. A picture that is in a post which hasn't gone out says **In a post** instead, and is kept until that post has gone out. **Search** narrows the list, and the source filter shows only uploaded pictures or only those from the website.",
+                "The Library shows each picture as a tile, newest first, with its name, its size in pixels and the day it will be deleted unless a post uses it. A picture that is in a post which hasn't gone out says **In a post** instead, and is kept until that post has gone out. **Search** narrows the list, and the source filter shows only uploaded pictures, only those from the website, or only those from a project. A picture from the website or from a project is marked **Website** or **Project**.",
                 "Each picture gets a working copy (at most 4096 pixels on its longest side) and a thumbnail. This takes a few seconds: the tile says **Preparing…** until it is ready. A picture that can't be prepared says why, and can be removed.",
                 "The library takes JPEG, PNG and WebP pictures, up to 64 MB each. Pictures are deleted from storage after the number of days set in **Settings → Media storage**, counted from the day their post was published, or from the day they were added if no post used them. The original is kept only when that setting says so.",
                 "Click a picture to open it: its larger working copy, who added it and when, its size, and whether its original is kept. **Download** saves the working copy, and **Download original** the original, while one is kept.",
@@ -371,6 +372,7 @@ export const company: Article[] = [
                 "**Website pictures** lists the pictures of the website's published projects. Tick the ones to use and press **Bring in**, up to 50 at a time. Pictures already in the library show **In the library** and can't be chosen again.",
                 "In a picture's window you can change its **Name**, **Note** (up to 500 characters) and **Credit** (up to 150, for the photographer, say), and **Delete** it. Deleting removes the picture's files for everyone and can't be undone. A picture that is in a post which hasn't gone out can't be deleted: take it out of the post first.",
             )),
+            only(and(sees("design"), has(P.SOCIAL_MANAGE)), para("**Project pictures** brings in the JPEG, PNG and WebP pictures among a Design project's files. Choose the project, tick the pictures to use and press **Bring in**, up to 30 at a time. Pictures already in the library show **In the library**, and the window says how many other files the project has that the library can't take. You can only bring in pictures from a project whose files you may open. Social media's own staff don't see Design, so this is for super admins and Design's people.")),
             only(not(has(P.SOCIAL_MANAGE)), para("Adding, changing and deleting pictures needs the permission to manage social media. Ask a super admin if you need it.")),
             links(link("Open social media's library", { social: "library" })),
         ],
@@ -456,6 +458,33 @@ export const company: Article[] = [
             links(link("Open the calendar", { social: "calendar" }), link("Open social media's posts", { social: "posts" })),
         ],
         related: ["social-media-posts", "social-media-area"],
+    },
+    {
+        id: "social-media-campaigns",
+        title: "Planning a campaign of social media posts",
+        category: "social",
+        who: hasAny(P.SOCIAL_VIEW, P.SOCIAL_MANAGE, P.SOCIAL_PUBLISH),
+        summary: "A campaign is a named run of posts about one thing, usually a project on the website. Plan lists them, and a campaign's page shows its brief and its posts in the order they go out.",
+        ask: ["campaign", "campaigns", "plan", "plan posts", "social media plan", "brief", "about a project", "what is it about", "not planned yet", "ideas",
+            "coming up", "holidays", "proton plan posts", "project pictures", "post in a campaign"],
+        blocks: [
+            list(
+                "**Plan** lists the campaigns, the newest first. Each shows its name, what it is about, the start of its brief and its posts counted: for example **4 posts · 2 drafts · 1 waiting · 1 out**. **Waiting** posts are awaiting approval, scheduled or going out. A campaign Proton made says **Proton**.",
+                "A campaign's page shows its whole brief and its posts in the order they go out, the ones with no time last. Click a post to open it. A campaign sends nothing by itself: its posts are ordinary posts that go through approval like any other.",
+                "**About** is the project a campaign's posts are about: a project published on the website. A project that is not on the website can be named too, but only people who can see it read it: for everyone else the campaign reads as about nothing in particular.",
+                "Above the **Calendar**, a quiet line says **Not planned yet** (published website projects no campaign is about) and **Coming up** (company holidays in the next 45 days). It hides itself when there is nothing to say.",
+            ),
+            only(has(P.SOCIAL_MANAGE), steps(
+                step("Press **New campaign**. Give it a **Name** (up to 150 characters), a **Brief** (up to 4,000) of what its posts are to say, and what it is **About**."),
+                step("Open the campaign and press **New post in this campaign**. The post starts in the campaign. A post written elsewhere has a **Campaign** choice too: changing it on a saved post takes effect at once."),
+                step("**Edit** changes the campaign, and **Delete** removes it. Its posts stay, as posts of no campaign."),
+            )),
+            only(not(has(P.SOCIAL_MANAGE)), para("Starting, changing and deleting campaigns needs the permission to manage social media. Ask a super admin if you need it.")),
+            only(and(has(P.PROTON_USE), has(P.SOCIAL_MANAGE)), para("**Proton** can plan a project's posts: ask it, for example, to plan social media posts for a website project. It reads the project, proposes one campaign with a few draft posts, and you confirm the card in two steps. Proton only ever makes drafts: it never gives a post a time and never publishes one. Sending a post for approval is a card of its own, and scheduling and publishing stay with whoever may publish.")),
+            only(and(sees("design"), has(P.SOCIAL_MANAGE)), para("A campaign's posts can use pictures from a Design project's files. Bring them into the library with **Project pictures** (see “The social media library”), or let Proton do it when you confirm its card.")),
+            links(link("Open social media's plan", { social: "campaigns" }), link("Open the calendar", { social: "calendar" })),
+        ],
+        related: ["social-media-posts", "social-media-planning", "social-media-library", "social-media-area"],
     },
 ];
 

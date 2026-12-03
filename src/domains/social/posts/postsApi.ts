@@ -40,11 +40,11 @@ export function isDue(post: Pick<SocialPost, "status" | "scheduledAt">, now = Da
 
 const MAX_TIMER_MS = 2 ** 31 - 1;
 
-type ListParams = { status?: PostStatus; page: number; pageSize: number };
+type ListParams = { status?: PostStatus; campaignId?: number; page: number; pageSize: number };
 
-/** A page of posts (any social media permission), the most recently changed first, narrowed to one status or not. */
-export function usePosts(status: PostStatus | "all", page: number) {
-    const params: ListParams = { ...(status === "all" ? {} : { status }), page, pageSize: POSTS_PAGE_SIZE };
+/** A page of posts (any social media permission), the most recently changed first, narrowed to one status and one campaign or not. */
+export function usePosts(status: PostStatus | "all", page: number, campaignId: number | null = null) {
+    const params: ListParams = { ...(status === "all" ? {} : { status }), ...(campaignId != null ? { campaignId } : {}), page, pageSize: POSTS_PAGE_SIZE };
     return useQuery({
         queryKey: keys.social.posts.list(params),
         queryFn: async () => (await http.get<SocialPosts>(POSTS, { params })).data,
@@ -102,6 +102,9 @@ function changed(queryClient: QueryClient, post?: SocialPost) {
     void queryClient.invalidateQueries({ queryKey: keys.social.posts.options });
     void queryClient.invalidateQueries({ queryKey: keys.social.assets.lists });
     void queryClient.invalidateQueries({ queryKey: keys.social.calendar.all });
+    // a campaign counts its posts and lists them
+    void queryClient.invalidateQueries({ queryKey: keys.social.campaigns.all });
+    void queryClient.invalidateQueries({ queryKey: keys.social.ideas });
 }
 
 /** Saves a post (social:manage): a new one when it has no id yet, otherwise the whole post again. The API answers with what it holds. */

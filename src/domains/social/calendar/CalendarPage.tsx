@@ -24,6 +24,7 @@ import CalendarChip from "./CalendarChip";
 import { useSocialCalendar, type CalendarPost } from "./calendarApi";
 import { byDay, emptyWeeks, monthDays, weekDays, type CalendarView } from "./calendarRules";
 import GridView from "./GridView";
+import IdeasStrip from "./IdeasStrip";
 import MoveWindow from "./MoveWindow";
 
 /** Posts a day of the month lists before "+N more". */
@@ -92,6 +93,7 @@ export default function CalendarPage() {
         <div className="page">
             <PageHead title="Calendar" sub="What the company posts on Facebook and Instagram, and when."
                 actions={canManage && <Link className="btn btn-primary" to="/social/posts/new"><Icon name="plus" />New post</Link>} />
+            <IdeasStrip />
             <Panel title={view === "grid" ? "Instagram grid" : title}
                 sub={view === "grid" ? undefined : query.isPending ? "…" : plural(count, "post")}
                 tools={

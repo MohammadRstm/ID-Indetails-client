@@ -80,6 +80,8 @@ export const WebsiteStaffPage = named(website, "WebsiteStaffPage");
 export const WebsiteAnalyticsPage = page(() => import("@/domains/website/analytics/WebsiteAnalyticsPage"));
 export const SocialAccountsPage = page(() => import("@/domains/social/SocialAccountsPage"));
 export const SocialCalendarPage = page(() => import("@/domains/social/calendar/CalendarPage"));
+export const SocialCampaignPage = page(() => import("@/domains/social/campaigns/CampaignPage"));
+export const SocialCampaignsPage = page(() => import("@/domains/social/campaigns/CampaignsPage"));
 export const SocialLibraryPage = page(() => import("@/domains/social/library/LibraryPage"));
 export const SocialPostPage = page(() => import("@/domains/social/posts/PostPage"));
 export const SocialPostsPage = page(() => import("@/domains/social/posts/PostsPage"));
