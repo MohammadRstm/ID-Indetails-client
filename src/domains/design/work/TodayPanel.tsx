@@ -33,6 +33,7 @@ export default function TodayPanel() {
                     <div className="panel-sub">
                         {!sd ? <Skeleton width={260} height={10} style={{ marginTop: 4 }} />
                             : off ? `You're on time off until ${fmtDate(off.lastDay)}: no hours are expected today.`
+                            : sd.holiday ? `Today is a holiday (${sd.holiday}): a paid day off, so no hours are expected. Hours you log wait for approval.`
                             : !wh ? "Your day off - anything logged today is overtime."
                                 : (
                                     <span>
@@ -55,7 +56,7 @@ export default function TodayPanel() {
                     <>
                         <DayTrack lo={r[0]} hi={r[1]} workHours={wh} entries={list.map((e) => trackEntry(e, today))} nowMin={nowMin}
                             onClick={() => openLogWork()} title="Log work for today" />
-                        {day.data && list.length === 0 && !off && <div className="hint mt-s">Nothing logged yet today - click the timeline to add your first log.</div>}
+                        {day.data && list.length === 0 && !off && !sd?.holiday && <div className="hint mt-s">Nothing logged yet today - click the timeline to add your first log.</div>}
                     </>
                 )}
             </div>

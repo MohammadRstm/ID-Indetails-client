@@ -19,14 +19,17 @@ import { work } from "./work";
 
 type Detail = Schemas["SalaryDetailResponse"];
 
+/** A captured detail, with the company holidays it came before (none in those months). */
+const detail = (json: unknown): Detail => ({ holidays: [], ...(json as Omit<Detail, "holidays">) });
+
 export const salaries = {
     september: septemberJson as unknown as Schemas["SalariesResponse"],
     septemberPage2: septemberPage2Json as unknown as Schemas["SalariesResponse"],
     august: augustJson as unknown as Schemas["SalariesResponse"],
-    sarah: sarahSeptemberJson as unknown as Detail,
-    rami: ramiSeptemberJson as unknown as Detail,
-    omar: omarAugustJson as unknown as Detail,
-    tarek: tarekSeptemberJson as unknown as Detail,
+    sarah: detail(sarahSeptemberJson),
+    rami: detail(ramiSeptemberJson),
+    omar: detail(omarAugustJson),
+    tarek: detail(tarekSeptemberJson),
     sarahOvertime: sarahOvertimeJson as unknown as Schemas["MyOvertimeResponse"],
 };
 

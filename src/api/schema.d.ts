@@ -19187,6 +19187,21 @@ export interface components {
             hours: null | number;
             reason: null | string;
         };
+        HolidayDayResponse: {
+            /** Format: date */
+            day: string;
+            name: string;
+        };
+        HolidayHoursResponse: {
+            /** Format: int32 */
+            people: number;
+        };
+        HolidayResponse: {
+            days: string[];
+            /** Format: int64 */
+            id: number;
+            name: string;
+        };
         HourExcuseResponse: {
             /** Format: date-time */
             createdAt: string;
@@ -19989,6 +20004,7 @@ export interface components {
             endMinute: null | number;
             /** Format: int32 */
             expectedMinutes: number;
+            holiday: null | string;
             /** Format: int32 */
             insideMinutes: number;
             isWorkingDay: boolean;
@@ -22158,7 +22174,7 @@ export interface components {
             text: string;
         };
         /** @enum {unknown} */
-        ProtonSurface: "new_project" | "new_client" | "invite_person" | "edit_project" | "edit_client" | "project_report" | "project_payment_terms" | "add_project_expense" | "site_pricing" | "new_invoice" | "record_payment" | "new_meeting" | "add_company_expense" | "message_person" | "message_team" | "log_work" | "report_bug" | "settings_section" | "company_overview_tab" | "new_website_project" | "edit_website_project" | "file_comments" | "portal_discussion" | "portal_preview" | "invite_website_staff" | "view_project_file" | "view_boq" | "to_pocket" | "ask_pocket" | "project_departments" | null;
+        ProtonSurface: "new_project" | "new_client" | "invite_person" | "edit_project" | "edit_client" | "project_report" | "project_payment_terms" | "add_project_expense" | "site_pricing" | "new_invoice" | "record_payment" | "new_meeting" | "add_company_expense" | "message_person" | "message_team" | "log_work" | "report_bug" | "settings_section" | "company_overview_tab" | "new_website_project" | "edit_website_project" | "file_comments" | "portal_discussion" | "portal_preview" | "invite_website_staff" | "view_project_file" | "view_boq" | "to_pocket" | "ask_pocket" | "project_departments" | "holidays" | null;
         ProtonTableBlock: {
             columns: components["schemas"]["ProtonColumn"][];
             rows: components["schemas"]["ProtonDataRow"][];
@@ -22670,6 +22686,7 @@ export interface components {
             /** Format: int32 */
             deductionMinutes: number;
             excuses: components["schemas"]["HourExcuseResponse"][];
+            holidays: components["schemas"]["HolidayDayResponse"][];
             inProgress: boolean;
             missedDays: string[];
             overtimeWork: components["schemas"]["OvertimeWorkResponse"][];

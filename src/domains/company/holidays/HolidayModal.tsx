@@ -1,0 +1,113 @@
+import { useState } from "react";
+import { errorMessage } from "@/api/errors";
+import { toast } from "@/shared/components/Feedback/toast";
+import { FieldError } from "@/shared/components/Forms/Field";
+import Modal from "@/shared/components/Overlays/Modal";
+import { plural } from "@/shared/format/labels";
+import { addMonths, companyToday, fmtDate, MONTHS_LONG, partsOf } from "@/shared/format/time";
+import { useFormErrors } from "@/shared/hooks/useFormErrors";
+import Icon from "@/shared/icons/Icon";
+import HolidayMonth from "../../shared/holidays/HolidayMonth";
+import {
+    HOLIDAY_DAYS_MAX, HOLIDAY_FIRST_DAY, HOLIDAY_NAME_MAX, holidayDays, useHolidayHours, useHolidays, useRemoveHoliday, useSaveHoliday, type Holiday,
+} from "../../shared/holidays/holidaysApi";
+
+/**
+ * Adds a company holiday, or changes or removes one: its name and the days it covers, picked on the month grid. Every
+ * day is a paid day off with nothing to log. The API marks hours already logged on new days as overtime, so the form
+ * says how many people that reaches, and warns when a day is in a closed month, whose pay then changes.
+ */
+export default function HolidayModal({ holiday, onClose }: { holiday?: Holiday; onClose: () => void }) {
+    const today = companyToday();
+    const [name, setName] = useState(holiday?.name ?? "");
+    const [picked, setPicked] = useState(() => new Set(holiday?.days ?? []));
+    const [month, setMonth] = useState((holiday?.days[0] ?? today).slice(0, 7));
+    const [removing, setRemoving] = useState(false);
+    const save = useSaveHoliday();
+    const remove = useRemoveHoliday();
+    const errors = useFormErrors();
+    const p = partsOf(`${month}-01`);
+    const holidays = useHolidays(p.year);
+
+    const days = [...picked].sort();
+    const added = days.filter((d) => !holiday?.days.includes(d));
+    const hours = useHolidayHours(added);
+    const closedMonth = days.some((d) => d < `${today.slice(0, 7)}-01`);
+    const nameError = !name.trim() ? "Name the holiday." : name.trim().length > HOLIDAY_NAME_MAX && `At most ${HOLIDAY_NAME_MAX} characters.`;
+    const daysError = days.length === 0 ? "Pick at least one day." : days.length > HOLIDAY_DAYS_MAX && `A holiday covers at most ${HOLIDAY_DAYS_MAX} days.`;
+
+    const toggle = (day: string) => setPicked((current) => {
+        const next = new Set(current);
+        if (!next.delete(day)) next.add(day);
+        return next;
+    });
+
+    function submit() {
+        if (save.isPending) return;
+        if (nameError || daysError) return errors.tried();
+        save.mutate({ id: holiday?.id, name: name.trim(), days }, {
+            onSuccess: (h) => {
+                toast({ text: `${h.name} ${holiday ? "saved" : "added"}`, sub: `${plural(h.days.length, "paid day")} off for everyone.`, icon: "checkCircle" });
+                onClose();
+            },
+        });
+    }
+
+    function removeIt() {
+        if (!holiday || remove.isPending) return;
+        remove.mutate(holiday.id, {
+            onSuccess: () => { toast({ text: `${holiday.name} removed`, icon: "trash" }); onClose(); },
+        });
+    }
+
+    const failure = save.error ?? remove.error;
+
+    return (
+        <Modal title={holiday ? "Holiday" : "Add holiday"} sub="Paid days off for everyone: nothing to log on them." onClose={onClose}
+            foot={
+                <>
+                    {holiday && (removing
+                        ? <button className="btn btn-danger" disabled={remove.isPending} onClick={removeIt}><Icon name="trash" />Remove {holiday.name}</button>
+                        : <button className="btn btn-quiet" onClick={() => setRemoving(true)}><Icon name="trash" />Remove</button>)}
+                    <span className="grow" />
+                    <button className="btn" onClick={onClose}>Cancel</button>
+                    <button className="btn btn-primary" disabled={save.isPending} onClick={submit}>{holiday ? "Save" : "Add holiday"}</button>
+                </>
+            }>
+            <div className="field">
+                <label className="label required" htmlFor="holiday-name">Name</label>
+                <input id="holiday-name" className="input" placeholder="e.g. Christmas" maxLength={HOLIDAY_NAME_MAX + 10} value={name}
+                    onChange={(e) => setName(e.target.value)} onBlur={errors.touch("name")} />
+                <FieldError message={errors.show("name", nameError)} />
+            </div>
+
+            <div className="field">
+                <div className="row" style={{ justifyContent: "space-between" }}>
+                    <span className="label required">Days</span>
+                    <div className="row" style={{ gap: 6 }}>
+                        <button type="button" className="btn btn-sm btn-quiet" aria-label="Previous month" onClick={() => setMonth(addMonths(month, -1))}><Icon name="chevronLeft" /></button>
+                        <b>{MONTHS_LONG[p.month]} {p.year}</b>
+                        <button type="button" className="btn btn-sm btn-quiet" aria-label="Next month" onClick={() => setMonth(addMonths(month, 1))}><Icon name="chevronRight" /></button>
+                    </div>
+                </div>
+                <HolidayMonth month={month} days={holidayDays(holidays.data)} picked={picked} onPick={toggle} editing={holiday?.id} min={HOLIDAY_FIRST_DAY} />
+                <p className="hint mt-s">
+                    {days.length === 0 ? "Click the days the holiday covers. They don't have to follow each other."
+                        : `${plural(days.length, "day")}: ${days.map(fmtDate).join(", ")}`}
+                </p>
+                <FieldError message={errors.show("days", daysError)} />
+            </div>
+
+            {(hours.data?.people ?? 0) > 0 && (
+                <div className="banner hold mt-s">
+                    <Icon name="alert" />
+                    <span>{plural(hours.data!.people, "person", "people")} already logged hours on these days. Their hours there will count as overtime.</span>
+                </div>
+            )}
+            {closedMonth && (
+                <div className="banner mt-s"><Icon name="info" /><span>Some days are in a closed month. That month's pay changes with the holiday.</span></div>
+            )}
+            {failure && <FieldError message={errorMessage(failure)} />}
+        </Modal>
+    );
+}

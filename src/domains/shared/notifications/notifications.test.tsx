@@ -117,6 +117,24 @@ group("A notification's words", () => {
         expect(describe(edited, { ...designer, domain: "execution" })).toMatchObject({ route: "/execution/boq-sites/7?boq=51" });
     });
 
+    it("tell all staff about company holidays, and open them where each reader sees them", () => {
+        const sup: Reader = { ...admin, isSuperAdmin: true };
+        const added = note("holiday_added", { name: "Christmas", days: ["2026-12-25"], firstDay: "2026-12-25", lastDay: "2026-12-25" }, { actor: nadia, subjectType: "holiday", subjectId: 4 });
+        expect(describe(added, designer)).toMatchObject({ text: "Christmas is a company holiday", sub: "Fri, Dec 25 · By Nadia Karam", icon: "sun", route: "/design/calendar?month=2026-12" });
+        expect(describe(added, sup).route).toBe("/company/overview?holidays=2026-12");
+        // an admin has neither a calendar nor the company overview
+        expect(describe(added, admin).route).toBeUndefined();
+        expect(describe(added, { ...designer, domain: "execution" }).route).toBe("/execution/calendar?month=2026-12");
+
+        const eid = { name: "Eid al-Adha", days: ["2027-05-16", "2027-05-17", "2027-05-18"], firstDay: "2027-05-16", lastDay: "2027-05-18" };
+        expect(describe(note("holiday_changed", eid, { actor: nadia }), designer))
+            .toMatchObject({ text: "Eid al-Adha changed", sub: "3 days, May 16 to May 18 · By Nadia Karam", route: "/design/calendar?month=2027-05" });
+        expect(describe(note("holiday_removed", eid), designer)).toMatchObject({ text: "Eid al-Adha is no longer a company holiday", sub: "3 days, May 16 to May 18" });
+        // hours on a holiday wait for approval like hours on a day of time off
+        expect(describe(note("time_off_hours", { name: "Sarah Haddad", userId: 4, day: "2026-12-25", holiday: "Christmas" }, { project, subjectType: "blocked_change", subjectId: 12 }), sup).text)
+            .toBe("Sarah Haddad logged hours on Christmas, a company holiday, on Studio Nour brand space");
+    });
+
     it("tell super admins, the employee and the department about time off", () => {
         const sup: Reader = { ...admin, isSuperAdmin: true };
         const ask = { name: "Sarah Haddad", firstDay: "2026-10-12", lastDay: "2026-10-16" };

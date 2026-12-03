@@ -263,7 +263,8 @@ function LogWorkForm({ options, firstDay, projects, settings, dayEntries, daySta
                 next(`Your ${fmtRange(startAt, endAt)} on ${title} waits for approval.`, { startedAt: startAt, endedAt: endAt });
                 toast({
                     text: "Your hours wait for approval",
-                    sub: isDayOffLog(failure) ? "That day is part of your time off: a super admin approves them." : `Your department isn't part of ${title}.`,
+                    // the API names the day: one of their time off, or a company holiday
+                    sub: isDayOffLog(failure) ? `${errorMessage(failure)} A super admin approves them.` : `Your department isn't part of ${title}.`,
                     icon: "clock",
                 });
             },
@@ -301,6 +302,9 @@ function LogWorkForm({ options, firstDay, projects, settings, dayEntries, daySta
                     </div>
                 )}
                 {!ed && <ExcuseNote excuse={day.data?.date.slice(0, 10) === date ? day.data?.excuse : null} />}
+                {schedule.data?.day.holiday && (
+                    <div className="banner" role="note"><Icon name="info" /><div className="grow">{schedule.data.day.holiday} is a company holiday: a paid day off. Hours you log on it wait for a super admin's approval.</div></div>
+                )}
                 <div className="grid g-2">
                     <div className="field">
                         <label className="label required" htmlFor="lw-project">Project</label>
