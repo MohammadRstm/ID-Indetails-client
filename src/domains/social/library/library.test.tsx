@@ -363,6 +363,37 @@ describe("a picture's window", () => {
     });
 });
 
+describe("a picture that is in a post", () => {
+    const used = assetOf(5, "Villa render", { inUse: true, deletesOn: null });
+
+    it("says so on its tile instead of when it will be deleted", async () => {
+        renderApp("/social/library", maya, servedLibrary(libraryOf([used, facade])));
+        const inPost = (await screen.findByRole("button", { name: "Open Villa render" })).closest("li") as HTMLElement;
+        expect(within(inPost).getByText("In a post")).toBeInTheDocument();
+        expect(within(inPost).queryByText(/Deleted on/)).toBeNull();
+        expect(within(tile("Facade at dusk")).getByText("Deleted on Mar 3, 2027 unless used")).toBeInTheDocument();
+    });
+
+    it("can't be deleted from its window until it is taken out of the post", async () => {
+        renderApp("/social/library?item=5", maya, servedLibrary(libraryOf([used])), servedDetail(detailOf(used)));
+        const window = await screen.findByRole("dialog", { name: "Villa render" });
+        expect(within(window).getByRole("button", { name: "Delete" })).toBeDisabled();
+        expect(within(window).getByText("It is in a post that hasn't gone out. Take it out of the post first.")).toBeInTheDocument();
+        expect(within(window).getByText("In a post")).toBeInTheDocument();
+    });
+
+    it("shows the API's answer when it still refuses the delete", async () => {
+        // the list was read before a post took the picture
+        const stale = assetOf(6, "Late pick");
+        renderApp("/social/library?item=6", maya, servedLibrary(libraryOf([stale])), servedDetail(detailOf(stale)),
+            http.delete(`${assetsPath}/6`, () => HttpResponse.json({ type: "unprocessable", code: "social_asset_in_use", message: "A post that hasn't gone out uses this picture." }, { status: 422 })));
+        const window = await screen.findByRole("dialog", { name: "Late pick" });
+        await userEvent.click(within(window).getByRole("button", { name: "Delete" }));
+        await userEvent.click(within(await screen.findByRole("dialog", { name: "Delete Late pick?" })).getByRole("button", { name: "Delete" }));
+        expect(await screen.findByText("A post that hasn't gone out uses this picture.")).toBeInTheDocument();
+    });
+});
+
 describe("adding pictures", () => {
     /** The mock of one upload to the library: two parts of four bytes, sent to relative part links. */
     function uploadApi(live: ReturnType<typeof liveLibrary>, added: SocialAsset) {

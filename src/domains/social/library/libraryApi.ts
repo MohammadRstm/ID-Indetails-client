@@ -26,13 +26,20 @@ export const LIBRARY_MS = { poll: 3000 };
 
 export type LibrarySource = "all" | "upload" | "website";
 
-export type LibraryQuery = { search: string; source: LibrarySource; page: number };
+export type LibraryQuery = {
+    search: string;
+    source: LibrarySource;
+    page: number;
+    /** Only the pictures that are ready, as a post's picker lists them. */
+    ready?: boolean;
+};
 
-type ListParams = { search?: string; source?: "upload" | "website"; page: number; pageSize: number };
+type ListParams = { search?: string; source?: "upload" | "website"; status?: "ready"; page: number; pageSize: number };
 
-const paramsOf = ({ search, source, page }: LibraryQuery): ListParams => ({
+const paramsOf = ({ search, source, page, ready }: LibraryQuery): ListParams => ({
     ...(search ? { search } : {}),
     ...(source === "all" ? {} : { source }),
+    ...(ready ? { status: "ready" as const } : {}),
     page,
     pageSize: LIBRARY_PAGE_SIZE,
 });
@@ -131,7 +138,7 @@ export function useImportWebsitePictures() {
 export function showUploaded(queryClient: QueryClient, asset: SocialAsset) {
     for (const cached of queryClient.getQueryCache().findAll({ queryKey: keys.social.assets.lists })) {
         const params = cached.queryKey[3] as ListParams;
-        if (params.page !== 1 || params.search || params.source === "website") continue;
+        if (params.page !== 1 || params.search || params.status || params.source === "website") continue;
         queryClient.setQueryData<SocialAssets>(cached.queryKey, (list) => list && !list.items.some((i) => i.id === asset.id)
             ? { ...list, items: [asset, ...list.items].slice(0, list.pageSize), totalCount: list.totalCount + 1 }
             : list);

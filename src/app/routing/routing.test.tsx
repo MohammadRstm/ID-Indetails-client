@@ -43,12 +43,12 @@ describe("the route table", () => {
         expect(website(withPermissions(personas.designAdmin, { grant: [P.WEBSITE_MANAGE] })))
             .toEqual(["Projects", "Services", "Locations", "Contact & social", "Site", "Staff", "Settings"]);
         expect(website(withPermissions(personas.designAdmin, { grant: [P.WEBSITE_ANALYTICS_VIEW] }))).toEqual(["Analytics", "Staff", "Settings"]);
-        // social media is one too: its library and accounts, and its staff for whoever may see people
+        // social media is one too: its library, posts and accounts, and its staff for whoever may see people
         const social = (u: typeof personas.superAdmin) => socialNav(permissionsOf(u)).map((i) => i.label);
-        expect(social(personas.superAdmin)).toEqual(["Library", "Accounts", "Staff", "Settings"]);
-        expect(social(personas.socialAdmin)).toEqual(["Library", "Accounts", "Settings"]);
+        expect(social(personas.superAdmin)).toEqual(["Library", "Posts", "Accounts", "Staff", "Settings"]);
+        expect(social(personas.socialAdmin)).toEqual(["Library", "Posts", "Accounts", "Settings"]);
         expect(social(personas.designAdmin)).toEqual([]);
-        expect(social(withPermissions(personas.designAdmin, { grant: [P.SOCIAL_VIEW] }))).toEqual(["Library", "Accounts", "Staff", "Settings"]);
+        expect(social(withPermissions(personas.designAdmin, { grant: [P.SOCIAL_VIEW] }))).toEqual(["Library", "Posts", "Accounts", "Staff", "Settings"]);
     });
 
     it("lists the BOQs page for whoever writes BOQ drafts but doesn't manage the pricing, in their own business", () => {
