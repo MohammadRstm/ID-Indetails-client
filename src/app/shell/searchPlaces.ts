@@ -486,6 +486,18 @@ export const PLACES: Place[] = [
         targets: (ctx) => social(ctx, "library"),
     },
     {
+        key: "social-posts", icon: "edit", label: "Open social media's posts", starter: "social",
+        words: ["social media posts", "posts", "social posts", "drafts", "draft posts", "published posts", "failed posts", "scheduled posts",
+            "what we posted", "instagram posts", "facebook posts"],
+        targets: (ctx) => social(ctx, "posts"),
+    },
+    {
+        key: "social-new-post", icon: "plus", label: "Write a new social media post",
+        words: ["new post", "write a post", "write a social media post", "new social media post", "create a post", "compose a post", "post to instagram",
+            "post to facebook", "publish a post"],
+        targets: (ctx) => when(ctx.p.has(P.SOCIAL_MANAGE), () => social(ctx, "posts/new")),
+    },
+    {
         key: "social-accounts", icon: "megaphone", label: "Open social media's accounts", starter: "social",
         words: ["social media", "social media accounts", "accounts", "connection", "meta", "facebook page", "instagram", "check connection",
             "access token", "instagram allowance"],

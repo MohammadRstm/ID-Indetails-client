@@ -164,3 +164,23 @@ describe("finding social media's library", () => {
         expect(labels(personas.designAdmin, design, "social media library")).not.toContain("Open social media's library");
     });
 });
+
+describe("finding social media's posts", () => {
+    const social: ShellArea = { kind: "social", section: null };
+    const viewer = withPermissions(personas.designAdmin, { grant: [P.SOCIAL_VIEW] });
+
+    it.each([["social media posts"], ["drafts"], ["published posts"]])("leads social media's staff from %j to the posts", (query) => {
+        expect(top(personas.socialAdmin, social, query)).toMatchObject({ label: "Open social media's posts", path: "/social/posts" });
+    });
+
+    it.each([["new post"], ["write a post"]])("leads whoever writes posts from %j to a new one", (query) => {
+        expect(top(personas.socialAdmin, social, query)).toMatchObject({ label: "Write a new social media post", path: "/social/posts/new" });
+    });
+
+    it("offers the posts to someone who can only look, but not a new one, and neither to anyone else", () => {
+        expect(labels(viewer, design, "social media posts")).toContain("Open social media's posts");
+        expect(labels(viewer, design, "new post")).not.toContain("Write a new social media post");
+        expect(labels(personas.designAdmin, design, "social media posts")).not.toContain("Open social media's posts");
+        expect(labels(personas.designAdmin, design, "new post")).not.toContain("Write a new social media post");
+    });
+});

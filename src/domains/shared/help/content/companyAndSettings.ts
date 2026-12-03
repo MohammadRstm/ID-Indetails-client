@@ -328,13 +328,14 @@ export const company: Article[] = [
         title: "The Social media area",
         category: "social",
         who: hasAny(P.SOCIAL_VIEW, P.SOCIAL_MANAGE, P.SOCIAL_PUBLISH),
-        summary: "The Social media area holds the library of pictures its posts are made from, shows the company's connected Facebook Page and Instagram account, and has the settings for the media its posts will use. Posts themselves come later.",
+        summary: "The Social media area holds the library of pictures its posts are made from, the posts themselves (written, previewed and published to Facebook and Instagram), the company's connected Facebook Page and Instagram account, and the settings for the media its posts will use.",
         ask: ["social media", "facebook", "instagram", "meta", "connected accounts", "check connection", "access token", "instagram allowance",
-            "media storage", "keep originals", "how long media is kept", "social media settings"],
+            "media storage", "keep originals", "how long media is kept", "social media settings", "social media posts"],
         blocks: [
             steps(
                 step("Open the **Social media** card on Home, or go straight there if social media is all you look after.", "Home", "Social media"),
                 step("**Library** is where the area starts: the pictures its posts are made from. See “The social media library”."),
+                step("**Posts** lists what has been written and what has gone out, and is where a new post is started. See “Writing and publishing a social media post”."),
                 step("**Accounts** lists the Facebook Page and Instagram account the company has connected, whether each is working, and when it was last checked."),
             ),
             list(
@@ -347,7 +348,7 @@ export const company: Article[] = [
             only(not(has(P.SOCIAL_PUBLISH)), para("Checking the connection and changing the media storage settings need “Approve, schedule and publish social media posts, and change the social media settings”.")),
             links(link("Open social media's accounts", { social: "accounts" })),
         ],
-        related: ["social-media-library", "website-staff"],
+        related: ["social-media-library", "social-media-posts", "website-staff"],
     },
     {
         id: "social-media-library",
@@ -359,7 +360,7 @@ export const company: Article[] = [
             "thumbnail", "how long pictures are kept", "delete a picture", "credit", "download original", "preparing"],
         blocks: [
             list(
-                "The Library shows each picture as a tile, newest first, with its name, its size in pixels and the day it will be deleted unless a post uses it. **Search** narrows the list, and the source filter shows only uploaded pictures or only those from the website.",
+                "The Library shows each picture as a tile, newest first, with its name, its size in pixels and the day it will be deleted unless a post uses it. A picture that is in a post which hasn't gone out says **In a post** instead, and is kept until that post has gone out. **Search** narrows the list, and the source filter shows only uploaded pictures or only those from the website.",
                 "Each picture gets a working copy (at most 4096 pixels on its longest side) and a thumbnail. This takes a few seconds: the tile says **Preparing…** until it is ready. A picture that can't be prepared says why, and can be removed.",
                 "The library takes JPEG, PNG and WebP pictures, up to 64 MB each. Pictures are deleted from storage after the number of days set in **Settings → Media storage**, counted from the day their post was published, or from the day they were added if no post used them. The original is kept only when that setting says so.",
                 "Click a picture to open it: its larger working copy, who added it and when, its size, and whether its original is kept. **Download** saves the working copy, and **Download original** the original, while one is kept.",
@@ -367,12 +368,50 @@ export const company: Article[] = [
             only(has(P.SOCIAL_MANAGE), list(
                 "**Add pictures** chooses pictures from your computer, or drag them onto the library. Several can go up at once, and they carry on while you move around the system.",
                 "**Website pictures** lists the pictures of the website's published projects. Tick the ones to use and press **Bring in**, up to 50 at a time. Pictures already in the library show **In the library** and can't be chosen again.",
-                "In a picture's window you can change its **Name**, **Note** (up to 500 characters) and **Credit** (up to 150, for the photographer, say), and **Delete** it. Deleting removes the picture's files for everyone and can't be undone.",
+                "In a picture's window you can change its **Name**, **Note** (up to 500 characters) and **Credit** (up to 150, for the photographer, say), and **Delete** it. Deleting removes the picture's files for everyone and can't be undone. A picture that is in a post which hasn't gone out can't be deleted: take it out of the post first.",
             )),
             only(not(has(P.SOCIAL_MANAGE)), para("Adding, changing and deleting pictures needs the permission to manage social media. Ask a super admin if you need it.")),
             links(link("Open social media's library", { social: "library" })),
         ],
-        related: ["social-media-area"],
+        related: ["social-media-area", "social-media-posts"],
+    },
+    {
+        id: "social-media-posts",
+        title: "Writing and publishing a social media post",
+        category: "social",
+        who: hasAny(P.SOCIAL_VIEW, P.SOCIAL_MANAGE, P.SOCIAL_PUBLISH),
+        summary: "A post is a text, pictures from the library and the places it goes: a Facebook post or story, an Instagram post or story. It is written as a draft, checked, and published now by someone who may publish.",
+        ask: ["social media post", "write a post", "new post", "draft", "publish", "publish now", "post to instagram", "post to facebook", "instagram story",
+            "facebook story", "preview", "alt text", "picture description", "hashtags", "mentions", "kind of content", "pillar", "send again", "retry",
+            "failed post", "partly published", "it is there", "view on instagram"],
+        blocks: [
+            list(
+                "**Posts** lists every post, the most recently changed first. Filter it by **Drafts**, **Scheduled**, **Published**, **Partly published** or **Failed**. Each row shows its first words, the places it goes with how each stands, its status and date, and who wrote it. Click a row to open the post.",
+                "A post that has been published or is going out is shown as it is, with **Where it went**: one line for each place, saying whether it went out, when, and a link to see it on Facebook or Instagram. A place that failed says why, in the platform's words. While a post is going out the page updates by itself.",
+            ),
+            only(has(P.SOCIAL_MANAGE), steps(
+                step("Press **New post** and write the **Text**. You can give the post a **Kind of content** (up to 40 characters), such as Projects or Team, and choose from the ones already in use."),
+                step("Press **Add pictures** and choose from the library's ready pictures. A post holds up to 20, and Instagram takes up to 10 in one post. Put them in order with **Move earlier** and **Move later**, or by dragging."),
+                step("Give each picture a **Description** (up to 1,000 characters). It is read out to people who can't see the picture. A picture without one is flagged, but can still go out."),
+                step("Under **Where it goes**, tick each place: the **Post** or the **Story** of each account. An account that needs attention can't be ticked: **Accounts** says what to fix. A place can have **Its own text**; left empty it takes the post's."),
+                step("Look at the **Preview** of each place. A feed picture is shown in the shape it will be sent in, cut from the middle when it is too tall or too wide, and the counts show how much of the platform's limit the text uses: Instagram takes 2,200 characters, up to 30 hashtags and up to 20 mentions, Facebook takes 63,206 characters."),
+                step("Press **Save draft**. The **Checks** then list **Before this can go out** (what the post can't go out with) and **Worth a look**. They are from the last save, so after more changes they say **Save to check again**."),
+            )),
+            only(has(P.SOCIAL_MANAGE), list(
+                "Instagram needs at least one picture, each at least 320 pixels wide. A story takes exactly one picture. A Facebook post needs a picture or some text.",
+                "A draft or a failed post can be changed and saved again, or deleted. A failed post that is saved becomes a draft again. A post that is out can't be changed here, and Instagram posts can't be deleted from Hourline.",
+                "A picture in a post that hasn't gone out stays in the library until the post has gone out, or is deleted.",
+            )),
+            only(not(has(P.SOCIAL_MANAGE)), para("Writing and changing posts needs the permission to manage social media. Ask a super admin if you need it.")),
+            only(has(P.SOCIAL_PUBLISH), list(
+                "**Publish now** sends the post to every place at once, after asking you to confirm. If there are unsaved changes it saves them first, and if the checks find a problem it doesn't send.",
+                "Each place goes out on its own: one can fail while another is out. **Send the failed ones again** tries only the places that failed.",
+                "A place that says **Not sure** is one Hourline couldn't confirm. Look at the Facebook Page or Instagram account, then press **It is there** or **It isn't there**. If it isn't there, it can be sent again.",
+            )),
+            only(not(has(P.SOCIAL_PUBLISH)), para("Publishing a post, sending the failed places again and settling a place that says Not sure need “Approve, schedule and publish social media posts, and change the social media settings”. Someone who publishes sends your draft out.")),
+            links(link("Open social media's posts", { social: "posts" })),
+        ],
+        related: ["social-media-area", "social-media-library"],
     },
 ];
 

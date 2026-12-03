@@ -37,7 +37,8 @@ function ReadyTile({ asset, onOpen, onImageFailed }: { asset: SocialAsset; onOpe
             <div className="lib-body">
                 <div className="lib-name trunc" title={asset.name}>{asset.name}</div>
                 {asset.width != null && asset.height != null && <div className="lib-line muted">{asset.width} × {asset.height}</div>}
-                {asset.deletesOn && <div className="lib-line muted">Deleted on {fmtDateY(asset.deletesOn)} unless used</div>}
+                {asset.inUse ? <div className="lib-line muted">In a post</div>
+                    : asset.deletesOn && <div className="lib-line muted">Deleted on {fmtDateY(asset.deletesOn)} unless used</div>}
             </div>
         </>
     );

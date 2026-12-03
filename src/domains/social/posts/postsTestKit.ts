@@ -1,0 +1,140 @@
+import { http, HttpResponse, type RequestHandler } from "msw";
+import type { SocialPost, SocialPostBody, SocialPostMedia, SocialPostOptions, SocialPosts, SocialPostSummary, SocialPostTarget } from "./postsApi";
+
+/** What the posts' tests share: the API's shapes as small builders, and a mock of one post that a test can change. */
+
+export const postsPath = "/api/social/posts";
+
+/** Two connected accounts, unless a test says otherwise: the company's Facebook Page and its Instagram account. */
+export const accountsOf = (): SocialPostOptions["accounts"] => [
+    { id: 1, platform: "facebook", name: "ID InDetails", status: "ok", placements: ["feed", "story"] },
+    { id: 2, platform: "instagram", name: "idindetails", status: "ok", placements: ["feed", "story"] },
+];
+
+/** What the composer offers, with the platforms' real limits, unless a test says otherwise. */
+export const optionsOf = (change: Partial<SocialPostOptions> = {}): SocialPostOptions => ({
+    configured: true,
+    accounts: accountsOf(),
+    limits: { instagramCaption: 2200, facebookCaption: 63206, instagramHashtags: 30, instagramMentions: 20, altText: 1000, instagramPictures: 10, pictures: 20, pillar: 40 },
+    pillars: ["Projects", "Team"],
+    ...change,
+});
+
+export const servedOptions = (options: SocialPostOptions = optionsOf()) => http.get(`${postsPath}/options`, () => HttpResponse.json(options));
+
+/** A picture of a saved post, 1,200 × 800, fitted whole for the feed and cut to 9:16 for a story, unless a test says otherwise. */
+export const mediaOf = (assetId: number, name: string, change: Partial<SocialPostMedia> = {}): SocialPostMedia => ({
+    id: 100 + assetId, assetId, name, width: 1200, height: 800, altText: null, available: true,
+    thumbnailUrl: `/api/content-store/thumbnails/${assetId}`, workingUrl: `/api/content-store/previews/${assetId}`,
+    feed: { x: 0, y: 0, cropWidth: 1200, cropHeight: 800, width: 1200, height: 800 },
+    vertical: { x: 346, y: 0, cropWidth: 450, cropHeight: 800, width: 450, height: 800 },
+    ...change,
+});
+
+export const targetOf = (id: number, platform: "facebook" | "instagram", placement: SocialPostTarget["placement"], change: Partial<SocialPostTarget> = {}): SocialPostTarget => ({
+    id, accountId: platform === "facebook" ? 1 : 2, platform, accountName: platform === "facebook" ? "ID InDetails" : "idindetails", placement,
+    caption: null, status: "pending", permalink: null, errorMessage: null, publishedAt: null, ...change,
+});
+
+/** A draft by Maya, unless a test says otherwise: a text, one picture, going to the Instagram post, that the caller may change and send. */
+export const postOf = (id: number, change: Partial<SocialPost> = {}): SocialPost => ({
+    id, status: "draft", caption: "Our new villa is open", pillar: "Projects", scheduledAt: null, publishedAt: null,
+    media: [mediaOf(1, "Lobby", { altText: "The lobby at dusk" })], targets: [targetOf(10, "instagram", "feed")], problems: [], warnings: [],
+    canEdit: true, canPublish: true, canRetry: false, byProton: false, createdBy: { id: 7, name: "Maya" },
+    createdAt: "2026-12-01T09:00:00Z", updatedAt: "2026-12-02T10:30:00Z", linksExpireAt: "2099-01-01T00:00:00Z",
+    ...change,
+});
+
+export const summaryOf = (id: number, change: Partial<SocialPostSummary> = {}): SocialPostSummary => ({
+    id, status: "draft", caption: "Our new villa is open", pillar: "Projects", scheduledAt: null, publishedAt: null, pictures: 1,
+    thumbnailUrl: `/api/content-store/thumbnails/${id}`, targets: [{ platform: "instagram", placement: "feed", status: "pending" }], byProton: false,
+    createdBy: { id: 7, name: "Maya" }, updatedAt: "2026-12-02T10:30:00Z", ...change,
+});
+
+export const postsOf = (items: SocialPostSummary[], change: Partial<SocialPosts> = {}): SocialPosts => ({
+    items, page: 1, pageSize: 30, totalCount: items.length, canManage: true, canPublish: false, linksExpireAt: "2099-01-01T00:00:00Z", ...change,
+});
+
+/** The list answering what `box.posts` holds now, and keeping the queries it was asked. */
+export function livePosts(initial: SocialPosts) {
+    const box = { posts: initial, asked: [] as URLSearchParams[] };
+    const handler: RequestHandler = http.get(postsPath, ({ request }) => {
+        box.asked.push(new URL(request.url).searchParams);
+        return HttpResponse.json(box.posts);
+    });
+    return { box, handler };
+}
+
+const notFound = () => HttpResponse.json({ type: "not_found", code: "not_found", message: "Not found." }, { status: 404 });
+
+/**
+ * One post as the API keeps it: read at its address, created by a POST and replaced by a PUT, each answered with the post
+ * the body makes (so `box.post` is what is saved), and every body kept. A test changes `box.post` as the API would, and
+ * `box.problems` is what the checks find on the next save. Publishing, sending again and settling a place are answered
+ * with whatever `box.next` holds, or the post unchanged.
+ */
+export function livePost(initial: SocialPost | null, names: Record<number, string> = { 1: "Lobby", 2: "Facade at dusk", 3: "Rooftop" }) {
+    const box = {
+        post: initial,
+        problems: [] as string[],
+        warnings: [] as string[],
+        saved: [] as { method: "POST" | "PUT"; body: SocialPostBody }[],
+        calls: [] as string[],
+        refuse: null as { status: number; body: object } | null,
+        next: null as SocialPost | null,
+    };
+    const made = (id: number, body: SocialPostBody): SocialPost => ({
+        ...(box.post ?? postOf(id)),
+        id,
+        status: "draft",
+        caption: body.caption ?? "",
+        pillar: body.pillar ?? null,
+        media: (body.media ?? []).map((m) => mediaOf(m.assetId ?? 0, names[m.assetId ?? 0] ?? `Picture ${m.assetId}`, { altText: m.altText ?? null })),
+        targets: (body.targets ?? []).map((t, i) => targetOf(200 + i, t.accountId === 1 ? "facebook" : "instagram", t.placement ?? "feed", { caption: t.caption ?? null })),
+        problems: box.problems,
+        warnings: box.warnings,
+        canEdit: true,
+        canRetry: false,
+    });
+    const answer = (after: (post: SocialPost) => SocialPost = (p) => p) => () => {
+        if (!box.post) return notFound();
+        const next = box.next ?? after(box.post);
+        box.post = next;
+        return HttpResponse.json(next);
+    };
+    const handlers: RequestHandler[] = [
+        http.get(`${postsPath}/:id`, () => (box.post ? HttpResponse.json(box.post) : notFound())),
+        http.post(postsPath, async ({ request }) => {
+            const body = (await request.json()) as SocialPostBody;
+            box.saved.push({ method: "POST", body });
+            if (box.refuse) return HttpResponse.json(box.refuse.body, { status: box.refuse.status });
+            box.post = made(12, body);
+            return HttpResponse.json(box.post, { status: 201 });
+        }),
+        http.put(`${postsPath}/:id`, async ({ request, params }) => {
+            const body = (await request.json()) as SocialPostBody;
+            box.saved.push({ method: "PUT", body });
+            if (box.refuse) return HttpResponse.json(box.refuse.body, { status: box.refuse.status });
+            box.post = made(Number(params.id), body);
+            return HttpResponse.json(box.post);
+        }),
+        http.delete(`${postsPath}/:id`, () => {
+            box.calls.push("delete");
+            box.post = null;
+            return new HttpResponse(null, { status: 204 });
+        }),
+        http.post(`${postsPath}/:id/publish`, () => { box.calls.push("publish"); return answer()(); }),
+        http.post(`${postsPath}/:id/retry`, () => { box.calls.push("retry"); return answer()(); }),
+        http.post(`${postsPath}/:id/targets/:targetId/resolve`, async ({ request, params }) => {
+            box.calls.push(`resolve ${params.targetId} ${JSON.stringify(await request.json())}`);
+            return answer()();
+        }),
+    ];
+    return { box, handlers };
+}
+
+/** The refusal the API gives a post it can't take: `400 validation_failed`, its messages keyed by the part of the post they are about. */
+export const refusedFields = (errors: Record<string, string[]>) => ({
+    status: 400,
+    body: { type: "validation", code: "validation_failed", message: "One or more values are not valid.", errors },
+});

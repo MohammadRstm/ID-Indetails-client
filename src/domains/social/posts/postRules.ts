@@ -1,0 +1,96 @@
+import type { IconName } from "@/shared/icons/icons";
+import type { Placement, Platform, PostStatus, SocialPost, SocialPostBody, SocialPostMedia, TargetStatus } from "./postsApi";
+
+export const PLATFORM_NAME: Record<Platform, string> = { facebook: "Facebook", instagram: "Instagram" };
+export const PLACEMENT_WORD: Record<Placement, string> = { feed: "post", story: "story", reel: "reel" };
+
+/** The places a composer offers to post to (reels wait for video). */
+export const PLACEMENT_LABEL: Partial<Record<Placement, string>> = { feed: "Post", story: "Story" };
+
+/** "Instagram story", "Facebook post": how a place is named. */
+export const whereOf = (platform: Platform, placement: Placement) => `${PLATFORM_NAME[platform]} ${PLACEMENT_WORD[placement]}`;
+
+type Mark = { label: string; badge: string; icon: IconName };
+
+/** How a post stands, in words with an icon, so the state never rests on colour alone. */
+export const POST_STATUS: Record<PostStatus, Mark> = {
+    draft: { label: "Draft", badge: "badge", icon: "edit" },
+    awaiting_approval: { label: "Awaiting approval", badge: "badge badge-new", icon: "clock" },
+    scheduled: { label: "Scheduled", badge: "badge badge-new", icon: "calendar" },
+    publishing: { label: "Going out", badge: "badge badge-hold", icon: "refresh" },
+    published: { label: "Published", badge: "badge badge-active", icon: "checkCircle" },
+    partly_published: { label: "Partly published", badge: "badge badge-hold", icon: "alert" },
+    failed: { label: "Failed", badge: "badge badge-removed", icon: "alert" },
+};
+
+/** How one place of a post stands. */
+export const TARGET_STATUS: Record<TargetStatus, Mark> = {
+    pending: { label: "Waiting", badge: "badge", icon: "clock" },
+    publishing: { label: "Going out", badge: "badge badge-hold", icon: "refresh" },
+    published: { label: "Published", badge: "badge badge-active", icon: "checkCircle" },
+    failed: { label: "Failed", badge: "badge badge-removed", icon: "alert" },
+    unknown: { label: "Not sure", badge: "badge badge-hold", icon: "help" },
+    missed: { label: "Missed", badge: "badge badge-removed", icon: "clock" },
+};
+
+/*
+ * A typing aid: the counts shown under a preview as the text is written. The API's checks, which run on every save and
+ * on publishing, are the authority; these patterns follow its own (a hashtag is "#word", a mention "@name").
+ */
+export const hashtagsIn = (text: string) => text.match(/(?<![\w&])#[\p{L}\p{N}_]+/gu)?.length ?? 0;
+export const mentionsIn = (text: string) => text.match(/(?<![\w.])@[A-Za-z0-9_.]+/g)?.length ?? 0;
+
+/** The text a place carries: its own, or the post's. */
+export const captionOf = (post: string, own: string | null | undefined) => (own?.trim() ? own.trim() : post.trim());
+
+/** A feed picture's shape when its fitted size isn't known yet: its own, kept between Instagram's tallest and widest (4:5 and 1.91:1). */
+export const feedShape = (width: number | null, height: number | null) =>
+    width && height ? Math.min(1.91, Math.max(4 / 5, width / height)) : 1;
+
+export const STORY_SHAPE = 9 / 16;
+
+/** A picture of the post being written. */
+export type DraftPicture = {
+    assetId: number;
+    name: string;
+    width: number | null;
+    height: number | null;
+    thumbnailUrl: string | null;
+    altText: string;
+};
+
+/** One place the post goes. `own` says it carries its own text rather than the post's. */
+export type DraftTarget = { accountId: number; placement: Placement; own: boolean; caption: string };
+
+/** What is on the form: everything the API's whole-post save takes. */
+export type Draft = { caption: string; pillar: string; pictures: DraftPicture[]; targets: DraftTarget[] };
+
+export const emptyDraft: Draft = { caption: "", pillar: "", pictures: [], targets: [] };
+
+export function draftOf(post: SocialPost): Draft {
+    return {
+        caption: post.caption,
+        pillar: post.pillar ?? "",
+        pictures: post.media.map((m) => ({
+            assetId: m.assetId, name: m.name, width: m.width, height: m.height, thumbnailUrl: m.thumbnailUrl, altText: m.altText ?? "",
+        })),
+        targets: post.targets.map((t) => ({ accountId: t.accountId, placement: t.placement, own: !!t.caption?.trim(), caption: t.caption ?? "" })),
+    };
+}
+
+/** The request for a draft: places sorted, so the same choices always make the same body. */
+export function bodyOf(draft: Draft): SocialPostBody {
+    return {
+        caption: draft.caption,
+        pillar: draft.pillar.trim() || null,
+        media: draft.pictures.map((p) => ({ assetId: p.assetId, altText: p.altText.trim() || null })),
+        targets: [...draft.targets]
+            .sort((a, b) => a.accountId - b.accountId || a.placement.localeCompare(b.placement))
+            .map((t) => ({ accountId: t.accountId, placement: t.placement, caption: t.own && t.caption.trim() ? t.caption : null })),
+    };
+}
+
+export const sameDraft = (a: Draft, b: Draft) => JSON.stringify(bodyOf(a)) === JSON.stringify(bodyOf(b));
+
+/** The fitted shape the API gave a saved picture, by its library item. */
+export const savedPicture = (post: SocialPost | undefined, assetId: number): SocialPostMedia | undefined => post?.media.find((m) => m.assetId === assetId);

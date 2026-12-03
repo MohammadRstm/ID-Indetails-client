@@ -91,7 +91,8 @@ function Details({ detail, canManage, onPreviewFailed, onClose }: { detail: Soci
 
     const foot = canManage && (
         <>
-            <button type="button" className="btn btn-danger" onClick={() => setDeleting(true)}><Icon name="trash" />Delete</button>
+            <button type="button" className="btn btn-danger" disabled={asset.inUse} onClick={() => setDeleting(true)}><Icon name="trash" />Delete</button>
+            {asset.inUse && <span className="muted">It is in a post that hasn't gone out. Take it out of the post first.</span>}
             <span className="grow" />
             <button type="button" className="btn btn-primary" disabled={save.isPending} onClick={submit}>Save</button>
         </>
@@ -112,7 +113,7 @@ function Details({ detail, canManage, onPreviewFailed, onClose }: { detail: Soci
                         {asset.width != null && asset.height != null && <Fact label="Size">{asset.width} × {asset.height} px</Fact>}
                         <Fact label="File size">{fmtBytes(asset.originalBytes)}</Fact>
                         <Fact label="Original">{asset.hasOriginal ? "Kept" : "Not kept: only the working copy is"}</Fact>
-                        <Fact label="Deleted on">{asset.deletesOn ? `${fmtDateY(asset.deletesOn)} unless used` : "-"}</Fact>
+                        <Fact label="Deleted on">{asset.inUse ? "In a post" : asset.deletesOn ? `${fmtDateY(asset.deletesOn)} unless used` : "-"}</Fact>
                     </dl>
 
                     {canManage ? (

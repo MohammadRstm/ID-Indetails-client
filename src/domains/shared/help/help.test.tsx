@@ -126,10 +126,25 @@ describe("Help's content", () => {
         // the library has its own guide, for the same people
         expect(sa).toContain("social-media-library");
         expect(readable(ctxOf("designAdmin"))).not.toContain("social-media-library");
+        // so does writing and publishing posts
+        expect(sa).toContain("social-media-posts");
+        expect(readable(ctxOf("designAdmin"))).not.toContain("social-media-posts");
         // its links open the Social media area
         const link = resolveLink({ label: "x", to: { social: "accounts" } }, ctxOf("socialAdmin"), personas.socialAdmin.id);
         expect(link.map((l) => l.path)).toEqual(["/social/accounts"]);
         expect(resolveLink({ label: "x", to: { social: "library" } }, ctxOf("socialAdmin"), personas.socialAdmin.id).map((l) => l.path)).toEqual(["/social/library"]);
+    });
+
+    it("tells the post guide's publishing parts to whoever publishes and its writing parts to whoever writes", () => {
+        const text = (name: PersonaName) => JSON.stringify(visibleBlocks(ARTICLE_BY_ID.get("social-media-posts")!.blocks, ctxOf(name)));
+        // social media's staff write posts, and someone else publishes them
+        expect(text("socialAdmin")).toContain("Save draft");
+        expect(text("socialAdmin")).not.toContain("Publish now");
+        expect(text("socialAdmin")).toContain("Someone who publishes sends your draft out");
+        expect(text("superAdmin")).toContain("Publish now");
+        expect(text("superAdmin")).not.toContain("Someone who publishes sends your draft out");
+        const viewer = withPermissions(personas.designAdmin, { grant: [P.SOCIAL_VIEW] });
+        expect(JSON.stringify(visibleBlocks(ARTICLE_BY_ID.get("social-media-posts")!.blocks, ctxOf("designAdmin", viewer)))).not.toContain("Save draft");
     });
 
     it("follows a person's own permissions, not only their role", () => {

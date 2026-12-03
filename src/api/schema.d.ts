@@ -15625,6 +15625,324 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/social/posts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    From?: string;
+                    Page?: number;
+                    PageSize?: number;
+                    Status?: components["schemas"]["SocialPostStatus"];
+                    To?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialPostsResponse"];
+                        "text/json": components["schemas"]["SocialPostsResponse"];
+                        "text/plain": components["schemas"]["SocialPostsResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["SocialPostRequest"];
+                    "application/json": components["schemas"]["SocialPostRequest"];
+                    "text/json": components["schemas"]["SocialPostRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialPostResponse"];
+                        "text/json": components["schemas"]["SocialPostResponse"];
+                        "text/plain": components["schemas"]["SocialPostResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/posts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialPostResponse"];
+                        "text/json": components["schemas"]["SocialPostResponse"];
+                        "text/plain": components["schemas"]["SocialPostResponse"];
+                    };
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["SocialPostRequest"];
+                    "application/json": components["schemas"]["SocialPostRequest"];
+                    "text/json": components["schemas"]["SocialPostRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialPostResponse"];
+                        "text/json": components["schemas"]["SocialPostResponse"];
+                        "text/plain": components["schemas"]["SocialPostResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/posts/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialPostResponse"];
+                        "text/json": components["schemas"]["SocialPostResponse"];
+                        "text/plain": components["schemas"]["SocialPostResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/posts/{id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialPostResponse"];
+                        "text/json": components["schemas"]["SocialPostResponse"];
+                        "text/plain": components["schemas"]["SocialPostResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/posts/{id}/targets/{targetId}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                    targetId: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["ResolveSocialTargetRequest"];
+                    "application/json": components["schemas"]["ResolveSocialTargetRequest"];
+                    "text/json": components["schemas"]["ResolveSocialTargetRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialPostResponse"];
+                        "text/json": components["schemas"]["SocialPostResponse"];
+                        "text/plain": components["schemas"]["SocialPostResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/posts/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialPostOptionsResponse"];
+                        "text/json": components["schemas"]["SocialPostOptionsResponse"];
+                        "text/plain": components["schemas"]["SocialPostOptionsResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/social/settings": {
         parameters: {
             query?: never;
@@ -23188,6 +23506,9 @@ export interface components {
             password?: string;
             token?: string;
         };
+        ResolveSocialTargetRequest: {
+            published?: boolean;
+        };
         RiskCountResponse: {
             kind: components["schemas"]["ProjectRiskKind"];
             /** Format: int32 */
@@ -24062,6 +24383,7 @@ export interface components {
             height: null | number;
             /** Format: int64 */
             id: number;
+            inUse: boolean;
             kind: components["schemas"]["SocialAssetKind"];
             name: string;
             note: null | string;
@@ -24122,8 +24444,170 @@ export interface components {
             expiresAt: string;
             parts: components["schemas"]["SocialPartLinkResponse"][];
         };
+        SocialPictureFitResponse: {
+            /** Format: int32 */
+            cropHeight: number;
+            /** Format: int32 */
+            cropWidth: number;
+            /** Format: int32 */
+            height: number;
+            /** Format: int32 */
+            width: number;
+            /** Format: int32 */
+            x: number;
+            /** Format: int32 */
+            y: number;
+        };
+        /** @enum {unknown} */
+        SocialPlacement: "feed" | "story" | "reel";
         /** @enum {unknown} */
         SocialPlatform: "facebook" | "instagram";
+        SocialPostAccountResponse: {
+            /** Format: int64 */
+            id: number;
+            name: string;
+            placements: components["schemas"]["SocialPlacement"][];
+            platform: components["schemas"]["SocialPlatform"];
+            status: components["schemas"]["SocialAccountStatus"];
+        };
+        SocialPostLimitsResponse: {
+            /** Format: int32 */
+            altText: number;
+            /** Format: int32 */
+            facebookCaption: number;
+            /** Format: int32 */
+            instagramCaption: number;
+            /** Format: int32 */
+            instagramHashtags: number;
+            /** Format: int32 */
+            instagramMentions: number;
+            /** Format: int32 */
+            instagramPictures: number;
+            /** Format: int32 */
+            pictures: number;
+            /** Format: int32 */
+            pillar: number;
+        };
+        SocialPostMediaRequest: {
+            altText?: null | string;
+            /** Format: int64 */
+            assetId?: number;
+        };
+        SocialPostMediaResponse: {
+            altText: null | string;
+            /** Format: int64 */
+            assetId: number;
+            available: boolean;
+            feed: null | components["schemas"]["SocialPictureFitResponse"];
+            /** Format: int32 */
+            height: null | number;
+            /** Format: int64 */
+            id: number;
+            name: string;
+            thumbnailUrl: null | string;
+            vertical: null | components["schemas"]["SocialPictureFitResponse"];
+            /** Format: int32 */
+            width: null | number;
+            workingUrl: null | string;
+        };
+        SocialPostOptionsResponse: {
+            accounts: components["schemas"]["SocialPostAccountResponse"][];
+            configured: boolean;
+            limits: components["schemas"]["SocialPostLimitsResponse"];
+            pillars: string[];
+        };
+        SocialPostRequest: {
+            caption?: string;
+            media?: components["schemas"]["SocialPostMediaRequest"][];
+            pillar?: null | string;
+            targets?: components["schemas"]["SocialPostTargetRequest"][];
+        };
+        SocialPostResponse: {
+            byProton: boolean;
+            canEdit: boolean;
+            canPublish: boolean;
+            canRetry: boolean;
+            caption: string;
+            /** Format: date-time */
+            createdAt: string;
+            createdBy: null | components["schemas"]["PersonRefResponse"];
+            /** Format: int64 */
+            id: number;
+            /** Format: date-time */
+            linksExpireAt: string;
+            media: components["schemas"]["SocialPostMediaResponse"][];
+            pillar: null | string;
+            problems: string[];
+            /** Format: date-time */
+            publishedAt: null | string;
+            /** Format: date-time */
+            scheduledAt: null | string;
+            status: components["schemas"]["SocialPostStatus"];
+            targets: components["schemas"]["SocialPostTargetResponse"][];
+            /** Format: date-time */
+            updatedAt: string;
+            warnings: string[];
+        };
+        SocialPostsResponse: {
+            canManage: boolean;
+            canPublish: boolean;
+            items: components["schemas"]["SocialPostSummaryResponse"][];
+            /** Format: date-time */
+            linksExpireAt: string;
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            totalCount: number;
+        };
+        /** @enum {unknown} */
+        SocialPostStatus: "draft" | "awaiting_approval" | "scheduled" | "publishing" | "published" | "partly_published" | "failed";
+        SocialPostSummaryResponse: {
+            byProton: boolean;
+            caption: string;
+            createdBy: null | components["schemas"]["PersonRefResponse"];
+            /** Format: int64 */
+            id: number;
+            /** Format: int32 */
+            pictures: number;
+            pillar: null | string;
+            /** Format: date-time */
+            publishedAt: null | string;
+            /** Format: date-time */
+            scheduledAt: null | string;
+            status: components["schemas"]["SocialPostStatus"];
+            targets: components["schemas"]["SocialPostTargetSummaryResponse"][];
+            thumbnailUrl: null | string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        SocialPostTargetRequest: {
+            /** Format: int64 */
+            accountId?: number;
+            caption?: null | string;
+            placement?: components["schemas"]["SocialPlacement"];
+        };
+        SocialPostTargetResponse: {
+            /** Format: int64 */
+            accountId: number;
+            accountName: string;
+            caption: null | string;
+            errorMessage: null | string;
+            /** Format: int64 */
+            id: number;
+            permalink: null | string;
+            placement: components["schemas"]["SocialPlacement"];
+            platform: components["schemas"]["SocialPlatform"];
+            /** Format: date-time */
+            publishedAt: null | string;
+            status: components["schemas"]["SocialTargetStatus"];
+        };
+        SocialPostTargetSummaryResponse: {
+            placement: components["schemas"]["SocialPlacement"];
+            platform: components["schemas"]["SocialPlatform"];
+            status: components["schemas"]["SocialTargetStatus"];
+        };
         SocialQuotaResponse: {
             /** Format: int32 */
             total: number;
@@ -24141,6 +24625,8 @@ export interface components {
             /** Format: date-time */
             updatedAt: null | string;
         };
+        /** @enum {unknown} */
+        SocialTargetStatus: "pending" | "publishing" | "published" | "failed" | "unknown" | "missed";
         SocialUploadStartedResponse: {
             /** Format: int32 */
             partCount: number;

@@ -131,7 +131,7 @@ export const keys = {
         /** The employees who have logged nothing this week, with who was reminded today. */
         notLogging: ["dashboard", "not-logging"] as const,
     },
-    /** The Social media area: the media settings, the Meta connection with its accounts, and the media library. */
+    /** The Social media area: the media settings, the Meta connection with its accounts, the media library and the posts. */
     social: {
         all: ["social"] as const,
         settings: ["social", "settings"] as const,
@@ -143,6 +143,15 @@ export const keys = {
             list: (params: object) => ["social", "assets", "list", params] as const,
             one: (id: number) => ["social", "assets", id] as const,
             websitePictures: ["social", "assets", "website-pictures"] as const,
+        },
+        posts: {
+            all: ["social", "posts"] as const,
+            /** Every page of the posts list, whatever status it was narrowed to. */
+            lists: ["social", "posts", "list"] as const,
+            list: (params: object) => ["social", "posts", "list", params] as const,
+            one: (id: number) => ["social", "posts", id] as const,
+            /** What the composer offers: the accounts and where they take posts, the limits and the kinds of content in use. */
+            options: ["social", "posts", "options"] as const,
         },
     },
     search: (q: string) => ["search", q] as const,
