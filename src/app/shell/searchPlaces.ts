@@ -412,6 +412,13 @@ export const PLACES: Place[] = [
             "approve leave", "approve vacation", "decline time off", "who is off", "days off", "annual leave"],
         targets: (ctx) => company(ctx, "time-off"),
     },
+    {
+        // the company overview's card for those who see the company (super admins set holidays there), an employee's calendar otherwise
+        key: "holidays", icon: "sun", label: "Company holidays",
+        words: ["company holidays", "public holidays", "bank holidays", "national holidays", "official holidays", "holiday calendar",
+            "paid holidays", "office closed", "closed days", "next holiday", "add holiday", "set holidays"],
+        targets: (ctx) => (ctx.p.has(P.COMPANY_VIEW) ? company(ctx, "overview?holidays=") : when(!ctx.p.isAdmin, () => inBusinesses(ctx, "calendar"))),
+    },
 
     // ---- the website area ----
     {

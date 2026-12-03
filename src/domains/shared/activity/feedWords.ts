@@ -3,6 +3,7 @@ import { money } from "@/shared/format/money";
 import { DOMAIN_LABEL } from "@/shared/format/labels";
 import { fmtDate, fmtDayDate, fmtDur, fmtH, fmtMonthY, fmtTime } from "@/shared/format/time";
 import type { IconName } from "@/shared/icons/icons";
+import { holidayDaysText } from "../holidays/holidayCalendar";
 
 export type FeedEvent = Schemas["ActivityItemResponse"];
 
@@ -295,6 +296,16 @@ const WORDS: Record<string, Words> = {
             : `changed ${subject(e, names)}'s working hours${from(p.effectiveFrom)}`),
     },
     working_time_changed: { icon: "clock", text: (_e, p) => `changed the company's working hours${from(p.effectiveFrom)}` },
+    // a company holiday added, changed or removed: the event keeps its name and days
+    holiday_changed: {
+        icon: "sun",
+        text: (_e, p) => {
+            const name = str(p.name) ? `the company holiday “${str(p.name)}”` : "a company holiday";
+            const days = Array.isArray(p.days) ? holidayDaysText(p.days.filter((d): d is string => typeof d === "string")) : "";
+            const on = days ? ` (${days})` : "";
+            return p.change === "removed" ? `removed ${name}${on}` : p.change === "added" ? `added ${name}${on}` : `changed ${name}${on}`;
+        },
+    },
     hours_excused: { icon: "checkCircle", text: (e, p, names) => `excused ${subject(e, names)} for ${excused(p)}` },
     hours_excuse_removed: { icon: "x", text: (e, p, names) => `removed ${subject(e, names)}'s excuse for ${excused(p)}` },
     hours_excuse_reduced: {

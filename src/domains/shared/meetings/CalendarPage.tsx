@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import { loadFailed } from "@/api/queryState";
 import type { Domain } from "@/app/permissions/permissions";
 import { usePermissions } from "@/app/permissions/usePermissions";
@@ -18,6 +18,7 @@ import {
 import Icon from "@/shared/icons/Icon";
 import { clickable } from "@/shared/utils/clickable";
 import { cx } from "@/shared/utils/cx";
+import { linkedMonth } from "../holidays/holidayCalendar";
 import { holidayDays, useHolidays } from "../holidays/holidaysApi";
 import { MeetingModal, MeetingNames } from "./Meetings";
 import { meetingTitle, useCanChangeMeeting, useMeetings, type Meeting } from "./meetingsApi";
@@ -28,12 +29,13 @@ const SHOWN = 3;
 /**
  * The meetings the person may see, a month at a time: each day lists its meetings (time, topic, and the project or
  * "General"), today is marked, and a meeting opens its details. Company holidays are named on their days. Employees'
- * page in both businesses; the Meetings page keeps the list.
+ * page in both businesses; the Meetings page keeps the list. A link may name the month (`month=2027-05`).
  */
 export function CalendarPage() {
     const domain = useDomain();
     const today = companyToday();
-    const [month, setMonth] = useState(today.slice(0, 7));
+    const linked = useSearchParams()[0].get("month");
+    const [month, setMonth] = useState(linkedMonth(linked) ?? today.slice(0, 7));
     const [open, setOpen] = useState<Meeting | null>(null);
     const [day, setDay] = useState<string | null>(null);
     const [editing, setEditing] = useState<Meeting | null>(null);
