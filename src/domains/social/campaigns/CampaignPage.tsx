@@ -2,6 +2,8 @@ import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { isStatus } from "@/api/errors";
 import { MissingRecord } from "@/app/pages/NotFound";
+import { P } from "@/app/permissions/codes";
+import { usePermissions } from "@/app/permissions/usePermissions";
 import Panel, { PageHead } from "@/shared/components/Data/Panel";
 import Empty from "@/shared/components/Feedback/Empty";
 import { ErrorMessage } from "@/shared/components/Feedback/ErrorText";
@@ -13,6 +15,7 @@ import { fmtDateY } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import { PostRow } from "../posts/PostsPage";
 import { useLinksExpire } from "../useLinksExpire";
+import PermissionLetterWindow from "../letter/PermissionLetterWindow";
 import CampaignWindow from "./CampaignWindow";
 import { aboutOf } from "./campaignRules";
 import { useCampaign, useDeleteCampaign, type SocialCampaign } from "./campaignsApi";
@@ -33,6 +36,8 @@ function Campaign({ campaign, onImageFailed }: { campaign: SocialCampaign; onIma
     const navigate = useNavigate();
     const [editing, setEditing] = useState(false);
     const [deleting, setDeleting] = useState(false);
+    const [letter, setLetter] = useState(false);
+    const canLetter = usePermissions().has(P.SOCIAL_MANAGE);
     const about = aboutOf(campaign);
 
     return (
@@ -47,11 +52,14 @@ function Campaign({ campaign, onImageFailed }: { campaign: SocialCampaign; onIma
                         <span>Started {fmtDateY(campaign.createdAt)}</span>
                     </span>
                 }
-                actions={campaign.canManage && (
+                actions={(canLetter || campaign.canManage) && (
                     <>
+                        {canLetter && <button type="button" className="btn" onClick={() => setLetter(true)}><Icon name="mail" />Permission letter</button>}
+                        {campaign.canManage && <>
                         <button type="button" className="btn" onClick={() => setEditing(true)}><Icon name="edit" />Edit</button>
                         <button type="button" className="btn btn-danger" onClick={() => setDeleting(true)}><Icon name="trash" />Delete</button>
                         <Link className="btn btn-primary" to={`/social/posts/new?campaign=${campaign.id}`}><Icon name="plus" />New post in this campaign</Link>
+                        </>}
                     </>
                 )} />
             <Panel title="Brief">
@@ -67,6 +75,7 @@ function Campaign({ campaign, onImageFailed }: { campaign: SocialCampaign; onIma
                         text={campaign.canManage ? "Write one with New post in this campaign." : "Its posts will show here."} />
                 )}
             </Panel>
+            {letter && <PermissionLetterWindow project={campaign.websiteProject?.title ?? campaign.project?.title ?? ""} onClose={() => setLetter(false)} />}
             {editing && <CampaignWindow campaign={campaign} onClose={() => setEditing(false)} />}
             {deleting && <DeleteCampaignWindow campaign={campaign} onClose={() => setDeleting(false)} onDeleted={() => navigate("/social/campaigns", { replace: true })} />}
         </div>

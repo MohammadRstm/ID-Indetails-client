@@ -180,7 +180,7 @@ describe("finding social media's calendar", () => {
 describe("finding social media's plan", () => {
     const social: ShellArea = { kind: "social", section: null };
 
-    it.each([["social media plan"], ["campaigns"], ["plan posts"]])("leads social media's staff from %j to the plan", (query) => {
+    it.each([["social media plan"], ["campaigns"], ["plan posts"], ["permission letter"], ["photo release"]])("leads social media's staff from %j to the plan", (query) => {
         expect(top(personas.socialAdmin, social, query)).toMatchObject({ label: "Open social media's plan", path: "/social/campaigns" });
     });
 

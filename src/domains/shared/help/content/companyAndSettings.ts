@@ -351,7 +351,7 @@ export const company: Article[] = [
             only(not(has(P.SOCIAL_PUBLISH)), para("Checking the connection and changing the media storage, the logo and the closing line need “Approve, schedule and publish social media posts, and change the social media settings”.")),
             links(link("Open social media's accounts", { social: "accounts" })),
         ],
-        related: ["social-media-library", "social-media-posts", "social-media-planning", "social-media-campaigns", "social-media-analytics", "website-staff"],
+        related: ["social-media-library", "social-media-posts", "social-media-planning", "social-media-campaigns", "social-media-permission-letter", "social-media-analytics", "website-staff"],
     },
     {
         id: "social-media-library",
@@ -486,6 +486,31 @@ export const company: Article[] = [
             links(link("Open social media's plan", { social: "campaigns" }), link("Open the calendar", { social: "calendar" })),
         ],
         related: ["social-media-posts", "social-media-planning", "social-media-library", "social-media-area"],
+    },
+    {
+        id: "social-media-permission-letter",
+        title: "Asking a client's permission to share their project",
+        category: "social",
+        who: has(P.SOCIAL_MANAGE),
+        summary: "The permission letter asks a client whether their project may be shown on the company's Facebook page, its Instagram account or both. It is a courtesy: nothing waits for the answer, and no post is held because of it.",
+        ask: ["permission letter", "permission to share", "ask a client", "client permission", "share a project", "photo release", "email a letter", "download a letter", "credit the client", "reply by"],
+        blocks: [
+            steps(
+                step("Press **Permission letter** on **Plan**, or on a campaign's page. From a campaign about a project, **Project** is filled in for you."),
+                step("Fill in **To** (the client's name as it should read), **Project** and **What we would share**, for example photographs of the finished house and a short description of its design."),
+                step("Tick **Where** it would be shown: Facebook, Instagram or both."),
+                step("Optionally say **How we would name them**, and the day an **Answer hoped for by**."),
+                step("Press **Download PDF**, or **Email it**: give the client's email and, if you like, **A few words of your own**, then press **Send**. The PDF is attached to the email."),
+            ),
+            list(
+                "The letter says the company would like to show the project on Facebook, Instagram or both; what would be shared; how the client would be named, or that they won't be when you leave that empty; the day an answer is hoped for by, if you gave one; and that the client may say no, or change their mind later and have the posts taken down.",
+                "The PDF ends with three answers to tick and a place to sign, on the company's letterhead.",
+                "Everything on the letter is what you type. Hourline reads nothing from the company's clients or projects, and keeps nothing of the letter, so write it again next time.",
+                "The letter never holds a post: nothing in Hourline waits for the client's answer.",
+            ),
+            links(link("Open social media's plan", { social: "campaigns" })),
+        ],
+        related: ["social-media-campaigns", "social-media-posts", "social-media-area"],
     },
     {
         id: "social-media-analytics",
