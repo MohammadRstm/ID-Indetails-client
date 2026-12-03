@@ -1463,3 +1463,41 @@ button.pc-comments { border: 0; cursor: pointer; }
 
 /* Social media's Accounts: an account that no longer works is listed last and muted */
 .tbl tr.social-off td { opacity: .6; }
+
+/* Social media's Library: a grid of picture tiles (a picture, one being prepared, one that failed), the window that
+   opens on one, and the window for bringing in the website's pictures. */
+.lib-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; }
+.lib-tile { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--line); border-radius: var(--r2); background: var(--surface); overflow: hidden; }
+.lib-thumb { position: relative; display: block; width: 100%; aspect-ratio: 1 / 1; padding: 0; border: 0; border-bottom: 1px solid var(--line); background: var(--surface-3); overflow: hidden; }
+button.lib-thumb { cursor: pointer; }
+.lib-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.lib-thumb .skel { display: block; }
+.lib-source { position: absolute; top: 8px; left: 8px; background: color-mix(in srgb, var(--surface) 90%, transparent); }
+.lib-failed { display: grid; place-items: center; color: var(--ink-3); }
+.lib-failed .ic { width: 28px; height: 28px; }
+.lib-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 9px 10px 10px; }
+.lib-name { font-size: 13px; font-weight: 650; line-height: 1.35; }
+.lib-line { font-size: 11.5px; line-height: 1.4; }
+.lib-remove { align-self: flex-start; margin-top: 6px; }
+
+.lib-view { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.lib-preview { display: grid; place-items: center; min-height: 220px; border-radius: var(--r2); background: var(--surface-3); overflow: hidden; }
+.lib-preview img { display: block; max-width: 100%; max-height: 62vh; object-fit: contain; }
+.lib-side { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.lib-facts { margin: 0; display: grid; gap: 6px; font-size: 12.5px; }
+.lib-fact { display: flex; gap: 10px; }
+.lib-fact dt { flex: none; width: 82px; }
+.lib-fact dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.lib-form { display: grid; gap: 12px; }
+
+.lib-pick-list { display: grid; gap: 18px; }
+.lib-pick-title { margin: 0 0 8px; font-size: 13px; font-weight: 650; }
+.lib-pick-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; }
+.lib-pick-label { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; cursor: pointer; }
+.lib-pick-row { display: flex; align-items: center; gap: 6px; font-size: 11.5px; }
+@media (max-width: 760px) {
+  .lib-view { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .lib-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+}

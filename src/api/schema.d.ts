@@ -15138,6 +15138,419 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/social/assets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    Page?: number;
+                    PageSize?: number;
+                    Search?: string;
+                    Source?: components["schemas"]["SocialAssetSource"];
+                    Status?: components["schemas"]["SocialAssetStatus"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialAssetsResponse"];
+                        "text/json": components["schemas"]["SocialAssetsResponse"];
+                        "text/plain": components["schemas"]["SocialAssetsResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/assets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialAssetDetailResponse"];
+                        "text/json": components["schemas"]["SocialAssetDetailResponse"];
+                        "text/plain": components["schemas"]["SocialAssetDetailResponse"];
+                    };
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["UpdateSocialAssetRequest"];
+                    "application/json": components["schemas"]["UpdateSocialAssetRequest"];
+                    "text/json": components["schemas"]["UpdateSocialAssetRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialAssetResponse"];
+                        "text/json": components["schemas"]["SocialAssetResponse"];
+                        "text/plain": components["schemas"]["SocialAssetResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/assets/{id}/link": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    original?: boolean;
+                };
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialAssetLinkResponse"];
+                        "text/json": components["schemas"]["SocialAssetLinkResponse"];
+                        "text/plain": components["schemas"]["SocialAssetLinkResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/assets/uploads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["StartSocialUploadRequest"];
+                    "application/json": components["schemas"]["StartSocialUploadRequest"];
+                    "text/json": components["schemas"]["StartSocialUploadRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialUploadStartedResponse"];
+                        "text/json": components["schemas"]["SocialUploadStartedResponse"];
+                        "text/plain": components["schemas"]["SocialUploadStartedResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/assets/uploads/{uploadId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    uploadId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/assets/uploads/{uploadId}/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    uploadId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialAssetResponse"];
+                        "text/json": components["schemas"]["SocialAssetResponse"];
+                        "text/plain": components["schemas"]["SocialAssetResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/assets/uploads/{uploadId}/parts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    uploadId: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["SocialPartLinksRequest"];
+                    "application/json": components["schemas"]["SocialPartLinksRequest"];
+                    "text/json": components["schemas"]["SocialPartLinksRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialPartLinksResponse"];
+                        "text/json": components["schemas"]["SocialPartLinksResponse"];
+                        "text/plain": components["schemas"]["SocialPartLinksResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/assets/website-pictures": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WebsitePicturesProjectResponse"][];
+                        "text/json": components["schemas"]["WebsitePicturesProjectResponse"][];
+                        "text/plain": components["schemas"]["WebsitePicturesProjectResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/assets/website-pictures/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["ImportWebsitePicturesRequest"];
+                    "application/json": components["schemas"]["ImportWebsitePicturesRequest"];
+                    "text/json": components["schemas"]["ImportWebsitePicturesRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialAssetResponse"][];
+                        "text/json": components["schemas"]["SocialAssetResponse"][];
+                        "text/plain": components["schemas"]["SocialAssetResponse"][];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/social/connection": {
         parameters: {
             query?: never;
@@ -19427,6 +19840,9 @@ export interface components {
         };
         /** Format: binary */
         IFormFile: string;
+        ImportWebsitePicturesRequest: {
+            fileIds?: number[];
+        };
         InsightBasisResponse: {
             assumptions: string[];
             leftOut: string[];
@@ -23620,6 +24036,69 @@ export interface components {
         };
         /** @enum {unknown} */
         SocialAccountStatus: "ok" | "needs_attention" | "disconnected";
+        SocialAssetDetailResponse: {
+            asset: components["schemas"]["SocialAssetResponse"];
+            /** Format: date-time */
+            linksExpireAt: string;
+            workingContentType: null | string;
+            workingUrl: null | string;
+        };
+        /** @enum {unknown} */
+        SocialAssetKind: "photo" | "video";
+        SocialAssetLinkResponse: {
+            /** Format: date-time */
+            expiresAt: string;
+            url: string;
+        };
+        SocialAssetResponse: {
+            /** Format: date-time */
+            createdAt: string;
+            credit: null | string;
+            /** Format: date */
+            deletesOn: null | string;
+            failureNote: null | string;
+            hasOriginal: boolean;
+            /** Format: int32 */
+            height: null | number;
+            /** Format: int64 */
+            id: number;
+            kind: components["schemas"]["SocialAssetKind"];
+            name: string;
+            note: null | string;
+            /** Format: int64 */
+            originalBytes: number;
+            source: components["schemas"]["SocialAssetSource"];
+            status: components["schemas"]["SocialAssetStatus"];
+            /** Format: int64 */
+            storedBytes: number;
+            thumbnailUrl: null | string;
+            uploadedBy: null | components["schemas"]["PersonRefResponse"];
+            /** Format: int32 */
+            width: null | number;
+        };
+        /** @enum {unknown} */
+        SocialAssetSource: "upload" | "website";
+        SocialAssetsResponse: {
+            acceptedExtensions: string[];
+            canManage: boolean;
+            items: components["schemas"]["SocialAssetResponse"][];
+            /** Format: date-time */
+            linksExpireAt: string;
+            /** Format: int64 */
+            maxBytes: number;
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            retentionDays: number;
+            storageReady: boolean;
+            /** Format: int32 */
+            totalCount: number;
+            usage: components["schemas"]["SocialUsageResponse"];
+        };
+        /** @enum {unknown} */
+        SocialAssetStatus: "processing" | "ready" | "failed";
         SocialConnectionResponse: {
             accounts: components["schemas"]["SocialAccountResponse"][];
             /** Format: date-time */
@@ -23629,6 +24108,19 @@ export interface components {
             problems: string[];
             /** Format: date-time */
             tokenExpiresAt: null | string;
+        };
+        SocialPartLinkResponse: {
+            /** Format: int32 */
+            partNumber: number;
+            url: string;
+        };
+        SocialPartLinksRequest: {
+            partNumbers?: number[];
+        };
+        SocialPartLinksResponse: {
+            /** Format: date-time */
+            expiresAt: string;
+            parts: components["schemas"]["SocialPartLinkResponse"][];
         };
         /** @enum {unknown} */
         SocialPlatform: "facebook" | "instagram";
@@ -23649,6 +24141,20 @@ export interface components {
             /** Format: date-time */
             updatedAt: null | string;
         };
+        SocialUploadStartedResponse: {
+            /** Format: int32 */
+            partCount: number;
+            /** Format: int64 */
+            partSize: number;
+            /** Format: int64 */
+            uploadId: number;
+        };
+        SocialUsageResponse: {
+            /** Format: int64 */
+            bytes: number;
+            /** Format: int32 */
+            items: number;
+        };
         StartPortalUploadRequest: {
             clientToken?: string;
             fileName?: string;
@@ -23663,6 +24169,12 @@ export interface components {
             /** Format: uuid */
             conversationId?: null | string;
             sdp?: string;
+        };
+        StartSocialUploadRequest: {
+            clientToken?: string;
+            fileName?: string;
+            /** Format: int64 */
+            size?: number;
         };
         StatusCountResponse: {
             /** Format: int32 */
@@ -23963,6 +24475,11 @@ export interface components {
         };
         UpdateProjectStaffRequest: {
             staffIds?: number[];
+        };
+        UpdateSocialAssetRequest: {
+            credit?: null | string;
+            name?: string;
+            note?: null | string;
         };
         UpdateSocialSettingsRequest: {
             keepOriginals?: boolean;
@@ -24317,6 +24834,19 @@ export interface components {
         };
         WebsiteOrderRequest: {
             ids?: number[];
+        };
+        WebsitePictureResponse: {
+            alt: null | string;
+            /** Format: int64 */
+            fileId: number;
+            imported: boolean;
+            kind: string;
+        };
+        WebsitePicturesProjectResponse: {
+            pictures: components["schemas"]["WebsitePictureResponse"][];
+            title: string;
+            /** Format: int64 */
+            websiteProjectId: number;
         };
         WebsiteProjectFill: {
             city: null | string;

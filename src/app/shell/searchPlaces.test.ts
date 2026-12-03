@@ -152,3 +152,15 @@ describe("finding a page by what people call it", () => {
         expect(words("Who's online?")).toEqual(["who", "online"]);
     });
 });
+
+describe("finding social media's library", () => {
+    const social: ShellArea = { kind: "social", section: null };
+
+    it.each([["library"], ["media library"], ["upload pictures"], ["add pictures"]])("leads social media's staff from %j to the library", (query) => {
+        expect(top(personas.socialAdmin, social, query)).toMatchObject({ label: "Open social media's library", path: "/social/library" });
+    });
+
+    it("doesn't offer the library to someone with no social media permission", () => {
+        expect(labels(personas.designAdmin, design, "social media library")).not.toContain("Open social media's library");
+    });
+});

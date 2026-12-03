@@ -131,11 +131,19 @@ export const keys = {
         /** The employees who have logged nothing this week, with who was reminded today. */
         notLogging: ["dashboard", "not-logging"] as const,
     },
-    /** The Social media area: the media settings, and the Meta connection with its accounts. */
+    /** The Social media area: the media settings, the Meta connection with its accounts, and the media library. */
     social: {
         all: ["social"] as const,
         settings: ["social", "settings"] as const,
         connection: ["social", "connection"] as const,
+        assets: {
+            all: ["social", "assets"] as const,
+            /** Every page of the library's list, whatever it was searched for. */
+            lists: ["social", "assets", "list"] as const,
+            list: (params: object) => ["social", "assets", "list", params] as const,
+            one: (id: number) => ["social", "assets", id] as const,
+            websitePictures: ["social", "assets", "website-pictures"] as const,
+        },
     },
     search: (q: string) => ["search", q] as const,
     /** Whether this browser gets the signed-in person's notifications (app/pwa/push.ts). */

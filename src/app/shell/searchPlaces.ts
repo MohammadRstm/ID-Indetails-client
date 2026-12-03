@@ -480,6 +480,12 @@ export const PLACES: Place[] = [
 
     // ---- the social media area ----
     {
+        key: "social-library", icon: "grid", label: "Open social media's library", starter: "social",
+        words: ["social media library", "library", "media library", "media", "pictures", "photos", "images", "upload pictures", "add pictures",
+            "website pictures", "bring in website pictures", "stored pictures"],
+        targets: (ctx) => social(ctx, "library"),
+    },
+    {
         key: "social-accounts", icon: "megaphone", label: "Open social media's accounts", starter: "social",
         words: ["social media", "social media accounts", "accounts", "connection", "meta", "facebook page", "instagram", "check connection",
             "access token", "instagram allowance"],

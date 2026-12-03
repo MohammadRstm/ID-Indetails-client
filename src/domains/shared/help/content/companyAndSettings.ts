@@ -328,12 +328,13 @@ export const company: Article[] = [
         title: "The Social media area",
         category: "social",
         who: hasAny(P.SOCIAL_VIEW, P.SOCIAL_MANAGE, P.SOCIAL_PUBLISH),
-        summary: "The Social media area shows the company's connected Facebook Page and Instagram account, and the settings for the pictures and videos its posts will use. Posts themselves come later.",
+        summary: "The Social media area holds the library of pictures its posts are made from, shows the company's connected Facebook Page and Instagram account, and has the settings for the media its posts will use. Posts themselves come later.",
         ask: ["social media", "facebook", "instagram", "meta", "connected accounts", "check connection", "access token", "instagram allowance",
             "media storage", "keep originals", "how long media is kept", "social media settings"],
         blocks: [
             steps(
                 step("Open the **Social media** card on Home, or go straight there if social media is all you look after.", "Home", "Social media"),
+                step("**Library** is where the area starts: the pictures its posts are made from. See “The social media library”."),
                 step("**Accounts** lists the Facebook Page and Instagram account the company has connected, whether each is working, and when it was last checked."),
             ),
             list(
@@ -346,7 +347,32 @@ export const company: Article[] = [
             only(not(has(P.SOCIAL_PUBLISH)), para("Checking the connection and changing the media storage settings need “Approve, schedule and publish social media posts, and change the social media settings”.")),
             links(link("Open social media's accounts", { social: "accounts" })),
         ],
-        related: ["website-staff"],
+        related: ["social-media-library", "website-staff"],
+    },
+    {
+        id: "social-media-library",
+        title: "The social media library",
+        category: "social",
+        who: hasAny(P.SOCIAL_VIEW, P.SOCIAL_MANAGE, P.SOCIAL_PUBLISH),
+        summary: "The Library holds the pictures the company's social media posts are made from. Pictures are added by upload or brought in from the website, and each gets a working copy and a thumbnail.",
+        ask: ["social media library", "media library", "add pictures", "upload pictures", "website pictures", "bring in website pictures", "working copy",
+            "thumbnail", "how long pictures are kept", "delete a picture", "credit", "download original", "preparing"],
+        blocks: [
+            list(
+                "The Library shows each picture as a tile, newest first, with its name, its size in pixels and the day it will be deleted unless a post uses it. **Search** narrows the list, and the source filter shows only uploaded pictures or only those from the website.",
+                "Each picture gets a working copy (at most 4096 pixels on its longest side) and a thumbnail. This takes a few seconds: the tile says **Preparing…** until it is ready. A picture that can't be prepared says why, and can be removed.",
+                "The library takes JPEG, PNG and WebP pictures, up to 64 MB each. Pictures are deleted from storage after the number of days set in **Settings → Media storage**, counted from the day their post was published, or from the day they were added if no post used them. The original is kept only when that setting says so.",
+                "Click a picture to open it: its larger working copy, who added it and when, its size, and whether its original is kept. **Download** saves the working copy, and **Download original** the original, while one is kept.",
+            ),
+            only(has(P.SOCIAL_MANAGE), list(
+                "**Add pictures** chooses pictures from your computer, or drag them onto the library. Several can go up at once, and they carry on while you move around the system.",
+                "**Website pictures** lists the pictures of the website's published projects. Tick the ones to use and press **Bring in**, up to 50 at a time. Pictures already in the library show **In the library** and can't be chosen again.",
+                "In a picture's window you can change its **Name**, **Note** (up to 500 characters) and **Credit** (up to 150, for the photographer, say), and **Delete** it. Deleting removes the picture's files for everyone and can't be undone.",
+            )),
+            only(not(has(P.SOCIAL_MANAGE)), para("Adding, changing and deleting pictures needs the permission to manage social media. Ask a super admin if you need it.")),
+            links(link("Open social media's library", { social: "library" })),
+        ],
+        related: ["social-media-area"],
     },
 ];
 
