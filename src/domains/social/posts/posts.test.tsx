@@ -59,6 +59,22 @@ describe("the posts list", () => {
         expect(within(screen.getByText("Open day").closest("a") as HTMLElement).getByText(/Scheduled for Dec 10, 2026/)).toBeInTheDocument();
     });
 
+    it("marks a post Proton scheduled in place of the plain Proton mark, and only that one", async () => {
+        const marked = [
+            summaryOf(4, { caption: "Scheduled by Proton", status: "scheduled", scheduledAt: "2026-12-10T09:00:00Z", byProton: true, scheduledWithNotice: true }),
+            summaryOf(5, { caption: "Written by Proton", byProton: true }),
+            summaryOf(6, { caption: "Written by Maya" }),
+        ];
+        ask("/social/posts", maya, livePosts(postsOf(marked)).handler);
+        const row = (text: string) => screen.getByText(text).closest("a") as HTMLElement;
+        await screen.findByText("Scheduled by Proton");
+        expect(within(row("Scheduled by Proton")).getByText("Proton scheduled it")).toBeInTheDocument();
+        expect(within(row("Scheduled by Proton")).queryByText("Proton")).toBeNull();
+        expect(within(row("Written by Proton")).getByText("Proton")).toBeInTheDocument();
+        expect(within(row("Written by Proton")).queryByText("Proton scheduled it")).toBeNull();
+        expect(within(row("Written by Maya")).queryByText(/Proton/)).toBeNull();
+    });
+
     it("narrows to one status at a time, and says so when none match or there are none", async () => {
         const live = livePosts(postsOf(rows));
         ask("/social/posts", maya, live.handler);

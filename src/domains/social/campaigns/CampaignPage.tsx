@@ -18,7 +18,7 @@ import { useLinksExpire } from "../useLinksExpire";
 import PermissionLetterWindow from "../letter/PermissionLetterWindow";
 import CampaignWindow from "./CampaignWindow";
 import { aboutOf } from "./campaignRules";
-import { useCampaign, useDeleteCampaign, type SocialCampaign } from "./campaignsApi";
+import { useCampaign, useDeleteCampaign, useWithdrawCampaignPosts, type SocialCampaign } from "./campaignsApi";
 
 /** A campaign: /social/campaigns/:id. Its brief, what it is about and its posts in the order they go out. */
 export default function CampaignPage() {
@@ -37,8 +37,11 @@ function Campaign({ campaign, onImageFailed }: { campaign: SocialCampaign; onIma
     const [editing, setEditing] = useState(false);
     const [deleting, setDeleting] = useState(false);
     const [letter, setLetter] = useState(false);
+    const [movingBack, setMovingBack] = useState(false);
     const canLetter = usePermissions().has(P.SOCIAL_MANAGE);
     const about = aboutOf(campaign);
+    const scheduled = campaign.posts.filter((post) => post.status === "scheduled").length;
+    const byProton = campaign.posts.some((post) => post.scheduledWithNotice);
 
     return (
         <div className="page">
@@ -54,6 +57,11 @@ function Campaign({ campaign, onImageFailed }: { campaign: SocialCampaign; onIma
                 }
                 actions={(canLetter || campaign.canManage) && (
                     <>
+                        {canLetter && scheduled > 0 && (
+                            <button type="button" className="btn" onClick={() => setMovingBack(true)}>
+                                <Icon name="edit" />{`Move ${scheduled === 1 ? "1 scheduled post" : `${scheduled} scheduled posts`} back to drafts`}
+                            </button>
+                        )}
                         {canLetter && <button type="button" className="btn" onClick={() => setLetter(true)}><Icon name="mail" />Permission letter</button>}
                         {campaign.canManage && <>
                         <button type="button" className="btn" onClick={() => setEditing(true)}><Icon name="edit" />Edit</button>
@@ -66,6 +74,7 @@ function Campaign({ campaign, onImageFailed }: { campaign: SocialCampaign; onIma
                 {campaign.brief?.trim() ? <p className="post-card-text">{campaign.brief}</p> : <p className="muted">No brief yet.</p>}
             </Panel>
             <Panel title="Posts" sub={campaign.posts.length === 0 ? undefined : "In the order they go out; the ones with no time last."}>
+                {byProton && <p className="muted">Proton scheduled posts in this campaign without an approval. Anyone who manages social media can move them back to drafts.</p>}
                 {campaign.posts.length > 0 ? (
                     <ul className="post-list" aria-label="Posts of this campaign">
                         {campaign.posts.map((post) => <PostRow key={post.id} post={post} onImageFailed={onImageFailed} />)}
@@ -76,9 +85,38 @@ function Campaign({ campaign, onImageFailed }: { campaign: SocialCampaign; onIma
                 )}
             </Panel>
             {letter && <PermissionLetterWindow project={campaign.websiteProject?.title ?? campaign.project?.title ?? ""} onClose={() => setLetter(false)} />}
+            {movingBack && <MoveBackWindow campaign={campaign} count={scheduled} onClose={() => setMovingBack(false)} />}
             {editing && <CampaignWindow campaign={campaign} onClose={() => setEditing(false)} />}
             {deleting && <DeleteCampaignWindow campaign={campaign} onClose={() => setDeleting(false)} onDeleted={() => navigate("/social/campaigns", { replace: true })} />}
         </div>
+    );
+}
+
+/** Asks before a campaign's scheduled posts go back to drafts: they lose their time. */
+function MoveBackWindow({ campaign, count, onClose }: { campaign: SocialCampaign; count: number; onClose: () => void }) {
+    const withdraw = useWithdrawCampaignPosts(campaign.id);
+
+    async function submit() {
+        try {
+            const { moved } = await withdraw.mutateAsync();
+            toast({ text: moved === 1 ? "1 post back in drafts" : `${moved} posts back in drafts`, sub: campaign.name, icon: "edit" });
+            onClose();
+        } catch {
+            // the answer is shown in the window
+        }
+    }
+
+    return (
+        <Modal title={count === 1 ? "Move 1 scheduled post back to drafts?" : `Move ${count} scheduled posts back to drafts?`} onClose={onClose}
+            foot={
+                <>
+                    <div className="grow">{withdraw.error ? <span className="err" role="alert"><Icon name="alert" /><ErrorMessage error={withdraw.error} /></span> : null}</div>
+                    <button type="button" className="btn" onClick={onClose}>Keep them scheduled</button>
+                    <button type="button" className="btn btn-primary" disabled={withdraw.isPending} onClick={() => void submit()}>Move back to drafts</button>
+                </>
+            }>
+            <p>They lose their time and become drafts again. Nothing is deleted.</p>
+        </Modal>
     );
 }
 

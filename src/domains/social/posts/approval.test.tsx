@@ -64,6 +64,13 @@ describe("what the post's flags show", () => {
         expect(screen.getByRole("button", { name: "Back to drafts" })).toBeInTheDocument();
     });
 
+    it("says a post Proton scheduled was not approved by anyone who publishes, and offers Back to drafts", async () => {
+        const viaProton = scheduled({ scheduledWithNotice: true, approvedBy: null, approvedAt: null, submittedBy: { id: 7, name: "Maya Demo" } });
+        ask("/social/posts/5", maya, servedOptions(), ...livePost(viaProton).handlers);
+        expect(await screen.findByText("Scheduled for Dec 18, 2099, 9:00 AM through Proton · asked by Maya Demo · not approved by someone who publishes")).toBeInTheDocument();
+        expect(screen.getAllByRole("button", { name: "Back to drafts" })).toHaveLength(1);
+    });
+
     it("says what time a draft asked for", async () => {
         ask("/social/posts/5", maya, servedOptions(), ...livePost(draft({ scheduledAt: "2026-12-18T07:00:00Z" })).handlers);
         expect(await screen.findByText("Time asked for: Dec 18, 2026, 9:00 AM")).toBeInTheDocument();

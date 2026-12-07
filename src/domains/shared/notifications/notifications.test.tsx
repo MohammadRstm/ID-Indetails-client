@@ -385,9 +385,21 @@ group("Social media notifications", () => {
             .toMatchObject({ text: "The connection to Facebook and Instagram needs attention", sub: "2 problems", route: "/social/accounts" });
     });
 
+    it("say how many posts Proton scheduled, for which campaign, and when the first goes out", () => {
+        const payload = { count: 3, campaign: "Villa Beirut opening", caption: "The pool at dusk", postIds: [5, 6, 7], scheduledAt: "2026-12-18T07:00:00Z", day: "2026-12-18", time: "09:00" };
+        expect(describe(note("social_posts_scheduled_by_proton", payload, { subjectType: "social_campaign", subjectId: 9, actor: nadia }), rana2))
+            .toMatchObject({ text: "Nadia Karam scheduled 3 posts through Proton for the campaign Villa Beirut opening", sub: "The pool at dusk · The first goes out Fri, Dec 18 at 9:00 AM · Open to look, or to move back to drafts", route: "/social/campaigns/9" });
+        expect(describe(note("social_posts_scheduled_by_proton", { ...payload, count: 1, campaign: null, postIds: [5] }, post), rana2))
+            .toMatchObject({ text: "Nadia Karam scheduled a post through Proton", sub: "The pool at dusk · It goes out Fri, Dec 18 at 9:00 AM · Open to look, or to move back to drafts", route: "/social/posts/5" });
+        expect(describe(note("social_posts_scheduled_by_proton", { ...payload, campaign: null }, post), rana2))
+            .toMatchObject({ text: "Nadia Karam scheduled 3 posts through Proton", route: "/social/posts/5" });
+    });
+
     it("open the post only for someone who may enter the area", () => {
         expect(openable(permissionsOf(personas.socialAdmin), "/social/posts/5")).toBe(true);
         expect(openable(permissionsOf(personas.socialAdmin), "/social/accounts")).toBe(true);
+        expect(openable(permissionsOf(personas.socialAdmin), "/social/campaigns/9")).toBe(true);
+        expect(openable(permissionsOf(personas.designAdmin), "/social/campaigns/9")).toBe(false);
         expect(openable(permissionsOf(personas.designAdmin), "/social/posts/5")).toBe(false);
         expect(openable(permissionsOf(personas.superAdmin), "/social/posts/5")).toBe(true);
     });

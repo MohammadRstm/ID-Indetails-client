@@ -9,6 +9,7 @@ export type SocialCampaignSummary = Schemas["SocialCampaignSummaryResponse"];
 export type SocialCampaign = Schemas["SocialCampaignResponse"];
 export type CampaignBody = Schemas["SocialCampaignRequest"];
 export type SocialIdeas = Schemas["SocialIdeasResponse"];
+export type SocialWithdrawn = Schemas["SocialWithdrawnResponse"];
 
 export const CAMPAIGNS = "/social/campaigns";
 
@@ -65,6 +66,19 @@ export function useDeleteCampaign(id: number) {
     return useMutation({
         mutationFn: async () => { await http.delete(`${CAMPAIGNS}/${id}`); },
         onSuccess: changed,
+    });
+}
+
+/** Moves every scheduled post of a campaign back to drafts (social:manage). The API answers how many it moved. */
+export function useWithdrawCampaignPosts(id: number) {
+    const queryClient = useQueryClient();
+    const changed = useChanged();
+    return useMutation({
+        mutationFn: async () => (await http.post<SocialWithdrawn>(`${CAMPAIGNS}/${id}/withdraw`)).data,
+        onSuccess: () => {
+            changed();
+            void queryClient.invalidateQueries({ queryKey: keys.social.calendar.all });
+        },
     });
 }
 

@@ -123,6 +123,9 @@ export function statusLineOf(post: SocialPost): string | null {
     if (post.status === "awaiting_approval") {
         return ["Awaiting approval", post.submittedBy && `sent by ${post.submittedBy.name}`, asked && `asked for ${asked}`].filter(Boolean).join(" · ");
     }
+    if (post.status === "scheduled" && asked && post.scheduledWithNotice) {
+        return [`Scheduled for ${asked} through Proton`, post.submittedBy && `asked by ${post.submittedBy.name}`, "not approved by someone who publishes"].filter(Boolean).join(" · ");
+    }
     if (post.status === "scheduled" && asked) {
         return [`Scheduled for ${asked}`, post.approvedBy && `approved by ${post.approvedBy.name}`].filter(Boolean).join(" · ");
     }

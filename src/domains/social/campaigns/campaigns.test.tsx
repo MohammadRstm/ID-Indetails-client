@@ -7,7 +7,7 @@ import { personas, withPermissions } from "@/test/personas";
 import { renderApp } from "@/test/renderApp";
 import type { WebsitePicturesProject } from "../library/libraryApi";
 import { liveCalendar, calendarOf } from "../calendar/calendarTestKit";
-import { livePost, mediaOf, optionsOf, postOf, refusedFields, servedOptions } from "../posts/postsTestKit";
+import { livePost, mediaOf, optionsOf, postOf, refusedFields, servedOptions, summaryOf } from "../posts/postsTestKit";
 import { assetOf, libraryOf, servedLibrary } from "../library/libraryTestKit";
 import { campaignOf, campaignsOf, liveCampaigns, summaryOfCampaign } from "./campaignsTestKit";
 
@@ -187,6 +187,60 @@ describe("a campaign's page", () => {
         expect(await screen.findByRole("heading", { name: "Plan" })).toBeInTheDocument();
         expect(live.box.deleted).toEqual([3]);
         expect(location.pathname).toBe("/social/campaigns");
+    });
+
+    describe("moving its scheduled posts back to drafts", () => {
+        const withScheduled = (viaProton: boolean) => campaignOf(3, "Villa Beirut opening", {
+            posts: [
+                summaryOf(21, { caption: "The pool at dusk", status: "scheduled", scheduledAt: "2026-12-10T09:00:00Z", scheduledWithNotice: viaProton }),
+                summaryOf(22, { caption: "The lobby", status: "scheduled", scheduledAt: "2026-12-11T09:00:00Z", scheduledWithNotice: viaProton }),
+                summaryOf(23, { caption: "The roof", status: "draft", scheduledAt: null }),
+            ],
+        });
+        const note = "Proton scheduled posts in this campaign without an approval. Anyone who manages social media can move them back to drafts.";
+
+        it("asks first, then moves them, says how many and shows the campaign again", async () => {
+            const live = liveCampaigns(campaignsOf([]), withScheduled(true));
+            ask("/social/campaigns/3", maya, ...live.handlers);
+            const user = userEvent.setup();
+            expect(await screen.findByText(note)).toBeInTheDocument();
+            await user.click(await screen.findByRole("button", { name: "Move 2 scheduled posts back to drafts" }));
+            const dialog = await screen.findByRole("dialog", { name: "Move 2 scheduled posts back to drafts?" });
+            expect(within(dialog).getByText("They lose their time and become drafts again. Nothing is deleted.")).toBeInTheDocument();
+            // keeping them changes nothing
+            await user.click(within(dialog).getByRole("button", { name: "Keep them scheduled" }));
+            expect(live.box.withdrawn).toEqual([]);
+
+            await user.click(screen.getByRole("button", { name: "Move 2 scheduled posts back to drafts" }));
+            await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Move back to drafts" }));
+            expect(await screen.findByText("2 posts back in drafts")).toBeInTheDocument();
+            expect(live.box.withdrawn).toEqual([3]);
+            await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+            // the campaign is read again: nothing of it is scheduled now
+            await waitFor(() => expect(screen.queryByRole("button", { name: /scheduled posts? back to drafts/ })).toBeNull());
+            expect(screen.queryByText(note)).toBeNull();
+        });
+
+        it("says one post singly, and leaves out the note when Proton scheduled none of them", async () => {
+            const one = campaignOf(3, "Villa Beirut opening", { posts: [summaryOf(21, { caption: "The pool", status: "scheduled", scheduledAt: "2026-12-10T09:00:00Z" })] });
+            ask("/social/campaigns/3", boss, ...liveCampaigns(campaignsOf([]), one).handlers);
+            expect(await screen.findByRole("button", { name: "Move 1 scheduled post back to drafts" })).toBeInTheDocument();
+            expect(screen.queryByText(note)).toBeNull();
+        });
+
+        it("isn't offered when nothing is scheduled", async () => {
+            ask("/social/campaigns/3", maya, ...liveCampaigns(campaignsOf([]), campaignOf(3, "Villa Beirut opening", { posts: [summaryOf(22, { caption: "The lobby" })] })).handlers);
+            await screen.findByText("The lobby");
+            expect(screen.queryByRole("button", { name: /back to drafts/ })).toBeNull();
+        });
+
+        it("isn't offered to someone who can't manage social media", async () => {
+            ask("/social/campaigns/3", viewer, ...liveCampaigns(campaignsOf([]), withScheduled(true)).handlers);
+            await screen.findByText("The pool at dusk");
+            expect(screen.queryByRole("button", { name: /back to drafts/ })).toBeNull();
+            // the note is for whoever reads the campaign
+            expect(screen.getByText(note)).toBeInTheDocument();
+        });
     });
 
     it("shows the usual missing-record page for a campaign that isn't there", async () => {

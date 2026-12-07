@@ -39,6 +39,7 @@ export function liveCampaigns(list: SocialCampaigns, one: SocialCampaign | null 
         one,
         saved: [] as { method: "POST" | "PUT"; id?: number; body: CampaignBody }[],
         deleted: [] as number[],
+        withdrawn: [] as number[],
         refuse: null as { status: number; body: object } | null,
         gets: 0,
     };
@@ -57,6 +58,14 @@ export function liveCampaigns(list: SocialCampaigns, one: SocialCampaign | null 
             if (box.refuse) return HttpResponse.json(box.refuse.body, { status: box.refuse.status });
             box.one = { ...(box.one ?? campaignOf(Number(params.id), "")), name: body.name ?? "", brief: body.brief ?? null };
             return HttpResponse.json(box.one);
+        }),
+        // moves its scheduled posts back to drafts and answers how many
+        http.post(`${campaignsPath}/:id/withdraw`, ({ params }) => {
+            box.withdrawn.push(Number(params.id));
+            if (!box.one) return notFound();
+            const moved = box.one.posts.filter((p) => p.status === "scheduled").length;
+            box.one = { ...box.one, posts: box.one.posts.map((p) => (p.status === "scheduled" ? { ...p, status: "draft", scheduledAt: null, scheduledWithNotice: false } : p)) };
+            return HttpResponse.json({ moved });
         }),
         http.delete(`${campaignsPath}/:id`, ({ params }) => {
             box.deleted.push(Number(params.id));

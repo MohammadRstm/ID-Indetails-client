@@ -61,7 +61,7 @@ export const postOf = (id: number, change: Partial<SocialPost> = {}): SocialPost
     id, status: "draft", caption: "Our new villa is open", pillar: "Projects", scheduledAt: null, publishedAt: null,
     media: [mediaOf(1, "Lobby", { altText: "The lobby at dusk" })], targets: [targetOf(10, "instagram", "feed")], problems: [], warnings: [],
     canEdit: true, canPublish: true, canRetry: false, canDelete: true, canSubmit: true, canSchedule: true, canReturn: false, canWithdraw: false,
-    byProton: false, campaign: null, createdBy: { id: 7, name: "Maya" },
+    byProton: false, scheduledWithNotice: false, campaign: null, createdBy: { id: 7, name: "Maya" },
     createdAt: "2026-12-01T09:00:00Z", updatedAt: "2026-12-02T10:30:00Z",
     submittedBy: null, submittedAt: null, approvedBy: null, approvedAt: null, linksExpireAt: "2099-01-01T00:00:00Z",
     ...change,
@@ -69,7 +69,7 @@ export const postOf = (id: number, change: Partial<SocialPost> = {}): SocialPost
 
 export const summaryOf = (id: number, change: Partial<SocialPostSummary> = {}): SocialPostSummary => ({
     id, status: "draft", caption: "Our new villa is open", pillar: "Projects", scheduledAt: null, publishedAt: null, pictures: 1,
-    thumbnailUrl: `/api/content-store/thumbnails/${id}`, targets: [{ platform: "instagram", placement: "feed", status: "pending" }], byProton: false,
+    thumbnailUrl: `/api/content-store/thumbnails/${id}`, targets: [{ platform: "instagram", placement: "feed", status: "pending" }], byProton: false, scheduledWithNotice: false,
     createdBy: { id: 7, name: "Maya" }, updatedAt: "2026-12-02T10:30:00Z", ...change,
 });
 

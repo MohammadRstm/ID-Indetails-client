@@ -149,6 +149,15 @@ describe("Help's content", () => {
         expect(JSON.stringify(visibleBlocks(ARTICLE_BY_ID.get("social-media-posts")!.blocks, ctxOf("designAdmin", viewer)))).not.toContain("Save draft");
     });
 
+    it("tells whoever manages social media how Proton's scheduled posts are moved back to drafts, and whoever uses Proton that it can schedule", () => {
+        const text = (name: PersonaName, user?: Parameters<typeof ctxOf>[1]) => JSON.stringify(visibleBlocks(ARTICLE_BY_ID.get("social-media-campaigns")!.blocks, ctxOf(name, user)));
+        const viewer = withPermissions(personas.designAdmin, { grant: [P.SOCIAL_VIEW] });
+        expect(text("socialAdmin")).toContain("Move scheduled posts back to drafts");
+        expect(text("superAdmin")).toContain("30 minutes");
+        expect(text("designAdmin", viewer)).not.toContain("Move scheduled posts back to drafts");
+        expect(text("designAdmin", viewer)).not.toContain("30 minutes");
+    });
+
     it("gives the video guide to whoever may see social media, and its cutting steps to whoever writes posts", () => {
         const text = (name: PersonaName, user?: Parameters<typeof ctxOf>[1]) => JSON.stringify(visibleBlocks(ARTICLE_BY_ID.get("social-media-video")!.blocks, ctxOf(name, user)));
         const viewer = withPermissions(personas.designAdmin, { grant: [P.SOCIAL_VIEW] });
@@ -184,9 +193,9 @@ describe("Help's content", () => {
         expect(text("socialAdmin")).toContain("New campaign");
         expect(text("designAdmin", "social-media-campaigns", viewer)).not.toContain("New campaign");
         expect(text("designAdmin", "social-media-campaigns", viewer)).toContain("Starting, changing and deleting campaigns needs");
-        // Proton plans drafts only, for whoever has Proton and writes posts
-        expect(text("superAdmin")).toContain("never publishes one");
-        expect(text("designAdmin", "social-media-campaigns", viewer)).not.toContain("never publishes one");
+        // Proton plans drafts on a card and never publishes on the spot, for whoever has Proton and writes posts
+        expect(text("superAdmin")).toContain("never publishes a post on the spot");
+        expect(text("designAdmin", "social-media-campaigns", viewer)).not.toContain("never publishes a post on the spot");
         // a Design project's pictures: for whoever sees Design and manages social media, not social media's own staff
         expect(text("superAdmin", "social-media-library")).toContain("Project pictures");
         expect(text("socialAdmin", "social-media-library")).not.toContain("Project pictures** brings in");

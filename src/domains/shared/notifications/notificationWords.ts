@@ -79,6 +79,8 @@ export function describe(note: Notification, reader: Reader): NotificationView {
     const by = note.actor ? `By ${who}` : undefined;
     // a social media post (no project): its page
     const post = note.subjectType === "social_post" && note.subjectId ? `/social/posts/${note.subjectId}` : undefined;
+    // posts Proton scheduled: the campaign they were made for, otherwise the first post
+    const scheduledByProton = note.subjectType === "social_campaign" && note.subjectId ? `/social/campaigns/${note.subjectId}` : post;
     // admins keep meetings on their Overview's tab, super admins on the company overview's, Design employees on a page,
     // site staff on their calendar
     const meetings = reader.isSuperAdmin ? "/company/overview?tab=meetings"
@@ -491,6 +493,16 @@ export function describe(note: Notification, reader: Reader): NotificationView {
         case "social_post_missed": {
             const was = postTime(p);
             return { text: "A scheduled post came too late to send", sub: [s(p.caption), was && `It was set for ${was}`].filter(Boolean).join(" · ") || undefined, icon: "clock", route: post };
+        }
+        case "social_posts_scheduled_by_proton": {
+            const count = n(p.count);
+            const first = postTime(p);
+            const forCampaign = s(p.campaign) ? ` for the campaign ${s(p.campaign)}` : "";
+            return {
+                text: `${who} scheduled ${count === 1 ? "a post" : `${count} posts`} through Proton${forCampaign}`,
+                sub: [s(p.caption), first && `${count === 1 ? "It goes" : "The first goes"} out ${first}`, "Open to look, or to move back to drafts"].filter(Boolean).join(" · "),
+                icon: "calendar", route: scheduledByProton,
+            };
         }
         case "social_connection_problem":
             return { text: "The connection to Facebook and Instagram needs attention", sub: n(p.problems) > 0 ? plural(n(p.problems), "problem") : undefined, icon: "alert", route: "/social/accounts" };

@@ -15978,6 +15978,133 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/social/campaigns/{id}/scheduled-posts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["SocialScheduledPostsRequest"];
+                    "application/json": components["schemas"]["SocialScheduledPostsRequest"];
+                    "text/json": components["schemas"]["SocialScheduledPostsRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialScheduledCampaignResponse"];
+                        "text/json": components["schemas"]["SocialScheduledCampaignResponse"];
+                        "text/plain": components["schemas"]["SocialScheduledCampaignResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/campaigns/{id}/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialWithdrawnResponse"];
+                        "text/json": components["schemas"]["SocialWithdrawnResponse"];
+                        "text/plain": components["schemas"]["SocialWithdrawnResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/campaigns/scheduled": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["SocialScheduledCampaignRequest"];
+                    "application/json": components["schemas"]["SocialScheduledCampaignRequest"];
+                    "text/json": components["schemas"]["SocialScheduledCampaignRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialScheduledCampaignResponse"];
+                        "text/json": components["schemas"]["SocialScheduledCampaignResponse"];
+                        "text/plain": components["schemas"]["SocialScheduledCampaignResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/social/connection": {
         parameters: {
             query?: never;
@@ -16868,6 +16995,49 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/posts/schedule-with-notice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["ScheduleSocialPostsWithNoticeRequest"];
+                    "application/json": components["schemas"]["ScheduleSocialPostsWithNoticeRequest"];
+                    "text/json": components["schemas"]["ScheduleSocialPostsWithNoticeRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialNoticeScheduleResponse"];
+                        "text/json": components["schemas"]["SocialNoticeScheduleResponse"];
+                        "text/plain": components["schemas"]["SocialNoticeScheduleResponse"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -25015,6 +25185,9 @@ export interface components {
             /** Format: date-time */
             scheduledAt?: string;
         };
+        ScheduleSocialPostsWithNoticeRequest: {
+            posts?: components["schemas"]["SocialNoticeScheduleItem"][];
+        };
         SchedulesResponse: {
             companyWeek: components["schemas"]["WorkingTimePolicyResponse"];
             people: components["schemas"]["PersonScheduleResponse"][];
@@ -25645,6 +25818,21 @@ export interface components {
             /** Format: int32 */
             width: null | number;
         };
+        SocialNoticeScheduleItem: {
+            /** Format: int64 */
+            postId: number;
+            /** Format: date-time */
+            scheduledAt: string;
+        };
+        SocialNoticeScheduleResponse: {
+            notScheduled: components["schemas"]["SocialNotScheduledResponse"][];
+            scheduled: number[];
+        };
+        SocialNotScheduledResponse: {
+            /** Format: int64 */
+            postId: number;
+            reason: string;
+        };
         SocialPartLinkResponse: {
             /** Format: int32 */
             partNumber: number;
@@ -25832,6 +26020,7 @@ export interface components {
             publishedAt: null | string;
             /** Format: date-time */
             scheduledAt: null | string;
+            scheduledWithNotice: boolean;
             status: components["schemas"]["SocialPostStatus"];
             /** Format: date-time */
             submittedAt: null | string;
@@ -25869,6 +26058,7 @@ export interface components {
             publishedAt: null | string;
             /** Format: date-time */
             scheduledAt: null | string;
+            scheduledWithNotice: boolean;
             status: components["schemas"]["SocialPostStatus"];
             targets: components["schemas"]["SocialPostTargetSummaryResponse"][];
             thumbnailUrl: null | string;
@@ -25935,6 +26125,25 @@ export interface components {
             url: null | string;
             /** Format: int32 */
             width: number;
+        };
+        SocialScheduledCampaignRequest: {
+            campaign?: components["schemas"]["SocialCampaignRequest"];
+            posts?: components["schemas"]["SocialScheduledPostRequest"][];
+        };
+        SocialScheduledCampaignResponse: {
+            /** Format: int64 */
+            campaignId: number;
+            name: string;
+            notScheduled: components["schemas"]["SocialNotScheduledResponse"][];
+            scheduled: number[];
+        };
+        SocialScheduledPostRequest: {
+            post?: components["schemas"]["SocialPostRequest"];
+            /** Format: date-time */
+            scheduledAt?: null | string;
+        };
+        SocialScheduledPostsRequest: {
+            posts?: components["schemas"]["SocialScheduledPostRequest"][];
         };
         SocialSettingsResponse: {
             captionSignOff: null | string;
@@ -26004,6 +26213,10 @@ export interface components {
         };
         /** @enum {unknown} */
         SocialVideoState: "as_is" | "to_fit" | "processing" | "ready" | "failed";
+        SocialWithdrawnResponse: {
+            /** Format: int32 */
+            moved: number;
+        };
         StartPortalUploadRequest: {
             clientToken?: string;
             fileName?: string;

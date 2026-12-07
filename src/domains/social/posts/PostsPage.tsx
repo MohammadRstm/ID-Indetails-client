@@ -122,7 +122,8 @@ export function PostRow({ post, onImageFailed }: { post: SocialPostSummary; onIm
                     <span className="post-meta muted">
                         {dateOf(post)}
                         {post.createdBy && <> · {post.createdBy.name}</>}
-                        {post.byProton && <> · <span className="badge">Proton</span></>}
+                        {post.scheduledWithNotice ? <> · <span className="badge badge-hold">Proton scheduled it</span></>
+                            : post.byProton && <> · <span className="badge">Proton</span></>}
                     </span>
                 </span>
                 <span className={status.badge}><Icon name={status.icon} />{status.label}</span>
