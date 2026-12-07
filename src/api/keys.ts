@@ -131,11 +131,50 @@ export const keys = {
         /** The employees who have logged nothing this week, with who was reminded today. */
         notLogging: ["dashboard", "not-logging"] as const,
     },
-    /** The Social media area: the media settings, and the Meta connection with its accounts. */
+    /** The Social media area: the media settings, the Meta connection with its accounts, the media library and the posts. */
     social: {
         all: ["social"] as const,
         settings: ["social", "settings"] as const,
         connection: ["social", "connection"] as const,
+        assets: {
+            all: ["social", "assets"] as const,
+            /** Every page of the library's list, whatever it was searched for. */
+            lists: ["social", "assets", "list"] as const,
+            list: (params: object) => ["social", "assets", "list", params] as const,
+            one: (id: number) => ["social", "assets", id] as const,
+            websitePictures: ["social", "assets", "website-pictures"] as const,
+            /** A Design project's pictures the library can take. */
+            projectPictures: (projectId: number) => ["social", "assets", "project-pictures", projectId] as const,
+        },
+        posts: {
+            all: ["social", "posts"] as const,
+            /** Every page of the posts list, whatever status it was narrowed to. */
+            lists: ["social", "posts", "list"] as const,
+            list: (params: object) => ["social", "posts", "list", params] as const,
+            one: (id: number) => ["social", "posts", id] as const,
+            /** What the composer offers: the accounts and where they take posts, the limits and the kinds of content in use. */
+            options: ["social", "posts", "options"] as const,
+        },
+        /** The campaigns: the Campaigns page's list, and one campaign with its posts. */
+        campaigns: {
+            all: ["social", "campaigns"] as const,
+            list: ["social", "campaigns", "list"] as const,
+            one: (id: number) => ["social", "campaigns", id] as const,
+        },
+        /** What could be posted about: website projects nobody planned posts for, and the holidays coming up. */
+        ideas: ["social", "ideas"] as const,
+        /** The posts calendar: the days it was asked for, and the Instagram grid. */
+        calendar: {
+            all: ["social", "calendar"] as const,
+            range: (from: string, to: string) => ["social", "calendar", "range", from, to] as const,
+            grid: ["social", "calendar", "grid"] as const,
+        },
+        /** How the posts and accounts do: a span's report, and one post's figures. */
+        analytics: {
+            all: ["social", "analytics"] as const,
+            span: (from: string, to: string) => ["social", "analytics", "span", from, to] as const,
+            post: (postId: number) => ["social", "analytics", "post", postId] as const,
+        },
     },
     search: (q: string) => ["search", q] as const,
     /** Whether this browser gets the signed-in person's notifications (app/pwa/push.ts). */

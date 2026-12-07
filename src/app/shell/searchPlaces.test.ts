@@ -152,3 +152,73 @@ describe("finding a page by what people call it", () => {
         expect(words("Who's online?")).toEqual(["who", "online"]);
     });
 });
+
+describe("finding social media's library", () => {
+    const social: ShellArea = { kind: "social", section: null };
+
+    it.each([["library"], ["media library"], ["upload pictures"], ["add pictures"]])("leads social media's staff from %j to the library", (query) => {
+        expect(top(personas.socialAdmin, social, query)).toMatchObject({ label: "Open social media's library", path: "/social/library" });
+    });
+
+    it("doesn't offer the library to someone with no social media permission", () => {
+        expect(labels(personas.designAdmin, design, "social media library")).not.toContain("Open social media's library");
+    });
+});
+
+describe("finding social media's calendar", () => {
+    const social: ShellArea = { kind: "social", section: null };
+
+    it.each([["social media calendar"], ["content calendar"], ["instagram grid"], ["posts to approve"]])("leads social media's staff from %j to the calendar", (query) => {
+        expect(top(personas.socialAdmin, social, query)).toMatchObject({ label: "Open social media's calendar", path: "/social/calendar" });
+    });
+
+    it("doesn't offer the calendar to someone with no social media permission", () => {
+        expect(labels(personas.designAdmin, design, "social media calendar")).not.toContain("Open social media's calendar");
+    });
+});
+
+describe("finding social media's campaigns", () => {
+    const social: ShellArea = { kind: "social", section: null };
+
+    it.each([["social media plan"], ["campaigns"], ["plan posts"], ["permission letter"], ["photo release"]])("leads social media's staff from %j to the campaigns", (query) => {
+        expect(top(personas.socialAdmin, social, query)).toMatchObject({ label: "Open social media's campaigns", path: "/social/campaigns" });
+    });
+
+    it("doesn't offer the campaigns to someone with no social media permission", () => {
+        expect(labels(personas.designAdmin, design, "social media campaigns")).not.toContain("Open social media's campaigns");
+    });
+});
+
+describe("finding social media's analytics", () => {
+    const social: ShellArea = { kind: "social", section: null };
+    const viewer = withPermissions(personas.designAdmin, { grant: [P.SOCIAL_VIEW] });
+
+    it.each([["social media analytics"], ["followers"], ["reach"], ["insights"], ["top posts"]])("leads social media's staff from %j to the analytics", (query) => {
+        expect(top(personas.socialAdmin, social, query)).toMatchObject({ label: "Open social media's analytics", path: "/social/analytics" });
+    });
+
+    it("doesn't offer the analytics to someone who may see social media but not how it does, or to anyone outside it", () => {
+        expect(labels(viewer, social, "social media analytics")).not.toContain("Open social media's analytics");
+        expect(labels(personas.designAdmin, design, "social media analytics")).not.toContain("Open social media's analytics");
+    });
+});
+
+describe("finding social media's posts", () => {
+    const social: ShellArea = { kind: "social", section: null };
+    const viewer = withPermissions(personas.designAdmin, { grant: [P.SOCIAL_VIEW] });
+
+    it.each([["social media posts"], ["drafts"], ["published posts"]])("leads social media's staff from %j to the posts", (query) => {
+        expect(top(personas.socialAdmin, social, query)).toMatchObject({ label: "Open social media's posts", path: "/social/posts" });
+    });
+
+    it.each([["new post"], ["write a post"]])("leads whoever writes posts from %j to a new one", (query) => {
+        expect(top(personas.socialAdmin, social, query)).toMatchObject({ label: "Write a new social media post", path: "/social/posts/new" });
+    });
+
+    it("offers the posts to someone who can only look, but not a new one, and neither to anyone else", () => {
+        expect(labels(viewer, design, "social media posts")).toContain("Open social media's posts");
+        expect(labels(viewer, design, "new post")).not.toContain("Write a new social media post");
+        expect(labels(personas.designAdmin, design, "social media posts")).not.toContain("Open social media's posts");
+        expect(labels(personas.designAdmin, design, "new post")).not.toContain("Write a new social media post");
+    });
+});

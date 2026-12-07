@@ -428,6 +428,7 @@ export const explainedMoney: Article[] = [
             only(has(P.INVOICE_CREATE, P.INVOICE_SEND), para("**Sent automatically**, **send due** and **send failed**: about invoices you scheduled.")),
             only(has(P.WORK_ENTRY_VIEW_OWN), para("**Hours reminder**: an admin asked you to log your hours for this week.")),
             only(has(P.SALARY_VIEW), para("**Hours short**: on the 1st, who ended last month short of hours.")),
+            only(hasAny(P.SOCIAL_VIEW, P.SOCIAL_MANAGE, P.SOCIAL_PUBLISH), para("**A social media post** was sent for approval, approved, sent back, published, failed or came too late to send, and **the connection to Facebook and Instagram needs attention**: each opens the post, or the accounts page.")),
             note("You're never notified about something you did yourself, and no notification carries an amount."),
         ],
         related: ["notifications", "notification-settings"],

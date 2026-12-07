@@ -1,6 +1,6 @@
 import type { Schemas } from "@/api/types";
 import { AREAS } from "@/app/routing/areas";
-import { companyToday, daysBetween, fmtDate, fmtDayDate, fmtDur, fmtH, fmtMonthY, fmtRange, fmtTime, dayKey } from "@/shared/format/time";
+import { companyToday, daysBetween, fmtDate, fmtDayDate, fmtDur, fmtH, fmtMinutes, fmtMonthY, fmtRange, fmtTime, dayKey } from "@/shared/format/time";
 import type { IconName } from "@/shared/icons/icons";
 import { holidayDaysText } from "../holidays/holidayCalendar";
 
@@ -42,6 +42,20 @@ const BLOCKED_KIND: Record<string, string> = {
 };
 const areaLabel = (d: unknown) => AREAS[d as "design" | "execution"]?.label ?? "";
 
+/** A social media post's time as its notification states it: the company day and time the API worked out, or else the instant. */
+function postTime(p: Payload): string | undefined {
+    const [h, m] = s(p.time).split(":").map(Number);
+    if (s(p.day) && s(p.time) && !Number.isNaN(h) && !Number.isNaN(m)) return `${fmtDayDate(s(p.day))} at ${fmtMinutes(h * 60 + m)}`;
+    return s(p.scheduledAt) ? `${fmtDayDate(s(p.scheduledAt))} at ${fmtTime(s(p.scheduledAt))}` : undefined;
+}
+
+/** "Facebook", "Facebook and Instagram": the platforms a post went to, as the payload names them (a list or a text). */
+function postPlatforms(p: Payload): string {
+    const list = Array.isArray(p.platforms) ? (p.platforms as unknown[]).filter((x): x is string => typeof x === "string") : [];
+    const names = list.length ? list : s(p.platforms) ? [s(p.platforms)] : [];
+    return names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0] ?? s(p.where);
+}
+
 /**
  * The words, icon and link of each notification (the prototype's HL.notify calls, in its voice). The API only
  * stores the kind, who, the project, the subject and a few facts, so the client writes the sentence; kinds the
@@ -63,6 +77,10 @@ export function describe(note: Notification, reader: Reader): NotificationView {
     const myPage = reader.isSuperAdmin ? "/company/profile" : mine ?? (reader.domain ? `/${reader.domain}/people/${reader.userId}` : undefined);
     const advances = (id?: number) => `/company/salaries?view=advances${id ? `&advance=${id}` : ""}`;
     const by = note.actor ? `By ${who}` : undefined;
+    // a social media post (no project): its page
+    const post = note.subjectType === "social_post" && note.subjectId ? `/social/posts/${note.subjectId}` : undefined;
+    // posts Proton scheduled: the campaign they were made for, otherwise the first post
+    const scheduledByProton = note.subjectType === "social_campaign" && note.subjectId ? `/social/campaigns/${note.subjectId}` : post;
     // admins keep meetings on their Overview's tab, super admins on the company overview's, Design employees on a page,
     // site staff on their calendar
     const meetings = reader.isSuperAdmin ? "/company/overview?tab=meetings"
@@ -450,6 +468,44 @@ export function describe(note: Notification, reader: Reader): NotificationView {
                 sub: "Open it to see what changed: keep the changes or withdraw it", icon: "file",
                 route: reader.domain && n(p.projectId) && note.subjectId ? `/${reader.domain}/boq-sites/${n(p.projectId)}?boq=${note.subjectId}` : undefined,
             };
+        // social media: the subject is the post, and the payload may quote the start of its own text
+        case "social_post_submitted": {
+            const asked = postTime(p);
+            return {
+                text: p.changed === true ? `${who} changed a scheduled post; it waits for approval again` : `${who} sent a post for approval`,
+                sub: [s(p.caption), asked && `Asked for ${asked}`].filter(Boolean).join(" · ") || undefined, icon: "clock", route: post,
+            };
+        }
+        case "social_post_approved": {
+            const goes = postTime(p);
+            return { text: `${who} approved your post`, sub: goes ? `Goes out ${goes}` : "It is going out now", icon: "checkCircle", route: post };
+        }
+        case "social_post_returned":
+            return { text: `${who} sent your post back`, sub: s(p.note) || s(p.caption) || undefined, icon: "edit", route: post };
+        case "social_post_published":
+            return { text: `Your post is out on ${postPlatforms(p)}`, sub: s(p.caption) || undefined, icon: "checkCircle", route: post };
+        case "social_post_failed":
+            return {
+                text: p.partly === true ? "A post went out only in part" : "A post couldn't be published",
+                sub: [s(p.caption), s(p.where) && `Not out: ${s(p.where)}`, p.unsure === true && "Someone has to check a place to see whether it went out"].filter(Boolean).join(" · ") || undefined,
+                icon: "alert", route: post,
+            };
+        case "social_post_missed": {
+            const was = postTime(p);
+            return { text: "A scheduled post came too late to send", sub: [s(p.caption), was && `It was set for ${was}`].filter(Boolean).join(" · ") || undefined, icon: "clock", route: post };
+        }
+        case "social_posts_scheduled_by_proton": {
+            const count = n(p.count);
+            const first = postTime(p);
+            const forCampaign = s(p.campaign) ? ` for the campaign ${s(p.campaign)}` : "";
+            return {
+                text: `${who} scheduled ${count === 1 ? "a post" : `${count} posts`} through Proton${forCampaign}`,
+                sub: [s(p.caption), first && `${count === 1 ? "It goes" : "The first goes"} out ${first}`, "Open to look, or to move back to drafts"].filter(Boolean).join(" · "),
+                icon: "calendar", route: scheduledByProton,
+            };
+        }
+        case "social_connection_problem":
+            return { text: "The connection to Facebook and Instagram needs attention", sub: n(p.problems) > 0 ? plural(n(p.problems), "problem") : undefined, icon: "alert", route: "/social/accounts" };
         default:
             return { text: note.kind.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase()), icon: "bell", route: project };
     }

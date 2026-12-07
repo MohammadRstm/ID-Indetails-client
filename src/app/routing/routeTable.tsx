@@ -45,6 +45,13 @@ import {
     CompanyTimeOffPage,
     SettingsPage,
     SocialAccountsPage,
+    SocialAnalyticsPage,
+    SocialCalendarPage,
+    SocialCampaignPage,
+    SocialCampaignsPage,
+    SocialLibraryPage,
+    SocialPostPage,
+    SocialPostsPage,
     SocialSettingsPage,
     SocialStaffPage,
     WebsiteAnalyticsPage,
@@ -330,17 +337,34 @@ export const websiteRoutes: CompanyRoute[] = [
 const social = (p: Permissions) => p.hasAny(P.SOCIAL_VIEW, P.SOCIAL_MANAGE, P.SOCIAL_PUBLISH);
 
 /**
- * The Social media area: the company's connected Facebook Page and Instagram account, and the settings for the media
- * its posts will use. It is open to its own staff, super admins and anyone given a social media permission (the area
- * guard checks they may enter it). Nothing here involves projects, clients or money.
+ * The Social media area: the calendar of its posts, the library of pictures they are made from, the posts themselves, the company's connected Facebook Page and
+ * Instagram account, and the settings for the media its posts will use. It is open to its own staff, super admins and
+ * anyone given a social media permission (the area guard checks they may enter it). Nothing here involves projects,
+ * clients or money.
  */
 export const socialRoutes: CompanyRoute[] = [
+    // the calendar of posts, the area's home: seeing it is any of the three permissions; giving a post another time is up to what the API says each post allows
+    { path: "calendar", nav: { label: "Calendar", icon: "calendar" }, element: <SocialCalendarPage />, access: social },
+    // the media library: seeing it is any of the three permissions, changing it is social:manage
+    { path: "library", nav: { label: "Library", icon: "grid" }, element: <SocialLibraryPage />, access: social },
+    // the posts: seeing them is any of the three permissions, writing one is social:manage and sending it social:publish
+    { path: "posts", nav: { label: "Posts", icon: "edit" }, element: <SocialPostsPage />, access: social },
+    // one post, or a new one (the page itself says what the caller may do with it)
+    { path: "posts/new", element: <SocialPostPage />, access: social },
+    { path: "posts/:id", element: <SocialPostPage />, access: social },
+    // the plan: campaigns of posts, seen with any of the three permissions, written with social:manage
+    { path: "campaigns", nav: { label: "Campaigns", icon: "flag" }, element: <SocialCampaignsPage />, access: social },
+    { path: "campaigns/:id", element: <SocialCampaignPage />, access: social },
+    // how the posts and accounts do: its own permission
+    { path: "analytics", nav: { label: "Analytics", icon: "chartTile" }, element: <SocialAnalyticsPage />, access: (p) => p.has(P.SOCIAL_ANALYTICS_VIEW) },
     // the connected accounts: seeing them is any of the three permissions, checking the connection is social:publish
     { path: "accounts", nav: { label: "Accounts", icon: "megaphone" }, element: <SocialAccountsPage />, access: social },
     // the area's own staff, for whoever may see people
     { path: "staff", nav: { label: "Staff", icon: "people", section: "workspace" }, element: <SocialStaffPage />, access: (p) => p.has(P.EMPLOYEE_VIEW) },
     // the theme, media storage and Contact the developer
     { path: "settings", nav: { label: "Settings", icon: "settings", section: "workspace" }, element: <SocialSettingsPage />, access: () => true },
+    // Proton's own page, for whoever may ask it: social media's staff do by default, and they have no other area to open it in
+    { path: "assistant/:chatId?", element: <ProtonPage />, access: (p) => p.has(P.PROTON_USE) },
     { path: "profile", element: <CompanyProfilePage />, access: () => true },
     { path: "advances", element: <MySalaryAdvancesPage />, access: () => true },
     { path: "notifications", element: <NotificationsPage />, access: () => true },

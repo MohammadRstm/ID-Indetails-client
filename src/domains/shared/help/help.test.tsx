@@ -123,9 +123,102 @@ describe("Help's content", () => {
         expect(readable(ctxOf("superAdmin"))).toContain("social-media-area");
         expect(readable(ctxOf("designAdmin"))).not.toContain("social-media-area");
         expect(readable(ctxOf("designAdmin", withPermissions(personas.designAdmin, { grant: [P.SOCIAL_VIEW] })))).toContain("social-media-area");
-        // its link opens the Social media area
+        // the library has its own guide, for the same people
+        expect(sa).toContain("social-media-library");
+        expect(readable(ctxOf("designAdmin"))).not.toContain("social-media-library");
+        // so does writing and publishing posts
+        expect(sa).toContain("social-media-posts");
+        expect(sa).toContain("social-media-planning");
+        expect(readable(ctxOf("designAdmin"))).not.toContain("social-media-planning");
+        expect(readable(ctxOf("designAdmin"))).not.toContain("social-media-posts");
+        // its links open the Social media area
         const link = resolveLink({ label: "x", to: { social: "accounts" } }, ctxOf("socialAdmin"), personas.socialAdmin.id);
         expect(link.map((l) => l.path)).toEqual(["/social/accounts"]);
+        expect(resolveLink({ label: "x", to: { social: "library" } }, ctxOf("socialAdmin"), personas.socialAdmin.id).map((l) => l.path)).toEqual(["/social/library"]);
+    });
+
+    it("tells the post guide's publishing parts to whoever publishes and its writing parts to whoever writes", () => {
+        const text = (name: PersonaName) => JSON.stringify(visibleBlocks(ARTICLE_BY_ID.get("social-media-posts")!.blocks, ctxOf(name)));
+        // social media's staff write posts, and someone else publishes them
+        expect(text("socialAdmin")).toContain("Save draft");
+        expect(text("socialAdmin")).not.toContain("Publish now");
+        expect(text("socialAdmin")).toContain("Someone who publishes sends your draft out");
+        expect(text("superAdmin")).toContain("Publish now");
+        expect(text("superAdmin")).not.toContain("Someone who publishes sends your draft out");
+        const viewer = withPermissions(personas.designAdmin, { grant: [P.SOCIAL_VIEW] });
+        expect(JSON.stringify(visibleBlocks(ARTICLE_BY_ID.get("social-media-posts")!.blocks, ctxOf("designAdmin", viewer)))).not.toContain("Save draft");
+    });
+
+    it("tells whoever manages social media how Proton's scheduled posts are moved back to drafts, and whoever uses Proton that it can schedule", () => {
+        const text = (name: PersonaName, user?: Parameters<typeof ctxOf>[1]) => JSON.stringify(visibleBlocks(ARTICLE_BY_ID.get("social-media-campaigns")!.blocks, ctxOf(name, user)));
+        const viewer = withPermissions(personas.designAdmin, { grant: [P.SOCIAL_VIEW] });
+        expect(text("socialAdmin")).toContain("Move scheduled posts back to drafts");
+        expect(text("superAdmin")).toContain("30 minutes");
+        expect(text("designAdmin", viewer)).not.toContain("Move scheduled posts back to drafts");
+        expect(text("designAdmin", viewer)).not.toContain("30 minutes");
+    });
+
+    it("gives the video guide to whoever may see social media, and its cutting steps to whoever writes posts", () => {
+        const text = (name: PersonaName, user?: Parameters<typeof ctxOf>[1]) => JSON.stringify(visibleBlocks(ARTICLE_BY_ID.get("social-media-video")!.blocks, ctxOf(name, user)));
+        const viewer = withPermissions(personas.designAdmin, { grant: [P.SOCIAL_VIEW] });
+        expect(readable(ctxOf("socialAdmin"))).toContain("social-media-video");
+        expect(readable(ctxOf("designAdmin"))).not.toContain("social-media-video");
+        expect(readable(ctxOf("designAdmin", viewer))).toContain("social-media-video");
+        expect(text("socialAdmin")).toContain("Cut video");
+        expect(text("designAdmin", viewer)).not.toContain("Save cut");
+        expect(text("designAdmin", viewer)).toContain("needs the permission to manage social media");
+        expect(JSON.stringify(visibleBlocks(ARTICLE_BY_ID.get("social-media-library")!.blocks, ctxOf("socialAdmin")))).toContain("MP4 and MOV videos");
+    });
+
+    it("tells the planning guide's approving parts to whoever publishes and its asking parts to whoever writes", () => {
+        const text = (name: PersonaName) => JSON.stringify(visibleBlocks(ARTICLE_BY_ID.get("social-media-planning")!.blocks, ctxOf(name)));
+        expect(text("socialAdmin")).toContain("Send for approval");
+        expect(text("socialAdmin")).toContain("Move");
+        expect(text("socialAdmin")).not.toContain("Send back");
+        expect(text("socialAdmin")).toContain("need “Approve, schedule and publish");
+        expect(text("superAdmin")).toContain("Send back");
+        expect(text("superAdmin")).toContain("Change time");
+        expect(text("superAdmin")).not.toContain("need “Approve, schedule and publish");
+        expect(text("socialAdmin")).toContain("more than an hour");
+        expect(resolveLink({ label: "x", to: { social: "calendar" } }, ctxOf("socialAdmin"), personas.socialAdmin.id).map((l) => l.path)).toEqual(["/social/calendar"]);
+    });
+
+    it("tells the campaigns guide's writing parts to whoever writes, Proton's to whoever has it and project pictures to whoever sees Design", () => {
+        const text = (name: PersonaName, article = "social-media-campaigns", user?: Parameters<typeof ctxOf>[1]) => JSON.stringify(visibleBlocks(ARTICLE_BY_ID.get(article)!.blocks, ctxOf(name, user)));
+        const viewer = withPermissions(personas.designAdmin, { grant: [P.SOCIAL_VIEW] });
+        expect(readable(ctxOf("socialAdmin"))).toContain("social-media-campaigns");
+        expect(readable(ctxOf("designAdmin"))).not.toContain("social-media-campaigns");
+        expect(readable(ctxOf("designAdmin", viewer))).toContain("social-media-campaigns");
+        // writing a campaign needs social:manage; a viewer is told so
+        expect(text("socialAdmin")).toContain("New campaign");
+        expect(text("designAdmin", "social-media-campaigns", viewer)).not.toContain("New campaign");
+        expect(text("designAdmin", "social-media-campaigns", viewer)).toContain("Starting, changing and deleting campaigns needs");
+        // Proton plans drafts on a card and never publishes on the spot, for whoever has Proton and writes posts
+        expect(text("superAdmin")).toContain("never publishes a post on the spot");
+        expect(text("designAdmin", "social-media-campaigns", viewer)).not.toContain("never publishes a post on the spot");
+        // a Design project's pictures: for whoever sees Design and manages social media, not social media's own staff
+        expect(text("superAdmin", "social-media-library")).toContain("Project pictures");
+        expect(text("socialAdmin", "social-media-library")).not.toContain("Project pictures** brings in");
+        expect(resolveLink({ label: "x", to: { social: "campaigns" } }, ctxOf("socialAdmin"), personas.socialAdmin.id).map((l) => l.path)).toEqual(["/social/campaigns"]);
+    });
+
+    it("gives the permission letter guide to whoever writes posts, and sends them to the campaigns", () => {
+        const viewer = withPermissions(personas.designAdmin, { grant: [P.SOCIAL_VIEW] });
+        expect(readable(ctxOf("socialAdmin"))).toContain("social-media-permission-letter");
+        expect(readable(ctxOf("superAdmin"))).toContain("social-media-permission-letter");
+        expect(readable(ctxOf("designAdmin", viewer))).not.toContain("social-media-permission-letter");
+        expect(JSON.stringify(visibleBlocks(ARTICLE_BY_ID.get("social-media-permission-letter")!.blocks, ctxOf("socialAdmin")))).toContain("never holds a post");
+    });
+
+    it("gives the analytics guide to whoever may see how the posts do, and sends them to the page", () => {
+        const viewer = withPermissions(personas.designAdmin, { grant: [P.SOCIAL_VIEW] });
+        expect(readable(ctxOf("socialAdmin"))).toContain("social-media-analytics");
+        expect(readable(ctxOf("superAdmin"))).toContain("social-media-analytics");
+        expect(readable(ctxOf("designAdmin"))).not.toContain("social-media-analytics");
+        expect(readable(ctxOf("designAdmin", viewer))).not.toContain("social-media-analytics");
+        expect(JSON.stringify(visibleBlocks(ARTICLE_BY_ID.get("social-media-analytics")!.blocks, ctxOf("socialAdmin")))).toContain("A dash (–) means the platform didn't give that figure");
+        expect(resolveLink({ label: "x", to: { social: "analytics" } }, ctxOf("socialAdmin"), personas.socialAdmin.id).map((l) => l.path)).toEqual(["/social/analytics"]);
+        expect(resolveLink({ label: "x", to: { social: "analytics" } }, ctxOf("designAdmin", viewer), viewer.id)).toEqual([]);
     });
 
     it("follows a person's own permissions, not only their role", () => {

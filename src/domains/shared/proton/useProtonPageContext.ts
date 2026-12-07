@@ -26,6 +26,9 @@ const WEBSITE_PAGES: Record<string, Page> = {
     contact: "website_contact", site: "website_site", staff: "website_staff", profile: "company_profile",
     notifications: "notifications", messages: "messages", help: "help",
 };
+const SOCIAL_PAGES: Record<string, Page> = {
+    calendar: "social_calendar", posts: "social_posts", library: "social_library", campaigns: "social_campaigns", accounts: "social_accounts", analytics: "social_analytics",
+};
 const RECORDS: Record<string, Schemas["ProtonRefType"]> = { projects: "project", clients: "client", people: "person" };
 const SECTIONS: readonly Section[] = ["financials", "payments", "vos", "insights", "overview", "analytics", "contributors", "requirements", "timeline", "meetings", "files", "portal"];
 const PARTS: Partial<Record<Section, readonly Part[]>> = {
@@ -43,8 +46,7 @@ const isId = (v: string | null | undefined): v is string => v != null && /^\d+$/
 export function pageContextOf(pathname: string, search: string, surface: string | null = null): ProtonPageContext | null {
     const [area, page, id] = pathname.split("/").filter(Boolean);
     if (area !== "design" && area !== "execution" && area !== "company" && area !== "website" && area !== "social") return null;
-    // social media has no pages Proton knows yet: it is told the area only
-    const pages = area === "company" ? COMPANY_PAGES : area === "website" ? WEBSITE_PAGES : area === "social" ? {} : DOMAIN_PAGES;
+    const pages = area === "company" ? COMPANY_PAGES : area === "website" ? WEBSITE_PAGES : area === "social" ? SOCIAL_PAGES : DOMAIN_PAGES;
     const known = pages[page ?? ""] ?? null;
     const query = new URLSearchParams(search);
     const tab = query.get("tab");

@@ -2,12 +2,14 @@ import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { afterEach, beforeEach, describe as group, expect, it, vi } from "vitest";
+import { permissionsOf } from "@/app/permissions/permissions";
 import { notificationHandlers, notifications, note } from "@/test/fixtures/notifications";
 import { salaryHandlers } from "@/test/fixtures/salaries";
 import { live } from "@/test/liveHub";
 import { personas } from "@/test/personas";
 import { renderApp } from "@/test/renderApp";
 import { describe, type Reader } from "./notificationWords";
+import { openable } from "./useNotificationLinks";
 
 const rana = personas.superAdmin;
 const admin: Reader = { userId: 2, isAdmin: true, logsWork: false, domain: "design" };
@@ -341,5 +343,64 @@ group("The notifications page", () => {
             ...notificationHandlers());
         await userEvent.click(await screen.findByRole("button", { name: "Show older notifications" }));
         await waitFor(() => expect(pages).toContain("2"));
+    });
+});
+
+group("Social media notifications", () => {
+    const post = { subjectType: "social_post", subjectId: 5, actor: nadia };
+    const rana2 = { ...admin, isSuperAdmin: true };
+
+    it("say who sent a post for approval, or that a scheduled post changed, and open the post", () => {
+        expect(describe(note("social_post_submitted", { caption: "Open day", where: "Instagram post", changed: false, scheduledAt: "2026-12-18T07:00:00Z", day: "2026-12-18", time: "09:00" }, post), rana2))
+            .toMatchObject({ text: "Nadia Karam sent a post for approval", sub: "Open day · Asked for Fri, Dec 18 at 9:00 AM", icon: "clock", route: "/social/posts/5" });
+        expect(describe(note("social_post_submitted", { caption: "Open day", changed: true, scheduledAt: null, day: null, time: null }, post), rana2))
+            .toMatchObject({ text: "Nadia Karam changed a scheduled post; it waits for approval again", sub: "Open day", route: "/social/posts/5" });
+    });
+
+    it("say a post was approved, for when or for now, and open it", () => {
+        expect(describe(note("social_post_approved", { caption: "Open day", scheduledAt: "2026-12-18T07:00:00Z", day: "2026-12-18", time: "09:00" }, post), designer))
+            .toMatchObject({ text: "Nadia Karam approved your post", sub: "Goes out Fri, Dec 18 at 9:00 AM", route: "/social/posts/5" });
+        expect(describe(note("social_post_approved", { caption: "Open day", scheduledAt: null, day: null, time: null }, post), designer))
+            .toMatchObject({ text: "Nadia Karam approved your post", sub: "It is going out now" });
+    });
+
+    it("give the note of a post sent back", () => {
+        expect(describe(note("social_post_returned", { caption: "Open day", note: "Shorter, please" }, post), designer))
+            .toMatchObject({ text: "Nadia Karam sent your post back", sub: "Shorter, please", icon: "edit", route: "/social/posts/5" });
+    });
+
+    it("say where a post is out, and what failed or needs a look", () => {
+        expect(describe(note("social_post_published", { caption: "Open day", where: "Instagram post", platforms: ["Facebook", "Instagram"] }, { ...post, actor: null }), designer))
+            .toMatchObject({ text: "Your post is out on Facebook and Instagram", route: "/social/posts/5" });
+        expect(describe(note("social_post_failed", { caption: "Open day", where: "Facebook post", partly: true, unsure: false }, { ...post, actor: null }), designer))
+            .toMatchObject({ text: "A post went out only in part", sub: "Open day · Not out: Facebook post", icon: "alert", route: "/social/posts/5" });
+        expect(describe(note("social_post_failed", { caption: "", where: "Instagram post", partly: false, unsure: true }, { ...post, actor: null }), designer))
+            .toMatchObject({ text: "A post couldn't be published", sub: "Not out: Instagram post · Someone has to check a place to see whether it went out" });
+    });
+
+    it("say a scheduled post came too late, and the connection needs attention, which opens the accounts", () => {
+        expect(describe(note("social_post_missed", { caption: "Open day", scheduledAt: "2026-12-18T07:00:00Z", day: "2026-12-18", time: "09:00" }, { ...post, actor: null }), designer))
+            .toMatchObject({ text: "A scheduled post came too late to send", sub: "Open day · It was set for Fri, Dec 18 at 9:00 AM", route: "/social/posts/5" });
+        expect(describe(note("social_connection_problem", { problems: 2 }), rana2))
+            .toMatchObject({ text: "The connection to Facebook and Instagram needs attention", sub: "2 problems", route: "/social/accounts" });
+    });
+
+    it("say how many posts Proton scheduled, for which campaign, and when the first goes out", () => {
+        const payload = { count: 3, campaign: "Villa Beirut opening", caption: "The pool at dusk", postIds: [5, 6, 7], scheduledAt: "2026-12-18T07:00:00Z", day: "2026-12-18", time: "09:00" };
+        expect(describe(note("social_posts_scheduled_by_proton", payload, { subjectType: "social_campaign", subjectId: 9, actor: nadia }), rana2))
+            .toMatchObject({ text: "Nadia Karam scheduled 3 posts through Proton for the campaign Villa Beirut opening", sub: "The pool at dusk · The first goes out Fri, Dec 18 at 9:00 AM · Open to look, or to move back to drafts", route: "/social/campaigns/9" });
+        expect(describe(note("social_posts_scheduled_by_proton", { ...payload, count: 1, campaign: null, postIds: [5] }, post), rana2))
+            .toMatchObject({ text: "Nadia Karam scheduled a post through Proton", sub: "The pool at dusk · It goes out Fri, Dec 18 at 9:00 AM · Open to look, or to move back to drafts", route: "/social/posts/5" });
+        expect(describe(note("social_posts_scheduled_by_proton", { ...payload, campaign: null }, post), rana2))
+            .toMatchObject({ text: "Nadia Karam scheduled 3 posts through Proton", route: "/social/posts/5" });
+    });
+
+    it("open the post only for someone who may enter the area", () => {
+        expect(openable(permissionsOf(personas.socialAdmin), "/social/posts/5")).toBe(true);
+        expect(openable(permissionsOf(personas.socialAdmin), "/social/accounts")).toBe(true);
+        expect(openable(permissionsOf(personas.socialAdmin), "/social/campaigns/9")).toBe(true);
+        expect(openable(permissionsOf(personas.designAdmin), "/social/campaigns/9")).toBe(false);
+        expect(openable(permissionsOf(personas.designAdmin), "/social/posts/5")).toBe(false);
+        expect(openable(permissionsOf(personas.superAdmin), "/social/posts/5")).toBe(true);
     });
 });

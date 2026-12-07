@@ -14,6 +14,16 @@ const keys = {
     clientSide: ["portal-discussion", "client", 4],
     bell: ["notifications", "latest"],
     chats: ["messages", "list"],
+    socialPost: ["social", "posts", 5],
+    socialPosts: ["social", "posts", "list", { status: "scheduled" }],
+    socialOptions: ["social", "posts", "options"],
+    socialCalendar: ["social", "calendar", "range", "2026-12-01", "2026-12-31"],
+    socialGrid: ["social", "calendar", "grid"],
+    socialLibrary: ["social", "assets", "list", {}],
+    socialCampaigns: ["social", "campaigns", "list"],
+    socialCampaign: ["social", "campaigns", 3],
+    socialIdeas: ["social", "ideas"],
+    socialSettings: ["social", "settings"],
 };
 
 function mount() {
@@ -43,6 +53,17 @@ describe("the staff's live connection", () => {
 
         act(() => live.drop());
         act(() => live.restore());
-        expect(outOfDate(client)).toEqual(["villaDiscussion", "villaChat", "pavilionDiscussion", "bell", "chats"]);
+        expect(outOfDate(client)).toEqual([
+            "villaDiscussion", "villaChat", "pavilionDiscussion", "bell", "chats",
+            "socialPost", "socialPosts", "socialOptions", "socialCalendar", "socialGrid", "socialLibrary", "socialCampaigns", "socialCampaign", "socialIdeas",
+        ]);
+    });
+
+    it("reloads the posts, the calendar with its grid, the library, the campaigns and the ideas when a social media post changes, and not the settings", async () => {
+        const client = mount();
+        await act(async () => {});
+
+        act(() => live.emit("social"));
+        expect(outOfDate(client)).toEqual(["socialPost", "socialPosts", "socialOptions", "socialCalendar", "socialGrid", "socialLibrary", "socialCampaigns", "socialCampaign", "socialIdeas"]);
     });
 });

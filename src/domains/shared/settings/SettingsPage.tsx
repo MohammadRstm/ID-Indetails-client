@@ -21,6 +21,7 @@ import ExpenseCategoriesPanel from "./ExpenseCategoriesPanel";
 import { seesSettingsSection, type SettingsSection as Section } from "./settingsSections";
 import TeamsSettings from "./TeamsSettings";
 import TimeSettings from "./TimeSettings";
+import BrandingSettings from "../../social/BrandingSettings";
 import MediaStorageSettings from "../../social/MediaStorageSettings";
 
 // Teams is the API's, not the prototype's: the prototype had them fixed.
@@ -127,7 +128,7 @@ function Settings({ domain, choice, only }: { domain: Domain | null; choice?: Ch
                     {section === "labels" && <AccountLabelsSettings />}
                     {domain && section === "admins" && <AccessSettings domain={domain} />}
                     {domain && section === "data" && <DataSettings domain={domain} />}
-                    {section === "media" && <MediaStorageSettings />}
+                    {section === "media" && <><MediaStorageSettings /><BrandingSettings /></>}
                     {section === "contact" && <ContactSection />}
                 </div>
             </div>

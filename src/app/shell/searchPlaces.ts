@@ -326,7 +326,7 @@ export const PLACES: Place[] = [
     {
         key: "proton-chats", icon: "chat", label: "Proton chats",
         words: ["proton chats", "chat history", "past chats", "saved chats", "my chats with proton", "assistant history"],
-        targets: (ctx) => when(ctx.p.has(P.PROTON_USE), () => (ctx.area.kind === "company" ? company(ctx, "assistant") : inBusinesses(ctx, "assistant"))),
+        targets: (ctx) => when(ctx.p.has(P.PROTON_USE), () => (ctx.area.kind === "company" ? company(ctx, "assistant") : ctx.area.kind === "social" ? social(ctx, "assistant") : inBusinesses(ctx, "assistant"))),
     },
 
     // ---- someone's own ----
@@ -479,6 +479,43 @@ export const PLACES: Place[] = [
     },
 
     // ---- the social media area ----
+    {
+        key: "social-calendar", icon: "calendar", label: "Open social media's calendar", starter: "social",
+        words: ["social media calendar", "calendar", "post calendar", "content calendar", "when posts go out", "instagram grid",
+            "awaiting approval", "approve posts", "posts to approve", "move a post"],
+        targets: (ctx) => social(ctx, "calendar"),
+    },
+    {
+        key: "social-library", icon: "grid", label: "Open social media's library", starter: "social",
+        words: ["social media library", "library", "media library", "media", "pictures", "photos", "images", "upload pictures", "add pictures",
+            "website pictures", "bring in website pictures", "stored pictures", "videos", "upload videos", "add videos", "video library"],
+        targets: (ctx) => social(ctx, "library"),
+    },
+    {
+        key: "social-posts", icon: "edit", label: "Open social media's posts", starter: "social",
+        words: ["social media posts", "posts", "social posts", "drafts", "draft posts", "published posts", "failed posts", "scheduled posts",
+            "what we posted", "instagram posts", "facebook posts", "reels", "video posts"],
+        targets: (ctx) => social(ctx, "posts"),
+    },
+    {
+        key: "social-campaigns", icon: "flag", label: "Open social media's campaigns", starter: "social",
+        words: ["social media plan", "plan", "campaign", "campaigns", "social media campaign", "plan posts", "plan social media posts", "post plan",
+            "content plan", "planned posts", "brief", "permission letter", "permission to share", "ask a client's permission", "client permission",
+            "email a permission letter", "photo release"],
+        targets: (ctx) => social(ctx, "campaigns"),
+    },
+    {
+        key: "social-analytics", icon: "chartTile", label: "Open social media's analytics", starter: "social",
+        words: ["social media analytics", "analytics", "figures", "social media figures", "reach", "followers", "insights", "likes", "views", "interactions",
+            "how posts do", "how posts are doing", "post performance", "top posts", "instagram insights", "facebook insights"],
+        targets: (ctx) => social(ctx, "analytics"),
+    },
+    {
+        key: "social-new-post", icon: "plus", label: "Write a new social media post",
+        words: ["new post", "write a post", "write a social media post", "new social media post", "create a post", "compose a post", "post to instagram",
+            "post to facebook", "publish a post", "post a video", "new reel", "write a reel", "cut a video", "trim a video"],
+        targets: (ctx) => when(ctx.p.has(P.SOCIAL_MANAGE), () => social(ctx, "posts/new")),
+    },
     {
         key: "social-accounts", icon: "megaphone", label: "Open social media's accounts", starter: "social",
         words: ["social media", "social media accounts", "accounts", "connection", "meta", "facebook page", "instagram", "check connection",

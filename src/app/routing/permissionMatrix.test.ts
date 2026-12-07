@@ -96,9 +96,9 @@ describe("the permission matrix", () => {
         for (const name of ["designAdmin", "executionAdmin", "designEmployee", "executionEmployee"] as PersonaName[]) {
             expect(company(name), name).toEqual(onlyInbox);
         }
-        // no Proton for the website's staff
+        // no Proton for the website's staff; social media's hold it by default
         expect(company("websiteAdmin")).toEqual({ ...onlyInbox, "assistant/:chatId?": "denied" });
-        expect(company("socialAdmin")).toEqual({ ...onlyInbox, "assistant/:chatId?": "denied" });
+        expect(company("socialAdmin")).toEqual(onlyInbox);
     });
 
     it("opens the website area's pages by the website's permissions, and its staff to whoever may see people", () => {
@@ -118,17 +118,38 @@ describe("the permission matrix", () => {
     it("opens the social media area's pages to its permissions, its staff to whoever may see people, and its settings to everyone in it", () => {
         const social = (name: PersonaName) =>
             Object.fromEntries(socialRoutes.map((r) => [r.path, r.access(permissionsOf(personas[name])) ? "open" : "denied"]));
-        const pages = { accounts: "open", settings: "open", profile: "open", advances: "open", notifications: "open", messages: "open", help: "open" };
+        const pages = { calendar: "open", library: "open", posts: "open", "posts/new": "open", "posts/:id": "open", campaigns: "open", "campaigns/:id": "open", analytics: "open", accounts: "open", settings: "open", "assistant/:chatId?": "open", profile: "open", advances: "open", notifications: "open", messages: "open", help: "open" };
         expect(social("superAdmin")).toEqual({ ...pages, staff: "open" });
+        // its staff ask Proton by default, so its page is theirs too
         expect(social("socialAdmin")).toEqual({ ...pages, staff: "denied" });
-        // any one of the three permissions opens the accounts
+        // someone given social media's permissions but not Proton has no Proton page there
+        const noProton = withPermissions(personas.socialAdmin, { revoke: [P.PROTON_USE] });
+        expect(socialRoutes.find((r) => r.path === "assistant/:chatId?")!.access(permissionsOf(noProton))).toBe(false);
+        // any one of the three permissions opens the calendar, the library, the posts and the accounts
         for (const code of [P.SOCIAL_VIEW, P.SOCIAL_MANAGE, P.SOCIAL_PUBLISH]) {
             const holder = withPermissions(personas.designAdmin, { grant: [code] });
+            expect(socialRoutes.find((r) => r.path === "calendar")!.access(permissionsOf(holder)), code).toBe(true);
+            expect(socialRoutes.find((r) => r.path === "library")!.access(permissionsOf(holder)), code).toBe(true);
             expect(socialRoutes.find((r) => r.path === "accounts")!.access(permissionsOf(holder)), code).toBe(true);
+            expect(socialRoutes.find((r) => r.path === "posts")!.access(permissionsOf(holder)), code).toBe(true);
+            expect(socialRoutes.find((r) => r.path === "posts/:id")!.access(permissionsOf(holder)), code).toBe(true);
+            expect(socialRoutes.find((r) => r.path === "campaigns")!.access(permissionsOf(holder)), code).toBe(true);
+            expect(socialRoutes.find((r) => r.path === "campaigns/:id")!.access(permissionsOf(holder)), code).toBe(true);
             expect(permissionsOf(holder).hasSocialArea, code).toBe(true);
+            // how the posts do needs its own permission, which none of the three gives
+            expect(socialRoutes.find((r) => r.path === "analytics")!.access(permissionsOf(holder)), code).toBe(false);
         }
+        // and the analytics permission alone opens that page without opening the area
+        const analyst = withPermissions(personas.designAdmin, { grant: [P.SOCIAL_ANALYTICS_VIEW] });
+        expect(socialRoutes.find((r) => r.path === "analytics")!.access(permissionsOf(analyst))).toBe(true);
+        expect(permissionsOf(analyst).hasSocialArea).toBe(false);
+        expect(socialRoutes.find((r) => r.path === "analytics")!.access(permissionsOf(personas.designAdmin))).toBe(false);
         // the area guard keeps out whoever holds none of them, and the business admins don't by default
+        expect(socialRoutes.find((r) => r.path === "calendar")!.access(permissionsOf(personas.designAdmin))).toBe(false);
+        expect(socialRoutes.find((r) => r.path === "library")!.access(permissionsOf(personas.designAdmin))).toBe(false);
         expect(socialRoutes.find((r) => r.path === "accounts")!.access(permissionsOf(personas.designAdmin))).toBe(false);
+        expect(socialRoutes.find((r) => r.path === "posts")!.access(permissionsOf(personas.designAdmin))).toBe(false);
+        expect(socialRoutes.find((r) => r.path === "campaigns")!.access(permissionsOf(personas.designAdmin))).toBe(false);
         expect(permissionsOf(personas.designAdmin).hasSocialArea).toBe(false);
         expect(permissionsOf(personas.executionAdmin).hasSocialArea).toBe(false);
         expect(permissionsOf(personas.socialAdmin).hasSocialArea).toBe(true);
