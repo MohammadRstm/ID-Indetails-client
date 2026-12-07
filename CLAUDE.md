@@ -11,7 +11,7 @@ This project is for ID-InDetails, a company whose staff include architectural en
 - **Project management**: projects, clients, requirements, meetings, activity and a client portal where clients follow their project.
 - **Proton**, the system's AI assistant, which answers questions and can fill in forms.
 - **Domains**, the company's businesses: **Design** (architectural design work, which runs on logged hours) and **Execution** (construction sites, which run on BOQs and VOs, site expenses and weekly labour).
-- **Services** run from the same system: the company **Website** (its projects, services, locations, contact and analytics), with **Social media** and others planned.
+- **Services** run from the same system: the company **Website** (its projects, services, locations, contact and analytics) and **Social media** (the company's posts on Facebook and Instagram: a library of pictures and videos, posts with approval and a calendar, campaigns and analytics). Social media's staff only draft: nothing reaches a platform without `social:publish`. Others are planned.
 - A **Company** area above the domains, for super admins: overview, salaries, schedules, settings and permissions.
 
 The client talks to the separate ASP.NET API ([ID-Indetails-api](https://github.com/MohammadRstm/ID-Indetails-api)) and follows the agreed screens. `docs/build-plan.md` holds the rules, the phases and a long list of past decisions ("Notes and open items"). Check it before changing behaviour that looks odd: most quirks there are deliberate.
@@ -34,7 +34,7 @@ A feature usually needs the API and the client together: one `MR-<Topic>` branch
 ### What to read before working on a feature
 
 1. [docs/build-plan.md](docs/build-plan.md): the rules, the phases and "Notes and open items". Many oddities are deliberate decisions recorded there.
-2. **The API doc for the area**, in the API repo's `docs/`, e.g. `projects.md`, `execution.md`, `finance.md`, `billing.md`, `design.md`, `authorization.md` or `website.md`. It lists every endpoint, its permission and its rules. The client follows it and never adds rules of its own.
+2. **The API doc for the area**, in the API repo's `docs/`, e.g. `projects.md`, `execution.md`, `finance.md`, `billing.md`, `design.md`, `authorization.md`, `website.md` or `social-media.md`. It lists every endpoint, its permission and its rules. The client follows it and never adds rules of its own.
 3. **The prototype screen you're porting or changing.** It is in `hourline/js/` (and `hourline/css/` for the look). The files are named by area, for example:
    - `55-project.js`, `56-project-finance.js` for the project page and its money;
    - `54-materials.js`, `54-labour.js`, `54-exec-money.js` for Execution sites;
@@ -112,7 +112,7 @@ The path alias is `@/` → `src/`.
 
 - **`src/api`**: `http.ts` (axios) keeps the access token in memory only (`tokenStore`). On a 401 it refreshes once through the `/api/auth` refresh cookie and retries; refreshes are coordinated within a tab and across tabs. Errors come back as `ApiError` (status, code, message, field errors). `keys.ts` is the single query-key scheme: every key starts with its area (`["projects", ...]`), and mutations list what they invalidate with `useInvalidate`. `download.ts` fetches files, PDFs and CSVs as blobs because they need the token.
 - **`src/app`**: the shell, the session, live updates (`app/live`, SignalR on `/hubs/live`) and permissions (`permissions/codes.ts` has the `P.*` codes, plus `usePermissions()` and `<Can>`). `routing/routeTable.tsx` lists every screen once, with the admin page and the employee page and what each needs. The route guard and the sidebar both read it. `routing/pages.ts` lazy-loads every page as its own chunk, and reloads once if a chunk is missing after a deploy. `app/pwa` offers installing the app (the browser's prompt, or the iOS steps; never on the client portal), registers the service worker (built by `vite-plugin-pwa` from `vite.config.ts`) and offers a reload when a new version has gone out. The worker keeps only the offline page and the install's own files, never the app, `/api` or `/hubs`, because the data is sensitive (`docs/deployment.md`, "The installed app").
-- **`src/domains`**: the screens, by business area: `design`, `execution`, `company`, `website`, and `shared` (anything both Design and Execution use, such as projects, clients, finance, billing, people, meetings and messages). Each area holds its own React Query hooks (`*Api.ts`), components and pages.
+- **`src/domains`**: the screens, by business area: `design`, `execution`, `company`, `website`, `social`, and `shared` (anything both Design and Execution use, such as projects, clients, finance, billing, people, meetings and messages). Each area holds its own React Query hooks (`*Api.ts`), components and pages.
 - **`src/domains/execution`**: a site's BOQs and VOs (`boqs`), its cost-only expenses (`expenses`), and its account figures, supervision taken and payments by label (`account`). Every figure there is the API's, except the BOQ editor, which works out a draft's figures as it is typed with the API's formulas (`boqDraft.ts`); the save keeps the API's. Never sum them anywhere else.
 - **`src/portal`**: the client portal at `/portal`. It has its own session, top bar and pages, outside the staff guards and shell.
 - **`src/auth`**: sign-in, password flows and invitation acceptance.
@@ -130,7 +130,7 @@ Rules that hold everywhere:
 Tests use Vitest, Testing Library and jsdom. `src/test/setup.ts` starts MSW with `onUnhandledRequest: "error"`, so every API call a test triggers needs a handler. It also mocks `@microsoft/signalr` with `src/test/liveHub.ts`; send live signals with `live.emit`.
 
 - `renderApp(path, user, ...handlers)` (`src/test/renderApp.tsx`) renders the whole app signed in at a route. `shellHandlers` answer the calls every page makes, and a test's own handlers take precedence over them.
-- `src/test/personas.ts` has the six kinds of user (superAdmin, designAdmin, executionAdmin, designEmployee, executionEmployee, websiteAdmin) with the API's default permissions, and `withPermissions` for variants. Pages are tested as each relevant persona.
+- `src/test/personas.ts` has the seven kinds of user (superAdmin, designAdmin, executionAdmin, designEmployee, executionEmployee, websiteAdmin, socialAdmin) with the API's default permissions, and `withPermissions` for variants. Pages are tested as each relevant persona.
 - `src/app/routing/permissionMatrix.test.ts` pins what each persona gets on every route. A route-rule change shows up there and must be updated on purpose.
 - Shared fixtures are in `src/test/fixtures`.
 
