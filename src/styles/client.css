@@ -1495,9 +1495,13 @@ button.lib-thumb { cursor: pointer; }
 
 .lib-pick-list { display: grid; gap: 18px; }
 .lib-pick-title { margin: 0 0 8px; font-size: 13px; font-weight: 650; }
-.lib-pick-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; }
-.lib-pick-label { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; cursor: pointer; }
-.lib-pick-row { display: flex; align-items: center; gap: 6px; font-size: 11.5px; }
+.lib-pick-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; max-width: 100%; }
+.lib-pick { min-width: 0; }
+.lib-pick-label { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; min-width: 0; max-width: 100%; cursor: pointer; }
+.lib-pick-label > img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; background: var(--line); }
+.lib-pick-row { display: flex; align-items: center; gap: 6px; font-size: 11.5px; min-width: 0; max-width: 100%; }
+.lib-pick-row input { flex: none; }
+.lib-pick-row > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 760px) {
   .lib-view { grid-template-columns: minmax(0, 1fr); }
 }
@@ -1535,6 +1539,7 @@ a.post-row:hover { background: var(--surface-2); }
 .post-own { display: grid; gap: 6px; padding-top: 8px; border-top: 1px dashed var(--line); }
 
 .post-preview { display: grid; gap: 10px; }
+.post-preview > .seg { justify-self: start; max-width: 100%; }
 .post-card { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: var(--r2); background: var(--surface); }
 .post-card-head { display: flex; align-items: center; gap: 8px; font-size: 13px; }
 .post-card-head .ic { width: 16px; height: 16px; color: var(--ink-3); }
@@ -1647,7 +1652,8 @@ a.post-row:hover { background: var(--surface-2); }
 /* Social media's Analytics: the account cards, the stacked sections, a top post's figures and a spinning refresh icon */
 .sa { display: flex; flex-direction: column; gap: 16px; }
 .sa-title { margin: 0 0 8px; font-size: 14px; font-weight: 650; }
-.sa-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+/* auto-fit, not auto-fill: the cards there are share the whole row, instead of leaving room for cards that aren't there */
+.sa-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
 .sa-card-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin-bottom: 10px; }
 .sa-facts { display: flex; gap: 24px; margin: 8px 0 10px; }
 .sa-facts dt { font-size: 11.5px; color: var(--ink-3); }
@@ -1673,4 +1679,18 @@ a.post-row:hover { background: var(--surface-2); }
   .cut-view { grid-template-columns: minmax(0, 1fr); }
   .cut-frame { max-width: 240px; margin: 0 auto; }
   .cut-times { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* A platform's logo beside its name */
+.platform-name { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; }
+.platform-logo { flex: none; display: inline-block; vertical-align: middle; }
+
+/* A campaign's picture: a banner on its own page, beside its brief */
+.campaign-brief { display: flex; gap: 16px; align-items: flex-start; }
+.campaign-brief > :not(.campaign-banner) { flex: 1 1 auto; min-width: 0; margin: 0; }
+.campaign-banner { flex: none; display: grid; place-items: center; width: 220px; aspect-ratio: 16 / 10; border-radius: var(--r2, var(--r1)); background: var(--surface-3); color: var(--ink-3); overflow: hidden; }
+.campaign-banner img { display: block; width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 700px) {
+  .campaign-brief { flex-direction: column; }
+  .campaign-banner { width: 100%; }
 }

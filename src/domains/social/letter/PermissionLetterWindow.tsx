@@ -9,7 +9,7 @@ import { FieldError } from "@/shared/components/Forms/Field";
 import Modal from "@/shared/components/Overlays/Modal";
 import { useFormErrors } from "@/shared/hooks/useFormErrors";
 import Icon from "@/shared/icons/Icon";
-import { PLATFORM_NAME } from "../posts/postRules";
+import { PlatformName } from "../PlatformLogo";
 import type { Platform } from "../posts/postsApi";
 import { LETTER_LIMITS, useDownloadPermissionLetter, useSendPermissionLetter, type PermissionLetter } from "./letterApi";
 
@@ -129,7 +129,7 @@ export default function PermissionLetterWindow({ project = "", onClose }: {
                         {PLATFORMS.map((p) => (
                             <label key={p} className="post-tick">
                                 <input type="checkbox" checked={platforms.includes(p)} onChange={(e) => toggle(p, e.target.checked)} />
-                                {PLATFORM_NAME[p]}
+                                <PlatformName platform={p} />
                             </label>
                         ))}
                     </div>

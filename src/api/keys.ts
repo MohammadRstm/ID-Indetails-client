@@ -155,7 +155,7 @@ export const keys = {
             /** What the composer offers: the accounts and where they take posts, the limits and the kinds of content in use. */
             options: ["social", "posts", "options"] as const,
         },
-        /** The campaigns: the Plan page's list, and one campaign with its posts. */
+        /** The campaigns: the Campaigns page's list, and one campaign with its posts. */
         campaigns: {
             all: ["social", "campaigns"] as const,
             list: ["social", "campaigns", "list"] as const,

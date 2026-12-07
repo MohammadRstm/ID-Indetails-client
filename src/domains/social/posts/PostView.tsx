@@ -9,7 +9,8 @@ import PostFigures from "./PostFigures";
 import PostOutcome from "./PostOutcome";
 import PostStatusLine from "./PostStatusLine";
 import VideoMark from "../library/VideoMark";
-import { POST_STATUS, whereOf } from "./postRules";
+import { Where } from "../PlatformLogo";
+import { POST_STATUS } from "./postRules";
 import type { SocialPost } from "./postsApi";
 
 /**
@@ -46,7 +47,7 @@ export default function PostView({ post }: { post: SocialPost }) {
                             {post.targets.some((t) => t.caption?.trim()) && (
                                 <ul className="post-owns" aria-label="Text of its own">
                                     {post.targets.filter((t) => t.caption?.trim()).map((t) => (
-                                        <li key={t.id}><strong>{whereOf(t.platform, t.placement)}</strong> on {t.accountName}: <span className="post-card-text">{t.caption}</span></li>
+                                        <li key={t.id}><strong><Where platform={t.platform} placement={t.placement} /></strong> on {t.accountName}: <span className="post-card-text">{t.caption}</span></li>
                                     ))}
                                 </ul>
                             )}

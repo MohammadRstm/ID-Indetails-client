@@ -6,10 +6,13 @@ import Panel, { PageHead } from "@/shared/components/Data/Panel";
 import Empty from "@/shared/components/Feedback/Empty";
 import LoadError from "@/shared/components/Feedback/LoadError";
 import Skeleton from "@/shared/components/Feedback/Skeleton";
-import { ChipGroup } from "@/shared/components/Forms/Filters";
+import { ChipGroup, SearchInput } from "@/shared/components/Forms/Filters";
+import useDebounce from "@/shared/hooks/useDebounce";
 import { fmtDateY, fmtTime } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
-import { POST_STATUS, TARGET_STATUS, whereOf } from "./postRules";
+import PlatformChips from "../PlatformChips";
+import { Where } from "../PlatformLogo";
+import { POST_STATUS, TARGET_STATUS, type PlatformFilter } from "./postRules";
 import { POSTS_PAGE_SIZE, useAwaitingCount, usePosts, type PostStatus, type SocialPostSummary } from "./postsApi";
 
 type Filter = PostStatus | "all";
@@ -41,7 +44,10 @@ function dateOf(post: SocialPostSummary): string {
 export default function PostsPage() {
     const [filter, setFilter] = useState<Filter>("all");
     const [page, setPage] = useState(1);
-    const query = usePosts(filter, page);
+    const [typed, setTyped] = useState("");
+    const [platform, setPlatform] = useState<PlatformFilter>("all");
+    const search = useDebounce({ debounceTimeMs: 300, value: typed.trim() });
+    const query = usePosts(filter, page, { search, platform });
     // whoever publishes is told how many wait, whatever the page is narrowed to
     const waiting = useAwaitingCount(query.data?.canPublish === true).data ?? 0;
     const top = useRef<HTMLDivElement>(null);
@@ -81,14 +87,18 @@ export default function PostsPage() {
                                 </div>
                             )}
                             <div className="filters">
+                                <SearchInput value={typed} onChange={(v) => { setTyped(v); setPage(1); }} placeholder="Search the text" width={220} aria-label="Search the text of the posts" />
                                 <ChipGroup value={filter} aria-label="Status" options={FILTERS} onChange={(v) => { setFilter(v); setPage(1); }} />
+                            </div>
+                            <div className="filters">
+                                <PlatformChips value={platform} onChange={(v) => { setPlatform(v); setPage(1); }} />
                             </div>
                             {data.items.length > 0 ? (
                                 <ul className="post-list" aria-label="Posts">
                                     {data.items.map((post) => <PostRow key={post.id} post={post} onImageFailed={imageFailed} />)}
                                 </ul>
-                            ) : filter !== "all" ? (
-                                <Empty art="search" title="No posts match" text="No post has this status. Try another." />
+                            ) : filter !== "all" || search !== "" || platform !== "all" ? (
+                                <Empty art="search" title="No posts match" text="No post fits this search and these filters. Try another." />
                             ) : (
                                 <Empty art="projects" title="No posts yet"
                                     text={data.canManage ? "Write the first one with New post." : "The posts the social media team writes will show here."} />
@@ -115,7 +125,9 @@ export function PostRow({ post, onImageFailed }: { post: SocialPostSummary; onIm
                         {post.targets.map((t, i) => (
                             <span key={i} className="post-mark">
                                 <Icon name={post.status === "draft" ? "send" : TARGET_STATUS[t.status].icon} />
-                                {post.status === "draft" ? whereOf(t.platform, t.placement) : `${whereOf(t.platform, t.placement)} · ${TARGET_STATUS[t.status].label.toLowerCase()}`}
+                                <Where platform={t.platform} placement={t.placement} size={14}>
+                                    {post.status !== "draft" && ` · ${TARGET_STATUS[t.status].label.toLowerCase()}`}
+                                </Where>
                             </span>
                         ))}
                     </span>

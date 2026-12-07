@@ -7,15 +7,24 @@ import Panel, { PageHead } from "@/shared/components/Data/Panel";
 import Empty from "@/shared/components/Feedback/Empty";
 import LoadError from "@/shared/components/Feedback/LoadError";
 import { SkeletonLines } from "@/shared/components/Feedback/Skeleton";
+import { ChipGroup, SearchInput } from "@/shared/components/Forms/Filters";
 import { fmtDateY } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import PermissionLetterWindow from "../letter/PermissionLetterWindow";
+import CampaignPicture from "./CampaignPicture";
 import CampaignWindow from "./CampaignWindow";
-import { aboutOf, countsText } from "./campaignRules";
+import { aboutOf, campaignMatches, countsText, type CampaignFilter } from "./campaignRules";
 import { useCampaigns, type SocialCampaignSummary } from "./campaignsApi";
 
+const FILTERS: { value: CampaignFilter; label: string }[] = [
+    { value: "all", label: "All" },
+    { value: "waiting", label: "With posts waiting" },
+    { value: "drafts", label: "With drafts" },
+    { value: "proton", label: "Made by Proton" },
+];
+
 /**
- * The Plan page: the company's campaigns, newest first (any social media permission). A row opens the campaign; whoever
+ * The Campaigns page: the company's campaigns, newest first (any social media permission). A row opens the campaign; whoever
  * manages social media starts one.
  */
 export default function CampaignsPage() {
@@ -24,10 +33,13 @@ export default function CampaignsPage() {
     const [letter, setLetter] = useState(false);
     const canLetter = usePermissions().has(P.SOCIAL_MANAGE);
     const data = query.data;
+    const [search, setSearch] = useState("");
+    const [filter, setFilter] = useState<CampaignFilter>("all");
+    const shown = data?.items.filter((c) => campaignMatches(c, search, filter)) ?? [];
 
     return (
         <div className="page">
-            <PageHead title="Plan" sub="Campaigns: named runs of posts about one thing."
+            <PageHead title="Campaigns" sub="Named runs of posts about one thing."
                 actions={(
                     <>
                         {canLetter && <button type="button" className="btn" onClick={() => setLetter(true)}><Icon name="mail" />Permission letter</button>}
@@ -38,10 +50,18 @@ export default function CampaignsPage() {
                 : !data ? <Panel><SkeletonLines lines={5} /></Panel>
                     : (
                         <Panel>
-                            {data.items.length > 0 ? (
+                            {data.items.length > 0 && (
+                                <div className="filters">
+                                    <SearchInput value={search} onChange={setSearch} placeholder="Search campaigns" width={220} aria-label="Search campaigns" />
+                                    <ChipGroup value={filter} aria-label="Show" options={FILTERS} onChange={setFilter} />
+                                </div>
+                            )}
+                            {shown.length > 0 ? (
                                 <ul className="post-list" aria-label="Campaigns">
-                                    {data.items.map((campaign) => <CampaignRow key={campaign.id} campaign={campaign} />)}
+                                    {shown.map((campaign) => <CampaignRow key={campaign.id} campaign={campaign} />)}
                                 </ul>
+                            ) : data.items.length > 0 ? (
+                                <Empty art="search" title="No campaigns match" text="Try another search or another filter." />
                             ) : (
                                 <Empty art="projects" title="No campaigns yet"
                                     text={data.canManage ? "Start one with New campaign, then write its posts or ask Proton to plan them." : "The campaigns the social media team plans will show here."} />
@@ -59,6 +79,7 @@ function CampaignRow({ campaign }: { campaign: SocialCampaignSummary }) {
     return (
         <li>
             <Link className="post-row" to={`/social/campaigns/${campaign.id}`}>
+                <CampaignPicture fileId={campaign.websiteProject?.pictureFileId} />
                 <span className="post-main">
                     <span className="post-text"><strong>{campaign.name}</strong>{about && <span className="muted"> · About {about}</span>}</span>
                     {campaign.brief && <span className="post-text muted">{campaign.brief}</span>}

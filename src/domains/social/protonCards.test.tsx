@@ -35,7 +35,7 @@ afterEach(() => {
 });
 
 describe("Proton's cards in the Social media area", () => {
-    it("shows a social card with the area's name and its two steps, and the Plan page loads again once it is confirmed", async () => {
+    it("shows a social card with the area's name and its two steps, and the Campaigns page loads again once it is confirmed", async () => {
         const campaigns = { list: campaignsOf([]) };
         const sent: { path: string; body: unknown }[] = [];
         let asked: unknown = null;
@@ -47,7 +47,7 @@ describe("Proton's cards in the Social media area", () => {
             http.post("/api/proton/messages/stream", async ({ request }) => { asked = await request.json(); return sseReply(reply); }),
             http.post("/api/proton/actions/:id/:decision", async ({ request, params }) => {
                 sent.push({ path: `${params.id}/${params.decision}`, body: await request.json() });
-                // Proton made the campaign: the next time the Plan page asks, it is there
+                // Proton made the campaign: the next time the Campaigns page asks, it is there
                 campaigns.list = campaignsOf([summaryOfCampaign(9, "Villa Beirut opening", { byProton: true, posts: 3, drafts: 3 })]);
                 return HttpResponse.json({ actionId: "s1", status: "succeeded", message: "The campaign and its 3 drafts are saved.", refs: [], uiCommands: [] });
             }));
@@ -58,7 +58,7 @@ describe("Proton's cards in the Social media area", () => {
         const panel = await screen.findByRole("dialog", { name: "Proton" });
         await user.type(within(panel).getByRole("textbox", { name: "Ask Proton" }), "Plan social media posts for Villa Beirut");
         await user.click(within(panel).getByRole("button", { name: "Send" }));
-        // Proton is told it is in the Social media area, on the Plan page
+        // Proton is told it is in the Social media area, on the Campaigns page
         await waitFor(() => expect(asked).toMatchObject({ page: { area: "social", page: "social_campaigns" } }));
 
         const group = await within(panel).findByRole("group", { name: "Plan 3 posts for Villa Beirut" });

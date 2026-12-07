@@ -353,7 +353,7 @@ export const socialRoutes: CompanyRoute[] = [
     { path: "posts/new", element: <SocialPostPage />, access: social },
     { path: "posts/:id", element: <SocialPostPage />, access: social },
     // the plan: campaigns of posts, seen with any of the three permissions, written with social:manage
-    { path: "campaigns", nav: { label: "Plan", icon: "flag" }, element: <SocialCampaignsPage />, access: social },
+    { path: "campaigns", nav: { label: "Campaigns", icon: "flag" }, element: <SocialCampaignsPage />, access: social },
     { path: "campaigns/:id", element: <SocialCampaignPage />, access: social },
     // how the posts and accounts do: its own permission
     { path: "analytics", nav: { label: "Analytics", icon: "chartTile" }, element: <SocialAnalyticsPage />, access: (p) => p.has(P.SOCIAL_ANALYTICS_VIEW) },

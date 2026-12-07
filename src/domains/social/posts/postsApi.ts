@@ -47,11 +47,18 @@ export function isDue(post: Pick<SocialPost, "status" | "scheduledAt">, now = Da
 
 const MAX_TIMER_MS = 2 ** 31 - 1;
 
-type ListParams = { status?: PostStatus; campaignId?: number; page: number; pageSize: number };
+type ListParams = { status?: PostStatus; campaignId?: number; search?: string; platform?: Platform; page: number; pageSize: number };
 
-/** A page of posts (any social media permission), the most recently changed first, narrowed to one status and one campaign or not. */
-export function usePosts(status: PostStatus | "all", page: number, campaignId: number | null = null) {
-    const params: ListParams = { ...(status === "all" ? {} : { status }), ...(campaignId != null ? { campaignId } : {}), page, pageSize: POSTS_PAGE_SIZE };
+/** What a page of posts is narrowed to besides its status and page: words in the text, and one platform. */
+export type PostsNarrowing = { campaignId?: number | null; search?: string; platform?: Platform | "all" };
+
+/** A page of posts (any social media permission), the most recently changed first, narrowed to one status, one campaign, words in the text and one platform, or not. */
+export function usePosts(status: PostStatus | "all", page: number, { campaignId = null, search = "", platform = "all" }: PostsNarrowing = {}) {
+    const params: ListParams = {
+        ...(status === "all" ? {} : { status }), ...(campaignId != null ? { campaignId } : {}),
+        ...(search.trim() ? { search: search.trim().slice(0, 100) } : {}), ...(platform !== "all" ? { platform } : {}),
+        page, pageSize: POSTS_PAGE_SIZE,
+    };
     return useQuery({
         queryKey: keys.social.posts.list(params),
         queryFn: async () => (await http.get<SocialPosts>(POSTS, { params })).data,

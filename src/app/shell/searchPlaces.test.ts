@@ -177,15 +177,15 @@ describe("finding social media's calendar", () => {
     });
 });
 
-describe("finding social media's plan", () => {
+describe("finding social media's campaigns", () => {
     const social: ShellArea = { kind: "social", section: null };
 
-    it.each([["social media plan"], ["campaigns"], ["plan posts"], ["permission letter"], ["photo release"]])("leads social media's staff from %j to the plan", (query) => {
-        expect(top(personas.socialAdmin, social, query)).toMatchObject({ label: "Open social media's plan", path: "/social/campaigns" });
+    it.each([["social media plan"], ["campaigns"], ["plan posts"], ["permission letter"], ["photo release"]])("leads social media's staff from %j to the campaigns", (query) => {
+        expect(top(personas.socialAdmin, social, query)).toMatchObject({ label: "Open social media's campaigns", path: "/social/campaigns" });
     });
 
-    it("doesn't offer the plan to someone with no social media permission", () => {
-        expect(labels(personas.designAdmin, design, "social media campaigns")).not.toContain("Open social media's plan");
+    it("doesn't offer the campaigns to someone with no social media permission", () => {
+        expect(labels(personas.designAdmin, design, "social media campaigns")).not.toContain("Open social media's campaigns");
     });
 });
 

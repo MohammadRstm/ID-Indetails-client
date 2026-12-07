@@ -8,7 +8,7 @@ export const campaignsPath = "/api/social/campaigns";
 
 /** A campaign by Maya about a website project, with its posts counted, unless a test says otherwise. */
 export const summaryOfCampaign = (id: number, name: string, change: Partial<SocialCampaignSummary> = {}): SocialCampaignSummary => ({
-    id, name, brief: "Open house, the pool and the lobby", websiteProject: { id: 1, title: "Villa Beirut" }, project: null,
+    id, name, brief: "Open house, the pool and the lobby", websiteProject: { id: 1, title: "Villa Beirut", pictureFileId: null }, project: null,
     posts: 0, drafts: 0, waiting: 0, out: 0, byProton: false, createdBy: { id: 7, name: "Maya" },
     createdAt: "2026-12-01T09:00:00Z", updatedAt: "2026-12-02T10:30:00Z", ...change,
 });
@@ -17,7 +17,7 @@ export const campaignsOf = (items: SocialCampaignSummary[], change: Partial<Soci
 
 /** A campaign in full, with three posts in the order the API gives them, unless a test says otherwise. */
 export const campaignOf = (id: number, name: string, change: Partial<SocialCampaign> = {}): SocialCampaign => ({
-    id, name, brief: "Open house, the pool and the lobby.\nThe whole brief, not only its start.", websiteProject: { id: 1, title: "Villa Beirut" }, project: null,
+    id, name, brief: "Open house, the pool and the lobby.\nThe whole brief, not only its start.", websiteProject: { id: 1, title: "Villa Beirut", pictureFileId: null }, project: null,
     byProton: false, createdBy: { id: 7, name: "Maya" }, createdAt: "2026-12-01T09:00:00Z", updatedAt: "2026-12-02T10:30:00Z",
     posts: [
         summaryOf(21, { caption: "The pool at dusk", status: "scheduled", scheduledAt: "2026-12-10T09:00:00Z" }),

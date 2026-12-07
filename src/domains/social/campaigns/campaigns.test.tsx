@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
@@ -23,7 +23,7 @@ const websiteProjects: WebsitePicturesProject[] = [
 ];
 const websitePictures = http.get("/api/social/assets/website-pictures", () => HttpResponse.json(websiteProjects));
 
-describe("the Plan page", () => {
+describe("the Campaigns page", () => {
     const rows = [
         summaryOfCampaign(3, "Villa Beirut opening", { posts: 4, drafts: 2, waiting: 1, out: 1, byProton: true, brief: "Open house, the pool and the lobby" }),
         summaryOfCampaign(2, "Team stories", { websiteProject: null, project: { id: 40, title: "Tower Hamra" }, posts: 1, drafts: 1, createdBy: null }),
@@ -32,7 +32,7 @@ describe("the Plan page", () => {
 
     it("lists the campaigns as the API gives them, with what each is about and its posts counted in words", async () => {
         ask("/social/campaigns", maya, ...liveCampaigns(campaignsOf(rows)).handlers);
-        expect(await screen.findByRole("heading", { name: "Plan" })).toBeInTheDocument();
+        expect(await screen.findByRole("heading", { name: "Campaigns" })).toBeInTheDocument();
         const list = await screen.findByRole("list", { name: "Campaigns" });
         const items = within(list).getAllByRole("listitem");
         expect(items.map((li) => li.querySelector("strong")?.textContent)).toEqual(["Villa Beirut opening", "Team stories", "Nothing yet"]);
@@ -184,7 +184,7 @@ describe("a campaign's page", () => {
         expect(live.box.deleted).toEqual([]);
         await user.click(screen.getByRole("button", { name: /Delete/ }));
         await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Delete" }));
-        expect(await screen.findByRole("heading", { name: "Plan" })).toBeInTheDocument();
+        expect(await screen.findByRole("heading", { name: "Campaigns" })).toBeInTheDocument();
         expect(live.box.deleted).toEqual([3]);
         expect(location.pathname).toBe("/social/campaigns");
     });
@@ -246,7 +246,7 @@ describe("a campaign's page", () => {
     it("shows the usual missing-record page for a campaign that isn't there", async () => {
         ask("/social/campaigns/99", maya, ...liveCampaigns(campaignsOf([])).handlers);
         expect(await screen.findByText("Campaign not found")).toBeInTheDocument();
-        expect(screen.getByRole("link", { name: "Back to the plan" })).toHaveAttribute("href", "/social/campaigns");
+        expect(screen.getByRole("link", { name: "Back to the campaigns" })).toHaveAttribute("href", "/social/campaigns");
     });
 });
 
@@ -400,5 +400,90 @@ describe("the ideas above the calendar", () => {
         live.box.ideas = ideas;
         ask("/social/calendar", boss, ...live.handlers);
         expect(await screen.findByRole("region", { name: "Ideas for posts" })).toBeInTheDocument();
+    });
+});
+
+describe("a campaign's picture", () => {
+    it("shows its website project's picture as a small square in the list, and an icon when it has none", async () => {
+        const rows = [
+            summaryOfCampaign(2, "With a picture", { websiteProject: { id: 1, title: "Villa Beirut", pictureFileId: 42 } }),
+            summaryOfCampaign(1, "Without one"),
+        ];
+        ask("/social/campaigns", maya, ...liveCampaigns(campaignsOf(rows)).handlers);
+        const items = within(await screen.findByRole("list", { name: "Campaigns" })).getAllByRole("listitem");
+        const img = items[0].querySelector(".post-thumb img");
+        expect(img).toHaveAttribute("src", "/api/public/website/files/42?size=480");
+        expect(img).toHaveAttribute("loading", "lazy");
+        expect(img).toHaveAttribute("alt", "");
+        expect(items[1].querySelector(".post-thumb img")).toBeNull();
+        expect(items[1].querySelector(".post-thumb svg")).not.toBeNull();
+    });
+
+    it("falls back to the icon when the picture doesn't load", async () => {
+        ask("/social/campaigns", maya, ...liveCampaigns(campaignsOf([summaryOfCampaign(2, "Broken", { websiteProject: { id: 1, title: "Villa Beirut", pictureFileId: 42 } })])).handlers);
+        const item = (await screen.findAllByRole("listitem"))[0];
+        const img = item.querySelector(".post-thumb img") as HTMLImageElement;
+        fireEvent.error(img);
+        await waitFor(() => expect(item.querySelector(".post-thumb img")).toBeNull());
+        expect(item.querySelector(".post-thumb svg")).not.toBeNull();
+    });
+
+    it("shows a banner beside the brief on the campaign's own page, and an icon when there is no picture", async () => {
+        const withPicture = campaignOf(3, "Villa Beirut opening", { websiteProject: { id: 1, title: "Villa Beirut", pictureFileId: 42 } });
+        const { unmount } = ask("/social/campaigns/3", maya, ...liveCampaigns(campaignsOf([]), withPicture).handlers);
+        const banner = await screen.findByRole("heading", { name: "Villa Beirut opening" }).then(() => document.querySelector(".campaign-banner"));
+        await waitFor(() => expect(document.querySelector(".campaign-banner img")).toHaveAttribute("src", "/api/public/website/files/42?size=480"));
+        expect(banner).not.toBeNull();
+        unmount();
+
+        ask("/social/campaigns/4", maya, ...liveCampaigns(campaignsOf([]), campaignOf(4, "No picture")).handlers);
+        await screen.findByRole("heading", { name: "No picture" });
+        expect(document.querySelector(".campaign-banner")).not.toBeNull();
+        expect(document.querySelector(".campaign-banner img")).toBeNull();
+    });
+});
+
+describe("finding a campaign", () => {
+    const rows = [
+        summaryOfCampaign(4, "Villa Beirut opening", { posts: 4, drafts: 2, waiting: 1, byProton: true, brief: "Open house" }),
+        summaryOfCampaign(3, "Team stories", { websiteProject: null, project: { id: 40, title: "Tower Hamra" }, posts: 1, drafts: 1, brief: "People at work" }),
+        summaryOfCampaign(2, "Hotel launch", { websiteProject: { id: 2, title: "Hotel Byblos", pictureFileId: null }, posts: 2, waiting: 2, brief: null }),
+        summaryOfCampaign(1, "Nothing yet", { websiteProject: null, brief: null }),
+    ];
+    const names = () => within(screen.getByRole("list", { name: "Campaigns" })).getAllByRole("listitem").map((li) => li.querySelector("strong")?.textContent);
+
+    it("searches the name, the brief and the project's title", async () => {
+        ask("/social/campaigns", maya, ...liveCampaigns(campaignsOf(rows)).handlers);
+        await screen.findByRole("list", { name: "Campaigns" });
+        const box = screen.getByRole("textbox", { name: "Search campaigns" });
+        await userEvent.type(box, "villa");
+        expect(names()).toEqual(["Villa Beirut opening"]);
+        await userEvent.clear(box);
+        await userEvent.type(box, "people at");
+        expect(names()).toEqual(["Team stories"]);
+        await userEvent.clear(box);
+        await userEvent.type(box, "byblos");
+        expect(names()).toEqual(["Hotel launch"]);
+        await userEvent.clear(box);
+        await userEvent.type(box, "tower");
+        expect(names()).toEqual(["Team stories"]);
+        await userEvent.clear(box);
+        await userEvent.type(box, "zzz");
+        expect(await screen.findByText("No campaigns match")).toBeInTheDocument();
+    });
+
+    it("narrows to the ones with posts waiting, with drafts, or made by Proton", async () => {
+        ask("/social/campaigns", maya, ...liveCampaigns(campaignsOf(rows)).handlers);
+        await screen.findByRole("list", { name: "Campaigns" });
+        const chips = screen.getByRole("group", { name: "Show" });
+        expect(within(chips).getAllByRole("button").map((b) => b.textContent)).toEqual(["All", "With posts waiting", "With drafts", "Made by Proton"]);
+        await userEvent.click(within(chips).getByRole("button", { name: "With posts waiting" }));
+        expect(names()).toEqual(["Villa Beirut opening", "Hotel launch"]);
+        await userEvent.click(within(chips).getByRole("button", { name: "With drafts" }));
+        expect(names()).toEqual(["Villa Beirut opening", "Team stories"]);
+        await userEvent.click(within(chips).getByRole("button", { name: "Made by Proton" }));
+        expect(names()).toEqual(["Villa Beirut opening"]);
+        await userEvent.click(within(chips).getByRole("button", { name: "All" }));
+        expect(names()).toHaveLength(4);
     });
 });

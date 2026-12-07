@@ -242,7 +242,7 @@ describe("writing a post", () => {
         expect(within(counts).getByText("Mentions: 1 / 20")).toBeInTheDocument();
 
         // a story is one picture in 9:16
-        await userEvent.click(screen.getByRole("tab", { name: "Instagram story" }));
+        await userEvent.click(screen.getByRole("tab", { name: "Story" }));
         const story = await screen.findByRole("tabpanel", { name: "Preview of the Instagram story" });
         expect(parseFloat((story.querySelector(".post-frame") as HTMLElement).style.aspectRatio)).toBe(450 / 800);
         expect(within(story).queryByText(/ \/ 3/)).toBeNull();
@@ -530,5 +530,93 @@ describe("deleting a draft", () => {
         await userEvent.click(within(await screen.findByRole("dialog", { name: "Delete this post?" })).getByRole("button", { name: "Delete" }));
         await waitFor(() => expect(location.pathname).toBe("/social/posts"));
         expect(live.box.calls).toEqual(["delete"]);
+    });
+});
+
+describe("finding posts", () => {
+    const rows = [summaryOf(1, { caption: "Our new villa is open" }), summaryOf(2, { caption: "Open day" })];
+
+    it("sends the words typed, after a pause, and the platform chosen, and starts again from the first page", async () => {
+        const live = livePosts(postsOf(rows));
+        ask("/social/posts", maya, live.handler);
+        await screen.findByText("Open day");
+        const last = () => live.box.asked[live.box.asked.length - 1];
+        expect(last().has("search")).toBe(false);
+        expect(last().has("platform")).toBe(false);
+
+        await userEvent.type(screen.getByRole("textbox", { name: "Search the text of the posts" }), "villa");
+        await waitFor(() => expect(last().get("search")).toBe("villa"));
+        expect(last().get("page")).toBe("1");
+
+        const platform = screen.getByRole("group", { name: "Platform" });
+        expect(within(platform).getAllByRole("button").map((b) => b.textContent)).toEqual(["All", "Facebook", "Instagram"]);
+        await userEvent.click(within(platform).getByRole("button", { name: "Instagram" }));
+        await waitFor(() => expect(last().get("platform")).toBe("instagram"));
+        expect(last().get("search")).toBe("villa");
+        // (All asks for nothing new: that page was read already)
+        await userEvent.click(within(platform).getByRole("button", { name: "All" }));
+        expect(within(platform).getByRole("button", { name: "All" })).toHaveAttribute("aria-pressed", "true");
+    });
+
+    it("says when nothing matches the search", async () => {
+        const live = livePosts(postsOf(rows));
+        ask("/social/posts", maya, live.handler);
+        await screen.findByText("Open day");
+        live.box.posts = postsOf([]);
+        await userEvent.type(screen.getByRole("textbox", { name: "Search the text of the posts" }), "zzz");
+        expect(await screen.findByText("No posts match")).toBeInTheDocument();
+        expect(screen.queryByText("No posts yet")).toBeNull();
+    });
+
+    it("shows each place's logo beside its name", async () => {
+        ask("/social/posts", maya, livePosts(postsOf([summaryOf(1, { caption: "Logos", targets: [{ platform: "instagram", placement: "feed", status: "pending" }] })])).handler);
+        const mark = (await screen.findByText("Instagram post")).closest(".post-mark") as HTMLElement;
+        expect(mark.querySelector('svg[data-platform="instagram"]')).toHaveAttribute("aria-hidden", "true");
+    });
+});
+
+describe("the preview's two levels of tabs", () => {
+    const post = () => postOf(5, {
+        caption: "Open house",
+        media: [mediaOf(1, "Lobby")],
+        targets: [targetOf(10, "instagram", "reel"), targetOf(11, "instagram", "feed"), targetOf(12, "facebook", "story"), targetOf(13, "facebook", "feed")],
+    });
+
+    it("chooses the platform first, then the place on it, in the order post, story, reel", async () => {
+        ask("/social/posts/5", maya, servedOptions(), pictures, ...livePost(post()).handlers);
+        // it opens on the platform of the first place ticked
+        await screen.findByRole("tabpanel", { name: "Preview of the Instagram post" });
+        const tabs = (label: string) => within(screen.getByRole("tablist", { name: label })).getAllByRole("tab").map((t) => t.textContent);
+        expect(tabs("Preview of")).toEqual(["Facebook", "Instagram"]);
+        expect(tabs("Place")).toEqual(["Post", "Reel"]);
+
+        await userEvent.click(screen.getByRole("tab", { name: "Facebook" }));
+        expect(await screen.findByRole("tabpanel", { name: "Preview of the Facebook post" })).toBeInTheDocument();
+        expect(tabs("Place")).toEqual(["Post", "Story"]);
+        await userEvent.click(screen.getByRole("tab", { name: "Instagram" }));
+        await userEvent.click(screen.getByRole("tab", { name: "Reel" }));
+        expect(await screen.findByRole("tabpanel", { name: "Preview of the Instagram reel" })).toBeInTheDocument();
+        // the panel's header carries the platform's logo
+        expect(screen.getByRole("tabpanel").querySelector('.post-card-head svg[data-platform="instagram"]')).not.toBeNull();
+    });
+
+    it("still shows its platform's tab when the post goes to one platform only, with just the places chosen", async () => {
+        const one = postOf(6, { media: [mediaOf(1, "Lobby")], targets: [targetOf(10, "instagram", "feed")] });
+        ask("/social/posts/6", maya, servedOptions(), pictures, ...livePost(one).handlers);
+        await screen.findByRole("tabpanel", { name: "Preview of the Instagram post" });
+        expect(within(screen.getByRole("tablist", { name: "Preview of" })).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Instagram"]);
+        expect(within(screen.getByRole("tablist", { name: "Place" })).getAllByRole("tab").map((t) => t.textContent)).toEqual(["Post"]);
+    });
+});
+
+describe("the picture picker's names", () => {
+    it("keeps a long name in its tile, with the whole name as its title", async () => {
+        const long = assetOf(7, "Yamoussoukro Science Library (gallery picture)");
+        ask("/social/posts/new", maya, servedOptions(), servedLibrary(libraryOf([long])), ...livePost(null).handlers);
+        await userEvent.click(await screen.findByRole("button", { name: "Add pictures" }));
+        const dialog = await screen.findByRole("dialog", { name: "Add pictures" });
+        const name = await within(dialog).findByText("Yamoussoukro Science Library (gallery picture)");
+        expect(name).toHaveAttribute("title", "Yamoussoukro Science Library (gallery picture)");
+        expect(name.closest(".lib-pick-row")).not.toBeNull();
     });
 });

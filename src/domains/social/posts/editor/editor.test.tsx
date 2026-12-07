@@ -229,7 +229,8 @@ describe("an edited picture", () => {
         const { handlers } = withEdit();
         ask("/social/posts/5", maya, ...handlers);
         expect(await screen.findByAltText("The lobby at dusk")).toHaveAttribute("src", "/api/content-store/renders/101-feed-edited");
-        await userEvent.click(screen.getByRole("tab", { name: "Facebook story" }));
+        await userEvent.click(screen.getByRole("tab", { name: "Facebook" }));
+        await userEvent.click(screen.getByRole("tab", { name: "Story" }));
         expect(screen.getByAltText("The lobby at dusk")).toHaveAttribute("src", "/api/content-store/previews/1");
     });
 

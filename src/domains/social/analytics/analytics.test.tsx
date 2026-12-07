@@ -224,3 +224,33 @@ describe("a post's own figures", () => {
         expect(analytics.box.postAsked).toBe(0);
     });
 });
+
+describe("finding a post in All posts", () => {
+    it("filters the table by the words in the text and by platform, and says when none match", async () => {
+        renderApp("/social/analytics", maya, ...liveAnalytics().handlers);
+        const all = (await screen.findByText("All posts")).closest(".panel") as HTMLElement;
+        const rowsOf = () => within(all).getAllByRole("row").slice(1);
+        expect(rowsOf()).toHaveLength(3);
+
+        await userEvent.click(within(all).getByRole("button", { name: "Facebook" }));
+        expect(rowsOf()).toHaveLength(1);
+        expect(rowsOf()[0]).toHaveTextContent("Post number 3");
+        await userEvent.click(within(all).getByRole("button", { name: "All" }));
+        await userEvent.type(within(all).getByRole("textbox", { name: "Search the text of the posts" }), "number 1");
+        expect(rowsOf()).toHaveLength(1);
+        expect(rowsOf()[0]).toHaveTextContent("Post number 1");
+        await userEvent.click(within(all).getByRole("button", { name: "Facebook" }));
+        expect(within(all).getByText("No post matches.")).toBeInTheDocument();
+    });
+
+    it("shows the platforms' logos beside their names in the account cards, the totals and the table", async () => {
+        renderApp("/social/analytics", maya, ...liveAnalytics().handlers);
+        const card = await screen.findByRole("group", { name: "Instagram idindetails" });
+        expect(card.querySelector('svg[data-platform="instagram"]')).not.toBeNull();
+        const totals = screen.getByText("By platform").closest(".panel") as HTMLElement;
+        expect(totals.querySelector('svg[data-platform="instagram"]')).not.toBeNull();
+        const all = screen.getByText("All posts").closest(".panel") as HTMLElement;
+        expect(all.querySelector('td svg[data-platform="facebook"]')).not.toBeNull();
+        expect(screen.getByRole("list", { name: "Top posts" }).querySelector('svg[data-platform="instagram"]')).not.toBeNull();
+    });
+});

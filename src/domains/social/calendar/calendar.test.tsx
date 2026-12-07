@@ -238,3 +238,41 @@ describe("the Instagram grid", () => {
         expect(screen.getByText("Nothing on the grid yet")).toBeInTheDocument();
     });
 });
+
+describe("the calendar's platform chips", () => {
+    it("hides the posts with no place on the platform chosen, and shows them again on All", async () => {
+        const calendar = liveCalendar(calendarOf([
+            itemOf(1, TODAY, { caption: "On Instagram" }),
+            itemOf(2, TODAY, { caption: "On Facebook", targets: [{ platform: "facebook", placement: "feed", status: "pending" }] }),
+            itemOf(3, "2026-12-11", { caption: "On both", targets: [{ platform: "facebook", placement: "feed", status: "pending" }, { platform: "instagram", placement: "story", status: "pending" }] }),
+        ]));
+        renderApp("/social/calendar", maya, ...calendar.handlers);
+        await screen.findByText("3 posts");
+        const chips = screen.getByRole("group", { name: "Platform" });
+        await userEvent.click(within(chips).getByRole("button", { name: "Facebook" }));
+        expect(screen.getByText("2 posts")).toBeInTheDocument();
+        expect(screen.queryByRole("link", { name: /On Instagram/ })).toBeNull();
+        expect(screen.getByRole("link", { name: /On Facebook/ })).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: /On both/ })).toBeInTheDocument();
+        await userEvent.click(within(chips).getByRole("button", { name: "Instagram" }));
+        expect(screen.queryByRole("link", { name: /On Facebook/ })).toBeNull();
+        await userEvent.click(within(chips).getByRole("button", { name: "All" }));
+        expect(screen.getByText("3 posts")).toBeInTheDocument();
+    });
+
+    it("puts the platform's logo on a chip in place of the letters, and keeps the words for screen readers", async () => {
+        renderApp("/social/calendar", maya, ...liveCalendar(calendarOf([itemOf(1, TODAY)])).handlers);
+        const chip = await screen.findByRole("link", { name: /Post number 1/ });
+        expect(chip.querySelector('svg[data-platform="instagram"]')).not.toBeNull();
+        expect(chip).not.toHaveTextContent("IG");
+        expect(chip.querySelector(".sr-only")).toHaveTextContent("Instagram post");
+    });
+
+    it("has no platform chips on the grid, which is Instagram's", async () => {
+        renderApp("/social/calendar", maya, ...liveCalendar(calendarOf([]), gridOf({ accountName: null })).handlers);
+        await screen.findByText("0 posts");
+        await userEvent.click(screen.getByRole("tab", { name: "Grid" }));
+        await screen.findByText("No Instagram account is connected.");
+        expect(screen.queryByRole("group", { name: "Platform" })).toBeNull();
+    });
+});

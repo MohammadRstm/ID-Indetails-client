@@ -17,9 +17,10 @@ import {
 } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import { cx } from "@/shared/utils/cx";
-import { instantOf, minutesOfTime, whenText } from "../posts/postRules";
+import { instantOf, minutesOfTime, whenText, type PlatformFilter } from "../posts/postRules";
 import { useMovePost } from "../posts/postsApi";
 import { useLinksExpire } from "../useLinksExpire";
+import PlatformChips from "../PlatformChips";
 import CalendarChip from "./CalendarChip";
 import { useSocialCalendar, type CalendarPost } from "./calendarApi";
 import { byDay, emptyWeeks, monthDays, weekDays, type CalendarView } from "./calendarRules";
@@ -49,6 +50,7 @@ export default function CalendarPage() {
     const [moving, setMoving] = useState<CalendarPost | null>(null);
     const [more, setMore] = useState<string | null>(null);
     const [dragging, setDragging] = useState<CalendarPost | null>(null);
+    const [platform, setPlatform] = useState<PlatformFilter>("all");
     const move = useMovePost();
 
     const month = anchor.slice(0, 7);
@@ -59,9 +61,10 @@ export default function CalendarPage() {
     const canManage = data?.canManage ?? permissions.has(P.SOCIAL_MANAGE);
     const publishes = data?.canPublish ?? permissions.has(P.SOCIAL_PUBLISH);
 
-    const posts = byDay(data?.items ?? []);
+    const items = (data?.items ?? []).filter((i) => platform === "all" || i.targets.some((t) => t.platform === platform));
+    const posts = byDay(items);
     const holidays = new Map((data?.holidays ?? []).map((h) => [h.day, h.name]));
-    const gaps = view === "month" && data ? emptyWeeks(days, month, today, data.items) : new Set<string>();
+    const gaps = view === "month" && data ? emptyWeeks(days, month, today, items) : new Set<string>();
     const shown = view === "week" ? days : days.filter((d) => d.startsWith(month));
     const count = shown.reduce((sum, d) => sum + (posts.get(d)?.length ?? 0), 0);
     const p = partsOf(`${month}-01`);
@@ -108,6 +111,7 @@ export default function CalendarPage() {
                         )}
                     </div>
                 }>
+                {view !== "grid" && <div className="filters"><PlatformChips value={platform} onChange={setPlatform} /></div>}
                 {refused && (
                     <div className="scal-refused">
                         <FieldError message={refused.fieldErrors.scheduledAt ?? refused.message} />

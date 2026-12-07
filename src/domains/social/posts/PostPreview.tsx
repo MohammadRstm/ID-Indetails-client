@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { Segmented } from "@/shared/components/Forms/Filters";
 import Icon from "@/shared/icons/Icon";
+import { PlatformLogo, PlatformName } from "../PlatformLogo";
 import VideoMark from "../library/VideoMark";
 import { cx } from "@/shared/utils/cx";
 import {
-    STORY_SHAPE, captionOf, feedShape, hashtagsIn, mentionsIn, whereOf, type Draft, type DraftPicture, type DraftTarget,
+    PLACEMENT_LABEL, STORY_SHAPE, captionOf, feedShape, hashtagsIn, mentionsIn, whereOf, type Draft, type DraftPicture, type DraftTarget,
 } from "./postRules";
-import type { SocialPost, SocialPostAccount, SocialPostLimits } from "./postsApi";
+import type { Placement, Platform, SocialPost, SocialPostAccount, SocialPostLimits } from "./postsApi";
 
 type Props = {
     draft: Draft;
@@ -19,21 +20,31 @@ type Props = {
 
 const keyOf = (t: DraftTarget) => `${t.accountId}:${t.placement}`;
 
+const PLATFORMS: Platform[] = ["facebook", "instagram"];
+const PLACEMENTS: Placement[] = ["feed", "story", "reel"];
+
 /**
- * How each ticked place will look: the account, the picture or pictures in the shape the API says they will be sent in,
+ * How each ticked place will look, by platform and then by place on it: the account, the picture or pictures in the shape the API says they will be sent in,
  * and the text the place carries, with the counts against the platform's limits. Neutral on purpose: it isn't a copy of
  * Facebook's or Instagram's own look. The counts are a typing aid; the API's checks decide.
  */
 export default function PostPreview({ draft, accounts, limits, saved, thumbnailOf }: Props) {
+    const [chosenPlatform, setChosenPlatform] = useState<Platform | null>(null);
     const [chosen, setChosen] = useState<string | null>(null);
     const [index, setIndex] = useState(0);
     const targets = draft.targets;
     if (targets.length === 0) return <p className="muted">Tick where the post goes to see how it will look.</p>;
 
-    const target = targets.find((t) => keyOf(t) === chosen) ?? targets[0];
+    const platformOf = (t: DraftTarget): Platform =>
+        accounts.find((a) => a.id === t.accountId)?.platform ?? saved?.targets.find((s) => s.accountId === t.accountId)?.platform ?? "facebook";
+    const platforms = PLATFORMS.filter((p) => targets.some((t) => platformOf(t) === p));
+    // until one is chosen, the platform of the first place ticked
+    const platform = chosenPlatform && platforms.includes(chosenPlatform) ? chosenPlatform : platformOf(targets[0]);
+    // the places chosen for that platform: a post, a story, a reel, in that order
+    const places = targets.filter((t) => platformOf(t) === platform).sort((a, b) => PLACEMENTS.indexOf(a.placement) - PLACEMENTS.indexOf(b.placement));
+    const target = places.find((t) => keyOf(t) === chosen) ?? places[0];
     const account = accounts.find((a) => a.id === target.accountId);
     const accountName = account?.name ?? saved?.targets.find((t) => t.accountId === target.accountId)?.accountName ?? "Account";
-    const platform = account?.platform ?? saved?.targets.find((t) => t.accountId === target.accountId)?.platform ?? "facebook";
     const where = whereOf(platform, target.placement);
     const text = captionOf(draft.caption, target.own ? target.caption : null);
     // a reel is vertical like a story
@@ -54,13 +65,12 @@ export default function PostPreview({ draft, accounts, limits, saved, thumbnailO
 
     return (
         <div className="post-preview">
-            <Segmented aria-label="Preview of" value={keyOf(target)} onChange={(v) => { setChosen(v); setIndex(0); }}
-                options={targets.map((t) => {
-                    const a = accounts.find((x) => x.id === t.accountId);
-                    return { value: keyOf(t), label: whereOf(a?.platform ?? platform, t.placement) };
-                })} />
+            <Segmented aria-label="Preview of" value={platform} onChange={(v) => { setChosenPlatform(v); setChosen(null); setIndex(0); }}
+                options={platforms.map((p) => ({ value: p, label: <PlatformName platform={p} size={14} /> }))} />
+            <Segmented aria-label="Place" value={keyOf(target)} onChange={(v) => { setChosen(v); setIndex(0); }}
+                options={places.map((t) => ({ value: keyOf(t), label: PLACEMENT_LABEL[t.placement] }))} />
             <div className="post-card" role="tabpanel" aria-label={`Preview of the ${where}`}>
-                <div className="post-card-head"><Icon name="megaphone" /><strong>{accountName}</strong><span className="muted">{where}</span></div>
+                <div className="post-card-head"><PlatformLogo platform={platform} size={20} /><strong>{accountName}</strong><span className="muted">{where}</span></div>
                 {picture && picture.kind === "video" ? (
                     <div className="post-frame is-video" style={{ aspectRatio: String(STORY_SHAPE) }}>
                         {(video?.state === "ready" && video.url) || fresh?.workingUrl ? (

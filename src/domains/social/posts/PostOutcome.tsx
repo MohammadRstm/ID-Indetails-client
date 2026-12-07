@@ -3,6 +3,7 @@ import { toast } from "@/shared/components/Feedback/toast";
 import Panel from "@/shared/components/Data/Panel";
 import { fmtDateY, fmtTime } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
+import { Where } from "../PlatformLogo";
 import { PLATFORM_NAME, TARGET_STATUS, whereOf } from "./postRules";
 import { isDue, useResolveTarget, useRetryPost, type SocialPost } from "./postsApi";
 
@@ -30,7 +31,7 @@ export default function PostOutcome({ post, canPublish }: Props) {
                     return (
                         <li key={target.id} className="post-target" role="group" aria-label={`${where} on ${target.accountName}`}>
                             <div className="row wrap">
-                                <strong>{where}</strong>
+                                <strong><Where platform={target.platform} placement={target.placement} /></strong>
                                 <span className="muted">{target.accountName}</span>
                                 <span className={status.badge}><Icon name={status.icon} />{status.label}</span>
                                 {target.publishedAt && <span className="muted">{fmtDateY(target.publishedAt)}, {fmtTime(target.publishedAt)}</span>}

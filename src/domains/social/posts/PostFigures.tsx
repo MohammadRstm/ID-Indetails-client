@@ -5,6 +5,7 @@ import { SkeletonLines } from "@/shared/components/Feedback/Skeleton";
 import { fmtDate, relTime } from "@/shared/format/time";
 import { fmtFigure } from "../analytics/figures";
 import { useSocialPostAnalytics, type TargetAnalytics } from "../analytics/analyticsApi";
+import { Where } from "../PlatformLogo";
 import { whereOf } from "./postRules";
 
 const FIGURES = [
@@ -37,7 +38,7 @@ function Target({ target }: { target: TargetAnalytics }) {
     const latest = target.latest;
     return (
         <li className="post-target" role="group" aria-label={`Figures of the ${where}`}>
-            <strong>{where}</strong>
+            <strong><Where platform={target.platform} placement={target.placement} /></strong>
             {latest ? (
                 <dl className="sa-facts" style={{ flexWrap: "wrap" }}>
                     {FIGURES.map(([key, label]) => <div key={key}><dt>{label}</dt><dd>{fmtFigure(latest[key])}</dd></div>)}

@@ -105,8 +105,8 @@ function Pictures({ project, onBack, onClose }: { project: ProjectSummary; onBac
                                     <li key={picture.itemId} className="lib-pick">
                                         <label className="lib-pick-label">
                                             {picture.previewUrl
-                                                ? <img src={picture.previewUrl} alt="" loading="lazy" style={{ width: 120, height: 90, objectFit: "cover", borderRadius: 6, background: "var(--line)" }} />
-                                                : <span className="lib-thumb" aria-hidden="true" style={{ width: 120, height: 90 }}><Icon name="file" /></span>}
+                                                ? <img src={picture.previewUrl} alt="" loading="lazy" />
+                                                : <span className="lib-thumb post-pick-thumb" aria-hidden="true"><Icon name="file" /></span>}
                                             <span className="lib-pick-row">
                                                 <input type="checkbox" checked={ticked} disabled={picture.inLibrary || blocked} aria-label={picture.title}
                                                     onChange={() => toggle(picture.itemId)} />

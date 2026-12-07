@@ -12,6 +12,7 @@ import { fmtDateY, relTime } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import { cx } from "@/shared/utils/cx";
 import { loadFailed } from "@/api/queryState";
+import { PlatformLogo } from "./PlatformLogo";
 import { useCheckSocialConnection, useSocialConnection, type SocialAccount, type SocialConnection } from "./socialApi";
 
 const PLATFORM: Record<SocialAccount["platform"], string> = { facebook: "Facebook Page", instagram: "Instagram" };
@@ -100,7 +101,7 @@ function AccountRow({ account: a }: { account: SocialAccount }) {
             <td>
                 <div style={{ fontWeight: 600 }}>{a.name}</div>
                 {/* Instagram is already named by its handle */}
-                <div className="muted" style={{ fontSize: 11.5 }}>{PLATFORM[a.platform]}{a.username && a.name !== `@${a.username}` && <> · @{a.username}</>}</div>
+                <div className="muted" style={{ fontSize: 11.5 }}><PlatformLogo platform={a.platform} size={14} /> {PLATFORM[a.platform]}{a.username && a.name !== `@${a.username}` && <> · @{a.username}</>}</div>
             </td>
             <td>
                 <span className={status.badge}>{status.label}</span>

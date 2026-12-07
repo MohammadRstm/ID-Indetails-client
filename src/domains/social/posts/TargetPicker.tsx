@@ -4,8 +4,9 @@ import CharCount from "@/shared/components/Forms/CharCount";
 import { Toggle } from "@/shared/components/Forms/Filters";
 import { FieldError } from "@/shared/components/Forms/Field";
 import Icon from "@/shared/icons/Icon";
+import { PlatformName } from "../PlatformLogo";
 import ClosingLineButton from "./ClosingLineButton";
-import { PLACEMENT_LABEL, PLATFORM_NAME, whereOf, type DraftTarget } from "./postRules";
+import { PLACEMENT_LABEL, whereOf, type DraftTarget } from "./postRules";
 import type { Placement, SocialPostAccount, SocialPostLimits } from "./postsApi";
 
 type Props = {
@@ -47,7 +48,7 @@ export default function TargetPicker({ accounts, limits, targets, error, closing
                 const placements = account.placements;
                 return (
                     <fieldset key={account.id} className="post-account">
-                        <legend>{account.name} · {PLATFORM_NAME[account.platform]}</legend>
+                        <legend>{account.name} · <PlatformName platform={account.platform} size={14} /></legend>
                         <div className="row wrap">
                             {placements.map((placement) => {
                                 const target = find(account.id, placement);

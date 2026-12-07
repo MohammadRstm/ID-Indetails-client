@@ -4,6 +4,7 @@ import { fmtMinutes } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import { cx } from "@/shared/utils/cx";
 import { POST_STATUS, PLACEMENT_WORD, PLATFORM_NAME, minutesOfTime } from "../posts/postRules";
+import { PlatformLogo } from "../PlatformLogo";
 import type { CalendarPost } from "./calendarApi";
 
 type Props = {
@@ -13,8 +14,6 @@ type Props = {
     onDragEnd: () => void;
     onImageFailed: () => void;
 };
-
-const MARK: Record<string, string> = { facebook: "FB", instagram: "IG" };
 
 /**
  * A post on the calendar: its time, where it goes, its status in words and an icon, the start of its text and a
@@ -39,7 +38,7 @@ export default function CalendarChip({ item, onMove, onDragStart, onDragEnd, onI
                 <span className="scal-plats">
                     {item.targets.map((t, i) => (
                         <span key={i} className="scal-plat">
-                            <span aria-hidden="true">{MARK[t.platform]}{t.placement === "story" ? " story" : ""}</span>
+                            <span aria-hidden="true"><PlatformLogo platform={t.platform} size={14} />{t.placement === "story" ? " story" : t.placement === "reel" ? " reel" : ""}</span>
                             <span className="sr-only">{`${PLATFORM_NAME[t.platform]} ${PLACEMENT_WORD[t.placement]}`}</span>
                         </span>
                     ))}

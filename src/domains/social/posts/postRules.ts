@@ -2,6 +2,9 @@ import { companyTimeToUtc, dayKey, fmtDateY, fmtTime, minutesOfDay } from "@/sha
 import type { IconName } from "@/shared/icons/icons";
 import type { Placement, Platform, PostStatus, SocialPost, SocialPostBody, SocialPostMedia, TargetStatus } from "./postsApi";
 
+/** What a list is narrowed to by platform: one of them, or neither. */
+export type PlatformFilter = Platform | "all";
+
 export const PLATFORM_NAME: Record<Platform, string> = { facebook: "Facebook", instagram: "Instagram" };
 export const PLACEMENT_WORD: Record<Placement, string> = { feed: "post", story: "story", reel: "reel" };
 

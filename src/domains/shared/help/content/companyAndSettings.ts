@@ -337,7 +337,7 @@ export const company: Article[] = [
                 step("**Calendar** is where the area starts: the posts by the day and time they go out, and the Instagram grid. See “Planning and approving social media posts”."),
                 step("**Library** holds the pictures its posts are made from. See “The social media library”."),
                 step("**Posts** lists what has been written and what has gone out, and is where a new post is started. See “Writing and publishing a social media post”."),
-                step("**Plan** holds the campaigns: named runs of posts about one thing, usually a project. See “Planning a campaign of social media posts”."),
+                step("**Campaigns** holds the campaigns: named runs of posts about one thing, usually a project. See “Planning a campaign of social media posts”."),
                 step("**Analytics** shows how the posts and accounts do, for those who may see it. See “Seeing how social media posts do”."),
                 step("**Accounts** lists the Facebook Page and Instagram account the company has connected, whether each is working, and when it was last checked."),
             ),
@@ -392,7 +392,7 @@ export const company: Article[] = [
             "automatic fit", "edited picture"],
         blocks: [
             list(
-                "**Posts** lists every post, the most recently changed first. Filter it by **Drafts**, **Scheduled**, **Published**, **Partly published** or **Failed**. Each row shows its first words, the places it goes with how each stands, its status and date, and who wrote it. Click a row to open the post.",
+                "**Posts** lists every post, the most recently changed first. Filter it by **Drafts**, **Scheduled**, **Published**, **Partly published** or **Failed**, to **Facebook** or **Instagram**, or search the words in a post's text. Each row shows its first words, the places it goes with how each stands, its status and date, and who wrote it. Click a row to open the post.",
                 "A post that has been published or is going out is shown as it is, with **Where it went**: one line for each place, saying whether it went out, when, and a link to see it on Facebook or Instagram. A place that failed says why, in the platform's words. While a post is going out the page updates by itself.",
             ),
             only(has(P.SOCIAL_MANAGE), steps(
@@ -496,12 +496,12 @@ export const company: Article[] = [
         title: "Planning a campaign of social media posts",
         category: "social",
         who: hasAny(P.SOCIAL_VIEW, P.SOCIAL_MANAGE, P.SOCIAL_PUBLISH),
-        summary: "A campaign is a named run of posts about one thing, usually a project on the website. Plan lists them, and a campaign's page shows its brief and its posts in the order they go out.",
-        ask: ["campaign", "campaigns", "plan", "plan posts", "social media plan", "brief", "about a project", "what is it about", "not planned yet", "ideas",
+        summary: "A campaign is a named run of posts about one thing, usually a project on the website. Campaigns lists them, and a campaign's page shows its brief and its posts in the order they go out.",
+        ask: ["campaign", "campaigns", "plan", "plan posts", "social media plan", "campaigns page", "brief", "about a project", "what is it about", "not planned yet", "ideas",
             "coming up", "holidays", "proton plan posts", "project pictures", "post in a campaign"],
         blocks: [
             list(
-                "**Plan** lists the campaigns, the newest first. Each shows its name, what it is about, the start of its brief and its posts counted: for example **4 posts · 2 drafts · 1 waiting · 1 out**. **Waiting** posts are awaiting approval, scheduled or going out. A campaign Proton made says **Proton**.",
+                "**Campaigns** lists the campaigns, the newest first. Each shows a picture of its project (when it has one), its name, what it is about, the start of its brief and its posts counted: for example **4 posts · 2 drafts · 1 waiting · 1 out**. **Waiting** posts are awaiting approval, scheduled or going out. A campaign Proton made says **Proton**.",
                 "A campaign's page shows its whole brief and its posts in the order they go out, the ones with no time last. Click a post to open it. A campaign sends nothing by itself: its posts are ordinary posts that go through approval like any other.",
                 "**About** is the project a campaign's posts are about: a project published on the website. A project that is not on the website can be named too, but only people who can see it read it: for everyone else the campaign reads as about nothing in particular.",
                 "Above the **Calendar**, a quiet line says **Not planned yet** (published website projects no campaign is about) and **Coming up** (company holidays in the next 45 days). It hides itself when there is nothing to say.",
@@ -516,7 +516,7 @@ export const company: Article[] = [
             only(and(has(P.PROTON_USE), has(P.SOCIAL_MANAGE)), para("**Proton can also schedule posts when you ask it to**, with no approval and no card to confirm. A post scheduled this way goes out no sooner than 30 minutes after it is scheduled.")),
             only(has(P.SOCIAL_MANAGE), para("When Proton schedules posts, the social media admins and the super admins are told at once. Any of them can move a post back to drafts until it goes out: from the post (**Back to drafts**), or all of a campaign's scheduled posts from the campaign's page (**Move scheduled posts back to drafts**). Such a post says it was scheduled through Proton and that nobody who publishes has approved it.")),
             only(and(sees("design"), has(P.SOCIAL_MANAGE)), para("A campaign's posts can use pictures from a Design project's files. Bring them into the library with **Project pictures** (see “The social media library”), or let Proton do it when you confirm its card.")),
-            links(link("Open social media's plan", { social: "campaigns" }), link("Open the calendar", { social: "calendar" })),
+            links(link("Open social media's campaigns", { social: "campaigns" }), link("Open the calendar", { social: "calendar" })),
         ],
         related: ["social-media-posts", "social-media-planning", "social-media-library", "social-media-area"],
     },
@@ -529,7 +529,7 @@ export const company: Article[] = [
         ask: ["permission letter", "permission to share", "ask a client", "client permission", "share a project", "photo release", "email a letter", "download a letter", "credit the client", "reply by"],
         blocks: [
             steps(
-                step("Press **Permission letter** on **Plan**, or on a campaign's page. From a campaign about a project, **Project** is filled in for you."),
+                step("Press **Permission letter** on **Campaigns**, or on a campaign's page. From a campaign about a project, **Project** is filled in for you."),
                 step("Fill in **To** (the client's name as it should read), **Project** and **What we would share**, for example photographs of the finished house and a short description of its design."),
                 step("Tick **Where** it would be shown: Facebook, Instagram or both."),
                 step("Optionally say **How we would name them**, and the day an **Answer hoped for by**."),
@@ -541,7 +541,7 @@ export const company: Article[] = [
                 "Everything on the letter is what you type. Hourline reads nothing from the company's clients or projects, and keeps nothing of the letter, so write it again next time.",
                 "The letter never holds a post: nothing in Hourline waits for the client's answer.",
             ),
-            links(link("Open social media's plan", { social: "campaigns" })),
+            links(link("Open social media's campaigns", { social: "campaigns" })),
         ],
         related: ["social-media-campaigns", "social-media-posts", "social-media-area"],
     },

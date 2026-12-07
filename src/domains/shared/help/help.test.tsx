@@ -202,7 +202,7 @@ describe("Help's content", () => {
         expect(resolveLink({ label: "x", to: { social: "campaigns" } }, ctxOf("socialAdmin"), personas.socialAdmin.id).map((l) => l.path)).toEqual(["/social/campaigns"]);
     });
 
-    it("gives the permission letter guide to whoever writes posts, and sends them to the plan", () => {
+    it("gives the permission letter guide to whoever writes posts, and sends them to the campaigns", () => {
         const viewer = withPermissions(personas.designAdmin, { grant: [P.SOCIAL_VIEW] });
         expect(readable(ctxOf("socialAdmin"))).toContain("social-media-permission-letter");
         expect(readable(ctxOf("superAdmin"))).toContain("social-media-permission-letter");

@@ -16308,6 +16308,8 @@ export interface paths {
                     From?: string;
                     Page?: number;
                     PageSize?: number;
+                    Platform?: components["schemas"]["SocialPlatform"];
+                    Search?: string;
                     Status?: components["schemas"]["SocialPostStatus"];
                     To?: string;
                 };
@@ -25684,6 +25686,8 @@ export interface components {
         SocialCampaignProjectResponse: {
             /** Format: int64 */
             id: number;
+            /** Format: int64 */
+            pictureFileId?: null | number;
             title: string;
         };
         SocialCampaignRequest: {

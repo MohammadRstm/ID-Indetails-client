@@ -2,6 +2,7 @@ import LineChart from "@/shared/components/Charts/LineChart";
 import { fmtDate } from "@/shared/format/time";
 import { cx } from "@/shared/utils/cx";
 import { PLATFORM_NAME } from "../posts/postRules";
+import { PlatformName } from "../PlatformLogo";
 import type { AccountAnalytics } from "./analyticsApi";
 import { fmtChange, fmtFigure } from "./figures";
 
@@ -25,7 +26,7 @@ function AccountCard({ account }: { account: AccountAnalytics }) {
         <div className="panel sa-card" role="group" aria-label={`${PLATFORM_NAME[account.platform]} ${account.name}`}>
             <div className="panel-body">
                 <div className="sa-card-head">
-                    <strong>{PLATFORM_NAME[account.platform]}</strong>
+                    <strong><PlatformName platform={account.platform} size={18} /></strong>
                     <span className="muted">{account.name}</span>
                 </div>
                 <div className="kpi-label">Followers</div>

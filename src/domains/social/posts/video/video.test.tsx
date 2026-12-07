@@ -90,7 +90,7 @@ describe("reels as a place", () => {
     it("offers a Reel on each account and sends it as the place's placement", async () => {
         const live = livePost(null);
         ask("/social/posts/new", maya, servedOptions(), library, ...live.handlers);
-        const instagram = (await screen.findByText("idindetails · Instagram")).closest("fieldset") as HTMLElement;
+        const instagram = await screen.findByRole("group", { name: "idindetails · Instagram" });
         expect(within(instagram).getAllByRole("checkbox").map((c) => c.parentElement?.textContent)).toEqual(["Post", "Story", "Reel"]);
         await userEvent.click(within(instagram).getByRole("checkbox", { name: "Reel" }));
         expect(screen.getByRole("group", { name: "Instagram reel on idindetails" })).toBeInTheDocument();

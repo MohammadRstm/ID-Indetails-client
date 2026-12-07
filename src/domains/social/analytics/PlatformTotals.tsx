@@ -1,5 +1,5 @@
 import Panel from "@/shared/components/Data/Panel";
-import { PLATFORM_NAME } from "../posts/postRules";
+import { PlatformName } from "../PlatformLogo";
 import type { PlatformTotals as Totals } from "./analyticsApi";
 import { fmtFigure } from "./figures";
 
@@ -16,7 +16,7 @@ export default function PlatformTotals({ totals }: { totals: Totals[] }) {
                     <tbody>
                         {totals.map((t) => (
                             <tr key={t.platform}>
-                                <td>{PLATFORM_NAME[t.platform]}</td>
+                                <td><PlatformName platform={t.platform} /></td>
                                 <td className="r">{fmtFigure(t.posts)}</td>
                                 <td className="r">{fmtFigure(t.reach)}</td>
                                 <td className="r">{fmtFigure(t.views)}</td>

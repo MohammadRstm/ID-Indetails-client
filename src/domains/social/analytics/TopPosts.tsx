@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import Panel from "@/shared/components/Data/Panel";
 import Icon from "@/shared/icons/Icon";
-import { whereOf } from "../posts/postRules";
+import { Where } from "../PlatformLogo";
 import type { PostFiguresRow } from "./analyticsApi";
 import { fmtFigure } from "./figures";
 
@@ -19,7 +19,7 @@ export default function TopPosts({ rows, onImageFailed }: { rows: PostFiguresRow
                             </span>
                             <span className="post-main">
                                 <span className="post-text">{row.caption.trim() ? row.caption : <span className="muted">No text</span>}</span>
-                                <span className="post-meta muted">{whereOf(row.platform, row.placement)}</span>
+                                <span className="post-meta muted"><Where platform={row.platform} placement={row.placement} /></span>
                             </span>
                             <span className="sa-top-figures">
                                 {row.figures ? (
