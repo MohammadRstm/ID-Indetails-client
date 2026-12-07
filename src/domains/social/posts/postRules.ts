@@ -5,8 +5,8 @@ import type { Placement, Platform, PostStatus, SocialPost, SocialPostBody, Socia
 export const PLATFORM_NAME: Record<Platform, string> = { facebook: "Facebook", instagram: "Instagram" };
 export const PLACEMENT_WORD: Record<Placement, string> = { feed: "post", story: "story", reel: "reel" };
 
-/** The places a composer offers to post to (reels wait for video). */
-export const PLACEMENT_LABEL: Partial<Record<Placement, string>> = { feed: "Post", story: "Story" };
+/** The places a composer offers to post to, per account. */
+export const PLACEMENT_LABEL: Record<Placement, string> = { feed: "Post", story: "Story", reel: "Reel" };
 
 /** "Instagram story", "Facebook post": how a place is named. */
 export const whereOf = (platform: Platform, placement: Placement) => `${PLATFORM_NAME[platform]} ${PLACEMENT_WORD[placement]}`;
@@ -50,10 +50,13 @@ export const feedShape = (width: number | null, height: number | null) =>
 
 export const STORY_SHAPE = 9 / 16;
 
-/** A picture of the post being written. */
+/** A picture or a video of the post being written. A video has no description. */
 export type DraftPicture = {
     assetId: number;
     name: string;
+    kind: SocialPostMedia["kind"];
+    /** A video's length in seconds; null for a picture. */
+    durationSeconds: number | null;
     width: number | null;
     height: number | null;
     thumbnailUrl: string | null;
@@ -73,7 +76,7 @@ export function draftOf(post: SocialPost): Draft {
         caption: post.caption,
         pillar: post.pillar ?? "",
         pictures: post.media.map((m) => ({
-            assetId: m.assetId, name: m.name, width: m.width, height: m.height, thumbnailUrl: m.thumbnailUrl, altText: m.altText ?? "",
+            assetId: m.assetId, name: m.name, kind: m.kind, durationSeconds: m.durationSeconds, width: m.width, height: m.height, thumbnailUrl: m.thumbnailUrl, altText: m.altText ?? "",
         })),
         targets: post.targets.map((t) => ({ accountId: t.accountId, placement: t.placement, own: !!t.caption?.trim(), caption: t.caption ?? "" })),
     };
@@ -84,7 +87,7 @@ export function bodyOf(draft: Draft): SocialPostBody {
     return {
         caption: draft.caption,
         pillar: draft.pillar.trim() || null,
-        media: draft.pictures.map((p) => ({ assetId: p.assetId, altText: p.altText.trim() || null })),
+        media: draft.pictures.map((p) => ({ assetId: p.assetId, altText: p.kind === "video" ? null : p.altText.trim() || null })),
         targets: [...draft.targets]
             .sort((a, b) => a.accountId - b.accountId || a.placement.localeCompare(b.placement))
             .map((t) => ({ accountId: t.accountId, placement: t.placement, caption: t.own && t.caption.trim() ? t.caption : null })),
@@ -92,6 +95,9 @@ export function bodyOf(draft: Draft): SocialPostBody {
 }
 
 export const sameDraft = (a: Draft, b: Draft) => JSON.stringify(bodyOf(a)) === JSON.stringify(bodyOf(b));
+
+/** Whether a picture of the post is a video. */
+export const isVideo = (picture: Pick<DraftPicture, "kind">) => picture.kind === "video";
 
 /** The fitted shape the API gave a saved picture, by its library item. */
 export const savedPicture = (post: SocialPost | undefined, assetId: number): SocialPostMedia | undefined => post?.media.find((m) => m.assetId === assetId);

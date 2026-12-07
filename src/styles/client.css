@@ -1472,6 +1472,9 @@ button.pc-comments { border: 0; cursor: pointer; }
 button.lib-thumb { cursor: pointer; }
 .lib-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .lib-thumb .skel { display: block; }
+.video-mark { position: absolute; left: 6px; bottom: 6px; display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px 2px 5px; border-radius: 99px; background: rgba(0, 0, 0, .65); color: #fff; font-size: 11px; font-variant-numeric: tabular-nums; line-height: 1.4; pointer-events: none; }
+.video-mark .ic { width: 12px; height: 12px; }
+.lib-preview video { display: block; max-width: 100%; max-height: 62vh; background: #000; }
 .lib-source { position: absolute; top: 8px; left: 8px; background: color-mix(in srgb, var(--surface) 90%, transparent); }
 .lib-failed { display: grid; place-items: center; color: var(--ink-3); }
 .lib-failed .ic { width: 28px; height: 28px; }
@@ -1539,6 +1542,8 @@ a.post-row:hover { background: var(--surface-2); }
 .post-frame { position: relative; width: 100%; background: var(--surface-3); border-radius: var(--r1); overflow: hidden; }
 .post-frame.story { max-width: 240px; margin: 0 auto; }
 .post-frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.post-frame video { display: block; width: 100%; height: 100%; background: #000; }
+.post-frame.is-video { max-width: 240px; margin: 0 auto; background: #000; }
 .post-frame-empty { display: grid; place-items: center; aspect-ratio: 16 / 9; font-size: 12.5px; }
 .post-frame-count { position: absolute; top: 8px; right: 8px; padding: 2px 8px; border-radius: 99px; background: rgba(0, 0, 0, .6); color: #fff; font-size: 11px; font-variant-numeric: tabular-nums; }
 .post-frame-nav { justify-content: space-between; }
@@ -1651,3 +1656,21 @@ a.post-row:hover { background: var(--surface-2); }
 .sa-caption { display: block; max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ic.spin { animation: spin 1s linear infinite; }
 @media (max-width: 640px) { .sa-top-figures { align-items: flex-start; text-align: left; } }
+
+/* A video's cut window: the player in a 9:16 frame beside the part kept, the framing, the cover, a title and the logo. */
+.cut-view { display: grid; grid-template-columns: minmax(0, 240px) minmax(0, 1fr); gap: 18px; align-items: start; }
+.cut-frame { position: relative; aspect-ratio: 9 / 16; width: 100%; background: #000; border-radius: var(--r2); overflow: hidden; }
+.cut-frame video { display: block; width: 100%; height: 100%; }
+.cut-frame.fill video { object-fit: cover; }
+.cut-frame.fit video { object-fit: contain; }
+.cut-form { display: grid; gap: 14px; min-width: 0; }
+.cut-times { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.cut-time { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cut-time .input { width: 110px; }
+.cut-choice { display: flex; align-items: flex-start; gap: 8px; }
+.post-video-line { font-size: 12.5px; }
+@media (max-width: 720px) {
+  .cut-view { grid-template-columns: minmax(0, 1fr); }
+  .cut-frame { max-width: 240px; margin: 0 auto; }
+  .cut-times { grid-template-columns: minmax(0, 1fr); }
+}

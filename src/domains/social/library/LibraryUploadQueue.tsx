@@ -22,7 +22,7 @@ function statusOf(row: UploadRow): string {
     }
 }
 
-/** The pictures being sent, one row each, with their progress and what can be done with them. */
+/** The files being sent, one row each, with their progress and what can be done with them. */
 export default function LibraryUploadQueue({ rows, onCancel, onRetry, onDismiss }: Props) {
     if (rows.length === 0) return null;
     return (

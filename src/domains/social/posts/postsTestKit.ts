@@ -9,15 +9,16 @@ export const postsPath = "/api/social/posts";
 
 /** Two connected accounts, unless a test says otherwise: the company's Facebook Page and its Instagram account. */
 export const accountsOf = (): SocialPostOptions["accounts"] => [
-    { id: 1, platform: "facebook", name: "ID InDetails", status: "ok", placements: ["feed", "story"] },
-    { id: 2, platform: "instagram", name: "idindetails", status: "ok", placements: ["feed", "story"] },
+    { id: 1, platform: "facebook", name: "ID InDetails", status: "ok", placements: ["feed", "story", "reel"] },
+    { id: 2, platform: "instagram", name: "idindetails", status: "ok", placements: ["feed", "story", "reel"] },
 ];
 
 /** What the composer offers, with the platforms' real limits, unless a test says otherwise. */
 export const optionsOf = (change: Partial<SocialPostOptions> = {}): SocialPostOptions => ({
     configured: true,
     accounts: accountsOf(),
-    limits: { instagramCaption: 2200, facebookCaption: 63206, instagramHashtags: 30, instagramMentions: 20, altText: 1000, instagramPictures: 10, pictures: 20, pillar: 40 },
+    limits: { instagramCaption: 2200, facebookCaption: 63206, instagramHashtags: 30, instagramMentions: 20, altText: 1000, instagramPictures: 10, pictures: 20, pillar: 40,
+        minVideoSeconds: 3, storySeconds: 60, instagramReelSeconds: 900, facebookReelSeconds: 90, videoTitle: 60 },
     pillars: ["Projects", "Team"],
     ...change,
 });
@@ -33,13 +34,22 @@ export const servedOptions = (options: SocialPostOptions = optionsOf()) => http.
 
 /** A picture of a saved post, 1,200 × 800, fitted whole for the feed and cut to 9:16 for a story, unless a test says otherwise. */
 export const mediaOf = (assetId: number, name: string, change: Partial<SocialPostMedia> = {}): SocialPostMedia => ({
-    id: 100 + assetId, assetId, name, width: 1200, height: 800, altText: null, available: true,
+    id: 100 + assetId, assetId, name, kind: "photo", durationSeconds: null, video: null, width: 1200, height: 800, altText: null, available: true,
     thumbnailUrl: `/api/content-store/thumbnails/${assetId}`, workingUrl: `/api/content-store/previews/${assetId}`,
     feed: { x: 0, y: 0, cropWidth: 1200, cropHeight: 800, width: 1200, height: 800 },
     vertical: { x: 346, y: 0, cropWidth: 450, cropHeight: 800, width: 450, height: 800 },
     feedRender: null, verticalRender: null,
     ...change,
 });
+
+/** A video of a saved post, 1:07 long and 9:16, that nobody cut, unless a test says otherwise. */
+export const videoMediaOf = (assetId: number, name: string, change: Partial<SocialPostMedia> = {}): SocialPostMedia =>
+    mediaOf(assetId, name, {
+        kind: "video", durationSeconds: 67, width: 1080, height: 1920, feed: null, vertical: null, feedRender: null, verticalRender: null,
+        workingUrl: `/api/content-store/videos/${assetId}.mp4`,
+        video: { state: "as_is", seconds: 67, cut: null, url: null },
+        ...change,
+    });
 
 export const targetOf = (id: number, platform: "facebook" | "instagram", placement: SocialPostTarget["placement"], change: Partial<SocialPostTarget> = {}): SocialPostTarget => ({
     id, accountId: platform === "facebook" ? 1 : 2, platform, accountName: platform === "facebook" ? "ID InDetails" : "idindetails", placement,
@@ -114,7 +124,9 @@ export function livePost(initial: SocialPost | null, names: Record<number, strin
         status: box.statusAfterSave,
         caption: body.caption ?? "",
         pillar: body.pillar ?? null,
-        media: (body.media ?? []).map((m) => mediaOf(m.assetId ?? 0, names[m.assetId ?? 0] ?? `Picture ${m.assetId}`, { altText: m.altText ?? null })),
+        // a video the post already holds stays as it was (its cut included); anything else is a picture
+        media: (body.media ?? []).map((m) => box.post?.media.find((k) => k.assetId === m.assetId && k.kind === "video")
+            ?? mediaOf(m.assetId ?? 0, names[m.assetId ?? 0] ?? `Picture ${m.assetId}`, { altText: m.altText ?? null })),
         targets: (body.targets ?? []).map((t, i) => targetOf(200 + i, t.accountId === 1 ? "facebook" : "instagram", t.placement ?? "feed", { caption: t.caption ?? null })),
         problems: box.problems,
         warnings: box.warnings,
@@ -238,6 +250,39 @@ export function liveRenders(post: ReturnType<typeof livePost>) {
             box.deletes.push(`${params.mediaId}/${params.shape}`);
             if (box.refuse) return HttpResponse.json(box.refuse.body, { status: box.refuse.status });
             return change(Number(params.mediaId), params.shape as SocialShape, null);
+        }),
+    ];
+    return { box, handlers };
+}
+
+/**
+ * The cut of a post's video, as the API keeps it: a PUT keeps the cut and leaves the video being made (`processing`), a
+ * DELETE drops it; each answers the post, and every body is kept. `box.refuse` makes the next PUT refuse instead.
+ */
+export function liveVideo(post: ReturnType<typeof livePost>) {
+    const box = { puts: [] as { mediaId: number; body: Record<string, unknown> }[], deletes: [] as number[], refuse: null as { status: number; body: object } | null };
+    const path = `${postsPath}/:id/media/:mediaId/video`;
+    const change = (mediaId: number, video: SocialPostMedia["video"]) => {
+        const current = post.box.post!;
+        post.box.post = { ...current, media: current.media.map((m) => (m.id === mediaId ? { ...m, video } : m)) };
+        return HttpResponse.json(post.box.post);
+    };
+    const handlers: RequestHandler[] = [
+        http.put(path, async ({ request, params }) => {
+            const body = (await request.json()) as Record<string, unknown>;
+            box.puts.push({ mediaId: Number(params.mediaId), body });
+            if (box.refuse) return HttpResponse.json(box.refuse.body, { status: box.refuse.status });
+            const media = post.box.post!.media.find((m) => m.id === Number(params.mediaId))!;
+            const end = (body.end as number | null) ?? media.durationSeconds ?? 0;
+            return change(media.id, {
+                state: "processing", seconds: end - (body.start as number), url: null,
+                cut: { start: body.start as number, end: body.end as number | null, fill: body.fill as boolean, coverAt: body.coverAt as number | null, title: body.title as string | null, logo: body.logo as boolean },
+            });
+        }),
+        http.delete(path, ({ params }) => {
+            box.deletes.push(Number(params.mediaId));
+            const media = post.box.post!.media.find((m) => m.id === Number(params.mediaId))!;
+            return change(media.id, { state: "as_is", seconds: media.durationSeconds ?? 0, cut: null, url: null });
         }),
     ];
     return { box, handlers };

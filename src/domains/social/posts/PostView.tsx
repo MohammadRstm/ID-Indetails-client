@@ -8,6 +8,7 @@ import PostActions from "./PostActions";
 import PostFigures from "./PostFigures";
 import PostOutcome from "./PostOutcome";
 import PostStatusLine from "./PostStatusLine";
+import VideoMark from "../library/VideoMark";
 import { POST_STATUS, whereOf } from "./postRules";
 import type { SocialPost } from "./postsApi";
 
@@ -55,10 +56,12 @@ export default function PostView({ post }: { post: SocialPost }) {
                                         <li key={m.id} className="post-pic">
                                             <span className="lib-thumb post-pic-thumb">
                                                 {m.thumbnailUrl ? <img src={m.thumbnailUrl} alt={m.altText ?? ""} /> : <Icon name="file" />}
+                                                {m.kind === "video" && <VideoMark seconds={m.durationSeconds} />}
                                             </span>
                                             <div className="post-pic-body">
                                                 <div className="post-pic-name">{i + 1}. {m.name}</div>
-                                                {m.altText ? <div>{m.altText}</div> : <div className="muted">No description</div>}
+                                                {m.kind === "video" ? <div className="muted">Video, no description needed</div>
+                                                    : m.altText ? <div>{m.altText}</div> : <div className="muted">No description</div>}
                                                 {!m.available && <div className="err"><Icon name="alert" />Its files have left storage</div>}
                                             </div>
                                         </li>

@@ -149,6 +149,18 @@ describe("Help's content", () => {
         expect(JSON.stringify(visibleBlocks(ARTICLE_BY_ID.get("social-media-posts")!.blocks, ctxOf("designAdmin", viewer)))).not.toContain("Save draft");
     });
 
+    it("gives the video guide to whoever may see social media, and its cutting steps to whoever writes posts", () => {
+        const text = (name: PersonaName, user?: Parameters<typeof ctxOf>[1]) => JSON.stringify(visibleBlocks(ARTICLE_BY_ID.get("social-media-video")!.blocks, ctxOf(name, user)));
+        const viewer = withPermissions(personas.designAdmin, { grant: [P.SOCIAL_VIEW] });
+        expect(readable(ctxOf("socialAdmin"))).toContain("social-media-video");
+        expect(readable(ctxOf("designAdmin"))).not.toContain("social-media-video");
+        expect(readable(ctxOf("designAdmin", viewer))).toContain("social-media-video");
+        expect(text("socialAdmin")).toContain("Cut video");
+        expect(text("designAdmin", viewer)).not.toContain("Save cut");
+        expect(text("designAdmin", viewer)).toContain("needs the permission to manage social media");
+        expect(JSON.stringify(visibleBlocks(ARTICLE_BY_ID.get("social-media-library")!.blocks, ctxOf("socialAdmin")))).toContain("MP4 and MOV videos");
+    });
+
     it("tells the planning guide's approving parts to whoever publishes and its asking parts to whoever writes", () => {
         const text = (name: PersonaName) => JSON.stringify(visibleBlocks(ARTICLE_BY_ID.get("social-media-planning")!.blocks, ctxOf(name)));
         expect(text("socialAdmin")).toContain("Send for approval");

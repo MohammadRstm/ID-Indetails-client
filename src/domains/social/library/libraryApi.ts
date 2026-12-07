@@ -31,19 +31,35 @@ export const LIBRARY_MS = { poll: 3000 };
 
 export type LibrarySource = "all" | "upload" | "website" | "project";
 
+/** Which kind of item a list shows: both, only pictures or only videos. */
+export type LibraryKind = "all" | "photo" | "video";
+
+/** The choices of kind, as chips. */
+export const KINDS: { value: LibraryKind; label: string }[] = [
+    { value: "all", label: "All" },
+    { value: "photo", label: "Pictures" },
+    { value: "video", label: "Videos" },
+];
+
+/** The file endings of the videos the library takes (the API's own); a list of the accepted endings has them only while the server takes videos. */
+export const VIDEO_EXTENSIONS = ["mp4", "m4v", "mov"];
+
 export type LibraryQuery = {
     search: string;
     source: LibrarySource;
+    /** Pictures, videos or both; left out, both. */
+    kind?: LibraryKind;
     page: number;
     /** Only the pictures that are ready, as a post's picker lists them. */
     ready?: boolean;
 };
 
-type ListParams = { search?: string; source?: "upload" | "website" | "project"; status?: "ready"; page: number; pageSize: number };
+type ListParams = { search?: string; source?: "upload" | "website" | "project"; kind?: "photo" | "video"; status?: "ready"; page: number; pageSize: number };
 
-const paramsOf = ({ search, source, page, ready }: LibraryQuery): ListParams => ({
+const paramsOf = ({ search, source, kind = "all", page, ready }: LibraryQuery): ListParams => ({
     ...(search ? { search } : {}),
     ...(source === "all" ? {} : { source }),
+    ...(kind === "all" ? {} : { kind }),
     ...(ready ? { status: "ready" as const } : {}),
     page,
     pageSize: LIBRARY_PAGE_SIZE,
@@ -170,6 +186,7 @@ export function showUploaded(queryClient: QueryClient, asset: SocialAsset) {
     for (const cached of queryClient.getQueryCache().findAll({ queryKey: keys.social.assets.lists })) {
         const params = cached.queryKey[3] as ListParams;
         if (params.page !== 1 || params.search || params.status || params.source === "website" || params.source === "project") continue;
+        if (params.kind && params.kind !== asset.kind) continue;
         queryClient.setQueryData<SocialAssets>(cached.queryKey, (list) => list && !list.items.some((i) => i.id === asset.id)
             ? { ...list, items: [asset, ...list.items].slice(0, list.pageSize), totalCount: list.totalCount + 1 }
             : list);

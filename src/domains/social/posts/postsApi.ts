@@ -13,6 +13,10 @@ export type SocialPostOptions = Schemas["SocialPostOptionsResponse"];
 export type SocialPostAccount = Schemas["SocialPostAccountResponse"];
 export type SocialPostLimits = Schemas["SocialPostLimitsResponse"];
 export type SocialPostBody = Schemas["SocialPostRequest"];
+export type SocialPostVideo = Schemas["SocialPostVideoResponse"];
+export type SocialVideoCut = Schemas["SocialVideoCutResponse"];
+export type SocialVideoCutBody = Schemas["SocialVideoCutRequest"];
+export type VideoState = Schemas["SocialVideoState"];
 export type PostStatus = Schemas["SocialPostStatus"];
 export type TargetStatus = Schemas["SocialTargetStatus"];
 export type Placement = Schemas["SocialPlacement"];
@@ -27,7 +31,10 @@ export const POSTS_PAGE_SIZE = 30;
  * Waits in milliseconds, so a test can shorten them: how often a post is asked again while it is going out, and how
  * close to its time a scheduled post has to be before it is.
  */
-export const POSTS_MS = { poll: 3000, soon: 2 * 60_000 };
+export const POSTS_MS = { poll: 3000, soon: 2 * 60_000, video: 10_000 };
+
+/** Whether any video of a post is still being made ready. */
+export const isMakingVideo = (post: Pick<SocialPost, "media">) => post.media.some((m) => m.video?.state === "processing");
 
 /**
  * Whether a post's page should ask for it again every few seconds: it is going out, or it is scheduled and its time
@@ -62,7 +69,8 @@ export function usePostOptions() {
 
 /**
  * One post in full. While it is going out, or scheduled for a time that is about here, it is asked again every few
- * seconds until it settles. A post scheduled for later isn't: it is asked again when its time gets near, and whenever
+ * seconds until it settles; while one of its videos is being made ready it is asked every ten seconds, in case the live
+ * `social` signal that says the file is made doesn't arrive. A post scheduled for later isn't: it is asked again when its time gets near, and whenever
  * the live `social` signal says it changed.
  */
 export function usePost(id: number | null) {
@@ -70,7 +78,7 @@ export function usePost(id: number | null) {
         queryKey: keys.social.posts.one(id ?? 0),
         queryFn: async () => (await http.get<SocialPost>(`${POSTS}/${id}`)).data,
         enabled: id != null,
-        refetchInterval: (q) => (q.state.data && isDue(q.state.data) ? POSTS_MS.poll : false),
+        refetchInterval: (q) => (q.state.data && isDue(q.state.data) ? POSTS_MS.poll : q.state.data && isMakingVideo(q.state.data) ? POSTS_MS.video : false),
     });
     const reload = useEffectEvent(() => { void query.refetch(); });
     const status = query.data?.status;
@@ -236,6 +244,29 @@ export function useDeleteRender(postId: number) {
     const queryClient = useQueryClient();
     return useMutation({
         mutationFn: async ({ mediaId, shape }: { mediaId: number; shape: SocialShape }) => (await http.delete<SocialPost>(renderPath(postId, mediaId, shape))).data,
+        onSuccess: (post) => changed(queryClient, post),
+    });
+}
+
+const videoPath = (postId: number, mediaId: number) => `${POSTS}/${postId}/media/${mediaId}/video`;
+
+/**
+ * Saves how a post's video is cut (social:manage). The API answers with the whole post, whose video is then being
+ * made ready; it says when it is with the live `social` signal.
+ */
+export function useSaveVideoCut(postId: number) {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async ({ mediaId, cut }: { mediaId: number; cut: SocialVideoCutBody }) => (await http.put<SocialPost>(videoPath(postId, mediaId), cut)).data,
+        onSuccess: (post) => changed(queryClient, post),
+    });
+}
+
+/** Drops a video's cut (social:manage), so it goes out as the library keeps it, or whole on a black ground. The API answers with the whole post. */
+export function useRemoveVideoCut(postId: number) {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async (mediaId: number) => (await http.delete<SocialPost>(videoPath(postId, mediaId))).data,
         onSuccess: (post) => changed(queryClient, post),
     });
 }

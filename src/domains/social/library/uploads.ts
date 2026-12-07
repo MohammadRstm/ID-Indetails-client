@@ -3,13 +3,13 @@ import { toApiError } from "@/api/errors";
 import { keys } from "@/api/keys";
 import { Cancelled, endOnServer, newTransfer, transferFile, UPLOAD_LIMITS, UPLOAD_MS, type Transfer } from "@/shared/files/multipartUpload";
 import { fmtBytes } from "@/shared/format/bytes";
-import { ASSETS, showUploaded, type SocialAsset } from "./libraryApi";
+import { ASSETS, VIDEO_EXTENSIONS, showUploaded, type SocialAsset } from "./libraryApi";
 
 /*
  * The media library's upload queue. Like the project files one it lives outside React, so uploads carry on when the
- * person moves around, and the rows are shown again when they come back. Each picture goes in as one upload: start,
+ * person moves around, and the rows are shown again when they come back. Each picture or video goes in as one upload: start,
  * links for its parts, each part sent straight to the file storage, then complete (`shared/files/multipartUpload.ts`).
- * A finished picture is put in the library's list at once; the API then prepares its working copy and thumbnail.
+ * A finished item is put in the library's list at once; the API then prepares its working copy and thumbnail.
  */
 
 /** Answers after which sending the file again can't help. */
@@ -29,7 +29,7 @@ export type UploadRow = {
 type Job = Transfer & { id: string; queryClient: QueryClient };
 
 /** What the API accepts, from the library's answer: any other file is refused here, before anything is sent. */
-export type Accepts = { extensions: string[]; maxBytes: number };
+export type Accepts = { extensions: string[]; maxBytes: number; /** The largest video; 0 while the server takes none. */ maxVideoBytes: number };
 
 let rows: UploadRow[] = [];
 const jobs = new Map<string, Job>();
@@ -101,12 +101,15 @@ export function addUploads(queryClient: QueryClient, files: File[], accepts: Acc
     pump();
 }
 
-function refusal(file: File, { extensions, maxBytes }: Accepts): string | null {
+function refusal(file: File, { extensions, maxBytes, maxVideoBytes }: Accepts): string | null {
     if (file.size === 0) return "This file is empty.";
     const dot = file.name.lastIndexOf(".");
     const extension = dot < 0 ? "" : file.name.slice(dot + 1).toLowerCase();
-    if (!extensions.includes(extension)) return "The library takes JPEG, PNG and WebP pictures.";
-    if (file.size > maxBytes) return `A picture can be at most ${fmtBytes(maxBytes)}.`;
+    const video = VIDEO_EXTENSIONS.includes(extension);
+    if (video && maxVideoBytes === 0) return "Videos aren't set up on the server yet, so only pictures can be added. Ask your administrator.";
+    if (!extensions.includes(extension)) return maxVideoBytes > 0 ? "The library takes JPEG, PNG and WebP pictures, and MP4 and MOV videos." : "The library takes JPEG, PNG and WebP pictures.";
+    const largest = video ? maxVideoBytes : maxBytes;
+    if (file.size > largest) return `A ${video ? "video" : "picture"} can be at most ${fmtBytes(largest)}.`;
     return null;
 }
 

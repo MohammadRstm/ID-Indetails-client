@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Segmented } from "@/shared/components/Forms/Filters";
 import Icon from "@/shared/icons/Icon";
+import VideoMark from "../library/VideoMark";
 import { cx } from "@/shared/utils/cx";
 import {
     STORY_SHAPE, captionOf, feedShape, hashtagsIn, mentionsIn, whereOf, type Draft, type DraftPicture, type DraftTarget,
@@ -35,7 +36,8 @@ export default function PostPreview({ draft, accounts, limits, saved, thumbnailO
     const platform = account?.platform ?? saved?.targets.find((t) => t.accountId === target.accountId)?.platform ?? "facebook";
     const where = whereOf(platform, target.placement);
     const text = captionOf(draft.caption, target.own ? target.caption : null);
-    const story = target.placement === "story";
+    // a reel is vertical like a story
+    const story = target.placement === "story" || target.placement === "reel";
     // a story holds one picture
     const shown = story ? draft.pictures.slice(0, 1) : draft.pictures;
     const at = Math.min(index, Math.max(0, shown.length - 1));
@@ -47,6 +49,7 @@ export default function PostPreview({ draft, accounts, limits, saved, thumbnailO
     const edited = render?.edited && render.url ? render : null;
     // the saved fit is what goes out; a picture not saved yet is shown in its own shape, kept within what Instagram's feed takes
     const ratio = edited ? edited.width / edited.height : fit ? fit.width / fit.height : story ? STORY_SHAPE : feedShape(picture?.width ?? null, picture?.height ?? null);
+    const video = picture && picture.kind === "video" ? fresh?.video ?? null : null;
     const unsaved = draft.pictures.some((p) => !saved?.media.some((m) => m.assetId === p.assetId));
 
     return (
@@ -58,7 +61,18 @@ export default function PostPreview({ draft, accounts, limits, saved, thumbnailO
                 })} />
             <div className="post-card" role="tabpanel" aria-label={`Preview of the ${where}`}>
                 <div className="post-card-head"><Icon name="megaphone" /><strong>{accountName}</strong><span className="muted">{where}</span></div>
-                {picture ? (
+                {picture && picture.kind === "video" ? (
+                    <div className="post-frame is-video" style={{ aspectRatio: String(STORY_SHAPE) }}>
+                        {(video?.state === "ready" && video.url) || fresh?.workingUrl ? (
+                            // while its file is being made it is shown as it will be framed: filling the frame when its cut says so, otherwise whole on black
+                            <video key={video?.url ?? fresh?.workingUrl} controls muted playsInline preload="metadata" aria-label={`Preview of ${picture.name}`}
+                                poster={thumbnailOf(picture) ?? undefined} src={(video?.state === "ready" && video.url) || fresh?.workingUrl || undefined}
+                                style={{ objectFit: video?.state !== "ready" && video?.cut?.fill ? "cover" : "contain" }} />
+                        ) : (
+                            <>{thumbnailOf(picture) && <img src={thumbnailOf(picture)!} alt="" />}<VideoMark seconds={picture.durationSeconds} /></>
+                        )}
+                    </div>
+                ) : picture ? (
                     <div className={cx("post-frame", story && "story")} style={{ aspectRatio: String(ratio) }}>
                         {thumbnailOf(picture) && <img src={edited?.url ?? ((fresh && fresh.workingUrl) || thumbnailOf(picture)!)} alt={picture.altText || ""} />}
                         {shown.length > 1 && <span className="post-frame-count" aria-live="polite">{at + 1} / {shown.length}</span>}
@@ -82,7 +96,7 @@ export default function PostPreview({ draft, accounts, limits, saved, thumbnailO
 
 /** The text's counts against what the platform takes; only a post's caption is counted, as the API's checks do. */
 function Counts({ text, platform, placement, limits }: { text: string; platform: SocialPostAccount["platform"]; placement: DraftTarget["placement"]; limits: SocialPostLimits }) {
-    if (placement !== "feed") return null;
+    if (placement === "story") return null;
     const rows = [{ label: "Characters", n: text.length, max: platform === "instagram" ? limits.instagramCaption : limits.facebookCaption }];
     if (platform === "instagram") {
         rows.push({ label: "Hashtags", n: hashtagsIn(text), max: limits.instagramHashtags }, { label: "Mentions", n: mentionsIn(text), max: limits.instagramMentions });

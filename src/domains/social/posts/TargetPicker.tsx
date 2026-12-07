@@ -26,7 +26,7 @@ const NEEDS: Record<SocialPostAccount["status"], string | null> = {
 };
 
 /**
- * Where the post goes: each connected account with a tick for each place on it (a post, a story). An account that
+ * Where the post goes: each connected account with a tick for each place on it (a post, a story, a reel). An account that
  * can't be posted to is shown with a link to Accounts, and can only be unticked. A ticked place can carry its own text.
  */
 export default function TargetPicker({ accounts, limits, targets, error, closingLine, onChange }: Props) {
@@ -44,7 +44,7 @@ export default function TargetPicker({ accounts, limits, targets, error, closing
         <div className="post-accounts">
             {accounts.map((account) => {
                 const needs = NEEDS[account.status];
-                const placements = account.placements.filter((p) => PLACEMENT_LABEL[p]);
+                const placements = account.placements;
                 return (
                     <fieldset key={account.id} className="post-account">
                         <legend>{account.name} · {PLATFORM_NAME[account.platform]}</legend>

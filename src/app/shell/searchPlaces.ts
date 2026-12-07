@@ -488,13 +488,13 @@ export const PLACES: Place[] = [
     {
         key: "social-library", icon: "grid", label: "Open social media's library", starter: "social",
         words: ["social media library", "library", "media library", "media", "pictures", "photos", "images", "upload pictures", "add pictures",
-            "website pictures", "bring in website pictures", "stored pictures"],
+            "website pictures", "bring in website pictures", "stored pictures", "videos", "upload videos", "add videos", "video library"],
         targets: (ctx) => social(ctx, "library"),
     },
     {
         key: "social-posts", icon: "edit", label: "Open social media's posts", starter: "social",
         words: ["social media posts", "posts", "social posts", "drafts", "draft posts", "published posts", "failed posts", "scheduled posts",
-            "what we posted", "instagram posts", "facebook posts"],
+            "what we posted", "instagram posts", "facebook posts", "reels", "video posts"],
         targets: (ctx) => social(ctx, "posts"),
     },
     {
@@ -513,7 +513,7 @@ export const PLACES: Place[] = [
     {
         key: "social-new-post", icon: "plus", label: "Write a new social media post",
         words: ["new post", "write a post", "write a social media post", "new social media post", "create a post", "compose a post", "post to instagram",
-            "post to facebook", "publish a post"],
+            "post to facebook", "publish a post", "post a video", "new reel", "write a reel", "cut a video", "trim a video"],
         targets: (ctx) => when(ctx.p.has(P.SOCIAL_MANAGE), () => social(ctx, "posts/new")),
     },
     {

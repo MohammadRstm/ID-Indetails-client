@@ -15264,6 +15264,7 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    Kind?: components["schemas"]["SocialAssetKind"];
                     Page?: number;
                     PageSize?: number;
                     Search?: string;
@@ -16400,6 +16401,76 @@ export interface paths {
                     id: number;
                     mediaId: number;
                     shape: components["schemas"]["SocialShape"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialPostResponse"];
+                        "text/json": components["schemas"]["SocialPostResponse"];
+                        "text/plain": components["schemas"]["SocialPostResponse"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/posts/{id}/media/{mediaId}/video": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                    mediaId: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["SocialVideoCutRequest"];
+                    "application/json": components["schemas"]["SocialVideoCutRequest"];
+                    "text/json": components["schemas"]["SocialVideoCutRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialPostResponse"];
+                        "text/json": components["schemas"]["SocialPostResponse"];
+                        "text/plain": components["schemas"]["SocialPostResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                    mediaId: number;
                 };
                 cookie?: never;
             };
@@ -25354,6 +25425,8 @@ export interface components {
             credit: null | string;
             /** Format: date */
             deletesOn: null | string;
+            /** Format: double */
+            durationSeconds: null | number;
             failureNote: null | string;
             hasOriginal: boolean;
             /** Format: int32 */
@@ -25385,6 +25458,8 @@ export interface components {
             linksExpireAt: string;
             /** Format: int64 */
             maxBytes: number;
+            /** Format: int64 */
+            maxVideoBytes: number;
             /** Format: int32 */
             page: number;
             /** Format: int32 */
@@ -25664,6 +25739,8 @@ export interface components {
             /** Format: int32 */
             facebookCaption: number;
             /** Format: int32 */
+            facebookReelSeconds: number;
+            /** Format: int32 */
             instagramCaption: number;
             /** Format: int32 */
             instagramHashtags: number;
@@ -25672,9 +25749,17 @@ export interface components {
             /** Format: int32 */
             instagramPictures: number;
             /** Format: int32 */
+            instagramReelSeconds: number;
+            /** Format: double */
+            minVideoSeconds: number;
+            /** Format: int32 */
             pictures: number;
             /** Format: int32 */
             pillar: number;
+            /** Format: int32 */
+            storySeconds: number;
+            /** Format: int32 */
+            videoTitle: number;
         };
         SocialPostMediaRequest: {
             altText?: null | string;
@@ -25686,16 +25771,20 @@ export interface components {
             /** Format: int64 */
             assetId: number;
             available: boolean;
+            /** Format: double */
+            durationSeconds: null | number;
             feed: null | components["schemas"]["SocialPictureFitResponse"];
             feedRender: null | components["schemas"]["SocialRenderResponse"];
             /** Format: int32 */
             height: null | number;
             /** Format: int64 */
             id: number;
+            kind: components["schemas"]["SocialAssetKind"];
             name: string;
             thumbnailUrl: null | string;
             vertical: null | components["schemas"]["SocialPictureFitResponse"];
             verticalRender: null | components["schemas"]["SocialRenderResponse"];
+            video: null | components["schemas"]["SocialPostVideoResponse"];
             /** Format: int32 */
             width: null | number;
             workingUrl: null | string;
@@ -25812,6 +25901,13 @@ export interface components {
             platform: components["schemas"]["SocialPlatform"];
             status: components["schemas"]["SocialTargetStatus"];
         };
+        SocialPostVideoResponse: {
+            cut: null | components["schemas"]["SocialVideoCutResponse"];
+            /** Format: double */
+            seconds: number;
+            state: components["schemas"]["SocialVideoState"];
+            url: null | string;
+        };
         SocialQuotaResponse: {
             /** Format: int32 */
             total: number;
@@ -25884,6 +25980,30 @@ export interface components {
             /** Format: int32 */
             items: number;
         };
+        SocialVideoCutRequest: {
+            /** Format: double */
+            coverAt?: null | number;
+            /** Format: double */
+            end?: null | number;
+            fill?: boolean;
+            logo?: boolean;
+            /** Format: double */
+            start?: number;
+            title?: null | string;
+        };
+        SocialVideoCutResponse: {
+            /** Format: double */
+            coverAt: null | number;
+            /** Format: double */
+            end: null | number;
+            fill: boolean;
+            logo: boolean;
+            /** Format: double */
+            start: number;
+            title: null | string;
+        };
+        /** @enum {unknown} */
+        SocialVideoState: "as_is" | "to_fit" | "processing" | "ready" | "failed";
         StartPortalUploadRequest: {
             clientToken?: string;
             fileName?: string;

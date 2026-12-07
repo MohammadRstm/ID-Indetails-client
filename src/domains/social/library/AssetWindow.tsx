@@ -11,6 +11,7 @@ import { FieldError } from "@/shared/components/Forms/Field";
 import Modal from "@/shared/components/Overlays/Modal";
 import { useFormErrors } from "@/shared/hooks/useFormErrors";
 import { fmtBytes } from "@/shared/format/bytes";
+import { fmtClock } from "@/shared/format/clock";
 import { fmtDateY } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import {
@@ -26,8 +27,8 @@ type Props = {
 };
 
 /**
- * A picture of the library, opened from its link (?item=): the larger working copy, what is known about it, its
- * name, note and credit, and downloads. Someone who manages social media changes and deletes it.
+ * A picture or video of the library, opened from its link (?item=): the larger working copy (a video plays), what is
+ * known about it, its name, note and credit, and downloads. Someone who manages social media changes and deletes it.
  */
 export default function AssetWindow({ id, canManage, onClose }: Props) {
     const query = useSocialAsset(id);
@@ -42,14 +43,16 @@ export default function AssetWindow({ id, canManage, onClose }: Props) {
 
     if (detail) return <Details detail={detail} canManage={canManage} onPreviewFailed={previewFailed} onClose={onClose} />;
     return (
-        <Modal title="Picture" size="lg" onClose={onClose}>
-            {loadFailed(query) ? <LoadError error={query.error} retry={() => query.refetch()} what="the picture" /> : <SkeletonLines lines={6} />}
+        <Modal title="Library item" size="lg" onClose={onClose}>
+            {loadFailed(query) ? <LoadError error={query.error} retry={() => query.refetch()} what="this item" /> : <SkeletonLines lines={6} />}
         </Modal>
     );
 }
 
 function Details({ detail, canManage, onPreviewFailed, onClose }: { detail: SocialAssetDetail; canManage: boolean; onPreviewFailed: () => void; onClose: () => void }) {
     const { asset } = detail;
+    const video = asset.kind === "video";
+    const noun = video ? "video" : "picture";
     const save = useUpdateSocialAsset(asset.id);
     const errors = useFormErrors();
     const [name, setName] = useState(asset.name);
@@ -60,7 +63,7 @@ function Details({ detail, canManage, onPreviewFailed, onClose }: { detail: Soci
 
     const trimmed = name.trim();
     const problems = {
-        name: trimmed === "" ? "Enter a name for the picture." : trimmed.length > ASSET_LIMITS.name ? `The name can be at most ${ASSET_LIMITS.name} characters.` : undefined,
+        name: trimmed === "" ? `Enter a name for the ${noun}.` : trimmed.length > ASSET_LIMITS.name ? `The name can be at most ${ASSET_LIMITS.name} characters.` : undefined,
         note: note.length > ASSET_LIMITS.note ? `The note can be at most ${ASSET_LIMITS.note} characters.` : undefined,
         credit: credit.length > ASSET_LIMITS.credit ? `The credit can be at most ${ASSET_LIMITS.credit} characters.` : undefined,
     };
@@ -73,7 +76,7 @@ function Details({ detail, canManage, onPreviewFailed, onClose }: { detail: Soci
     function submit() {
         if (problems.name || problems.note || problems.credit) return errors.tried();
         save.mutate({ name: trimmed, note: note.trim(), credit: credit.trim() }, {
-            onSuccess: () => toast({ text: "Picture saved", sub: trimmed, icon: "checkCircle" }),
+            onSuccess: () => toast({ text: video ? "Video saved" : "Picture saved", sub: trimmed, icon: "checkCircle" }),
         });
     }
 
@@ -83,7 +86,7 @@ function Details({ detail, canManage, onPreviewFailed, onClose }: { detail: Soci
             const { url } = await getAssetLink(asset.id, original);
             saveLink(url, asset.name);
         } catch (error) {
-            toast({ text: "The picture wasn't downloaded", sub: errorMessage(error), icon: "alert" });
+            toast({ text: `The ${noun} wasn't downloaded`, sub: errorMessage(error), icon: "alert" });
         } finally {
             setDownloading(false);
         }
@@ -103,7 +106,9 @@ function Details({ detail, canManage, onPreviewFailed, onClose }: { detail: Soci
             <div className="lib-view">
                 <div className="lib-preview">
                     {detail.workingUrl
-                        ? <img src={detail.workingUrl} alt={asset.name} onError={onPreviewFailed} />
+                        ? video
+                            ? <video controls preload="metadata" poster={asset.thumbnailUrl ?? undefined} src={detail.workingUrl} aria-label={asset.name} onError={onPreviewFailed} />
+                            : <img src={detail.workingUrl} alt={asset.name} onError={onPreviewFailed} />
                         : <span className="muted">No preview is available.</span>}
                 </div>
                 <div className="lib-side">
@@ -111,6 +116,7 @@ function Details({ detail, canManage, onPreviewFailed, onClose }: { detail: Soci
                         <Fact label="Added by">{asset.uploadedBy?.name ?? "-"}</Fact>
                         <Fact label="Added">{fmtDateY(asset.createdAt)}</Fact>
                         {asset.width != null && asset.height != null && <Fact label="Size">{asset.width} × {asset.height} px</Fact>}
+                        {video && asset.durationSeconds != null && <Fact label="Length">{fmtClock(asset.durationSeconds)}</Fact>}
                         <Fact label="File size">{fmtBytes(asset.originalBytes)}</Fact>
                         <Fact label="Original">{asset.hasOriginal ? "Kept" : "Not kept: only the working copy is"}</Fact>
                         <Fact label="Deleted on">{asset.inUse ? "In a post" : asset.deletesOn ? `${fmtDateY(asset.deletesOn)} unless used` : "-"}</Fact>
@@ -157,7 +163,7 @@ function Details({ detail, canManage, onPreviewFailed, onClose }: { detail: Soci
                     </div>
                 </div>
             </div>
-            {deleting && <DeleteWindow id={asset.id} name={asset.name} onClose={() => setDeleting(false)} onDeleted={onClose} />}
+            {deleting && <DeleteWindow id={asset.id} name={asset.name} noun={noun} onClose={() => setDeleting(false)} onDeleted={onClose} />}
         </Modal>
     );
 }
@@ -167,13 +173,13 @@ function Fact({ label, children }: { label: string; children: ReactNode }) {
 }
 
 /** Asks before a picture is deleted for everyone. */
-function DeleteWindow({ id, name, onClose, onDeleted }: { id: number; name: string; onClose: () => void; onDeleted: () => void }) {
+function DeleteWindow({ id, name, noun, onClose, onDeleted }: { id: number; name: string; noun: string; onClose: () => void; onDeleted: () => void }) {
     const remove = useDeleteSocialAsset(id);
 
     async function submit() {
         try {
             await remove.mutateAsync();
-            toast({ text: "Picture deleted", sub: name, icon: "trash" });
+            toast({ text: `${noun === "video" ? "Video" : "Picture"} deleted`, sub: name, icon: "trash" });
             onDeleted();
         } catch {
             // the answer is shown in the window
@@ -189,7 +195,7 @@ function DeleteWindow({ id, name, onClose, onDeleted }: { id: number; name: stri
                     <button type="button" className="btn btn-danger" disabled={remove.isPending} onClick={() => void submit()}>Delete</button>
                 </>
             }>
-            <p>The picture's files go for everyone: its working copy, its thumbnail and its original, if one is kept. This can't be undone.</p>
+            <p>The {noun}'s files go for everyone: its working copy, its thumbnail and its original, if one is kept. This can't be undone.</p>
         </Modal>
     );
 }

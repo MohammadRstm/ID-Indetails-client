@@ -4,11 +4,12 @@ import Pager from "@/shared/components/Data-Tables/Pager";
 import Empty from "@/shared/components/Feedback/Empty";
 import LoadError from "@/shared/components/Feedback/LoadError";
 import { SkeletonLines } from "@/shared/components/Feedback/Skeleton";
-import { SearchInput } from "@/shared/components/Forms/Filters";
+import { ChipGroup, SearchInput } from "@/shared/components/Forms/Filters";
 import Modal from "@/shared/components/Overlays/Modal";
 import useDebounce from "@/shared/hooks/useDebounce";
 import { plural } from "@/shared/format/labels";
-import { LIBRARY_PAGE_SIZE, useSocialAssets, type SocialAsset } from "../library/libraryApi";
+import { KINDS, LIBRARY_PAGE_SIZE, useSocialAssets, type LibraryKind, type SocialAsset } from "../library/libraryApi";
+import VideoMark from "../library/VideoMark";
 
 const MAX_TIMER_MS = 2 ** 31 - 1;
 
@@ -24,16 +25,20 @@ type Props = {
 };
 
 /**
- * The library's ready pictures, to choose some for a post. Pictures already in the post are marked and can't be
+ * The library's ready pictures and videos, to choose some for a post. Choosing the company logo takes pictures only. Pictures already in the post are marked and can't be
  * chosen again, and no more can be chosen than the post has room for.
  */
 export default function PicturePicker({ taken, max, onAdd, onClose, single }: Props) {
     const [typed, setTyped] = useState("");
     const search = useDebounce({ debounceTimeMs: 300, value: typed.trim() });
     const [page, setPage] = useState(1);
-    const query = useSocialAssets({ search, source: "all", page, ready: true });
+    const [kind, setKind] = useState<LibraryKind>("all");
+    // the logo is a picture, whatever the library takes besides
+    const query = useSocialAssets({ search, source: "all", kind: single ? "photo" : kind, page, ready: true });
     const [chosen, setChosen] = useState<SocialAsset[]>([]);
     const data = query.data;
+    const videos = !single && !!data && data.maxVideoBytes > 0;
+    const things = videos ? "pictures and videos" : "pictures";
     const room = Math.max(0, max - taken.length);
     const full = !single && chosen.length >= room;
 
@@ -55,7 +60,7 @@ export default function PicturePicker({ taken, max, onAdd, onClose, single }: Pr
     const toggle = (asset: SocialAsset) => single ? setChosen([asset]) : setChosen((now) => now.some((a) => a.id === asset.id) ? now.filter((a) => a.id !== asset.id) : [...now, asset]);
 
     return (
-        <Modal title={single?.title ?? "Add pictures"} sub={single?.sub ?? "Choose pictures from the library."} size="lg" onClose={onClose}
+        <Modal title={single?.title ?? "Add pictures"} sub={single?.sub ?? `Choose ${things} from the library.`} size="lg" onClose={onClose}
             foot={
                 <>
                     <div className="grow muted">{single ? null : room === 0 ? `The post holds ${max} pictures already.` : full ? `The post has room for ${plural(room, "more picture")}.` : null}</div>
@@ -66,16 +71,17 @@ export default function PicturePicker({ taken, max, onAdd, onClose, single }: Pr
                 </>
             }>
             <div className="filters">
-                <SearchInput value={typed} onChange={(v) => { setTyped(v); setPage(1); }} placeholder="Search pictures" width={240} aria-label="Search the library" />
+                <SearchInput value={typed} onChange={(v) => { setTyped(v); setPage(1); }} placeholder={`Search ${things}`} width={240} aria-label="Search the library" />
+                {videos && <ChipGroup value={kind} aria-label="Kind" options={KINDS} onChange={(v) => { setKind(v); setPage(1); }} />}
             </div>
             {loadFailed(query) ? <LoadError error={query.error} retry={() => query.refetch()} what="the library" />
                 : !data ? <SkeletonLines lines={6} />
                     : data.items.length === 0 ? (
-                        <Empty art={search ? "search" : "projects"} title={search ? "No pictures match" : "No pictures are ready"}
-                            text={search ? "Try another search." : "Add pictures in the library. They show here once they are prepared."} />
+                        <Empty art={search ? "search" : "projects"} title={search || kind !== "all" ? `No ${things} match` : `No ${things} are ready`}
+                            text={search || kind !== "all" ? "Try another search." : `Add ${things} in the library. They show here once they are prepared.`} />
                     ) : (
                         <>
-                            <ul className="lib-pick-grid" aria-label="Library pictures">
+                            <ul className="lib-pick-grid" aria-label={videos ? "Library pictures and videos" : "Library pictures"}>
                                 {data.items.map((asset) => {
                                     const inPost = taken.includes(asset.id);
                                     const ticked = inPost || chosen.some((a) => a.id === asset.id);
@@ -84,6 +90,7 @@ export default function PicturePicker({ taken, max, onAdd, onClose, single }: Pr
                                             <label className="lib-pick-label">
                                                 <span className="lib-thumb post-pick-thumb">
                                                     {asset.thumbnailUrl && <img src={asset.thumbnailUrl} alt="" loading="lazy" onError={imageFailed} />}
+                                                    {asset.kind === "video" && <VideoMark seconds={asset.durationSeconds} />}
                                                 </span>
                                                 <span className="lib-pick-row">
                                                     <input type={single ? "radio" : "checkbox"} name={single ? "pick-one" : undefined} checked={ticked} disabled={inPost || (!ticked && full)} aria-label={asset.name} onChange={() => toggle(asset)} />

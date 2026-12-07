@@ -28,6 +28,7 @@ import TargetPicker from "./TargetPicker";
 import { shapesOf, type Shape } from "./editor/editorRules";
 import PictureEditor from "./editor/PictureEditor";
 import UndoEditWindow from "./editor/UndoEditWindow";
+import VideoCutWindow from "./video/VideoCutWindow";
 import { POST_STATUS, bodyOf, draftOf, emptyDraft, sameDraft, type Draft, type DraftPicture } from "./postRules";
 import { usePost, usePostOptions, useSavePost, type SocialPost, type SocialPostOptions } from "./postsApi";
 import type { SocialAsset } from "../library/libraryApi";
@@ -68,6 +69,7 @@ function ComposerForm({ post, options }: { post: SocialPost | null; options: Soc
     const [held, setHeld] = useState(false);
     const [editing, setEditing] = useState<{ assetId: number; shape: Shape } | null>(null);
     const [undoing, setUndoing] = useState<{ assetId: number; shape: Shape } | null>(null);
+    const [cutting, setCutting] = useState<number | null>(null);
     const closingLine = useSocialSettings().data?.captionSignOff;
     const checks = useRef<HTMLDivElement>(null);
     const dirty = !sameDraft(draft, baseline);
@@ -104,7 +106,7 @@ function ComposerForm({ post, options }: { post: SocialPost | null; options: Soc
     };
 
     function add(assets: SocialAsset[]) {
-        const pictures: DraftPicture[] = assets.map((a) => ({ assetId: a.id, name: a.name, width: a.width, height: a.height, thumbnailUrl: a.thumbnailUrl, altText: "" }));
+        const pictures: DraftPicture[] = assets.map((a) => ({ assetId: a.id, name: a.name, kind: a.kind, durationSeconds: a.durationSeconds, width: a.width, height: a.height, thumbnailUrl: a.thumbnailUrl, altText: "" }));
         edit({ pictures: [...draft.pictures, ...pictures] });
         setPicking(false);
     }
@@ -144,6 +146,7 @@ function ComposerForm({ post, options }: { post: SocialPost | null; options: Soc
 
     const editMedia = editing && post?.media.find((m) => m.assetId === editing.assetId);
     const undoMedia = undoing && post?.media.find((m) => m.assetId === undoing.assetId);
+    const cutMedia = cutting != null ? post?.media.find((m) => m.assetId === cutting && m.kind === "video") : null;
 
     return (
         <div className="page">
@@ -195,13 +198,13 @@ function ComposerForm({ post, options }: { post: SocialPost | null; options: Soc
 
                         <div className="field">
                             <div className="row">
-                                <span className="label grow">Pictures</span>
+                                <span className="label grow">Pictures and videos</span>
                                 <span className="muted">{draft.pictures.length} / {limits.pictures}</span>
                                 <button type="button" className="btn btn-sm" disabled={draft.pictures.length >= limits.pictures} onClick={() => setPicking(true)}><Icon name="plus" />Add pictures</button>
                             </div>
                             <PictureStrip pictures={draft.pictures} thumbnailOf={thumbnailOf} altMax={limits.altText}
                                 onChange={(pictures) => edit({ pictures })} onImageFailed={imageFailed}
-                                saved={post} shapes={shapesOf(draft)} onEdit={(assetId, shape) => setEditing({ assetId, shape })} onUndoEdit={(assetId, shape) => setUndoing({ assetId, shape })} />
+                                saved={post} shapes={shapesOf(draft)} onEdit={(assetId, shape) => setEditing({ assetId, shape })} onUndoEdit={(assetId, shape) => setUndoing({ assetId, shape })} onCut={setCutting} />
                             <FieldError message={refusedFor("media")} />
                         </div>
 
@@ -227,6 +230,7 @@ function ComposerForm({ post, options }: { post: SocialPost | null; options: Soc
             </div>
             {post && editing && editMedia && <PictureEditor post={post} media={editMedia} shape={editing.shape} onClose={() => setEditing(null)} />}
             {post && undoing && undoMedia && <UndoEditWindow post={post} mediaId={undoMedia.id} name={undoMedia.name} shape={undoing.shape} onClose={() => setUndoing(null)} />}
+            {post?.canEdit && cutting != null && cutMedia && <VideoCutWindow post={post} media={cutMedia} limits={limits} onClose={() => setCutting(null)} />}
             {picking && <PicturePicker taken={draft.pictures.map((p) => p.assetId)} max={limits.pictures} onAdd={add} onClose={() => setPicking(false)} />}
         </div>
     );

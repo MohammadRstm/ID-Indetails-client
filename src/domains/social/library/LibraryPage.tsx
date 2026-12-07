@@ -18,7 +18,7 @@ import { cx } from "@/shared/utils/cx";
 import AssetWindow from "./AssetWindow";
 import LibraryGrid from "./LibraryGrid";
 import LibraryUploadQueue from "./LibraryUploadQueue";
-import { LIBRARY_PAGE_SIZE, useSocialAssets, type LibrarySource } from "./libraryApi";
+import { KINDS, LIBRARY_PAGE_SIZE, useSocialAssets, type LibraryKind, type LibrarySource } from "./libraryApi";
 import { useUploads } from "./useUploads";
 import ProjectPicturesWindow from "./ProjectPicturesWindow";
 import WebsitePicturesWindow from "./WebsitePicturesWindow";
@@ -35,22 +35,23 @@ const MAX_TIMER_MS = 2 ** 31 - 1;
 const carriesFiles = (e: DragEvent) => Array.from(e.dataTransfer?.types ?? []).includes("Files");
 
 /**
- * The Social media area's home: the pictures its posts are made from (any social media permission to look,
- * social:manage to add, change and delete). Pictures are added by upload or brought in from the website, and each gets
- * a working copy and a thumbnail once the API has prepared it.
+ * The Social media area's home: the pictures and videos its posts are made from (any social media permission to look,
+ * social:manage to add, change and delete). Pictures are added by upload or brought in from the website, videos by
+ * upload, and each gets a working copy and a thumbnail once the API has prepared it.
  */
 export default function LibraryPage() {
     const [params, setParams] = useSearchParams();
     const [typed, setTyped] = useState("");
     const search = useDebounce({ debounceTimeMs: 300, value: typed.trim() });
     const [source, setSource] = useState<LibrarySource>("all");
+    const [kind, setKind] = useState<LibraryKind>("all");
     const [page, setPage] = useState(1);
     const [bringing, setBringing] = useState(false);
     const [fromProject, setFromProject] = useState(false);
     // a project's pictures are Design's to open: social media's own staff don't see Design, so they have no such button
     const permissions = usePermissions();
     const canTakeFromProjects = permissions.canSeeDomain("design") && permissions.has(P.SOCIAL_MANAGE);
-    const query = useSocialAssets({ search, source, page });
+    const query = useSocialAssets({ search, source, kind, page });
     const uploads = useUploads();
     const top = useRef<HTMLDivElement>(null);
     const chooser = useRef<HTMLInputElement>(null);
@@ -86,7 +87,7 @@ export default function LibraryPage() {
     const canUpload = !!data && data.canManage && data.storageReady;
 
     function add(list: File[]) {
-        if (data && list.length > 0) uploads.add(list, { extensions: data.acceptedExtensions, maxBytes: data.maxBytes });
+        if (data && list.length > 0) uploads.add(list, { extensions: data.acceptedExtensions, maxBytes: data.maxBytes, maxVideoBytes: data.maxVideoBytes });
     }
 
     function chosen(e: ChangeEvent<HTMLInputElement>) {
@@ -122,17 +123,20 @@ export default function LibraryPage() {
     }
 
     const accept = data?.acceptedExtensions.map((e) => `.${e}`).join(",");
-    const filtered = search !== "" || source !== "all";
+    // the server takes videos: the page speaks of both, and offers the choice between them
+    const videos = !!data && data.maxVideoBytes > 0;
+    const things = videos ? "pictures and videos" : "pictures";
+    const filtered = search !== "" || source !== "all" || kind !== "all";
 
     return (
         <div className="page">
-            <PageHead title="Library" sub="The pictures your posts are made from."
+            <PageHead title="Library" sub={`The ${things} your posts are made from.`}
                 actions={canUpload && (
                     <>
                         <button type="button" className="btn" onClick={() => setBringing(true)}><Icon name="browser" />Website pictures</button>
                         {canTakeFromProjects && <button type="button" className="btn" onClick={() => setFromProject(true)}><Icon name="folder" />Project pictures</button>}
-                        <button type="button" className="btn btn-primary" onClick={() => chooser.current?.click()}><Icon name="upload" />Add pictures</button>
-                        <input ref={chooser} type="file" multiple hidden accept={accept} aria-label="Pictures to add" onChange={chosen} />
+                        <button type="button" className="btn btn-primary" onClick={() => chooser.current?.click()}><Icon name="upload" />{videos ? "Add pictures or videos" : "Add pictures"}</button>
+                        <input ref={chooser} type="file" multiple hidden accept={accept} aria-label={videos ? "Pictures or videos to add" : "Pictures to add"} onChange={chosen} />
                     </>
                 )} />
             <div ref={top} />
@@ -151,17 +155,18 @@ export default function LibraryPage() {
                                     </div>
                                 )}
                                 <div className="filters">
-                                    <SearchInput value={typed} onChange={(v) => { setTyped(v); setPage(1); }} placeholder="Search pictures" width={220} aria-label="Search pictures" />
+                                    <SearchInput value={typed} onChange={(v) => { setTyped(v); setPage(1); }} placeholder={`Search ${things}`} width={220} aria-label={`Search ${things}`} />
                                     <ChipGroup value={source} aria-label="Source" options={SOURCES} onChange={(v) => { setSource(v); setPage(1); }} />
+                                    {videos && <ChipGroup value={kind} aria-label="Kind" options={KINDS} onChange={(v) => { setKind(v); setPage(1); }} />}
                                 </div>
                                 <LibraryUploadQueue rows={uploads.rows} onCancel={uploads.cancel} onRetry={uploads.retry} onDismiss={uploads.dismiss} />
                                 {data.items.length > 0 ? (
                                     <LibraryGrid items={data.items} canManage={data.canManage} onOpen={open} onImageFailed={imageFailed} />
                                 ) : filtered ? (
-                                    <Empty art="search" title="No pictures match" text="Try another search or source." />
+                                    <Empty art="search" title={videos ? "Nothing matches" : "No pictures match"} text="Try another search or source." />
                                 ) : (
-                                    <Empty art="projects" title="No pictures yet"
-                                        text={canUpload ? "Add pictures from your computer, drag them here, or bring some in from the website." : "The pictures the social media team adds will show here."} />
+                                    <Empty art="projects" title={videos ? "Nothing here yet" : "No pictures yet"}
+                                        text={canUpload ? `Add ${things} from your computer, drag them here, or bring some in from the website.` : `The ${things} the social media team adds will show here.`} />
                                 )}
                                 <Pager page={data.page} pageSize={LIBRARY_PAGE_SIZE} total={data.totalCount} onPage={setPage} anchor={top} />
                             </Panel>
