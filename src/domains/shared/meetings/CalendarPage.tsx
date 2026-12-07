@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 import { loadFailed } from "@/api/queryState";
 import type { Domain } from "@/app/permissions/permissions";
 import { usePermissions } from "@/app/permissions/usePermissions";
@@ -18,6 +18,8 @@ import {
 import Icon from "@/shared/icons/Icon";
 import { clickable } from "@/shared/utils/clickable";
 import { cx } from "@/shared/utils/cx";
+import { linkedMonth } from "../holidays/holidayCalendar";
+import { holidayDays, useHolidays } from "../holidays/holidaysApi";
 import { MeetingModal, MeetingNames } from "./Meetings";
 import { meetingTitle, useCanChangeMeeting, useMeetings, type Meeting } from "./meetingsApi";
 
@@ -26,13 +28,14 @@ const SHOWN = 3;
 
 /**
  * The meetings the person may see, a month at a time: each day lists its meetings (time, topic, and the project or
- * "General"), today is marked, and a meeting opens its details. Employees' page in both businesses; the Meetings page
- * keeps the list.
+ * "General"), today is marked, and a meeting opens its details. Company holidays are named on their days. Employees'
+ * page in both businesses; the Meetings page keeps the list. A link may name the month (`month=2027-05`).
  */
 export function CalendarPage() {
     const domain = useDomain();
     const today = companyToday();
-    const [month, setMonth] = useState(today.slice(0, 7));
+    const linked = useSearchParams()[0].get("month");
+    const [month, setMonth] = useState(linkedMonth(linked) ?? today.slice(0, 7));
     const [open, setOpen] = useState<Meeting | null>(null);
     const [day, setDay] = useState<string | null>(null);
     const [editing, setEditing] = useState<Meeting | null>(null);
@@ -47,6 +50,7 @@ export function CalendarPage() {
     }
     const p = partsOf(first);
     const count = (query.data ?? []).filter((m) => dayKey(m.startsAt).startsWith(month)).length;
+    const holidays = holidayDays(useHolidays(p.year).data);
 
     const chip = (m: Meeting) => (
         <button key={m.id} type="button" className="mcal-mtg" title={`${fmtRange(m.startsAt, m.endsAt)} · ${m.topic || meetingTitle(m)}`}
@@ -76,10 +80,12 @@ export function CalendarPage() {
                                 {keys.slice(0, 7).map((k) => <div key={k} className="mcal-wd">{DAYS[partsOf(k).weekday]}</div>)}
                                 {keys.map((k) => {
                                     const meetings = byDay.get(k) ?? [];
+                                    const holiday = k.startsWith(month) ? holidays.get(k) : undefined;
                                     return (
-                                        <div key={k} role="group" aria-label={fmtDayDateY(k)}
-                                            className={cx("mcal-cell", !k.startsWith(month) && "out", k === today && "today")}>
+                                        <div key={k} role="group" aria-label={holiday ? `${fmtDayDateY(k)}, ${holiday.name}` : fmtDayDateY(k)}
+                                            className={cx("mcal-cell", !k.startsWith(month) && "out", holiday && "holiday", k === today && "today")}>
                                             <div className="mcal-day">{partsOf(k).day}{k === today && <span className="mcal-today">Today</span>}</div>
+                                            {holiday && <span className="mcal-hol" title={`${holiday.name}: a paid day off`}>{holiday.name}</span>}
                                             {meetings.slice(0, SHOWN).map(chip)}
                                             {meetings.length > SHOWN && (
                                                 <button type="button" className="mcal-more" onClick={() => setDay(k)}>+{meetings.length - SHOWN} more</button>

@@ -61,6 +61,7 @@ export const CompanyProfilePage = page(() => import("@/domains/company/profile/C
 export const MySalaryAdvancesPage = page(() => import("@/domains/company/salaries/MySalaryAdvancesPage"));
 export const CompanyExpensesPage = page(() => import("@/domains/company/CompanyExpensesPage"));
 export const CompanyOverviewPage = page(() => import("@/domains/company/CompanyOverviewPage"));
+export const CompanyCalendarPage = page(() => import("@/domains/company/calendar/CompanyCalendarPage"));
 export const ProjectPayPage = page(() => import("@/domains/company/projectPay/ProjectPayPage"));
 export const SalariesPage = page(() => import("@/domains/company/salaries/SalariesPage"));
 export const SchedulesPage = page(() => import("@/domains/company/schedules/SchedulesPage"));

@@ -56,6 +56,14 @@ describe("Help's content", () => {
         }
     });
 
+    it("explains company holidays to all staff, and how to set them to super admins", () => {
+        for (const n of ["superAdmin", "designEmployee", "executionEmployee"] as const) expect(readable(ctxOf(n)), n).toContain("holidays");
+        const article = ARTICLE_BY_ID.get("holidays")!;
+        expect(linksOf(article.blocks, ctxOf("superAdmin")).map((l) => l.label)).toEqual(["Open the company calendar"]);
+        expect(linksOf(article.blocks, ctxOf("designEmployee")).map((l) => l.label)).toEqual(["Open your calendar"]);
+        expect(top(ctxOf("designEmployee"), "public holidays")[0]).toBe("holidays");
+    });
+
     it("gives each role its own guides", () => {
         const sa = readable(ctxOf("superAdmin")), da = readable(ctxOf("designAdmin")), xa = readable(ctxOf("executionAdmin"));
         const de = readable(ctxOf("designEmployee")), xe = readable(ctxOf("executionEmployee"));

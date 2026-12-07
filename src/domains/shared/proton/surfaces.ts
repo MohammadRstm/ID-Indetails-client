@@ -60,6 +60,8 @@ export const SURFACES: Record<ProtonSurface, (a: Ask) => SurfaceTarget | null> =
     report_bug: () => ({ kind: "opener", id: "report_bug" }),
     settings_section: (a) => (SETTINGS.includes(a.section as never) ? inArea(a, `settings?section=${a.section}`) : null),
     company_overview_tab: (a) => (COMPANY_TABS.includes(a.tab as never) ? inCompany(a, a.tab === "overview" ? "overview" : `overview?tab=${a.tab}`) : null),
+    // the company calendar: a month's view offers adding a holiday to whoever sets the working time
+    holidays: (a) => inCompany(a, "calendar"),
     new_website_project: (a) => inWebsite(a, "projects?new=1", a.p.has(P.WEBSITE_MANAGE)),
     // whoever only sees the website gets the project's form to read
     edit_website_project: (a) => (a.id != null ? inWebsite(a, `projects?project=${a.id}`) : null),

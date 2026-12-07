@@ -112,6 +112,13 @@ describe("finding a page by what people call it", () => {
         }
     });
 
+    it("finds the company holidays where each person sees them", () => {
+        expect(top(personas.superAdmin, company, "company holidays")).toMatchObject({ label: "Company holidays", path: "/company/calendar" });
+        expect(top(personas.designEmployee, design, "public holidays")).toMatchObject({ label: "Company holidays", path: "/design/calendar" });
+        // a Design admin has neither the company overview nor a calendar
+        expect(labels(personas.designAdmin, design, "company holidays")).not.toContain("Company holidays");
+    });
+
     it("never offers a page its permission doesn't allow", () => {
         const noSalaries = withPermissions(personas.superAdmin, { revoke: [P.SALARY_VIEW] });
         expect(labels(noSalaries, company, "payroll")).not.toContain("Open salaries");
