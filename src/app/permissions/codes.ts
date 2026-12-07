@@ -72,6 +72,9 @@ export const P = {
     WEBSITE_VIEW: "website:view",
     WEBSITE_MANAGE: "website:manage",
     WEBSITE_ANALYTICS_VIEW: "website_analytics:view",
+    SOCIAL_VIEW: "social:view",
+    SOCIAL_MANAGE: "social:manage",
+    SOCIAL_PUBLISH: "social:publish",
 } as const;
 
 export type PermissionCode = (typeof P)[keyof typeof P];

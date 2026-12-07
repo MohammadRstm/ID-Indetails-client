@@ -4,7 +4,7 @@ import type { Domain } from "@/app/permissions/permissions";
 import { permissionsOf } from "@/app/permissions/permissions";
 import { P } from "@/app/permissions/codes";
 import { personas, withPermissions, type PersonaName } from "@/test/personas";
-import { companyRoutes, domainRoutes, pageFor, websiteRoutes } from "./routeTable";
+import { companyRoutes, domainRoutes, pageFor, socialRoutes, websiteRoutes } from "./routeTable";
 
 /*
  * The whole matrix: what each kind of person gets on every route of both businesses and of the company
@@ -45,6 +45,8 @@ const MATRIX: Record<PersonaName, Record<Domain, string>> = {
     executionEmployee: { design: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h", execution: "ddodddddddoddoooooo oodd d dd o dd d" },
     // the website's staff belong to no business
     websiteAdmin:      { design: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h", execution: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h" },
+    // so do social media's
+    socialAdmin:       { design: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h", execution: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h" },
 };
 
 const LETTER: Record<string, Outcome> = { o: "open", h: "home", d: "denied" };
@@ -96,6 +98,7 @@ describe("the permission matrix", () => {
         }
         // no Proton for the website's staff
         expect(company("websiteAdmin")).toEqual({ ...onlyInbox, "assistant/:chatId?": "denied" });
+        expect(company("socialAdmin")).toEqual({ ...onlyInbox, "assistant/:chatId?": "denied" });
     });
 
     it("opens the website area's pages by the website's permissions, and its staff to whoever may see people", () => {
@@ -110,5 +113,28 @@ describe("the permission matrix", () => {
         // the area guard keeps out whoever can't enter the website at all
         expect(permissionsOf(personas.designAdmin).hasWebsiteArea).toBe(false);
         expect(permissionsOf(personas.websiteAdmin).hasWebsiteArea).toBe(true);
+    });
+
+    it("opens the social media area's pages to its permissions, its staff to whoever may see people, and its settings to everyone in it", () => {
+        const social = (name: PersonaName) =>
+            Object.fromEntries(socialRoutes.map((r) => [r.path, r.access(permissionsOf(personas[name])) ? "open" : "denied"]));
+        const pages = { accounts: "open", settings: "open", profile: "open", advances: "open", notifications: "open", messages: "open", help: "open" };
+        expect(social("superAdmin")).toEqual({ ...pages, staff: "open" });
+        expect(social("socialAdmin")).toEqual({ ...pages, staff: "denied" });
+        // any one of the three permissions opens the accounts
+        for (const code of [P.SOCIAL_VIEW, P.SOCIAL_MANAGE, P.SOCIAL_PUBLISH]) {
+            const holder = withPermissions(personas.designAdmin, { grant: [code] });
+            expect(socialRoutes.find((r) => r.path === "accounts")!.access(permissionsOf(holder)), code).toBe(true);
+            expect(permissionsOf(holder).hasSocialArea, code).toBe(true);
+        }
+        // the area guard keeps out whoever holds none of them, and the business admins don't by default
+        expect(socialRoutes.find((r) => r.path === "accounts")!.access(permissionsOf(personas.designAdmin))).toBe(false);
+        expect(permissionsOf(personas.designAdmin).hasSocialArea).toBe(false);
+        expect(permissionsOf(personas.executionAdmin).hasSocialArea).toBe(false);
+        expect(permissionsOf(personas.socialAdmin).hasSocialArea).toBe(true);
+        expect(permissionsOf(personas.socialAdmin).isSocialStaff).toBe(true);
+        // social media's staff can look and draft, not publish
+        expect(permissionsOf(personas.socialAdmin).has(P.SOCIAL_PUBLISH)).toBe(false);
+        expect(permissionsOf(personas.superAdmin).has(P.SOCIAL_PUBLISH)).toBe(true);
     });
 });

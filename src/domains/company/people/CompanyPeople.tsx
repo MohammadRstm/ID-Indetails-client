@@ -23,7 +23,7 @@ import InviteModal from "../../shared/people/InviteModal";
 import { personName, usePeople, type EmployeeSummary } from "../../shared/people/peopleApi";
 
 type Status = "all" | "active" | "invited" | "deactivated";
-type Where = "all" | "design" | "execution" | "website" | "company";
+type Where = "all" | "design" | "execution" | "website" | "social" | "company";
 
 const PAGE = 25;
 const ROLE: Record<string, string> = { super_admin: "Super admin", admin: "Admin", employee: "Employee" };
@@ -37,10 +37,11 @@ const whereParams = (where: Where) =>
  * invited and who has left. People are added by invitation, and never edited here: their account is ended and
  * started again (deactivate and reactivate), which keeps their history. Their details are on their profile.
  * Given a business, it lists only that business's people (its Employees page, for someone who can't see
- * everyone's hours); given the website, its staff.
+ * everyone's hours); given the website or social media, its staff.
  */
-export default function CompanyPeople({ domain }: { domain?: Domain | "website" }) {
+export default function CompanyPeople({ domain }: { domain?: Domain | "website" | "social" }) {
     const permissions = usePermissions();
+    const service = domain === "website" || domain === "social";
     const [search, setSearch] = useState("");
     const [status, setStatus] = useState<Status>("all");
     const [where, setWhere] = useState<Where>(domain ?? "all");
@@ -76,10 +77,10 @@ export default function CompanyPeople({ domain }: { domain?: Domain | "website" 
                 {!domain && (
                     <Select className="select sm" style={{ width: 170 }} aria-label="Business" value={where} onChange={filter(setWhere)} options={[
                         { value: "all", label: "Everyone" }, { value: "design", label: "Design" }, { value: "execution", label: "Execution" },
-                        { value: "website", label: "Website" }, { value: "company", label: "Super admins" },
+                        { value: "website", label: "Website" }, { value: "social", label: "Social media" }, { value: "company", label: "Super admins" },
                     ]} />
                 )}
-                {canInvite && <button className="btn btn-primary btn-sm" onClick={() => setInviting(true)}><Icon name="userPlus" />{domain === "website" ? "Add staff" : "Add person"}</button>}
+                {canInvite && <button className="btn btn-primary btn-sm" onClick={() => setInviting(true)}><Icon name="userPlus" />{domain === "website" || domain === "social" ? "Add staff" : "Add person"}</button>}
             </div>
 
             {only && (
@@ -99,9 +100,9 @@ export default function CompanyPeople({ domain }: { domain?: Domain | "website" 
                                 <div className="tbl-wrap">
                                     <table className="tbl tbl-min">
                                         <thead>
-                                            <tr><th>Person</th><th>Access</th>{!domain && <th>Business</th>}{domain !== "website" && <th>Department</th>}<th>Status</th><th>Joined</th><th aria-label="Actions" /></tr>
+                                            <tr><th>Person</th><th>Access</th>{!domain && <th>Business</th>}{service ? null : <th>Department</th>}<th>Status</th><th>Joined</th><th aria-label="Actions" /></tr>
                                         </thead>
-                                        <tbody>{list.items.map((p) => <PersonRow key={p.id} person={p} business={!domain} team={domain !== "website"} />)}</tbody>
+                                        <tbody>{list.items.map((p) => <PersonRow key={p.id} person={p} business={!domain} team={!service} />)}</tbody>
                                     </table>
                                 </div>
                                 <div className="panel-body" style={{ paddingTop: 0 }}>

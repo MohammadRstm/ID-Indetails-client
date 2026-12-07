@@ -131,6 +131,12 @@ export const keys = {
         /** The employees who have logged nothing this week, with who was reminded today. */
         notLogging: ["dashboard", "not-logging"] as const,
     },
+    /** The Social media area: the media settings, and the Meta connection with its accounts. */
+    social: {
+        all: ["social"] as const,
+        settings: ["social", "settings"] as const,
+        connection: ["social", "connection"] as const,
+    },
     search: (q: string) => ["search", q] as const,
     /** Whether this browser gets the signed-in person's notifications (app/pwa/push.ts). */
     webPush: {

@@ -29,6 +29,10 @@ export type Permissions = {
     hasWebsiteArea: boolean;
     /** Website staff: the website is their home, and they belong to no business. */
     isWebsiteStaff: boolean;
+    /** They may enter the Social media area: its staff, super admins, or anyone given a social media permission. */
+    hasSocialArea: boolean;
+    /** Social media staff: the area is their home, and they belong to no business. */
+    isSocialStaff: boolean;
     has(code: PermissionCode): boolean;
     hasAny(...codes: PermissionCode[]): boolean;
     hasAll(...codes: PermissionCode[]): boolean;
@@ -56,6 +60,8 @@ export function permissionsOf(user: Pick<CurrentUser, "role" | "domain" | "visib
         canSeeDomain: (domain): domain is Domain => visible.includes(domain as Domain),
         hasWebsiteArea: user.visibleDomains.includes("website"),
         isWebsiteStaff: user.domain === "website",
+        hasSocialArea: user.visibleDomains.includes("social"),
+        isSocialStaff: user.domain === "social",
         isAdmin: role !== "employee",
         isSuperAdmin: role === "super_admin",
         hasCompanyArea: COMPANY_CODES.some(has),
@@ -66,6 +72,7 @@ export function permissionsOf(user: Pick<CurrentUser, "role" | "domain" | "visib
 export function accessLabel(permissions: Permissions, position: string | null | undefined): string {
     if (permissions.isSuperAdmin) return "Super admin";
     if (permissions.isWebsiteStaff) return "Website admin";
+    if (permissions.isSocialStaff) return "Social media admin";
     if (permissions.isAdmin) return "Admin";
     return position || "Employee";
 }

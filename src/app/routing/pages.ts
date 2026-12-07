@@ -57,6 +57,7 @@ export const PocketPage = page(() => import("@/domains/execution/pocket/PocketPa
 export const SettingsPage = page(() => import("@/domains/shared/settings/SettingsPage"));
 export const CompanySettingsPage = named(() => import("@/domains/shared/settings/SettingsPage"), "CompanySettingsPage");
 export const WebsiteSettingsPage = named(() => import("@/domains/shared/settings/SettingsPage"), "WebsiteSettingsPage");
+export const SocialSettingsPage = named(() => import("@/domains/shared/settings/SettingsPage"), "SocialSettingsPage");
 export const CompanyProfilePage = page(() => import("@/domains/company/profile/CompanyProfilePage"));
 export const MySalaryAdvancesPage = page(() => import("@/domains/company/salaries/MySalaryAdvancesPage"));
 export const CompanyExpensesPage = page(() => import("@/domains/company/CompanyExpensesPage"));
@@ -77,6 +78,8 @@ export const WebsiteSitePage = named(website, "WebsiteSitePage");
 export const WebsiteStaffPage = named(website, "WebsiteStaffPage");
 // its charts and tables are a chunk of their own, loaded only by those who open it
 export const WebsiteAnalyticsPage = page(() => import("@/domains/website/analytics/WebsiteAnalyticsPage"));
+export const SocialAccountsPage = page(() => import("@/domains/social/SocialAccountsPage"));
+export const SocialStaffPage = page(() => import("@/domains/social/SocialStaffPage"));
 export const MessagesPage = page(() => import("@/domains/shared/messages/MessagesPage"));
 export const ProtonPage = page(() => import("@/domains/shared/proton/ProtonPage"));
 export const NotificationsPage = page(() => import("@/domains/shared/notifications/NotificationsPage"));
