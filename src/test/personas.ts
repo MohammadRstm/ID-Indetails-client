@@ -73,8 +73,9 @@ export const personas: Record<PersonaName, CurrentUser> = {
         [P.PROJECT_VIEW, P.REQUIREMENT_VIEW, P.REQUIREMENT_COMPLETE_OWN, P.MEETING_CREATE, P.LABOUR_REPORT_CREATE, P.SITE_LOG_CREATE, P.PROTON_USE], "Site engineer"),
     // the website's staff: admins with the website's permissions and nothing else
     websiteAdmin: user(6, "Lea", "admin", "website", WEBSITE, "Web editor"),
-    // social media's staff: admins who view, draft and see how their posts do, but cannot publish or change the settings unless it is given them
-    socialAdmin: user(7, "Maya", "admin", "social", [P.SOCIAL_VIEW, P.SOCIAL_MANAGE, P.SOCIAL_ANALYTICS_VIEW], "Social media manager"),
+    // social media's staff: admins who view, draft and see how their posts do, but cannot publish or change the settings unless it is given them.
+    // They ask Proton too (the one permission outside their area they hold by default); the website's staff don't
+    socialAdmin: user(7, "Maya", "admin", "social", [P.SOCIAL_VIEW, P.SOCIAL_MANAGE, P.SOCIAL_ANALYTICS_VIEW, P.PROTON_USE], "Social media manager"),
 };
 
 /** What a super admin may hand an admin back by hand: seeing money and handling it. */

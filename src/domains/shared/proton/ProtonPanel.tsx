@@ -10,7 +10,7 @@ import ProtonMemories from "./ProtonMemories";
 import ProtonThread from "./ProtonThread";
 import ProtonVoiceBar from "./ProtonVoiceBar";
 import type { ProtonChat } from "./protonChat";
-import { assistantPath, useProtonShared } from "./protonContext";
+import { assistantAreaOf, assistantPath, useProtonShared } from "./protonContext";
 import type { ProtonConversation } from "./useProtonConversation";
 
 /** Beside the blob on a wide screen; a sheet from the bottom on a phone, which can fold down to a peek. */
@@ -49,7 +49,7 @@ export default function ProtonPanel({
     // the Proton page, on the chat in hand, in the area the person is in
     const goToChat = () => {
         onClose();
-        navigate(assistantPath(area.kind === "domain" ? area.domain : "company", chat.conversationId));
+        navigate(assistantPath(assistantAreaOf(area), chat.conversationId));
     };
 
     const folded = layout.kind === "sheet" && layout.folded;

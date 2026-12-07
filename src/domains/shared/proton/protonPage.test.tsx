@@ -180,6 +180,25 @@ describe("Proton's page", () => {
         expect(screen.queryByRole("dialog", { name: "Proton" })).not.toBeInTheDocument();
     });
 
+    it("opens inside the Social media area for its staff, who have no other area", async () => {
+        const { handlers: h } = handlers();
+        renderApp("/social/help", personas.socialAdmin, ...h);
+        const user = userEvent.setup();
+        await screen.findByRole("textbox", { name: "Search Help" });
+        await user.click(await screen.findByRole("button", { name: /^Proton, / }));
+        const panel = await screen.findByRole("dialog", { name: "Proton" });
+        await user.type(within(panel).getByRole("textbox", { name: "Ask Proton" }), "Hi");
+        await user.click(within(panel).getByRole("button", { name: "Send" }));
+        await within(panel).findByText("Answer to Hi");
+
+        await user.click(within(panel).getByRole("button", { name: "Proton options" }));
+        await user.click(screen.getByRole("menuitem", { name: "Go to chat" }));
+
+        await waitFor(() => expect(window.location.pathname).toBe("/social/assistant/c9"));
+        expect(await screen.findByText("Answer to Hi")).toBeInTheDocument();
+        expect(screen.getByRole("region", { name: "Proton" })).toBeInTheDocument();
+    });
+
     it("shows a saved chat's charts in full, with their figures as a table", async () => {
         const { handlers: h } = handlers();
         renderApp("/design/assistant/c4", personas.designAdmin, ...h);

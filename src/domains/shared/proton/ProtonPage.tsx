@@ -10,7 +10,7 @@ import ProtonComposer from "./ProtonComposer";
 import ProtonThread from "./ProtonThread";
 import ProtonVoiceBar from "./ProtonVoiceBar";
 import { useDeleteChat, useProtonChats, useRenameChat } from "./protonApi";
-import { assistantPath, useProtonShared } from "./protonContext";
+import { assistantAreaOf, assistantPath, useProtonShared } from "./protonContext";
 import { showingPage, useProton } from "./protonStore";
 
 /**
@@ -24,7 +24,7 @@ export default function ProtonPage() {
     const { chatId } = useParams();
     const navigate = useNavigate();
     const area = useArea();
-    const areaKey = area.kind === "domain" ? area.domain : "company";
+    const areaKey = assistantAreaOf(area);
     const input = useRef<HTMLTextAreaElement>(null);
     const [listOpen, setListOpen] = useState(false);
     const [problem, setProblem] = useState<string | null>(null);

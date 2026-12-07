@@ -363,6 +363,8 @@ export const socialRoutes: CompanyRoute[] = [
     { path: "staff", nav: { label: "Staff", icon: "people", section: "workspace" }, element: <SocialStaffPage />, access: (p) => p.has(P.EMPLOYEE_VIEW) },
     // the theme, media storage and Contact the developer
     { path: "settings", nav: { label: "Settings", icon: "settings", section: "workspace" }, element: <SocialSettingsPage />, access: () => true },
+    // Proton's own page, for whoever may ask it: social media's staff do by default, and they have no other area to open it in
+    { path: "assistant/:chatId?", element: <ProtonPage />, access: (p) => p.has(P.PROTON_USE) },
     { path: "profile", element: <CompanyProfilePage />, access: () => true },
     { path: "advances", element: <MySalaryAdvancesPage />, access: () => true },
     { path: "notifications", element: <NotificationsPage />, access: () => true },
