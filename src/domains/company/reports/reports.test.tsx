@@ -16,8 +16,9 @@ const month = (m: string, revenue: number, netProfit: number) => ({
 
 const handlers = (asked: string[]) => [
     http.get("/api/company/overview/monthly", () => HttpResponse.json([month("2026-10", 1_397_386, 447_347), month("2026-11", 1_306_221, 422_975), month("2026-12", 0, -50_061)])),
-    http.get("/api/company/reports/monthly", ({ request }) => {
-        asked.push(new URL(request.url).searchParams.get("month")!);
+    http.get("/api/company/reports/:kind", ({ request, params }) => {
+        const query = new URL(request.url).searchParams;
+        asked.push(params.kind === "annual" ? `year ${query.get("year")}` : query.get("month")!);
         return new HttpResponse(new Blob(["%PDF-1.7"], { type: "application/pdf" }), {
             headers: { "Content-Type": "application/pdf", "Content-Disposition": "attachment; filename=monthly-report.pdf" },
         });
@@ -43,7 +44,7 @@ describe("Reports", () => {
         expect(november).toHaveAttribute("aria-current", "true");
         expect(november).toHaveTextContent("$1.31M revenue");
         expect(within(list).getByRole("button", { name: /December/ })).toHaveTextContent("in progress");
-        expect(await screen.findByTitle("Monthly report, November 2026")).toHaveAttribute("src", "blob:report");
+        expect(await screen.findByTitle("November 2026 report")).toHaveAttribute("src", "blob:report");
         await waitFor(() => expect(asked).toEqual(["2026-11-01"]));
     });
 
@@ -54,6 +55,20 @@ describe("Reports", () => {
         await waitFor(() => expect(asked).toContain("2026-10-01"));
         expect(screen.getByRole("button", { name: "Print" })).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Download" })).toBeInTheDocument();
+    });
+
+    it("switches to the annual reports, this year to date first, and shows a past year's", async () => {
+        const asked: string[] = [];
+        renderApp("/company/reports", rana, ...handlers(asked));
+        await userEvent.click(await screen.findByRole("tab", { name: "Annual" }));
+        const years = await screen.findByRole("list", { name: "Years" });
+        const current = within(years).getByRole("button", { name: /2026/ });
+        expect(current).toHaveAttribute("aria-current", "true");
+        expect(current).toHaveTextContent("to date");
+        expect(await screen.findByTitle("2026 to date report")).toBeInTheDocument();
+        await userEvent.click(within(years).getByRole("button", { name: /2025/ }));
+        expect(await screen.findByTitle("2025 report")).toBeInTheDocument();
+        await waitFor(() => expect(asked).toEqual(expect.arrayContaining(["year 2026", "year 2025"])));
     });
 
     it("isn't in the company area for someone who doesn't see the money", async () => {
