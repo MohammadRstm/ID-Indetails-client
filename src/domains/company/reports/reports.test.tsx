@@ -62,7 +62,9 @@ describe("Reports", () => {
         renderApp("/company/reports", rana, ...handlers(asked));
         await userEvent.click(await screen.findByRole("tab", { name: "Annual" }));
         const years = await screen.findByRole("list", { name: "Years" });
-        expect(within(years).getByRole("button", { name: /2026 · to date/ })).toHaveAttribute("aria-current", "true");
+        const current = within(years).getByRole("button", { name: /2026/ });
+        expect(current).toHaveAttribute("aria-current", "true");
+        expect(current).toHaveTextContent("to date");
         expect(await screen.findByTitle("2026 to date report")).toBeInTheDocument();
         await userEvent.click(within(years).getByRole("button", { name: /2025/ }));
         expect(await screen.findByTitle("2025 report")).toBeInTheDocument();
