@@ -368,7 +368,7 @@ export const explainedMoney: Article[] = [
         category: "money",
         who: has(P.COMPANY_VIEW),
         summary: "Each business's profit adds up to the gross profit; the company's net profit then takes off company expenses, fixed salaries, paid leave and the overtime premium.",
-        ask: ["net profit", "gross profit", "company profit", "what the company keeps", "company overview figures", "overhead share", "fixed salaries", "paid leave", "overtime premium"],
+        ask: ["net profit", "gross profit", "company profit", "what the company keeps", "company overview figures", "overhead share", "fixed salaries", "paid leave", "overtime premium", "advertising", "ad spend"],
         blocks: [
             formula("Gross profit = Design's profit + Execution's profit", "Each is revenue received − costs in the period."),
             formula("Net profit = gross profit − company expenses − fixed salaries − paid leave − overtime premium"),
@@ -377,6 +377,7 @@ export const explainedMoney: Article[] = [
                 "**Fixed salaries** are the pay of everyone who logs no hours: admins, super admins and site staff. No project carries it, so it's a company cost, taken off here instead.",
                 "**Paid leave** is what Design staff were paid for paid time off. Nothing is logged for it, so no project carries it either.",
                 "The **overtime premium** is what salaries paid for overtime past the month's threshold, beyond the hourly rate their projects carry those hours at.",
+                "**Advertising** is what the company's Facebook and Instagram ads spent, each day converted at that day's rate. It shows under the expenses once there is some, and no project carries it.",
                 "**Outstanding** is as of today, whatever the period.",
                 "The monthly chart on Company expenses shows each month's profit before company expenses, and the net profit after them, the fixed salaries, paid leave and the overtime premium.",
             ),
