@@ -79,10 +79,13 @@ export const WebsiteStaffPage = named(website, "WebsiteStaffPage");
 // its charts and tables are a chunk of their own, loaded only by those who open it
 export const WebsiteAnalyticsPage = page(() => import("@/domains/website/analytics/WebsiteAnalyticsPage"));
 export const SocialAccountsPage = page(() => import("@/domains/social/SocialAccountsPage"));
+export const SocialAdPage = page(() => import("@/domains/social/ads/AdCampaignPage"));
+export const SocialAdsPage = page(() => import("@/domains/social/ads/AdsPage"));
 export const SocialAnalyticsPage = page(() => import("@/domains/social/analytics/SocialAnalyticsPage"));
 export const SocialCalendarPage = page(() => import("@/domains/social/calendar/CalendarPage"));
 export const SocialCampaignPage = page(() => import("@/domains/social/campaigns/CampaignPage"));
 export const SocialCampaignsPage = page(() => import("@/domains/social/campaigns/CampaignsPage"));
+export const SocialLeadsPage = page(() => import("@/domains/social/leads/LeadsPage"));
 export const SocialLibraryPage = page(() => import("@/domains/social/library/LibraryPage"));
 export const SocialPostPage = page(() => import("@/domains/social/posts/PostPage"));
 export const SocialPostsPage = page(() => import("@/domains/social/posts/PostsPage"));

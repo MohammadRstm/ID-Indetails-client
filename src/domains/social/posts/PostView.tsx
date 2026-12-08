@@ -4,6 +4,8 @@ import { usePermissions } from "@/app/permissions/usePermissions";
 import Panel, { PageHead } from "@/shared/components/Data/Panel";
 import { fmtDateY, fmtTime } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
+import PostBoosts from "../ads/PostBoosts";
+import { boostable } from "../ads/adsApi";
 import PostActions from "./PostActions";
 import PostFigures from "./PostFigures";
 import PostOutcome from "./PostOutcome";
@@ -21,6 +23,8 @@ export default function PostView({ post }: { post: SocialPost }) {
     const permissions = usePermissions();
     const canPublish = permissions.has(P.SOCIAL_PUBLISH);
     const showFigures = permissions.has(P.SOCIAL_ANALYTICS_VIEW) && (post.status === "published" || post.status === "partly_published");
+    // boosting spends the company's money: only for social_ads:manage, and only once a post or reel went out on Facebook or Instagram
+    const showBoosts = permissions.has(P.SOCIAL_ADS_MANAGE) && boostable(post.targets).length > 0;
     const navigate = useNavigate();
     const acts = post.canDelete || post.canWithdraw || post.canReturn || post.canSchedule || post.canSubmit || post.canPublish;
     const status = POST_STATUS[post.status];
@@ -75,6 +79,7 @@ export default function PostView({ post }: { post: SocialPost }) {
                 <div className="post-side">
                     <PostOutcome post={post} canPublish={canPublish} />
                     {showFigures && <PostFigures postId={post.id} />}
+                    {showBoosts && <PostBoosts post={post} />}
                 </div>
             </div>
         </div>

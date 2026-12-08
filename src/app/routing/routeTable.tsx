@@ -45,10 +45,13 @@ import {
     CompanyTimeOffPage,
     SettingsPage,
     SocialAccountsPage,
+    SocialAdPage,
+    SocialAdsPage,
     SocialAnalyticsPage,
     SocialCalendarPage,
     SocialCampaignPage,
     SocialCampaignsPage,
+    SocialLeadsPage,
     SocialLibraryPage,
     SocialPostPage,
     SocialPostsPage,
@@ -339,8 +342,8 @@ const social = (p: Permissions) => p.hasAny(P.SOCIAL_VIEW, P.SOCIAL_MANAGE, P.SO
 /**
  * The Social media area: the calendar of its posts, the library of pictures they are made from, the posts themselves, the company's connected Facebook Page and
  * Instagram account, and the settings for the media its posts will use. It is open to its own staff, super admins and
- * anyone given a social media permission (the area guard checks they may enter it). Nothing here involves projects,
- * clients or money.
+ * anyone given a social media permission (the area guard checks they may enter it). Nothing here involves projects or
+ * clients; only the ads spend money, the company's own, and only whoever holds social_ads:manage sees them.
  */
 export const socialRoutes: CompanyRoute[] = [
     // the calendar of posts, the area's home: seeing it is any of the three permissions; giving a post another time is up to what the API says each post allows
@@ -357,6 +360,11 @@ export const socialRoutes: CompanyRoute[] = [
     { path: "campaigns/:id", element: <SocialCampaignPage />, access: social },
     // how the posts and accounts do: its own permission
     { path: "analytics", nav: { label: "Analytics", icon: "chartTile" }, element: <SocialAnalyticsPage />, access: (p) => p.has(P.SOCIAL_ANALYTICS_VIEW) },
+    // the company's Meta ads and what they spend, and boosting: super admins only by default (it spends money)
+    { path: "ads", nav: { label: "Ads", icon: "trendUp" }, element: <SocialAdsPage />, access: (p) => p.has(P.SOCIAL_ADS_MANAGE) },
+    { path: "ads/:id", element: <SocialAdPage />, access: (p) => p.has(P.SOCIAL_ADS_MANAGE) },
+    // who filled in the company's ad forms: people's details, super admins only by default
+    { path: "leads", nav: { label: "Leads", icon: "userPlus" }, element: <SocialLeadsPage />, access: (p) => p.has(P.SOCIAL_LEADS_VIEW) },
     // the connected accounts: seeing them is any of the three permissions, checking the connection is social:publish
     { path: "accounts", nav: { label: "Accounts", icon: "megaphone" }, element: <SocialAccountsPage />, access: social },
     // the area's own staff, for whoever may see people

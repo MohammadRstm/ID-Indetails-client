@@ -104,6 +104,8 @@ describe("the page context", () => {
         expect(pageContextOf("/social/library", "?item=4")).toMatchObject({ area: "social", page: "social_library", entityType: null, entityId: null });
         expect(pageContextOf("/social/campaigns", "")).toMatchObject({ area: "social", page: "social_campaigns" });
         expect(pageContextOf("/social/analytics", "")).toMatchObject({ area: "social", page: "social_analytics", entityType: null, entityId: null });
+        expect(pageContextOf("/social/ads", "")).toMatchObject({ area: "social", page: "social_ads" });
+        expect(pageContextOf("/social/leads", "")).toMatchObject({ area: "social", page: "social_leads" });
         // a post or a campaign is a record of its page, but one Proton has no reference type for
         expect(pageContextOf("/social/posts/5", "")).toMatchObject({ area: "social", page: "social_posts", entityType: null, entityId: null });
         expect(pageContextOf("/social/campaigns/3", "")).toMatchObject({ page: "social_campaigns", entityId: null });
@@ -207,6 +209,15 @@ describe("Proton opening forms and windows", () => {
         const viewer = permissionsOf(withPermissions(personas.designAdmin, { grant: [P.SOCIAL_VIEW] }));
         expect(stepOf(command({ type: "open_page", page: "social_analytics" }), viewer, "design")).toBeNull();
         expect(stepOf(command({ type: "open_page", page: "social_posts" }), viewer, "design")).toMatchObject({ path: "/social/posts" });
+    });
+
+    it("opens social media's Ads and Leads only for whoever holds their permissions", () => {
+        expect(stepOf(command({ type: "open_page", page: "social_ads" }), superAdmin, "design")).toMatchObject({ path: "/social/ads" });
+        expect(stepOf(command({ type: "open_page", page: "social_leads" }), superAdmin, "design")).toMatchObject({ path: "/social/leads" });
+        // social media's own staff don't hold them by default
+        const maya = permissionsOf(personas.socialAdmin);
+        expect(stepOf(command({ type: "open_page", page: "social_ads" }), maya, null)).toBeNull();
+        expect(stepOf(command({ type: "open_page", page: "social_leads" }), maya, null)).toBeNull();
     });
 
     it("opens a Design project's files and client portal on their parts", () => {

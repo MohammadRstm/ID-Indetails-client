@@ -80,6 +80,8 @@ export function describe(note: Notification, reader: Reader): NotificationView {
     // a social media post (no project): its page
     const post = note.subjectType === "social_post" && note.subjectId ? `/social/posts/${note.subjectId}` : undefined;
     // posts Proton scheduled: the campaign they were made for, otherwise the first post
+    // a Meta ad (no project): its page on Ads
+    const ad = note.subjectType === "social_ad" && note.subjectId ? `/social/ads/${note.subjectId}` : undefined;
     const scheduledByProton = note.subjectType === "social_campaign" && note.subjectId ? `/social/campaigns/${note.subjectId}` : post;
     // admins keep meetings on their Overview's tab, super admins on the company overview's, Design employees on a page,
     // site staff on their calendar
@@ -503,6 +505,17 @@ export function describe(note: Notification, reader: Reader): NotificationView {
                 sub: [s(p.caption), first && `${count === 1 ? "It's" : "The first is"} set for ${first}`, "Nothing goes out until it's approved: open to approve, or move back to drafts"].filter(Boolean).join(" · "),
                 icon: "calendar", route: scheduledByProton,
             };
+        }
+        // ads: never an amount; leads: never who
+        case "social_ad_rejected":
+            return { text: "Meta refused an ad", sub: s(p.name) || undefined, icon: "alert", route: ad ?? "/social/ads" };
+        case "social_ad_finished":
+            return { text: "A boost has ended", sub: s(p.name) || undefined, icon: "checkCircle", route: ad ?? "/social/ads" };
+        case "social_ad_cap_reached":
+            return { text: "This month's ad spend reached its cap", icon: "alert", route: "/social/ads" };
+        case "social_lead_received": {
+            const count = n(p.count);
+            return { text: count > 1 ? `${count} new leads` : "A new lead", sub: s(p.campaign) ? `From ${s(p.campaign)}` : undefined, icon: "userPlus", route: "/social/leads" };
         }
         case "social_connection_problem":
             return { text: "The connection to Facebook and Instagram needs attention", sub: n(p.problems) > 0 ? plural(n(p.problems), "problem") : undefined, icon: "alert", route: "/social/accounts" };
