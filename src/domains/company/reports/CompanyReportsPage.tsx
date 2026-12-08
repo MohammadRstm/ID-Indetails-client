@@ -43,7 +43,7 @@ function useReportPdf(month: string) {
  * net profit, and the chosen month's report as the PDF it prints as, to print or download. The report is black and
  * white, made for printing. This month's runs to today.
  */
-export default function ReportsPage() {
+export default function CompanyReportsPage() {
     const today = companyToday();
     const thisMonth = today.slice(0, 7);
     const thisYear = partsOf(today).year;
