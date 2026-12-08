@@ -64,11 +64,22 @@ describe("what the post's flags show", () => {
         expect(screen.getByRole("button", { name: "Back to drafts" })).toBeInTheDocument();
     });
 
-    it("says a post Proton scheduled was not approved by anyone who publishes, and offers Back to drafts", async () => {
+    it("says a post Proton scheduled waits for approval, and offers Back to drafts", async () => {
         const viaProton = scheduled({ scheduledWithNotice: true, approvedBy: null, approvedAt: null, submittedBy: { id: 7, name: "Maya Demo" } });
         ask("/social/posts/5", maya, servedOptions(), ...livePost(viaProton).handlers);
-        expect(await screen.findByText("Scheduled for Dec 18, 2099, 9:00 AM through Proton · asked by Maya Demo · not approved by someone who publishes")).toBeInTheDocument();
+        expect(await screen.findByText("Scheduled for Dec 18, 2099, 9:00 AM through Proton · asked by Maya Demo · waiting for approval: it goes out only once someone who publishes approves it")).toBeInTheDocument();
         expect(screen.getAllByRole("button", { name: "Back to drafts" })).toHaveLength(1);
+        // whoever only drafts can't approve it
+        expect(screen.queryByRole("button", { name: "Approve" })).toBeNull();
+    });
+
+    it("lets someone who publishes approve a post Proton scheduled, keeping its time", async () => {
+        const viaProton = livePost(scheduled({
+            scheduledWithNotice: true, approvedBy: null, approvedAt: null, submittedBy: { id: 7, name: "Maya Demo" }, canPublish: true, canSchedule: true,
+        }));
+        ask("/social/posts/5", boss, servedOptions(), ...viaProton.handlers);
+        await userEvent.click(await screen.findByRole("button", { name: "Approve" }));
+        await waitFor(() => expect(viaProton.box.bodies).toEqual([{ step: "schedule", body: { scheduledAt: "2099-12-18T07:00:00Z" } }]));
     });
 
     it("says what time a draft asked for", async () => {

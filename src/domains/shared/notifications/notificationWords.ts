@@ -499,8 +499,8 @@ export function describe(note: Notification, reader: Reader): NotificationView {
             const first = postTime(p);
             const forCampaign = s(p.campaign) ? ` for the campaign ${s(p.campaign)}` : "";
             return {
-                text: `${who} scheduled ${count === 1 ? "a post" : `${count} posts`} through Proton${forCampaign}`,
-                sub: [s(p.caption), first && `${count === 1 ? "It goes" : "The first goes"} out ${first}`, "Open to look, or to move back to drafts"].filter(Boolean).join(" · "),
+                text: `${who} scheduled ${count === 1 ? "a post" : `${count} posts`} through Proton${forCampaign}: approval needed`,
+                sub: [s(p.caption), first && `${count === 1 ? "It's" : "The first is"} set for ${first}`, "Nothing goes out until it's approved: open to approve, or move back to drafts"].filter(Boolean).join(" · "),
                 icon: "calendar", route: scheduledByProton,
             };
         }
