@@ -4,7 +4,7 @@ import { toast } from "@/shared/components/Feedback/toast";
 import Icon from "@/shared/icons/Icon";
 import { ReturnWindow, ScheduleWindow, SubmitWindow, WithdrawWindow } from "./ApprovalWindows";
 import { DeletePostWindow, PublishWindow } from "./PostWindows";
-import { useWithdrawPost, type SocialPost } from "./postsApi";
+import { useSchedulePost, useWithdrawPost, type SocialPost } from "./postsApi";
 
 type Step = { kind: "publish" | "submit" | "schedule"; post: SocialPost };
 
@@ -35,6 +35,15 @@ export default function PostActions({ post, prepare, onHeld, startDay, onDeleted
     const [deleting, setDeleting] = useState(false);
     const [held, setHeld] = useState<SocialPost | null>(null);
     const withdraw = useWithdrawPost(post.id);
+    const approve = useSchedulePost(post.id);
+    // a post Proton scheduled waits for someone who publishes (S11): approving keeps its time, or asks for a new one once it is near or past
+    const needsApproval = post.status === "scheduled" && post.scheduledWithNotice && post.canSchedule;
+
+    function approveIt() {
+        if (post.scheduledAt && new Date(post.scheduledAt).getTime() > Date.now() + 2 * 60_000) {
+            approve.mutate(post.scheduledAt, { onSuccess: () => toast({ text: "Approved", sub: "It goes out at its time.", icon: "checkCircle" }) });
+        } else void begin("schedule");
+    }
 
     /** Saves the form if it has changes, and goes on to the window only when the post can go out. */
     async function begin(kind: Step["kind"]) {
@@ -71,7 +80,9 @@ export default function PostActions({ post, prepare, onHeld, startDay, onDeleted
             {post.canSubmit && (
                 <button type="button" className={post.canPublish ? "btn" : "btn btn-primary"} onClick={() => void begin("submit")}><Icon name="clock" />Send for approval</button>
             )}
-            {post.canPublish && <button type="button" className="btn btn-primary" onClick={() => void begin("publish")}><Icon name="send" />Publish now</button>}
+            {post.canPublish && <button type="button" className={needsApproval ? "btn" : "btn btn-primary"} onClick={() => void begin("publish")}><Icon name="send" />Publish now</button>}
+            {needsApproval && <button type="button" className="btn btn-primary" disabled={approve.isPending} onClick={approveIt}><Icon name="checkCircle" />Approve</button>}
+            {approve.error != null && <div className="err post-actions-err" role="alert"><Icon name="alert" /><ErrorMessage error={approve.error} /></div>}
             {withdraw.error != null && <div className="err post-actions-err" role="alert"><Icon name="alert" /><ErrorMessage error={withdraw.error} /></div>}
             {held && held.problems.length > 0 && (
                 <div className="err post-actions-err" role="alert">
