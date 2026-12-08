@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router";
 import { errorMessage } from "@/api/errors";
@@ -28,14 +28,9 @@ function useReportPdf(month: string) {
         queryFn: async () => (await fetchBlob(REPORT, { month: firstDay(month) })).blob,
         staleTime: 5 * 60_000,
     });
-    const [url, setUrl] = useState<string | null>(null);
-    useEffect(() => {
-        if (!query.data) return;
-        const address = URL.createObjectURL(query.data);
-        setUrl(address);
-        return () => URL.revokeObjectURL(address);
-    }, [query.data]);
-    return { ...query, url: query.data ? url : null };
+    const url = useMemo(() => (query.data ? URL.createObjectURL(query.data) : null), [query.data]);
+    useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
+    return { ...query, url };
 }
 
 /**

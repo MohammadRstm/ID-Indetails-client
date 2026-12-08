@@ -42,7 +42,7 @@ describe("Reports", () => {
         const november = await within(list).findByRole("button", { name: /November/ });
         expect(november).toHaveAttribute("aria-current", "true");
         expect(november).toHaveTextContent("$1.31M revenue");
-        expect(within(list).getByRole("button", { name: /December · in progress/ })).toBeInTheDocument();
+        expect(within(list).getByRole("button", { name: /December/ })).toHaveTextContent("in progress");
         expect(await screen.findByTitle("Monthly report, November 2026")).toHaveAttribute("src", "blob:report");
         await waitFor(() => expect(asked).toEqual(["2026-11-01"]));
     });
