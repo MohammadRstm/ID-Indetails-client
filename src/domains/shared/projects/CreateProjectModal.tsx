@@ -11,7 +11,8 @@ import DateInput from "@/shared/components/Forms/DateInput";
 import { FieldError } from "@/shared/components/Forms/Field";
 import Select from "@/shared/components/Forms/Select";
 import NumberField from "@/shared/components/Forms/NumberField";
-import { WORKERS } from "@/shared/format/limits";
+import { AREA_M2, WORKERS } from "@/shared/format/limits";
+import ProjectTypeSelect from "../projectTypes/ProjectTypeSelect";
 import Modal from "@/shared/components/Overlays/Modal";
 import { companyToday } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
@@ -54,6 +55,9 @@ export default function CreateProjectModal({ domain, initialClient, onClose }: C
     const [more, setMore] = useState(false);
     const [description, setDescription] = useState("");
     const [location, setLocation] = useState("");
+    // what kind of work it is and how big, so the Ads page can tell what the company mostly gets
+    const [typeId, setTypeId] = useState<number | null>(null);
+    const [area, setArea] = useState("");
     // a reference price in CFA francs, for whoever sees the money: it is in no calculation
     const [cfaPrice, setCfaPrice] = useState(0);
     const [owner, setOwner] = useState(String(me.id));
@@ -134,6 +138,8 @@ export default function CreateProjectModal({ domain, initialClient, onClose }: C
                 buildingCode: shownBuildingCode,
                 description: description.trim() || null,
                 location: location.trim() || null,
+                projectTypeId: typeId,
+                areaM2: Number(area) > 0 ? Number(area) : null,
                 cfaPrice: seesMoney && cfaPrice ? cfaPrice : null,
                 domainCode: domain,
                 billingType: execution ? "client" : billing,
@@ -269,6 +275,17 @@ export default function CreateProjectModal({ domain, initialClient, onClose }: C
                                 <div className="hint">For reference - it is in no calculation.</div>
                             </div>
                         )}
+                    </div>
+
+                    <div className="grid g-2 mt">
+                        <div className="field">
+                            <label className="label optional" htmlFor="np-type">Type</label>
+                            <ProjectTypeSelect id="np-type" value={typeId} onChange={setTypeId} />
+                        </div>
+                        <div className="field">
+                            <label className="label optional" htmlFor="np-area">Area (m²)</label>
+                            <NumberField id="np-area" shape={AREA_M2} placeholder="Optional - e.g. 450" value={area} onChange={setArea} />
+                        </div>
                     </div>
 
                     {setsPricing && (

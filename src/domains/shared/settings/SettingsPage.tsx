@@ -15,6 +15,7 @@ import CompanySettingsSection from "./CompanySettings";
 import ContactSection from "./ContactSection";
 import DataSettings from "./DataSettings";
 import FinanceSettings from "./FinanceSettings";
+import ProjectTypesSettings from "./ProjectTypesSettings";
 import { NotificationSettings, ProjectSettings } from "./RuleSettings";
 import ReopenedMonthsPanel from "./ReopenedMonthsPanel";
 import ExpenseCategoriesPanel from "./ExpenseCategoriesPanel";
@@ -27,11 +28,11 @@ import MediaStorageSettings from "../../social/MediaStorageSettings";
 // Teams is the API's, not the prototype's: the prototype had them fixed.
 const SECTIONS: [Section, string, IconName][] = [
     ["general", "Company", "building"], ["time", "Time tracking", "clock"], ["finance", "Finance", "card"], ["projects", "Projects", "projects"],
-    ["notifications", "Notifications", "bell"], ["teams", "Departments", "people"], ["labels", "Account labels", "list"], ["admins", "Admins & access", "shield"], ["data", "Data & export", "database"],
+    ["notifications", "Notifications", "bell"], ["teams", "Departments", "people"], ["labels", "Account labels", "list"], ["types", "Project types", "grid"], ["admins", "Admins & access", "shield"], ["data", "Data & export", "database"],
     ["media", "Media storage", "folder"], ["contact", "Contact", "mail"],
 ];
 /** The same whichever business is being looked at. */
-const COMPANY_WIDE: Section[] = ["general", "labels", "admins", "contact"];
+const COMPANY_WIDE: Section[] = ["general", "labels", "types", "admins", "contact"];
 /** What the Website area's Settings have: it is no business, so none of a business's sections. */
 const WEBSITE: Section[] = ["general", "contact"];
 /** What the Social media area's Settings have: the same, and where its media is stored. */
@@ -126,6 +127,7 @@ function Settings({ domain, choice, only }: { domain: Domain | null; choice?: Ch
                     {domain && section === "notifications" && <NotificationSettings domain={domain} />}
                     {domain && section === "teams" && <TeamsSettings domain={domain} />}
                     {section === "labels" && <AccountLabelsSettings />}
+                    {section === "types" && <ProjectTypesSettings />}
                     {domain && section === "admins" && <AccessSettings domain={domain} />}
                     {domain && section === "data" && <DataSettings domain={domain} />}
                     {section === "media" && <><MediaStorageSettings /><BrandingSettings /></>}

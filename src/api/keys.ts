@@ -122,6 +122,11 @@ export const keys = {
         all: ["account-labels"] as const,
         list: (includeArchived: boolean) => ["account-labels", includeArchived] as const,
     },
+    /** The company's project types (Villa, Apartment…), with or without the archived ones. */
+    projectTypes: {
+        all: ["project-types"] as const,
+        list: (includeArchived: boolean) => ["project-types", includeArchived] as const,
+    },
     activity: { all: ["activity"] as const },
     dashboard: {
         all: ["dashboard"] as const,
@@ -182,6 +187,8 @@ export const keys = {
             one: (id: number) => ["social", "ads", id] as const,
             targeting: (kind: string, q: string) => ["social", "ads", "targeting", kind, q] as const,
             leadForms: ["social", "ads", "lead-forms"] as const,
+            /** The posts most worth boosting, by the company's mark. */
+            suggestions: ["social", "ads", "suggestions"] as const,
         },
         /** Who filled in the company's ad forms: a page of them, and one with its answers. */
         leads: {

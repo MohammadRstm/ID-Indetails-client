@@ -44,6 +44,7 @@ import PaymentHistoryModal from "./PaymentHistoryModal";
 import BlockedChangeModal from "./BlockedChangeModal";
 import BoqHost from "../../execution/boqs/BoqHost";
 import { AskPocketModal, MoveToPocketModal } from "../../execution/pocket/PocketActions";
+import { fmtArea } from "../projectTypes/projectTypesApi";
 import ProjectPhoto from "./ProjectPhoto";
 import CompleteProjectModal from "./CompleteProjectModal";
 import DeleteProjectModal from "./DeleteProjectModal";
@@ -454,6 +455,8 @@ function ProjectDetailsModal({ project, panels, days, onEdit, onClose }: {
             <DetailsGroup title="About" icon="info">
                 <Fact label="Business">{site ? "Execution site" : `${DOMAIN_LABEL[project.domain] ?? project.domain} project`}</Fact>
                 <Fact label="Location">{project.location}</Fact>
+                <Fact label="Type">{project.type?.name}</Fact>
+                <Fact label="Area">{project.areaM2 != null ? fmtArea(project.areaM2) : null}</Fact>
                 <Fact label="Client">
                     {project.client
                         ? <ClientBadge client={{ id: project.client.id, displayName: project.client.displayName }} sub={false} link={permissions.has(P.CLIENT_VIEW)} />
