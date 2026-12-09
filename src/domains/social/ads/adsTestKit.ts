@@ -1,5 +1,5 @@
 import { http, HttpResponse, type RequestHandler } from "msw";
-import type { AdAction, AdCaps, AdDetail, AdRow, BoostBody, LeadForm, SocialAds, TargetingOption } from "./adsApi";
+import type { AdAction, AdCaps, AdDetail, AdRow, BoostBody, BoostSuggestion, BoostSuggestions, LeadForm, SocialAds, TargetingOption } from "./adsApi";
 
 /** What the ads tests share: the API's shapes as small builders, and an API that answers what a test puts in it. */
 
@@ -31,6 +31,29 @@ export const adsOf = (change: Partial<SocialAds> = {}): SocialAds => ({
     ...change,
 });
 
+/** A post worth boosting: the Instagram feed post of post 12, of the Villa Mounir project, unless a test says otherwise. */
+export const suggestionOf = (postId: number, change: Partial<BoostSuggestion> = {}): BoostSuggestion => ({
+    postId, targetId: postId * 10, platform: "instagram", placement: "feed", score: 82, publishedOn: "2026-11-20",
+    caption: "Morning light on the Broummana villa", thumbnailUrl: null, permalink: "https://www.instagram.com/p/villa/",
+    projectId: 1, projectTitle: "Villa Mounir", typeName: "Villa", reach: 5400, interactions: 610,
+    reasons: ["Villa is 48% of the company's work", "Did better than 85% of the account's posts"], countries: ["LB", "AE"],
+    ...change,
+});
+
+/** The mark (Villa and Apartment building in it, Interior not) and one post, with some projects and clients not counted, unless a test says otherwise. */
+export const suggestionsOf = (change: Partial<BoostSuggestions> = {}): BoostSuggestions => ({
+    since: "2023-12-09", projects: 18, projectsWithoutType: 12, projectsWithoutArea: 4, clientsWithoutCountry: 0,
+    mark: [
+        { typeId: 1, name: "Villa", projects: 9, share: 0.48, usualAreaFrom: 350, usualAreaTo: 600, countries: ["LB", "AE"], inMark: true },
+        { typeId: 2, name: "Apartment building", projects: 5, share: 0.22, usualAreaFrom: null, usualAreaTo: null, countries: ["LB"], inMark: true },
+        { typeId: 6, name: "Interior", projects: 4, share: 0.1, usualAreaFrom: null, usualAreaTo: null, countries: [], inMark: false },
+    ],
+    posts: [suggestionOf(12)],
+    figuresReadAt: new Date(Date.now() - 60 * 60_000).toISOString(),
+    previewsExpireAt: new Date(Date.now() + 60 * 60_000).toISOString(),
+    ...change,
+});
+
 /** One campaign in full: its audience in Beirut and Lebanon, and two days read, unless a test says otherwise. */
 export const adDetailOf = (campaign: AdRow = adOf(1), change: Partial<AdDetail> = {}): AdDetail => ({
     campaign,
@@ -49,7 +72,8 @@ export const adDetailOf = (campaign: AdRow = adOf(1), change: Partial<AdDetail> 
 
 /**
  * The ads answering `box.ads` (keeping each query asked), a campaign answering `box.detail`, the caps saving into
- * `box.ads.caps`, an action answering `box.acted` (or `box.refuseAction`), and a boost answering `box.boosted` or the refusal `box.refuseBoost`.
+ * `box.ads.caps`, an action answering `box.acted` (or `box.refuseAction`), a boost answering `box.boosted` or the refusal `box.refuseBoost`,
+ * and the posts worth boosting answering `box.suggestions`.
  */
 export function liveAds(initial: SocialAds = adsOf()) {
     const box = {
@@ -70,6 +94,7 @@ export function liveAds(initial: SocialAds = adsOf()) {
         interests: [{ key: "6003", name: "Architecture", placeKind: null, countryCode: null }] as TargetingOption[],
         forms: [{ id: "900", name: "Villa enquiry", active: true }, { id: "901", name: "Old form", active: false }] as LeadForm[],
         refreshed: 0,
+        suggestions: suggestionsOf(),
     };
     const handlers: RequestHandler[] = [
         http.get(adsPath, ({ request }) => {
@@ -90,6 +115,7 @@ export function liveAds(initial: SocialAds = adsOf()) {
             return HttpResponse.json(list.filter((o) => o.name.toLowerCase().includes(q)));
         }),
         http.get(`${adsPath}/lead-forms`, () => HttpResponse.json(box.forms)),
+        http.get(`${adsPath}/suggestions`, () => HttpResponse.json(box.suggestions)),
         http.post(`${adsPath}/boosts`, async ({ request }) => {
             box.boosts.push((await request.json()) as BoostBody);
             if (box.refuseBoost) return HttpResponse.json(box.refuseBoost.body, { status: box.refuseBoost.status });

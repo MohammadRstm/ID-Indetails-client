@@ -1,0 +1,79 @@
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it } from "vitest";
+import { personas } from "@/test/personas";
+import { renderApp } from "@/test/renderApp";
+import { liveAds, suggestionOf, suggestionsOf } from "./adsTestKit";
+
+const boss = personas.superAdmin;
+
+const panel = async () => (await screen.findByText("Worth boosting", { selector: ".panel-title" })).closest(".panel") as HTMLElement;
+
+describe("Worth boosting on the Ads page", () => {
+    it("shows the mark from its types, with their usual size and where their clients live", async () => {
+        renderApp("/social/ads", boss, ...liveAds().handlers);
+        const worth = await panel();
+        expect(await within(worth).findByText(/Your mark:/)).toBeInTheDocument();
+        expect(worth).toHaveTextContent("Your mark: Villa 48%, Apartment building 22%");
+        // a type outside the mark isn't named in it
+        expect(worth).not.toHaveTextContent("Interior");
+        expect(within(worth).getByRole("list", { name: "The mark's types" })).toHaveTextContent("Villa: 9 projects · usually 350 m² to 600 m² · clients in Lebanon, United Arab Emirates");
+    });
+
+    it("lists each post with its score, project and type, the reasons and the countries", async () => {
+        const ads = liveAds();
+        ads.box.suggestions = suggestionsOf({ posts: [suggestionOf(12), suggestionOf(13, { score: 61, projectTitle: null, typeName: null, countries: [], reasons: ["Fresh"] })] });
+        renderApp("/social/ads", boss, ...ads.handlers);
+        const worth = await panel();
+        const cards = await within(worth).findAllByRole("listitem", { name: /Suggested post scoring/ });
+        expect(cards).toHaveLength(2);
+        const first = cards[0];
+        expect(first).toHaveTextContent("82/100");
+        expect(first).toHaveTextContent("Villa Mounir · Villa");
+        expect(within(first).getByRole("list", { name: "Why" })).toHaveTextContent("Villa is 48% of the company's work");
+        expect(within(first).getByLabelText("Where its clients live")).toHaveTextContent("LebanonUnited Arab Emirates");
+        expect(within(first).getByRole("link", { name: "Open the post" })).toHaveAttribute("href", "/social/posts/12");
+        expect(cards[1]).toHaveTextContent("61/100");
+        expect(within(cards[1]).queryByLabelText("Where its clients live")).toBeNull();
+    });
+
+    it("says what the mark couldn't count", async () => {
+        renderApp("/social/ads", boss, ...liveAds().handlers);
+        const worth = await panel();
+        expect(await within(worth).findByText(/12 of 30 projects have no type, 4 have no area/)).toBeInTheDocument();
+        // a super admin can open the projects list to fix it
+        expect(within(worth).getByRole("link", { name: "give projects a type" })).toHaveAttribute("href", "/design/projects");
+    });
+
+    it("says so when there is no post to suggest, and when there is no mark yet", async () => {
+        const ads = liveAds();
+        ads.box.suggestions = suggestionsOf({ posts: [], mark: [], projects: 0, projectsWithoutType: 0, projectsWithoutArea: 0 });
+        renderApp("/social/ads", boss, ...ads.handlers);
+        const worth = await panel();
+        expect(await within(worth).findByText(/No post to suggest right now/)).toBeInTheDocument();
+        expect(within(worth).getByText(/No mark yet/)).toBeInTheDocument();
+    });
+
+    it("opens the Boost window for the post's place with its countries filled in, and boosts nothing by itself", async () => {
+        const ads = liveAds();
+        renderApp("/social/ads", boss, ...ads.handlers);
+        const worth = await panel();
+        await userEvent.click(await within(worth).findByRole("button", { name: "Boost" }));
+        const dialog = await screen.findByRole("dialog", { name: /Boost this post/ });
+        const places = within(dialog).getByRole("list", { name: "Places" });
+        expect(places).toHaveTextContent("Lebanon country");
+        expect(places).toHaveTextContent("United Arab Emirates country");
+        expect(ads.box.boosts).toEqual([]);
+
+        await userEvent.type(within(dialog).getByLabelText("Daily budget"), "10");
+        await userEvent.click(within(dialog).getByRole("button", { name: "Boost" }));
+        await waitFor(() => expect(ads.box.boosts).toHaveLength(1));
+        expect(ads.box.boosts[0]).toMatchObject({
+            targetId: 120,
+            audience: expect.objectContaining({
+                places: [{ key: "LB", name: "Lebanon", kind: "country", radiusKm: null }, { key: "AE", name: "United Arab Emirates", kind: "country", radiusKm: null }],
+                instagram: true,
+            }),
+        });
+    });
+});
