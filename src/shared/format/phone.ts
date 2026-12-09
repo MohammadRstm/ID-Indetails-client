@@ -77,6 +77,9 @@ const MAIN: Record<string, string> = { "+1": "US", "+7": "RU", "+262": "RE" };
 
 const byIso = new Map(COUNTRIES.map((c) => [c.iso, c]));
 
+/** A country's English name from its ISO code ("LB" → "Lebanon"), or the code when the list doesn't have it. */
+export const countryName = (iso: string) => byIso.get(iso.toUpperCase())?.name ?? iso.toUpperCase();
+
 export const dialOf = (iso: string) => byIso.get(iso)?.dial ?? byIso.get(HOME_COUNTRY)!.dial;
 
 /**
