@@ -42,7 +42,7 @@ export const suggestionOf = (postId: number, change: Partial<BoostSuggestion> = 
 
 /** The mark (Villa and Apartment building in it, Interior not) and one post, with some projects and clients not counted, unless a test says otherwise. */
 export const suggestionsOf = (change: Partial<BoostSuggestions> = {}): BoostSuggestions => ({
-    since: "2023-12-09", projects: 18, projectsWithoutType: 12, projectsWithoutArea: 4, clientsWithoutCountry: 0,
+    since: "2023-12-09", projects: 30, projectsWithoutType: 12, projectsWithoutArea: 4, clientsWithoutCountry: 0,
     mark: [
         { typeId: 1, name: "Villa", projects: 9, share: 0.48, usualAreaFrom: 350, usualAreaTo: 600, countries: ["LB", "AE"], inMark: true },
         { typeId: 2, name: "Apartment building", projects: 5, share: 0.22, usualAreaFrom: null, usualAreaTo: null, countries: ["LB"], inMark: true },

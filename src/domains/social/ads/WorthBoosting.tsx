@@ -85,7 +85,7 @@ function markDetail(t: MarkType): string {
 function Missing({ data }: { data: BoostSuggestions }) {
     const permissions = usePermissions();
     const domain = permissions.visibleDomains.find((d) => canOpen(permissions, d, "projects"));
-    const total = data.projects + data.projectsWithoutType;
+    const total = data.projects;
     const notes: string[] = [];
     if (data.projectsWithoutType > 0) notes.push(`${fmtNumber(data.projectsWithoutType)} of ${fmtNumber(total)} projects have no type`);
     if (data.projectsWithoutArea > 0) notes.push(`${fmtNumber(data.projectsWithoutArea)} have no area`);
