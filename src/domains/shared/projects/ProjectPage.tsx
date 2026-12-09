@@ -455,7 +455,7 @@ function ProjectDetailsModal({ project, panels, days, onEdit, onClose }: {
             <DetailsGroup title="About" icon="info">
                 <Fact label="Business">{site ? "Execution site" : `${DOMAIN_LABEL[project.domain] ?? project.domain} project`}</Fact>
                 <Fact label="Location">{project.location}</Fact>
-                <Fact label="Type">{project.type?.name}</Fact>
+                <Fact label="Building type">{project.type?.name}</Fact>
                 <Fact label="Area">{project.areaM2 != null ? fmtArea(project.areaM2) : null}</Fact>
                 <Fact label="Client">
                     {project.client

@@ -26,7 +26,7 @@ describe("a new project's type and area", () => {
             ...siteHandlers, ...projectHandlers);
         const dialog = await screen.findByRole("dialog", { name: "New project" });
         await userEvent.type(within(dialog).getByLabelText("Project name"), "Harbour villa");
-        await pick(dialog, "Type", "Villa");
+        await pick(dialog, "Building type", "Villa");
         await userEvent.type(within(dialog).getByLabelText("Area (m²)"), "1250.5");
         expect(within(dialog).getByLabelText("Area (m²)")).toHaveValue("1,250.5");
         await userEvent.click(within(dialog).getByRole("button", { name: "Create project" }));
@@ -74,7 +74,7 @@ describe("a project's type and area in its details", () => {
 
     it("shows them in the project's details", async () => {
         renderApp("/design/projects/1?about=1", admin, http.get("/api/projects/1", () => HttpResponse.json(typed)), ...projectHandlers);
-        const type = (await screen.findByText("Type", { selector: "dt" })).closest(".pd-fact") as HTMLElement;
+        const type = (await screen.findByText("Building type", { selector: "dt" })).closest(".pd-fact") as HTMLElement;
         expect(type).toHaveTextContent("Villa");
         expect((screen.getByText("Area", { selector: "dt" }).closest(".pd-fact") as HTMLElement)).toHaveTextContent("450 m²");
     });
@@ -82,9 +82,9 @@ describe("a project's type and area in its details", () => {
     it("starts from the project's own, and sends a changed type", async () => {
         const bodies: Record<string, unknown>[] = [];
         const dialog = await openDetails(typed, bodies);
-        expect(within(dialog).getByLabelText("Type")).toHaveTextContent("Villa");
+        expect(within(dialog).getByLabelText("Building type")).toHaveTextContent("Villa");
         expect(within(dialog).getByLabelText("Area (m²)")).toHaveValue("450");
-        await pick(dialog, "Type", "Apartment");
+        await pick(dialog, "Building type", "Apartment");
         await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
         await waitFor(() => expect(bodies).toEqual([expect.objectContaining({ projectTypeId: 3, areaM2: 450 })]));
     });
@@ -92,7 +92,7 @@ describe("a project's type and area in its details", () => {
     it("clears them with 0 when they are emptied", async () => {
         const bodies: Record<string, unknown>[] = [];
         const dialog = await openDetails(typed, bodies);
-        await pick(dialog, "Type", "No type");
+        await pick(dialog, "Building type", "No type");
         await userEvent.clear(within(dialog).getByLabelText("Area (m²)"));
         await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
         await waitFor(() => expect(bodies).toEqual([expect.objectContaining({ projectTypeId: 0, areaM2: 0 })]));
@@ -101,7 +101,7 @@ describe("a project's type and area in its details", () => {
     it("keeps offering a type archived since, as the project's own", async () => {
         const bodies: Record<string, unknown>[] = [];
         const dialog = await openDetails({ ...typed, type: { id: 40, name: "Chalet" } }, bodies);
-        expect(within(dialog).getByLabelText("Type")).toHaveTextContent("Chalet");
+        expect(within(dialog).getByLabelText("Building type")).toHaveTextContent("Chalet");
         await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
         await waitFor(() => expect(bodies).toEqual([expect.objectContaining({ projectTypeId: 40 })]));
     });

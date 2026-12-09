@@ -131,7 +131,7 @@ export default function EditProjectModal({ project, onClose }: { project: Projec
                     </div>
                     <div className="grid g-2 mt">
                         <div className="field">
-                            <label className="label optional" htmlFor="ep-type">Type</label>
+                            <label className="label optional" htmlFor="ep-type">Building type</label>
                             <ProjectTypeSelect id="ep-type" value={typeId} onChange={setTypeId} current={project.type} />
                         </div>
                         <div className="field">

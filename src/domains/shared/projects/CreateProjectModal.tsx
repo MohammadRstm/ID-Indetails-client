@@ -279,7 +279,7 @@ export default function CreateProjectModal({ domain, initialClient, onClose }: C
 
                     <div className="grid g-2 mt">
                         <div className="field">
-                            <label className="label optional" htmlFor="np-type">Type</label>
+                            <label className="label optional" htmlFor="np-type">Building type</label>
                             <ProjectTypeSelect id="np-type" value={typeId} onChange={setTypeId} />
                         </div>
                         <div className="field">
