@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "react-router";
 import { usePermissions } from "@/app/permissions/usePermissions";
 import { canOpen } from "@/app/routing/routeTable";
@@ -33,7 +34,6 @@ export default function WorthBoosting({ caps }: { caps: AdCaps }) {
                     : (
                         <>
                             <Mark data={data} />
-                            <Missing data={data} />
                             {data.posts.length === 0 ? (
                                 <p className="muted mt-s">No post to suggest right now. Posts boosted lately, and those less than two days old, are left out.</p>
                             ) : (
@@ -54,23 +54,28 @@ export default function WorthBoosting({ caps }: { caps: AdCaps }) {
     );
 }
 
-/** "Your mark: Villa 48%, Apartment building 22%". */
+/** "Your mark: Villa 48%, Apartment building 22%", with a "!" at the end when some projects couldn't be counted. */
 function Mark({ data }: { data: BoostSuggestions }) {
     const inMark = data.mark.filter((t) => t.inMark);
     if (inMark.length === 0) {
-        return <p className="muted">No mark yet: give client projects a type, and the kinds of work the company mostly gets show here.</p>;
+        return <p className="muted">No mark yet: give client projects a type, and the kinds of work the company mostly gets show here. <Missing data={data} /></p>;
     }
     return (
         <p>
             <b>Your mark:</b> {inMark.map((t) => `${t.name} ${pct(t.share)}`).join(", ")}
             <span className="muted"> · from {fmtNumber(data.projects)} client {data.projects === 1 ? "project" : "projects"} since {fmtDateY(data.since)}</span>
+            {" "}<Missing data={data} />
         </p>
     );
 }
 
-/** What the mark couldn't count, so the person knows how far to trust it and what to fill in. */
+/**
+ * What the mark couldn't count, as a "!" whose explanation shows on hover or focus (the charts' .tip bubble). Pressing
+ * it opens the projects, where a type, an area or a client's country is filled in.
+ */
 function Missing({ data }: { data: BoostSuggestions }) {
     const permissions = usePermissions();
+    const [at, setAt] = useState<{ x: number; y: number } | null>(null);
     const domain = permissions.visibleDomains.find((d) => canOpen(permissions, d, "projects"));
     const total = data.projects;
     const notes: string[] = [];
@@ -78,11 +83,27 @@ function Missing({ data }: { data: BoostSuggestions }) {
     if (data.projectsWithoutArea > 0) notes.push(`${fmtNumber(data.projectsWithoutArea)} have no area`);
     if (data.clientsWithoutCountry > 0) notes.push(`${fmtNumber(data.clientsWithoutCountry)} ${data.clientsWithoutCountry === 1 ? "client has" : "clients have"} no country`);
     if (notes.length === 0) return null;
-    const fix = domain ? <Link className="link" to={`/${domain}/projects`}>give projects a type</Link> : "give projects a type";
+    const text = `${notes.join(", ")}. Give projects a type to sharpen this.`;
+    const show = (el: HTMLElement) => {
+        const r = el.getBoundingClientRect();
+        setAt({ x: Math.max(8, Math.min(r.left - 8, window.innerWidth - 296)), y: r.bottom + 6 });
+    };
+    const handlers = {
+        onMouseEnter: (e: React.MouseEvent<HTMLElement>) => show(e.currentTarget),
+        onMouseLeave: () => setAt(null),
+        onFocus: (e: React.FocusEvent<HTMLElement>) => show(e.currentTarget),
+        onBlur: () => setAt(null),
+    };
+    const icon = <Icon name="alert" style={{ width: 15, height: 15, verticalAlign: -3 }} />;
     return (
-        <p className="muted mt-s" style={{ fontSize: 12 }}>
-            <Icon name="info" style={{ width: 13, height: 13, verticalAlign: -2 }} /> {notes.join(", ")}: {fix} to sharpen this.
-        </p>
+        <>
+            {domain ? (
+                <Link to={`/${domain}/projects`} className="link" aria-label={`${text} Open the projects`} {...handlers}>{icon}</Link>
+            ) : (
+                <span tabIndex={0} aria-label={text} {...handlers}>{icon}</span>
+            )}
+            {at && createPortal(<div role="tooltip" className="tip help-bubble" style={{ left: at.x, top: at.y }}>{text}</div>, document.body)}
+        </>
     );
 }
 
@@ -109,7 +130,7 @@ function SuggestionCard({ post, onImageFailed, onBoost }: { post: BoostSuggestio
                 )}
                 {post.countries.length > 0 && (
                     <span className="row wrap mt-s" style={{ gap: 6 }}>
-                        <span className="muted" style={{ fontSize: 12 }}>Suggested countries to boost in{post.typeName ? `, where your ${post.typeName.toLowerCase()} clients live` : ""}:</span>
+                        <b style={{ fontSize: 12 }}>Suggested countries</b>
                         <span className="chips" aria-label="Suggested countries">
                             {post.countries.map((c) => <span key={c} className="chip">{countryName(c)}</span>)}
                         </span>

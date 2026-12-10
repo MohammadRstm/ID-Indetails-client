@@ -31,7 +31,7 @@ describe("Proton suggests to boost, on the Ads page", () => {
         expect(first).toHaveTextContent("82/100");
         expect(first).toHaveTextContent("Villa Mounir · Villa");
         expect(within(first).getByLabelText("Suggested countries")).toHaveTextContent("LebanonUnited Arab Emirates");
-        expect(first).toHaveTextContent("Suggested countries to boost in, where your villa clients live:");
+        expect(first).toHaveTextContent("Suggested countriesLebanonUnited Arab Emirates");
         // the reasons stay hidden until Why is pressed
         expect(within(first).queryByRole("list", { name: "Why" })).toBeNull();
         const why = within(first).getByRole("button", { name: "Why" });
@@ -47,9 +47,12 @@ describe("Proton suggests to boost, on the Ads page", () => {
     it("says what the mark couldn't count", async () => {
         renderApp("/social/ads", boss, ...liveAds().handlers);
         const worth = await panel();
-        expect(await within(worth).findByText(/12 of 30 projects have no type, 4 have no area/)).toBeInTheDocument();
-        // a super admin can open the projects list to fix it
-        expect(within(worth).getByRole("link", { name: "give projects a type" })).toHaveAttribute("href", "/design/projects");
+        // a "!" at the end of the mark line: its name says what's missing, and it opens the projects to fix it
+        const missing = await within(worth).findByRole("link", { name: /12 of 30 projects have no type, 4 have no area/ });
+        expect(missing).toHaveAttribute("href", "/design/projects");
+        expect(screen.queryByRole("tooltip")).toBeNull();
+        await userEvent.hover(missing);
+        expect(screen.getByRole("tooltip")).toHaveTextContent("12 of 30 projects have no type, 4 have no area");
     });
 
     it("says so when there is no post to suggest, and when there is no mark yet", async () => {
