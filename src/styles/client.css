@@ -1697,6 +1697,19 @@ a.post-row:hover { background: var(--surface-2); }
 /* A campaign's picture: a banner on its own page, beside its brief */
 .campaign-brief { display: flex; gap: 16px; align-items: flex-start; }
 .campaign-brief > :not(.campaign-banner) { flex: 1 1 auto; min-width: 0; margin: 0; }
+/* The Campaigns page: a grid of cards, each with its website project's picture on top. */
+.campaign-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.campaign-card { display: flex; flex-direction: column; height: 100%; border: 1px solid var(--line); border-radius: var(--r2); background: var(--surface);
+  overflow: hidden; color: inherit; text-decoration: none; transition: border-color .12s ease, box-shadow .12s ease; }
+.campaign-card:hover { border-color: var(--line-2); box-shadow: var(--shadow-2); }
+.campaign-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.campaign-cover { display: grid; place-items: center; aspect-ratio: 16 / 9; background: var(--surface-3); color: var(--ink-3); overflow: hidden; }
+.campaign-cover img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.campaign-card-body { flex: 1; display: flex; flex-direction: column; gap: 5px; min-width: 0; padding: 12px 14px 14px; font-size: 12.5px; }
+.campaign-card-name { font-size: 14px; line-height: 1.35; }
+.campaign-card-brief { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.45; }
+.campaign-card-body .post-marks { margin-top: 4px; }
+@media (max-width: 640px) { .campaign-grid { grid-template-columns: 1fr; } }
 .campaign-banner { flex: none; display: grid; place-items: center; width: 220px; aspect-ratio: 16 / 10; border-radius: var(--r2, var(--r1)); background: var(--surface-3); color: var(--ink-3); overflow: hidden; }
 .campaign-banner img { display: block; width: 100%; height: 100%; object-fit: cover; }
 @media (max-width: 700px) {
