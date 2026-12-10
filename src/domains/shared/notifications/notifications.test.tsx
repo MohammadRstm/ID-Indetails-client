@@ -427,6 +427,15 @@ group("Lead Search notifications", () => {
             .toMatchObject({ text: "A lead search didn't finish", sub: undefined, route: "/leads/searches" });
     });
 
+    it("say how many objectives were drafted, and open the Setup page where they wait", () => {
+        expect(ended({ kind: "objective_draft", status: "completed", stopReason: null, qualified: 0, drafted: 3, leadId: null }))
+            .toMatchObject({ text: "Objectives drafted: 3 drafts to review", sub: undefined, route: "/leads/setup" });
+        expect(ended({ kind: "objective_draft", status: "completed", stopReason: null, qualified: 0, drafted: 0, leadId: null }))
+            .toMatchObject({ text: "Drafting found no new objective", route: "/leads/setup" });
+        expect(ended({ kind: "objective_draft", status: "failed", stopReason: "provider_unavailable", qualified: 0, drafted: null, leadId: null }))
+            .toMatchObject({ text: "Drafting objectives didn't finish", sub: "Nothing was added", route: "/leads/searches" });
+    });
+
     it("open the lead a deeper look was about", () => {
         expect(ended({ kind: "deeper_look", status: "completed", stopReason: null, qualified: 0, leadId: 12 }))
             .toMatchObject({ text: "The deeper look at a lead is done", route: "/leads/leads/12" });

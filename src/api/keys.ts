@@ -213,6 +213,7 @@ export const keys = {
         },
         settings: ["lead-search", "settings"] as const,
         objectives: ["lead-search", "objectives"] as const,
+        draftEstimate: ["lead-search", "draft-estimate"] as const,
     },
     search: (q: string) => ["search", q] as const,
     /** Whether this browser gets the signed-in person's notifications (app/pwa/push.ts). */

@@ -1,6 +1,7 @@
 import { http, HttpResponse, type RequestHandler } from "msw";
 import type {
-    Estimate, Lead, LeadRow, Leads, LeadUpdate, Objective, ObjectiveRequest, Objectives, Profile, ProfileUpdate, Search, SearchDetail, Searches,
+    DraftEstimate, DraftRequest, Estimate, Lead, LeadRow, Leads, LeadUpdate, Objective, ObjectivePair, ObjectiveRequest, Objectives, Profile,
+    ProfileUpdate, Search, SearchDetail, Searches,
 } from "./leadSearchApi";
 
 /** What the Lead Search tests share: the API's shapes as small builders, and an API that answers what a test puts in it. */
@@ -35,7 +36,7 @@ export const leadOf = (id: number, change: Partial<Lead> = {}): Lead => {
 };
 
 export const searchOf = (id: number, change: Partial<Search> = {}): Search => ({
-    id, kind: "search", status: "completed", stopReason: null, cancelRequested: false, leadId: null,
+    id, kind: "search", status: "completed", stopReason: null, cancelRequested: false, leadId: null, market: null, language: null,
     startedBy: { id: 1, name: "Rana Haddad" }, queuedAt: "2026-12-09T07:00:00Z", startedAt: "2026-12-09T07:00:05Z", finishedAt: "2026-12-09T07:20:00Z",
     objectives: 40, approachA: 6, results: 310, kept: 52, checked: 30, qualified: 4, estimateUsd: 6.4, capUsd: 10, spentUsd: 5.92,
     ...change,
@@ -59,13 +60,27 @@ export const profileOf = (change: Partial<Profile> = {}): Profile => ({
 export const objectiveOf = (id: number, change: Partial<Objective> = {}): Objective => ({
     id, code: `EN-0${id}`, market: "LB", language: "en", dialect: false, city: null, category: "Schools and universities", window: "tender",
     intent: "explicit", brief: "Schools asking for architects for a new building.", queries: ["school tender architect Lebanon"],
-    active: true, highValue: false, needsReview: false, updatedAt: "2026-12-08T10:00:00Z",
+    active: true, highValue: false, needsReview: false, draftedAt: null, updatedAt: "2026-12-08T10:00:00Z",
+    ...change,
+});
+
+/** The profile's markets and languages with their active objectives: Arabic in Lebanon and English in the Emirates are thin. */
+export const pairsOf = (): ObjectivePair[] => [
+    { market: "LB", marketName: "Lebanon", language: "ar", active: 1, gap: true },
+    { market: "LB", marketName: "Lebanon", language: "en", active: 2, gap: false },
+    { market: "AE", marketName: "United Arab Emirates", language: "en", active: 0, gap: true },
+];
+
+export const draftEstimateOf = (change: Partial<DraftEstimate> = {}): DraftEstimate => ({
+    canStart: true, blocker: null, estimateUsd: 0.13, mostItCanSpendUsd: 0.4, draftCapUsd: 1, maxForPair: 5, maxForGaps: 12,
+    month: { spentUsd: 12.5, capUsd: 70, leftUsd: 57.5 },
     ...change,
 });
 
 /**
  * Lead Search's API, answering what is in `box`. It keeps each leads query asked (`asked`), each PATCH (`patches`),
- * each start (`started`, `deeperLooks`), each cancel (`cancelled`) and each saved profile or objective.
+ * each start (`started`, `deeperLooks`, `drafts`), each cancel (`cancelled`), each saved profile or objective, and
+ * each draft discarded (`discarded`).
  */
 export function liveLeadSearch() {
     const box = {
@@ -81,8 +96,14 @@ export function liveLeadSearch() {
         cancelled: [] as number[],
         profile: profileOf(),
         savedProfiles: [] as ProfileUpdate[],
-        objectives: { canEdit: true, items: [objectiveOf(1), objectiveOf(2, { code: "AR-01", language: "ar", needsReview: true, queries: ["مناقصة مدرسة"] }), objectiveOf(3, { active: false })] } as Objectives,
+        objectives: {
+            canEdit: true, pairs: pairsOf(),
+            items: [objectiveOf(1), objectiveOf(2, { code: "AR-01", language: "ar", needsReview: true, queries: ["مناقصة مدرسة"] }), objectiveOf(3, { active: false })],
+        } as Objectives,
         savedObjectives: [] as { id: number | null; body: ObjectiveRequest }[],
+        draftEstimate: draftEstimateOf(),
+        drafts: [] as DraftRequest[],
+        discarded: [] as number[],
     };
     const handlers: RequestHandler[] = [
         http.get(`${root}/leads`, ({ request }) => {
@@ -121,9 +142,30 @@ export function liveLeadSearch() {
         http.put(`${root}/settings`, async ({ request }) => {
             const body = (await request.json()) as ProfileUpdate;
             box.savedProfiles.push(body);
+            box.profile = { ...box.profile, ...body } as Profile;
+            // a market or language the profile gains has no objective yet
+            const pairs = box.profile.markets.flatMap((m) => m.languages.map((language) =>
+                box.objectives.pairs.find((p) => p.market === m.code && p.language === language)
+                ?? { market: m.code, marketName: m.name, language, active: 0, gap: true }));
+            box.objectives = { ...box.objectives, pairs };
             return HttpResponse.json(box.profile);
         }),
         http.get(`${root}/objectives`, () => HttpResponse.json(box.objectives)),
+        http.get(`${root}/objectives/drafts/estimate`, () => HttpResponse.json(box.draftEstimate)),
+        http.post(`${root}/objectives/drafts`, async ({ request }) => {
+            const body = (await request.json()) as DraftRequest;
+            box.drafts.push(body);
+            const run = searchOf(11, {
+                kind: "objective_draft", status: "queued", market: body.market ?? null, language: body.language ?? null,
+                objectives: body.market ? body.count ?? 3 : 12, startedAt: null, finishedAt: null, spentUsd: 0,
+            });
+            return HttpResponse.json(run, { status: 201 });
+        }),
+        http.delete(`${root}/objectives/:id`, ({ params }) => {
+            box.discarded.push(Number(params.id));
+            box.objectives = { ...box.objectives, items: box.objectives.items.filter((o) => o.id !== Number(params.id)) };
+            return new HttpResponse(null, { status: 204 });
+        }),
         http.post(`${root}/objectives`, async ({ request }) => {
             const body = (await request.json()) as ObjectiveRequest;
             box.savedObjectives.push({ id: null, body });

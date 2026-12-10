@@ -519,9 +519,19 @@ export function describe(note: Notification, reader: Reader): NotificationView {
         }
         case "social_connection_problem":
             return { text: "The connection to Facebook and Instagram needs attention", sub: n(p.problems) > 0 ? plural(n(p.problems), "problem") : undefined, icon: "alert", route: "/social/accounts" };
-        // Lead Search: a search or deeper look the reader started has ended; never a lead's own words
+        // Lead Search: a search, deeper look or drafting run the reader started has ended; never a lead's own words
         case "lead_search_finished": {
             const ended = s(p.status);
+            if (s(p.kind) === "objective_draft") {
+                const drafted = n(p.drafted);
+                return {
+                    text: ended === "completed" ? (drafted > 0 ? `Objectives drafted: ${plural(drafted, "draft")} to review` : "Drafting found no new objective")
+                        : ended === "cancelled" ? "Drafting objectives was cancelled" : "Drafting objectives didn't finish",
+                    sub: ended === "completed" ? undefined : "Nothing was added",
+                    icon: ended === "completed" ? "checkCircle" : "alert",
+                    route: ended === "completed" ? "/leads/setup" : "/leads/searches",
+                };
+            }
             if (s(p.kind) === "deeper_look") {
                 return {
                     text: ended === "completed" ? "The deeper look at a lead is done" : "A deeper look at a lead didn't finish",
