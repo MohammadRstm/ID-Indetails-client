@@ -506,6 +506,15 @@ export function describe(note: Notification, reader: Reader): NotificationView {
                 icon: "calendar", route: scheduledByProton,
             };
         }
+        case "social_plan_done": {
+            // Proton finished planning the calendar: how many posts for how many campaigns, when the payload says
+            const posts = n(p.postsScheduled), campaigns = n(p.campaigns);
+            return {
+                text: "Proton finished planning the calendar",
+                sub: [p.postsScheduled != null && `${plural(posts, "post")}${campaigns ? ` for ${plural(campaigns, "campaign")}` : ""}`, "Nothing goes out until it's approved"].filter(Boolean).join(" · "),
+                icon: "calendar", route: "/social/calendar",
+            };
+        }
         // ads: never an amount; leads: never who
         case "social_ad_rejected":
             return { text: "Meta refused an ad", sub: s(p.name) || undefined, icon: "alert", route: ad ?? "/social/ads" };

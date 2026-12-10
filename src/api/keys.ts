@@ -174,6 +174,12 @@ export const keys = {
             range: (from: string, to: string) => ["social", "calendar", "range", from, to] as const,
             grid: ["social", "calendar", "grid"] as const,
         },
+        /** Proton planning the calendar: the run going or last finished, and what a run would take. */
+        planRuns: {
+            all: ["social", "plan-runs"] as const,
+            current: ["social", "plan-runs", "current"] as const,
+            estimate: (campaignIds: number[]) => ["social", "plan-runs", "estimate", campaignIds] as const,
+        },
         /** How the posts and accounts do: a span's report, and one post's figures. */
         analytics: {
             all: ["social", "analytics"] as const,

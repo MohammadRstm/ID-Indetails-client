@@ -1588,6 +1588,9 @@ a.post-row:hover { background: var(--surface-2); }
 .panel-foot { flex-wrap: wrap; }
 .post-strip { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; padding: 9px 12px; border-radius: var(--r2); background: var(--accent-soft); color: var(--accent-ink); font-size: 13px; }
 .post-strip .ic { width: 16px; height: 16px; }
+/* Proton planning the calendar: on a phone its buttons go under the words */
+.plan-strip { flex-wrap: wrap; }
+.plan-strip > .grow { min-width: 200px; }
 
 /* The social media calendar: the meetings calendar's grid, with a post's chip in each day */
 .scal-item { position: relative; min-width: 0; }

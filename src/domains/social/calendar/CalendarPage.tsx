@@ -27,6 +27,8 @@ import { byDay, emptyWeeks, monthDays, weekDays, type CalendarView } from "./cal
 import GridView from "./GridView";
 import IdeasStrip from "./IdeasStrip";
 import MoveWindow from "./MoveWindow";
+import PlanStrip from "./PlanStrip";
+import PlanWindow from "./PlanWindow";
 
 /** Posts a day of the month lists before "+N more". */
 const SHOWN = 3;
@@ -51,6 +53,7 @@ export default function CalendarPage() {
     const [more, setMore] = useState<string | null>(null);
     const [dragging, setDragging] = useState<CalendarPost | null>(null);
     const [platform, setPlatform] = useState<PlatformFilter>("all");
+    const [planning, setPlanning] = useState(false);
     const move = useMovePost();
 
     const month = anchor.slice(0, 7);
@@ -60,6 +63,8 @@ export default function CalendarPage() {
     const imageFailed = useLinksExpire(data?.linksExpireAt, query.refetch);
     const canManage = data?.canManage ?? permissions.has(P.SOCIAL_MANAGE);
     const publishes = data?.canPublish ?? permissions.has(P.SOCIAL_PUBLISH);
+    // Proton plans with its own permission, and only someone who publishes may set it off: what it schedules still waits for approval
+    const canPlan = permissions.has(P.SOCIAL_PUBLISH) && permissions.has(P.PROTON_USE);
 
     const items = (data?.items ?? []).filter((i) => platform === "all" || i.targets.some((t) => t.platform === platform));
     const posts = byDay(items);
@@ -95,7 +100,13 @@ export default function CalendarPage() {
     return (
         <div className="page">
             <PageHead title="Calendar" sub="What the company posts on Facebook and Instagram, and when."
-                actions={canManage && <Link className="btn btn-primary" to="/social/posts/new"><Icon name="plus" />New post</Link>} />
+                actions={(canPlan || canManage) && (
+                    <>
+                        {canPlan && <button type="button" className="btn" onClick={() => setPlanning(true)}><Icon name="calendar" />Plan with Proton</button>}
+                        {canManage && <Link className="btn btn-primary" to="/social/posts/new"><Icon name="plus" />New post</Link>}
+                    </>
+                )} />
+            {canPlan && <PlanStrip />}
             <IdeasStrip />
             <Panel title={view === "grid" ? "Instagram grid" : title}
                 sub={view === "grid" ? undefined : query.isPending ? "…" : plural(count, "post")}
@@ -161,6 +172,7 @@ export default function CalendarPage() {
                     <div className="scal-day-list">{(posts.get(more) ?? []).map(chip)}</div>
                 </Modal>
             )}
+            {planning && <PlanWindow onClose={() => setPlanning(false)} />}
             {moving && <MoveWindow item={moving} publishes={publishes} onClose={() => setMoving(null)} />}
         </div>
     );
