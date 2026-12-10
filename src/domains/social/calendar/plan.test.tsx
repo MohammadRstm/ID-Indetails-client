@@ -76,6 +76,15 @@ async function openWindow() {
     return screen.findByRole("dialog", { name: "Plan with Proton" });
 }
 
+/** Picks a campaign from the window's search list; the list closes on its own only when the window does. */
+async function pick(dialog: HTMLElement, name: string) {
+    const opener = await within(dialog).findByRole("button", { name: "Campaigns" });
+    await userEvent.click(opener);
+    await userEvent.type(screen.getByRole("textbox", { name: "Search campaigns" }), name);
+    await userEvent.click(screen.getByRole("option", { name: new RegExp(`^${name}`) }));
+    await userEvent.keyboard("{Escape}");
+}
+
 describe("Plan with Proton", () => {
     it("is offered only to someone who both publishes and uses Proton", async () => {
         const { unmount } = renderApp("/social/calendar", boss, ...livePlan().handlers, ...liveCalendar().handlers);
@@ -102,12 +111,15 @@ describe("Plan with Proton", () => {
         expect(within(dialog).getByText(/Nothing goes out until someone approves it/)).toBeInTheDocument();
         expect(within(dialog).getByLabelText("From")).toHaveValue(fmtDateY("2026-12-11"));
         expect(within(dialog).getByLabelText("To")).toHaveValue(fmtDateY("2027-01-09"));
-        // each campaign with its project
-        expect(within(dialog).getByText("· Hamra offices")).toBeInTheDocument();
+        // each campaign with its project, found by either
+        await userEvent.click(within(dialog).getByRole("button", { name: "Campaigns" }));
+        await userEvent.type(screen.getByRole("textbox", { name: "Search campaigns" }), "hamra");
+        expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["Office fit-out · Hamra offices"]);
+        await userEvent.keyboard("{Escape}");
         const start = within(dialog).getByRole("button", { name: "Start planning" });
         expect(start).toBeDisabled();
 
-        await userEvent.click(within(dialog).getByRole("checkbox", { name: /Villa Beirut opening/ }));
+        await pick(dialog, "Villa Beirut opening");
         await waitFor(() => expect(start).toBeEnabled());
 
         const to = within(dialog).getByLabelText("To");
@@ -118,23 +130,30 @@ describe("Plan with Proton", () => {
         expect(start).toBeDisabled();
     });
 
-    it("lets at most 10 campaigns be chosen", async () => {
+    it("adds a picked campaign as a bubble, removes it when clicked, and stops at 10", async () => {
         renderApp("/social/calendar", boss, ...livePlan().handlers, ...liveCalendar().handlers);
         const dialog = await openWindow();
-        const boxes = await within(dialog).findAllByRole("checkbox");
-        for (const box of boxes.slice(0, 10)) await userEvent.click(box);
-        expect(boxes[10]).toBeDisabled();
-        expect(boxes[0]).toBeEnabled();
+        await pick(dialog, "Villa Beirut opening");
+        const bubble = within(dialog).getByRole("button", { name: "Remove Villa Beirut opening" });
+        await userEvent.click(within(dialog).getByRole("button", { name: "Campaigns" }));
+        expect(screen.queryByRole("option", { name: /Villa Beirut opening/ })).not.toBeInTheDocument();
+        await userEvent.keyboard("{Escape}");
+        await userEvent.click(bubble);
+        expect(within(dialog).queryByRole("button", { name: "Remove Villa Beirut opening" })).not.toBeInTheDocument();
+
+        for (let i = 10; i < 20; i++) await pick(dialog, `Campaign ${i}`);
+        expect(within(dialog).getByRole("button", { name: "Campaigns" })).toBeDisabled();
+        expect(within(dialog).getByText("10 campaigns chosen")).toBeInTheDocument();
     });
 
     it("tells a super admin the cost in dollars, from past runs or as a first estimate", async () => {
         let past = 12;
         renderApp("/social/calendar", boss, ...livePlan(null, (ids) => estimateOf({ campaigns: ids.length, usd: ids.length === 1 ? 0.12 : 0.35, basedOnRuns: past })).handlers, ...liveCalendar().handlers);
         const dialog = await openWindow();
-        await userEvent.click(within(dialog).getByRole("checkbox", { name: /Villa Beirut opening/ }));
+        await pick(dialog, "Villa Beirut opening");
         expect(await within(dialog).findByText("Usually about $0.12 for 1 campaign (the median of the last 12 runs).")).toBeInTheDocument();
         past = 0;
-        await userEvent.click(within(dialog).getByRole("checkbox", { name: /Office fit-out/ }));
+        await pick(dialog, "Office fit-out");
         expect(await within(dialog).findByText("About $0.35 for 2 campaigns (a first estimate; there are no past runs yet).")).toBeInTheDocument();
     });
 
@@ -142,10 +161,10 @@ describe("Plan with Proton", () => {
         const plan = livePlan(null, (ids) => estimateOf({ campaigns: ids.length, questions: ids.length * 3, questionsLeft: 4 }));
         renderApp("/social/calendar", publisher, ...plan.handlers, ...liveCalendar().handlers);
         const dialog = await openWindow();
-        await userEvent.click(within(dialog).getByRole("checkbox", { name: /Villa Beirut opening/ }));
+        await pick(dialog, "Villa Beirut opening");
         expect(await within(dialog).findByText("Uses about 3 of your Proton questions this month (you have 4 left).")).toBeInTheDocument();
         expect(within(dialog).queryByText(/\$/)).not.toBeInTheDocument();
-        await userEvent.click(within(dialog).getByRole("checkbox", { name: /Office fit-out/ }));
+        await pick(dialog, "Office fit-out");
         expect(await within(dialog).findByText("That's more than you have left this month.")).toBeInTheDocument();
         expect(within(dialog).getByRole("button", { name: "Start planning" })).toBeDisabled();
         expect(plan.box.estimates.at(-1)).toEqual([1, 2]);
@@ -155,8 +174,8 @@ describe("Plan with Proton", () => {
         const plan = livePlan();
         renderApp("/social/calendar", boss, ...plan.handlers, ...liveCalendar().handlers);
         const dialog = await openWindow();
-        await userEvent.click(within(dialog).getByRole("checkbox", { name: /Office fit-out/ }));
-        await userEvent.click(within(dialog).getByRole("checkbox", { name: /Villa Beirut opening/ }));
+        await pick(dialog, "Office fit-out");
+        await pick(dialog, "Villa Beirut opening");
         const start = within(dialog).getByRole("button", { name: "Start planning" });
         await waitFor(() => expect(start).toBeEnabled());
         await userEvent.click(start);
@@ -171,7 +190,7 @@ describe("Plan with Proton", () => {
             { type: "conflict", code: "social_plan_busy", message: "A plan is already running.", errors: null }, { status: 409 })),
         ...plan.handlers, ...liveCalendar().handlers);
         const dialog = await openWindow();
-        await userEvent.click(within(dialog).getByRole("checkbox", { name: /Villa Beirut opening/ }));
+        await pick(dialog, "Villa Beirut opening");
         const start = within(dialog).getByRole("button", { name: "Start planning" });
         await waitFor(() => expect(start).toBeEnabled());
         await userEvent.click(start);
