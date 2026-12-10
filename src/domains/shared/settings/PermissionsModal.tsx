@@ -49,7 +49,7 @@ export default function PermissionsModal({ person, onClose }: { person: Target; 
     // their business's permissions and the services'; a service's staff only that service's. Admins log no hours.
     const serviceStaff = person.domain === "website" || person.domain === "social";
     const relevant = (catalog.data ?? []).filter((d) =>
-        (serviceStaff ? d.domain === person.domain : d.domain == null || d.domain === person.domain || d.domain === "website" || d.domain === "social")
+        (serviceStaff ? d.domain === person.domain : d.domain == null || d.domain === person.domain || d.domain === "website" || d.domain === "social" || d.domain === "leads")
         && !(u?.role !== "employee" && OWN_WORK.includes(d.code)));
     const changes: Schemas["PermissionChangeRequest"][] = [
         ...Object.entries(want).filter(([code, on]) => on !== held.has(code)).map(([code, on]) => ({ action: on ? "grant" as const : "revoke" as const, code, reason: reason.trim() || null })),

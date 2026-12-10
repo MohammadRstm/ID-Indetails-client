@@ -395,6 +395,13 @@ group("Social media notifications", () => {
             .toMatchObject({ text: "Nadia Karam scheduled 3 posts through Proton: approval needed", route: "/social/posts/5" });
     });
 
+    it("say Proton finished planning the calendar, with what it scheduled, and open the calendar", () => {
+        expect(describe(note("social_plan_done", { postsScheduled: 9, campaigns: 3 }), rana2))
+            .toMatchObject({ text: "Proton finished planning the calendar", sub: "9 posts for 3 campaigns · Nothing goes out until it's approved", icon: "calendar", route: "/social/calendar" });
+        expect(describe(note("social_plan_done", {}), rana2))
+            .toMatchObject({ sub: "Nothing goes out until it's approved", route: "/social/calendar" });
+    });
+
     it("open the post only for someone who may enter the area", () => {
         expect(openable(permissionsOf(personas.socialAdmin), "/social/posts/5")).toBe(true);
         expect(openable(permissionsOf(personas.socialAdmin), "/social/accounts")).toBe(true);
@@ -402,5 +409,42 @@ group("Social media notifications", () => {
         expect(openable(permissionsOf(personas.designAdmin), "/social/campaigns/9")).toBe(false);
         expect(openable(permissionsOf(personas.designAdmin), "/social/posts/5")).toBe(false);
         expect(openable(permissionsOf(personas.superAdmin), "/social/posts/5")).toBe(true);
+    });
+});
+
+group("Lead Search notifications", () => {
+    const run = { subjectType: "lead_search_run", subjectId: 3, actor: null };
+    const rana2 = { ...admin, isSuperAdmin: true };
+    const ended = (payload: Record<string, unknown>) => describe(note("lead_search_finished", payload, run), rana2);
+
+    it("say what a search found, and open the leads when it found some", () => {
+        expect(ended({ kind: "search", status: "completed", stopReason: null, qualified: 3, leadId: null }))
+            .toMatchObject({ text: "Lead search done: 3 qualified leads", sub: undefined, route: "/leads/leads" });
+        expect(ended({ kind: "search", status: "completed", stopReason: null, qualified: 1, leadId: null }))
+            .toMatchObject({ text: "Lead search done: 1 qualified lead", route: "/leads/leads" });
+        // a cap kept what it had found
+        expect(ended({ kind: "search", status: "completed", stopReason: "month_cap", qualified: 0, leadId: null }))
+            .toMatchObject({ text: "Lead search done: no qualified lead", sub: "It stopped at a cost cap, keeping what it had found", route: "/leads/searches" });
+    });
+
+    it("say a search was cancelled or didn't finish, and open the searches", () => {
+        expect(ended({ kind: "search", status: "cancelled", stopReason: null, qualified: 2, leadId: null }))
+            .toMatchObject({ text: "A lead search was cancelled", route: "/leads/searches" });
+        expect(ended({ kind: "search", status: "failed", stopReason: "provider_unavailable", qualified: 0, leadId: null }))
+            .toMatchObject({ text: "A lead search didn't finish", sub: undefined, route: "/leads/searches" });
+    });
+
+    it("open the lead a deeper look was about", () => {
+        expect(ended({ kind: "deeper_look", status: "completed", stopReason: null, qualified: 0, leadId: 12 }))
+            .toMatchObject({ text: "The deeper look at a lead is done", route: "/leads/leads/12" });
+        expect(ended({ kind: "deeper_look", status: "interrupted", stopReason: null, qualified: 0, leadId: 12 }))
+            .toMatchObject({ text: "A deeper look at a lead didn't finish", route: "/leads/leads/12" });
+    });
+
+    it("open only for someone who may enter Lead Search and read it", () => {
+        expect(openable(permissionsOf(personas.superAdmin), "/leads/leads/12")).toBe(true);
+        expect(openable(permissionsOf(personas.superAdmin), "/leads/searches")).toBe(true);
+        expect(openable(permissionsOf(personas.designAdmin), "/leads/searches")).toBe(false);
+        expect(openable(permissionsOf(personas.socialAdmin), "/leads/leads/12")).toBe(false);
     });
 });

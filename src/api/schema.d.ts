@@ -6108,6 +6108,508 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/lead-search/leads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    DeadlineBefore?: string;
+                    IncludeHidden?: boolean;
+                    Label?: components["schemas"]["LeadLabel"];
+                    Language?: string;
+                    Market?: string;
+                    Page?: number;
+                    PageSize?: number;
+                    Status?: components["schemas"]["LeadStatus"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LeadsResponse"];
+                        "text/json": components["schemas"]["LeadsResponse"];
+                        "text/plain": components["schemas"]["LeadsResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/lead-search/leads/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LeadResponse"];
+                        "text/json": components["schemas"]["LeadResponse"];
+                        "text/plain": components["schemas"]["LeadResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["UpdateLeadRequest"];
+                    "application/json": components["schemas"]["UpdateLeadRequest"];
+                    "text/json": components["schemas"]["UpdateLeadRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LeadResponse"];
+                        "text/json": components["schemas"]["LeadResponse"];
+                        "text/plain": components["schemas"]["LeadResponse"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/lead-search/leads/{id}/deeper-look": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LeadSearchRunResponse"];
+                        "text/json": components["schemas"]["LeadSearchRunResponse"];
+                        "text/plain": components["schemas"]["LeadSearchRunResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/lead-search/objectives": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LeadObjectivesResponse"];
+                        "text/json": components["schemas"]["LeadObjectivesResponse"];
+                        "text/plain": components["schemas"]["LeadObjectivesResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["LeadObjectiveRequest"];
+                    "application/json": components["schemas"]["LeadObjectiveRequest"];
+                    "text/json": components["schemas"]["LeadObjectiveRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LeadObjectiveResponse"];
+                        "text/json": components["schemas"]["LeadObjectiveResponse"];
+                        "text/plain": components["schemas"]["LeadObjectiveResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/lead-search/objectives/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["LeadObjectiveRequest"];
+                    "application/json": components["schemas"]["LeadObjectiveRequest"];
+                    "text/json": components["schemas"]["LeadObjectiveRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LeadObjectiveResponse"];
+                        "text/json": components["schemas"]["LeadObjectiveResponse"];
+                        "text/plain": components["schemas"]["LeadObjectiveResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/lead-search/searches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    Page?: number;
+                    PageSize?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LeadSearchRunsResponse"];
+                        "text/json": components["schemas"]["LeadSearchRunsResponse"];
+                        "text/plain": components["schemas"]["LeadSearchRunsResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LeadSearchRunResponse"];
+                        "text/json": components["schemas"]["LeadSearchRunResponse"];
+                        "text/plain": components["schemas"]["LeadSearchRunResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/lead-search/searches/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LeadSearchRunDetailResponse"];
+                        "text/json": components["schemas"]["LeadSearchRunDetailResponse"];
+                        "text/plain": components["schemas"]["LeadSearchRunDetailResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/lead-search/searches/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LeadSearchRunResponse"];
+                        "text/json": components["schemas"]["LeadSearchRunResponse"];
+                        "text/plain": components["schemas"]["LeadSearchRunResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/lead-search/searches/estimate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LeadSearchEstimateResponse"];
+                        "text/json": components["schemas"]["LeadSearchEstimateResponse"];
+                        "text/plain": components["schemas"]["LeadSearchEstimateResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/lead-search/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LeadSearchSettingsResponse"];
+                        "text/json": components["schemas"]["LeadSearchSettingsResponse"];
+                        "text/plain": components["schemas"]["LeadSearchSettingsResponse"];
+                    };
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["UpdateLeadSearchSettingsRequest"];
+                    "application/json": components["schemas"]["UpdateLeadSearchSettingsRequest"];
+                    "text/json": components["schemas"]["UpdateLeadSearchSettingsRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LeadSearchSettingsResponse"];
+                        "text/json": components["schemas"]["LeadSearchSettingsResponse"];
+                        "text/plain": components["schemas"]["LeadSearchSettingsResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/board-layouts/{key}": {
         parameters: {
             query?: never;
@@ -22244,6 +22746,276 @@ export interface components {
             startedAt: string;
         };
         /** @enum {unknown} */
+        LeadApproach: "exa_search" | "claude_search";
+        /** @enum {unknown} */
+        LeadClientMatch: "existing" | "possible" | null;
+        LeadClientResponse: {
+            /** Format: int64 */
+            clientId: null | number;
+            match: components["schemas"]["LeadClientMatch"];
+            name: null | string;
+        };
+        /** @enum {unknown} */
+        LeadDateSource: "page" | "estimated" | null;
+        LeadEvidenceResponse: {
+            confirmed: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            field: string;
+            /** Format: int64 */
+            id: number;
+            pageUrl: string;
+            quote: string;
+            source: components["schemas"]["LeadEvidenceSource"];
+        };
+        /** @enum {unknown} */
+        LeadEvidenceSource: "check" | "deeper_look";
+        LeadFoundByResponse: {
+            approach: components["schemas"]["LeadApproach"];
+            objectiveCode: string;
+            /** Format: int64 */
+            runId: number;
+        };
+        /** @enum {unknown} */
+        LeadIntent: "explicit" | "indirect" | "prospect" | "none";
+        /** @enum {unknown} */
+        LeadLabel: "qualified_explicit" | "qualified_indirect" | "prospect_only" | "expired" | "irrelevant" | "unverifiable" | "fabricated";
+        LeadMarketRequest: {
+            code?: string;
+            languages?: string[];
+            name?: string;
+        };
+        LeadMarketResponse: {
+            code: string;
+            languages: string[];
+            name: string;
+        };
+        LeadObjectiveRequest: {
+            active?: boolean;
+            brief?: string;
+            category?: string;
+            city?: null | string;
+            code?: string;
+            dialect?: boolean;
+            highValue?: boolean;
+            intent?: components["schemas"]["LeadIntent"];
+            language?: string;
+            market?: string;
+            needsReview?: boolean;
+            queries?: string[];
+            window?: components["schemas"]["LeadObjectiveWindow"];
+        };
+        LeadObjectiveResponse: {
+            active: boolean;
+            brief: string;
+            category: string;
+            city: null | string;
+            code: string;
+            dialect: boolean;
+            highValue: boolean;
+            /** Format: int64 */
+            id: number;
+            intent: components["schemas"]["LeadIntent"];
+            language: string;
+            market: string;
+            needsReview: boolean;
+            queries: string[];
+            /** Format: date-time */
+            updatedAt: string;
+            window: components["schemas"]["LeadObjectiveWindow"];
+        };
+        LeadObjectivesResponse: {
+            canEdit: boolean;
+            items: components["schemas"]["LeadObjectiveResponse"][];
+        };
+        /** @enum {unknown} */
+        LeadObjectiveWindow: "signal" | "tender";
+        LeadResponse: {
+            canLookDeeper: boolean;
+            /** Format: date-time */
+            checkedAt: string;
+            city: null | string;
+            client: null | components["schemas"]["LeadClientResponse"];
+            dateSource: null | components["schemas"]["LeadDateSource"];
+            /** Format: date */
+            deadline: null | string;
+            /** Format: date-time */
+            decidedAt: null | string;
+            decidedBy: null | components["schemas"]["PersonRefResponse"];
+            /** Format: double */
+            deeperLookEstimateUsd: number;
+            deeperLookNote: null | string;
+            description: null | string;
+            evidence: components["schemas"]["LeadEvidenceResponse"][];
+            foundBy: components["schemas"]["LeadFoundByResponse"][];
+            /** Format: int64 */
+            id: number;
+            intent: components["schemas"]["LeadIntent"];
+            label: components["schemas"]["LeadLabel"];
+            labelReason: null | string;
+            language: null | string;
+            /** Format: date-time */
+            lookedIntoAt: null | string;
+            market: null | string;
+            note: null | string;
+            organisation: null | string;
+            privatePerson: boolean;
+            /** Format: date */
+            publishedOn: null | string;
+            /** Format: double */
+            score: number;
+            service: null | components["schemas"]["LeadService"];
+            stage: components["schemas"]["LeadStage"];
+            status: components["schemas"]["LeadStatus"];
+            url: string;
+        };
+        LeadSearchEstimateResponse: {
+            /** Format: int32 */
+            approachA: number;
+            /** Format: double */
+            approachAUsd: number;
+            blocker: null | string;
+            canStart: boolean;
+            /** Format: double */
+            checkUsd: number;
+            /** Format: int32 */
+            exaSearches: number;
+            /** Format: double */
+            exaUsd: number;
+            month: components["schemas"]["LeadSearchMonthResponse"];
+            /** Format: double */
+            mostItCanSpendUsd: number;
+            /** Format: int32 */
+            objectives: number;
+            /** Format: int32 */
+            pagesToCheck: number;
+            /** Format: double */
+            searchCapUsd: number;
+            /** Format: double */
+            totalUsd: number;
+            /** Format: double */
+            triageUsd: number;
+        };
+        LeadSearchMonthResponse: {
+            /** Format: double */
+            capUsd: number;
+            /** Format: double */
+            leftUsd: number;
+            /** Format: double */
+            spentUsd: number;
+        };
+        LeadSearchRunDetailResponse: {
+            /** Format: double */
+            anthropicUsd: number;
+            /** Format: double */
+            exaUsd: number;
+            run: components["schemas"]["LeadSearchRunResponse"];
+        };
+        /** @enum {unknown} */
+        LeadSearchRunKind: "search" | "deeper_look";
+        LeadSearchRunResponse: {
+            /** Format: int32 */
+            approachA: number;
+            cancelRequested: boolean;
+            /** Format: double */
+            capUsd: number;
+            /** Format: int32 */
+            checked: number;
+            /** Format: double */
+            estimateUsd: number;
+            /** Format: date-time */
+            finishedAt: null | string;
+            /** Format: int64 */
+            id: number;
+            /** Format: int32 */
+            kept: number;
+            kind: components["schemas"]["LeadSearchRunKind"];
+            /** Format: int64 */
+            leadId: null | number;
+            /** Format: int32 */
+            objectives: number;
+            /** Format: int32 */
+            qualified: number;
+            /** Format: date-time */
+            queuedAt: string;
+            /** Format: int32 */
+            results: number;
+            /** Format: double */
+            spentUsd: number;
+            /** Format: date-time */
+            startedAt: null | string;
+            startedBy: null | components["schemas"]["PersonRefResponse"];
+            status: components["schemas"]["ResearchSearchStatus"];
+            stopReason: null | components["schemas"]["LeadSearchStopReason"];
+        };
+        LeadSearchRunsResponse: {
+            canRun: boolean;
+            items: components["schemas"]["LeadSearchRunResponse"][];
+            month: components["schemas"]["LeadSearchMonthResponse"];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            total: number;
+        };
+        LeadSearchSettingsResponse: {
+            canEdit: boolean;
+            description: string;
+            exclusions: string[];
+            idealClients: string[];
+            markets: components["schemas"]["LeadMarketResponse"][];
+            /** Format: int32 */
+            pagesToCheck: number;
+            projectTypes: string[];
+            services: string[];
+            signals: string[];
+            /** Format: date-time */
+            updatedAt: string;
+            updatedBy: null | components["schemas"]["PersonRefResponse"];
+        };
+        /** @enum {unknown} */
+        LeadSearchStopReason: "search_cap" | "month_cap" | "provider_unavailable" | "provider_refused" | null;
+        /** @enum {unknown} */
+        LeadService: "architecture" | "interior" | "landscape" | "construction" | "supervision" | "renovation" | "consultancy" | "other" | null;
+        LeadsResponse: {
+            items: components["schemas"]["LeadSummaryResponse"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            total: number;
+        };
+        /** @enum {unknown} */
+        LeadStage: "idea" | "planning" | "permit" | "tender" | "construction" | "completed" | "unknown";
+        /** @enum {unknown} */
+        LeadStatus: "new" | "shortlisted" | "dismissed";
+        LeadSummaryResponse: {
+            /** Format: date-time */
+            checkedAt: string;
+            clientMatch: null | components["schemas"]["LeadClientMatch"];
+            dateSource: null | components["schemas"]["LeadDateSource"];
+            /** Format: date */
+            deadline: null | string;
+            /** Format: int64 */
+            id: number;
+            intent: components["schemas"]["LeadIntent"];
+            label: components["schemas"]["LeadLabel"];
+            language: null | string;
+            market: null | string;
+            organisation: null | string;
+            privatePerson: boolean;
+            /** Format: date */
+            publishedOn: null | string;
+            /** Format: double */
+            score: number;
+            service: null | components["schemas"]["LeadService"];
+            stage: components["schemas"]["LeadStage"];
+            status: components["schemas"]["LeadStatus"];
+            url: string;
+        };
+        /** @enum {unknown} */
         LedgerStatus: "excused" | "short" | "behind" | "on_track" | "complete";
         LoggedHourResponse: {
             /** Format: int32 */
@@ -24796,7 +25568,7 @@ export interface components {
         /** @enum {unknown} */
         ProtonMessageRole: "user" | "proton";
         /** @enum {unknown} */
-        ProtonPage: "dashboard" | "projects" | "clients" | "people" | "financials" | "meetings" | "activity" | "reports" | "company_overview" | "company_expenses" | "settings" | "notifications" | "messages" | "help" | "schedules" | "salaries" | "project_pay" | "proton_budget" | "company_settings" | "company_profile" | "launcher" | "my_work" | "my_profile" | "pocket" | "site_logs" | "daily_log" | "my_sites" | "website_projects" | "website_analytics" | "website_services" | "website_locations" | "website_contact" | "website_site" | "website_staff" | "social_calendar" | "social_posts" | "social_library" | "social_campaigns" | "social_accounts" | "social_analytics" | "social_ads" | "social_leads" | "calendar" | null;
+        ProtonPage: "dashboard" | "projects" | "clients" | "people" | "financials" | "meetings" | "activity" | "reports" | "company_overview" | "company_expenses" | "settings" | "notifications" | "messages" | "help" | "schedules" | "salaries" | "project_pay" | "proton_budget" | "company_settings" | "company_profile" | "launcher" | "my_work" | "my_profile" | "pocket" | "site_logs" | "daily_log" | "my_sites" | "website_projects" | "website_analytics" | "website_services" | "website_locations" | "website_contact" | "website_site" | "website_staff" | "social_calendar" | "social_posts" | "social_library" | "social_campaigns" | "social_accounts" | "social_analytics" | "social_ads" | "social_leads" | "lead_search_leads" | "lead_search_searches" | "lead_search_setup" | "calendar" | null;
         ProtonPageContext: {
             area: string;
             /** Format: int64 */
@@ -25300,6 +26072,8 @@ export interface components {
             isOverdue: boolean;
             text: string;
         };
+        /** @enum {unknown} */
+        ResearchSearchStatus: "queued" | "running" | "completed" | "failed" | "cancelled" | "interrupted";
         ResetPasswordRequest: {
             password?: string;
             token?: string;
@@ -27425,6 +28199,21 @@ export interface components {
             position?: null | string;
             /** Format: int64 */
             teamId?: null | number;
+        };
+        UpdateLeadRequest: {
+            note?: null | string;
+            status?: null | components["schemas"]["LeadStatus"];
+        };
+        UpdateLeadSearchSettingsRequest: {
+            description?: string;
+            exclusions?: string[];
+            idealClients?: string[];
+            markets?: components["schemas"]["LeadMarketRequest"][];
+            /** Format: int32 */
+            pagesToCheck?: number;
+            projectTypes?: string[];
+            services?: string[];
+            signals?: string[];
         };
         UpdateMyProfileRequest: {
             firstName?: string;

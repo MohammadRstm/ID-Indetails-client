@@ -33,6 +33,8 @@ export type Permissions = {
     hasSocialArea: boolean;
     /** Social media staff: the area is their home, and they belong to no business. */
     isSocialStaff: boolean;
+    /** They may enter Lead Search: super admins, or anyone given a lead search permission. It has no staff. */
+    hasLeadsArea: boolean;
     has(code: PermissionCode): boolean;
     hasAny(...codes: PermissionCode[]): boolean;
     hasAll(...codes: PermissionCode[]): boolean;
@@ -62,6 +64,7 @@ export function permissionsOf(user: Pick<CurrentUser, "role" | "domain" | "visib
         isWebsiteStaff: user.domain === "website",
         hasSocialArea: user.visibleDomains.includes("social"),
         isSocialStaff: user.domain === "social",
+        hasLeadsArea: user.visibleDomains.includes("leads"),
         isAdmin: role !== "employee",
         isSuperAdmin: role === "super_admin",
         hasCompanyArea: COMPANY_CODES.some(has),

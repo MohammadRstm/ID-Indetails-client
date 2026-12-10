@@ -174,6 +174,12 @@ export const keys = {
             range: (from: string, to: string) => ["social", "calendar", "range", from, to] as const,
             grid: ["social", "calendar", "grid"] as const,
         },
+        /** Proton planning the calendar: the run going or last finished, and what a run would take. */
+        planRuns: {
+            all: ["social", "plan-runs"] as const,
+            current: ["social", "plan-runs", "current"] as const,
+            estimate: (campaignIds: number[]) => ["social", "plan-runs", "estimate", campaignIds] as const,
+        },
         /** How the posts and accounts do: a span's report, and one post's figures. */
         analytics: {
             all: ["social", "analytics"] as const,
@@ -196,6 +202,23 @@ export const keys = {
             list: (params: object) => ["social", "leads", "list", params] as const,
             one: (id: number) => ["social", "leads", id] as const,
         },
+    },
+    /** Lead Search: its leads, its searches and deeper looks with the next search's estimate, and its profile and objectives. */
+    leadSearch: {
+        all: ["lead-search"] as const,
+        leads: {
+            all: ["lead-search", "leads"] as const,
+            list: (params: object) => ["lead-search", "leads", "list", params] as const,
+            one: (id: number) => ["lead-search", "leads", id] as const,
+        },
+        searches: {
+            all: ["lead-search", "searches"] as const,
+            list: (params: object) => ["lead-search", "searches", "list", params] as const,
+            one: (id: number) => ["lead-search", "searches", id] as const,
+            estimate: ["lead-search", "searches", "estimate"] as const,
+        },
+        settings: ["lead-search", "settings"] as const,
+        objectives: ["lead-search", "objectives"] as const,
     },
     search: (q: string) => ["search", q] as const,
     /** Whether this browser gets the signed-in person's notifications (app/pwa/push.ts). */

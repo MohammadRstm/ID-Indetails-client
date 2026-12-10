@@ -153,6 +153,27 @@ describe("finding a page by what people call it", () => {
     });
 });
 
+describe("finding Lead Search", () => {
+    const leads: ShellArea = { kind: "leads", section: null };
+
+    it.each([["lead search setup", "Open Lead Search's setup", "/leads/setup"], ["start a lead search", "Open lead searches", "/leads/searches"],
+        ["shortlisted leads", "Open Lead Search's leads", "/leads/leads"]])("takes a super admin from %j to %s", (query, label, path) => {
+        expect(top(personas.superAdmin, leads, query)).toMatchObject({ label, path });
+    });
+
+    it("offers the area from elsewhere to whoever may enter it", () => {
+        expect(labels(personas.superAdmin, company, "lead search")).toContain("Go to Lead Search");
+        expect(labels(withPermissions(personas.designAdmin, { grant: [P.LEAD_SEARCH_VIEW] }), design, "lead search")).toContain("Go to Lead Search");
+    });
+
+    it("doesn't offer Lead Search to someone without its permissions", () => {
+        const found = labels(personas.designAdmin, design, "lead search");
+        expect(found).not.toContain("Go to Lead Search");
+        expect(found).not.toContain("Open Lead Search's leads");
+        expect(labels(personas.socialAdmin, { kind: "social", section: null }, "lead search setup")).not.toContain("Open Lead Search's setup");
+    });
+});
+
 describe("finding social media's library", () => {
     const social: ShellArea = { kind: "social", section: null };
 
