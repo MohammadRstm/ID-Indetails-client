@@ -6,7 +6,7 @@ import type { Schemas } from "@/api/types";
 import { P } from "@/app/permissions/codes";
 import { usePermissions } from "@/app/permissions/usePermissions";
 import { AREAS, hasSeveralAreas } from "@/app/routing/areas";
-import { domainHome, homePath, socialHome, websiteHome } from "@/app/routing/home";
+import { domainHome, homePath, leadsHome, socialHome, websiteHome } from "@/app/routing/home";
 import { companyNav } from "@/app/routing/routeTable";
 import { fullName, useCurrentUser, useSession } from "@/app/session/useSession";
 import Avatar from "@/shared/components/Identity/Avatar";
@@ -145,7 +145,7 @@ export default function CompanyLauncher() {
                     )}
                 </div>
 
-                {(permissions.hasWebsiteArea || permissions.hasSocialArea) && (
+                {(permissions.hasWebsiteArea || permissions.hasSocialArea || permissions.hasLeadsArea) && (
                     <>
                         <h2 className="launch-sec">Services</h2>
                         <div className="launch-grid">
@@ -165,6 +165,16 @@ export default function CompanyLauncher() {
                                     <span className="launch-body">
                                         <span className="launch-name">{AREAS.social.label}</span>
                                         <span className="launch-sub">{AREAS.social.tagline}</span>
+                                    </span>
+                                    <Icon name="chevronRight" />
+                                </button>
+                            )}
+                            {permissions.hasLeadsArea && (
+                                <button className="launch-tile" onClick={() => navigate(leadsHome(permissions))}>
+                                    <span className="launch-ic"><Icon name={AREAS.leads.icon} /></span>
+                                    <span className="launch-body">
+                                        <span className="launch-name">{AREAS.leads.label}</span>
+                                        <span className="launch-sub">{AREAS.leads.tagline}</span>
                                     </span>
                                     <Icon name="chevronRight" />
                                 </button>

@@ -519,6 +519,25 @@ export function describe(note: Notification, reader: Reader): NotificationView {
         }
         case "social_connection_problem":
             return { text: "The connection to Facebook and Instagram needs attention", sub: n(p.problems) > 0 ? plural(n(p.problems), "problem") : undefined, icon: "alert", route: "/social/accounts" };
+        // Lead Search: a search or deeper look the reader started has ended; never a lead's own words
+        case "lead_search_finished": {
+            const ended = s(p.status);
+            if (s(p.kind) === "deeper_look") {
+                return {
+                    text: ended === "completed" ? "The deeper look at a lead is done" : "A deeper look at a lead didn't finish",
+                    icon: ended === "completed" ? "checkCircle" : "alert",
+                    route: n(p.leadId) > 0 ? `/leads/leads/${n(p.leadId)}` : "/leads/searches",
+                };
+            }
+            const qualified = n(p.qualified);
+            return {
+                text: ended === "completed" ? `Lead search done: ${qualified > 0 ? plural(qualified, "qualified lead") : "no qualified lead"}`
+                    : ended === "cancelled" ? "A lead search was cancelled" : "A lead search didn't finish",
+                sub: ended === "completed" && s(p.stopReason) ? "It stopped at a cost cap, keeping what it had found" : undefined,
+                icon: ended === "completed" ? "checkCircle" : "alert",
+                route: ended === "completed" && qualified > 0 ? "/leads/leads" : "/leads/searches",
+            };
+        }
         default:
             return { text: note.kind.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase()), icon: "bell", route: project };
     }

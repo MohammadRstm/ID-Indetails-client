@@ -5,7 +5,7 @@ import { useSession } from "@/app/session/useSession";
 import NotAuthorized from "@/app/pages/NotAuthorized";
 import BootScreen from "@/app/pages/BootScreen";
 import { DomainContext, useDomain } from "./domainContext";
-import { homePath, socialHome, websiteHome } from "./home";
+import { homePath, leadsHome, socialHome, websiteHome } from "./home";
 import { pageFor, type CompanyRoute, type DomainRoute } from "./routeTable";
 
 /** Signed in, or off to the sign-in page (coming back here afterwards). */
@@ -71,6 +71,18 @@ export function SocialGuard() {
 /** /social on its own: the area's first page. */
 export function SocialHome() {
     return <Navigate to={socialHome(usePermissions())} replace />;
+}
+
+/** The Lead Search area, for whoever may enter it (super admins, anyone given a lead search permission). */
+export function LeadsGuard() {
+    const permissions = usePermissions();
+    if (!permissions.hasLeadsArea) return <HomeRedirect />;
+    return <Outlet />;
+}
+
+/** /leads on its own: the area's first page. */
+export function LeadsHome() {
+    return <Navigate to={leadsHome(usePermissions())} replace />;
 }
 
 /**
