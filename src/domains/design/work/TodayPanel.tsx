@@ -1,6 +1,6 @@
 import LoadError from "@/shared/components/Feedback/LoadError";
 import Skeleton from "@/shared/components/Feedback/Skeleton";
-import { fmtDate, fmtDayDate, fmtDur, fmtH } from "@/shared/format/time";
+import { fmtDate, fmtDayDate, fmtDur, fmtH, fmtMinutes } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import { breakText, companyNow, hoursText, rangeFor, spanOn, trackEntry, workHoursOf } from "./day";
 import DayTrack from "./DayTrack";
@@ -33,6 +33,8 @@ export default function TodayPanel() {
                     <div className="panel-sub">
                         {!sd ? <Skeleton width={260} height={10} style={{ marginTop: 4 }} />
                             : off ? `You're on time off until ${fmtDate(off.lastDay)}: no hours are expected today.`
+                            : sd.holiday && sd.holidayStartMinute != null
+                                ? `Today is a holiday (${sd.holiday}) from ${fmtMinutes(sd.holidayStartMinute)}: your hours until then are expected, the rest of your day is paid. Hours you log after it wait for approval.`
                             : sd.holiday ? `Today is a holiday (${sd.holiday}): a paid day off, so no hours are expected. Hours you log wait for approval.`
                             : !wh ? "Your day off - anything logged today is overtime."
                                 : (

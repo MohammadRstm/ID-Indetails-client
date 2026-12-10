@@ -10,17 +10,17 @@ const boss = personas.superAdmin;
 const panel = async () => (await screen.findByText("Worth boosting", { selector: ".panel-title" })).closest(".panel") as HTMLElement;
 
 describe("Worth boosting on the Ads page", () => {
-    it("shows the mark from its types, with their usual size and where their clients live", async () => {
+    it("shows the mark from its types, without a line per type", async () => {
         renderApp("/social/ads", boss, ...liveAds().handlers);
         const worth = await panel();
         expect(await within(worth).findByText(/Your mark:/)).toBeInTheDocument();
         expect(worth).toHaveTextContent("Your mark: Villa 48%, Apartment building 22%");
         // a type outside the mark isn't named in it
         expect(worth).not.toHaveTextContent("Interior");
-        expect(within(worth).getByRole("list", { name: "The mark's types" })).toHaveTextContent("Villa: 9 projects · usually 350 m² to 600 m² · clients in Lebanon, United Arab Emirates");
+        expect(within(worth).queryByRole("list", { name: "The mark's types" })).not.toBeInTheDocument();
     });
 
-    it("lists each post with its score, project and type, the reasons and the countries", async () => {
+    it("lists each post with its score, project, type and suggested countries, its reasons behind Why", async () => {
         const ads = liveAds();
         ads.box.suggestions = suggestionsOf({ posts: [suggestionOf(12), suggestionOf(13, { score: 61, projectTitle: null, typeName: null, countries: [], reasons: ["Fresh"] })] });
         renderApp("/social/ads", boss, ...ads.handlers);
@@ -30,19 +30,29 @@ describe("Worth boosting on the Ads page", () => {
         const first = cards[0];
         expect(first).toHaveTextContent("82/100");
         expect(first).toHaveTextContent("Villa Mounir · Villa");
+        expect(within(first).getByLabelText("Suggested countries")).toHaveTextContent("LebanonUnited Arab Emirates");
+        expect(first).toHaveTextContent("Suggested countriesLebanonUnited Arab Emirates");
+        // the reasons stay hidden until Why is pressed
+        expect(within(first).queryByRole("list", { name: "Why" })).toBeNull();
+        const why = within(first).getByRole("button", { name: "Why" });
+        expect(why).toHaveAttribute("aria-expanded", "false");
+        await userEvent.click(why);
+        expect(why).toHaveAttribute("aria-expanded", "true");
         expect(within(first).getByRole("list", { name: "Why" })).toHaveTextContent("Villa is 48% of the company's work");
-        expect(within(first).getByLabelText("Where its clients live")).toHaveTextContent("LebanonUnited Arab Emirates");
         expect(within(first).getByRole("link", { name: "Open the post" })).toHaveAttribute("href", "/social/posts/12");
         expect(cards[1]).toHaveTextContent("61/100");
-        expect(within(cards[1]).queryByLabelText("Where its clients live")).toBeNull();
+        expect(within(cards[1]).queryByLabelText("Suggested countries")).toBeNull();
     });
 
     it("says what the mark couldn't count", async () => {
         renderApp("/social/ads", boss, ...liveAds().handlers);
         const worth = await panel();
-        expect(await within(worth).findByText(/12 of 30 projects have no type, 4 have no area/)).toBeInTheDocument();
-        // a super admin can open the projects list to fix it
-        expect(within(worth).getByRole("link", { name: "give projects a type" })).toHaveAttribute("href", "/design/projects");
+        // a "!" at the end of the mark line: its name says what's missing, and it opens the projects to fix it
+        const missing = await within(worth).findByRole("link", { name: /12 of 30 projects have no type, 4 have no area/ });
+        expect(missing).toHaveAttribute("href", "/design/projects");
+        expect(screen.queryByRole("tooltip")).toBeNull();
+        await userEvent.hover(missing);
+        expect(screen.getByRole("tooltip")).toHaveTextContent("12 of 30 projects have no type, 4 have no area");
     });
 
     it("says so when there is no post to suggest, and when there is no mark yet", async () => {

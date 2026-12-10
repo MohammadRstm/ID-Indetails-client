@@ -55,7 +55,9 @@ are part of the same app and need nothing more from nginx.
     uploads, `blob:` frames for printing a PDF, inline styles for the toast library, and `CONTENT_STORE_ORIGIN` for the client portal's files);
   - `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options` and `frame-ancestors`;
   - `Permissions-Policy` (no camera, location or payment; the microphone only on the app's own origin, for talking
-    to Proton) and `Cross-Origin-Opener-Policy`.
+    to Proton) and `Cross-Origin-Opener-Policy`;
+  - `X-Robots-Tag: noindex, nofollow`, so search engines don't list the system. `robots.txt` doesn't block it: a
+    blocked page can't be read, so its noindex would never be seen.
 
   Talking to Proton needs no CSP change: the browser sends its connection offer to the API, and the voice audio
   itself travels over WebRTC, which `connect-src` doesn't cover.

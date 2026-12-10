@@ -99,7 +99,11 @@ export function describe(note: Notification, reader: Reader): NotificationView {
         const month = (s(p.firstDay) || days[0] || "").slice(0, 7);
         const route = reader.isSuperAdmin ? `/company/calendar${month ? `?month=${month}` : ""}`
             : !reader.isAdmin && reader.domain ? `/${reader.domain}/calendar${month ? `?month=${month}` : ""}` : undefined;
-        return { text, sub: [holidayDaysText(days), by].filter(Boolean).join(" · ") || undefined, icon: "sun", route };
+        // days that start at an hour say so: "from 1:00 PM on Thu, Dec 24"
+        const starts = Array.isArray(p.starts) ? (p.starts as { day?: unknown; minute?: unknown }[])
+            .filter((x) => typeof x?.day === "string" && typeof x?.minute === "number")
+            .map((x) => `from ${fmtMinutes(x.minute as number)} on ${fmtDate(x.day as string)}`) : [];
+        return { text, sub: [holidayDaysText(days), starts.join(", "), by].filter(Boolean).join(" · ") || undefined, icon: "sun", route };
     };
 
     switch (note.kind) {
@@ -504,6 +508,15 @@ export function describe(note: Notification, reader: Reader): NotificationView {
                 text: `${who} scheduled ${count === 1 ? "a post" : `${count} posts`} through Proton${forCampaign}: approval needed`,
                 sub: [s(p.caption), first && `${count === 1 ? "It's" : "The first is"} set for ${first}`, "Nothing goes out until it's approved: open to approve, or move back to drafts"].filter(Boolean).join(" · "),
                 icon: "calendar", route: scheduledByProton,
+            };
+        }
+        case "social_plan_done": {
+            // Proton finished planning the calendar: how many posts for how many campaigns, when the payload says
+            const posts = n(p.postsScheduled), campaigns = n(p.campaigns);
+            return {
+                text: "Proton finished planning the calendar",
+                sub: [p.postsScheduled != null && `${plural(posts, "post")}${campaigns ? ` for ${plural(campaigns, "campaign")}` : ""}`, "Nothing goes out until it's approved"].filter(Boolean).join(" · "),
+                icon: "calendar", route: "/social/calendar",
             };
         }
         // ads: never an amount; leads: never who

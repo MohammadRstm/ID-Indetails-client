@@ -23083,6 +23083,8 @@ export interface components {
             /** Format: date */
             day: string;
             name: string;
+            /** Format: int32 */
+            startMinute?: null | number;
         };
         HolidayHoursResponse: {
             /** Format: int32 */
@@ -23093,6 +23095,13 @@ export interface components {
             /** Format: int64 */
             id: number;
             name: string;
+            starts: components["schemas"]["HolidayStartResponse"][];
+        };
+        HolidayStartResponse: {
+            /** Format: date */
+            day: string;
+            /** Format: int32 */
+            minute: number;
         };
         HourExcuseResponse: {
             /** Format: date-time */
@@ -24327,6 +24336,8 @@ export interface components {
             /** Format: int32 */
             expectedMinutes: number;
             holiday: null | string;
+            /** Format: int32 */
+            holidayStartMinute?: null | number;
             /** Format: int32 */
             insideMinutes: number;
             isWorkingDay: boolean;
