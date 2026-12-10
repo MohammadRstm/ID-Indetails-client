@@ -10,14 +10,14 @@ const boss = personas.superAdmin;
 const panel = async () => (await screen.findByText("Worth boosting", { selector: ".panel-title" })).closest(".panel") as HTMLElement;
 
 describe("Worth boosting on the Ads page", () => {
-    it("shows the mark from its types, with their usual size and where their clients live", async () => {
+    it("shows the mark from its types, without a line per type", async () => {
         renderApp("/social/ads", boss, ...liveAds().handlers);
         const worth = await panel();
         expect(await within(worth).findByText(/Your mark:/)).toBeInTheDocument();
         expect(worth).toHaveTextContent("Your mark: Villa 48%, Apartment building 22%");
         // a type outside the mark isn't named in it
         expect(worth).not.toHaveTextContent("Interior");
-        expect(within(worth).getByRole("list", { name: "The mark's types" })).toHaveTextContent("Villa: 9 projects · usually 350 m² to 600 m² · clients in Lebanon, United Arab Emirates");
+        expect(within(worth).queryByRole("list", { name: "The mark's types" })).not.toBeInTheDocument();
     });
 
     it("lists each post with its score, project and type, the reasons and the countries", async () => {

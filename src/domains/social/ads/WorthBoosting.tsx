@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { usePermissions } from "@/app/permissions/usePermissions";
 import { canOpen } from "@/app/routing/routeTable";
-import { fmtArea } from "@/domains/shared/projectTypes/projectTypesApi";
 import Panel from "@/shared/components/Data/Panel";
 import LoadError from "@/shared/components/Feedback/LoadError";
 import { SkeletonLines } from "@/shared/components/Feedback/Skeleton";
@@ -11,7 +10,7 @@ import { fmtDateY, fmtNumber } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import { Where } from "../PlatformLogo";
 import { useLinksExpire } from "../useLinksExpire";
-import { useBoostSuggestions, type AdCaps, type BoostSuggestion, type BoostSuggestions, type MarkType } from "./adsApi";
+import { useBoostSuggestions, type AdCaps, type BoostSuggestion, type BoostSuggestions } from "./adsApi";
 import BoostWindow from "./BoostWindow";
 
 const pct = (share: number) => `${Math.round(share * 100)}%`;
@@ -55,30 +54,18 @@ export default function WorthBoosting({ caps }: { caps: AdCaps }) {
     );
 }
 
-/** "Your mark: Villa 48%, Apartment building 22%", with each type's usual size and where its clients live. */
+/** "Your mark: Villa 48%, Apartment building 22%". */
 function Mark({ data }: { data: BoostSuggestions }) {
     const inMark = data.mark.filter((t) => t.inMark);
     if (inMark.length === 0) {
         return <p className="muted">No mark yet: give client projects a type, and the kinds of work the company mostly gets show here.</p>;
     }
     return (
-        <div>
-            <p>
-                <b>Your mark:</b> {inMark.map((t) => `${t.name} ${pct(t.share)}`).join(", ")}
-                <span className="muted"> · from {fmtNumber(data.projects)} client {data.projects === 1 ? "project" : "projects"} since {fmtDateY(data.since)}</span>
-            </p>
-            <ul className="muted" style={{ fontSize: 12, margin: "4px 0 0", paddingLeft: 18 }} aria-label="The mark's types">
-                {inMark.map((t) => <li key={t.typeId}>{markDetail(t)}</li>)}
-            </ul>
-        </div>
+        <p>
+            <b>Your mark:</b> {inMark.map((t) => `${t.name} ${pct(t.share)}`).join(", ")}
+            <span className="muted"> · from {fmtNumber(data.projects)} client {data.projects === 1 ? "project" : "projects"} since {fmtDateY(data.since)}</span>
+        </p>
     );
-}
-
-function markDetail(t: MarkType): string {
-    const parts = [`${t.name}: ${fmtNumber(t.projects)} ${t.projects === 1 ? "project" : "projects"}`];
-    if (t.usualAreaFrom != null && t.usualAreaTo != null) parts.push(`usually ${fmtArea(t.usualAreaFrom)} to ${fmtArea(t.usualAreaTo)}`);
-    if (t.countries.length) parts.push(`clients in ${t.countries.map(countryName).join(", ")}`);
-    return parts.join(" · ");
 }
 
 /** What the mark couldn't count, so the person knows how far to trust it and what to fill in. */
