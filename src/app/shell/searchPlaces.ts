@@ -517,6 +517,17 @@ export const PLACES: Place[] = [
         targets: (ctx) => social(ctx, "analytics"),
     },
     {
+        key: "social-ads", icon: "trendUp", label: "Open social media's ads", starter: "social",
+        words: ["ads", "social media ads", "boost", "boosts", "boost a post", "promote a post", "ad spend", "advertising", "meta ads", "facebook ads",
+            "instagram ads", "spending caps", "cost per lead", "cost per message"],
+        targets: (ctx) => social(ctx, "ads"),
+    },
+    {
+        key: "social-leads", icon: "userPlus", label: "Open social media's leads", starter: "social",
+        words: ["leads", "social media leads", "new leads", "lead forms", "instant forms", "people who filled in the form"],
+        targets: (ctx) => social(ctx, "leads"),
+    },
+    {
         key: "social-new-post", icon: "plus", label: "Write a new social media post",
         words: ["new post", "write a post", "write a social media post", "new social media post", "create a post", "compose a post", "post to instagram",
             "post to facebook", "publish a post", "post a video", "new reel", "write a reel", "cut a video", "trim a video"],

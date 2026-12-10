@@ -67,6 +67,7 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
             { title: "Proton", codes: [P.PROTON_USE, P.PROTON_BUDGET_MANAGE] },
             { title: "Website", codes: [P.WEBSITE_VIEW, P.WEBSITE_MANAGE, P.WEBSITE_ANALYTICS_VIEW] },
             { title: "Social media", codes: [P.SOCIAL_VIEW, P.SOCIAL_MANAGE, P.SOCIAL_PUBLISH, P.SOCIAL_ANALYTICS_VIEW] },
+            { title: "Social media ads & leads", codes: [P.SOCIAL_ADS_MANAGE, P.SOCIAL_LEADS_VIEW] },
         ],
     },
 ];

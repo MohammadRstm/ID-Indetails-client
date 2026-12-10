@@ -23,17 +23,28 @@ type ContactDraft = { key: string; kind: "email" | "phone"; value: string; label
 const newContact = (kind: ContactDraft["kind"], value: string, label: string, isWhatsapp: boolean): ContactDraft =>
     ({ key: crypto.randomUUID(), kind, value, label, isWhatsapp });
 
+/** A new client's contacts: the ones it was started with, or an empty email to fill in. */
+function startingContacts(prefill: ClientModalProps["prefillContacts"]): ContactDraft[] {
+    const given = [
+        prefill?.email?.trim() && newContact("email", prefill.email.trim(), "Main", false),
+        prefill?.phone?.trim() && newContact("phone", prefill.phone.trim(), prefill.email?.trim() ? "" : "Main", false),
+    ].filter((c): c is ContactDraft => !!c);
+    return given.length > 0 ? given : [newContact("email", "", "Main", false)];
+}
+
 type ClientModalProps = {
     domain: string;
     /** Editing this client; adding a new one when absent. */
     client?: Client;
     prefillName?: string;
+    /** Contact details to start a new client with, such as a social media lead's. */
+    prefillContacts?: { email?: string | null; phone?: string | null };
     /** Called with the saved client, or nothing when cancelled. */
     onClose: (saved?: Client) => void;
 };
 
 /** Add or edit a client: name, organisation, label, contacts and a note (the prototype's P.ClientModal). */
-export default function ClientModal({ domain, client, prefillName, onClose }: ClientModalProps) {
+export default function ClientModal({ domain, client, prefillName, prefillContacts, onClose }: ClientModalProps) {
     const navigate = useNavigate();
     const save = useSaveClient(client?.id);
     const [name, setName] = useState(client?.name ?? prefillName ?? "");
@@ -42,7 +53,7 @@ export default function ClientModal({ domain, client, prefillName, onClose }: Cl
     const [note, setNote] = useState(client?.note ?? "");
     const [contacts, setContacts] = useState<ContactDraft[]>(
         client?.contacts.map((c) => ({ key: String(c.id), kind: c.kind, value: c.value, label: c.label ?? "", isWhatsapp: c.isWhatsapp }))
-            ?? [newContact("email", "", "Main", false)],
+            ?? startingContacts(prefillContacts),
     );
     // Proton can fill the empty fields; the person checks them and saves
     const proton = useProtonForm("client", client?.id ?? null, (fill) => {

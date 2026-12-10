@@ -15138,6 +15138,466 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/social/ads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    From?: string;
+                    Goal?: components["schemas"]["SocialAdGoal"];
+                    PostId?: number;
+                    Search?: string;
+                    Status?: components["schemas"]["SocialAdStatus"];
+                    To?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialAdsResponse"];
+                        "text/json": components["schemas"]["SocialAdsResponse"];
+                        "text/plain": components["schemas"]["SocialAdsResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/ads/boosts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["BoostSocialPostRequest"];
+                    "application/json": components["schemas"]["BoostSocialPostRequest"];
+                    "text/json": components["schemas"]["BoostSocialPostRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialAdResponse"];
+                        "text/json": components["schemas"]["SocialAdResponse"];
+                        "text/plain": components["schemas"]["SocialAdResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/ads/caps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialAdCapsResponse"];
+                        "text/json": components["schemas"]["SocialAdCapsResponse"];
+                        "text/plain": components["schemas"]["SocialAdCapsResponse"];
+                    };
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["UpdateSocialAdCapsRequest"];
+                    "application/json": components["schemas"]["UpdateSocialAdCapsRequest"];
+                    "text/json": components["schemas"]["UpdateSocialAdCapsRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialAdCapsResponse"];
+                        "text/json": components["schemas"]["SocialAdCapsResponse"];
+                        "text/plain": components["schemas"]["SocialAdCapsResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/ads/lead-forms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialLeadFormResponse"][];
+                        "text/json": components["schemas"]["SocialLeadFormResponse"][];
+                        "text/plain": components["schemas"]["SocialLeadFormResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/ads/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialAdsRefreshResponse"];
+                        "text/json": components["schemas"]["SocialAdsRefreshResponse"];
+                        "text/plain": components["schemas"]["SocialAdsRefreshResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/ads/targeting": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    Kind?: components["schemas"]["SocialAdTargetingKind"];
+                    Q?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialAdTargetingOptionResponse"][];
+                        "text/json": components["schemas"]["SocialAdTargetingOptionResponse"][];
+                        "text/plain": components["schemas"]["SocialAdTargetingOptionResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/ads/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialAdResponse"];
+                        "text/json": components["schemas"]["SocialAdResponse"];
+                        "text/plain": components["schemas"]["SocialAdResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/ads/{id}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialAdResponse"];
+                        "text/json": components["schemas"]["SocialAdResponse"];
+                        "text/plain": components["schemas"]["SocialAdResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/ads/{id}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialAdResponse"];
+                        "text/json": components["schemas"]["SocialAdResponse"];
+                        "text/plain": components["schemas"]["SocialAdResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/ads/{id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialAdResponse"];
+                        "text/json": components["schemas"]["SocialAdResponse"];
+                        "text/plain": components["schemas"]["SocialAdResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/ads/{id}/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialAdResponse"];
+                        "text/json": components["schemas"]["SocialAdResponse"];
+                        "text/plain": components["schemas"]["SocialAdResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/social/analytics": {
         parameters: {
             query?: never;
@@ -16214,6 +16674,117 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/social/leads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    CampaignId?: number;
+                    Page?: number;
+                    PageSize?: number;
+                    Search?: string;
+                    Status?: components["schemas"]["SocialLeadStatus"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialLeadsResponse"];
+                        "text/json": components["schemas"]["SocialLeadsResponse"];
+                        "text/plain": components["schemas"]["SocialLeadsResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/leads/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialLeadResponse"];
+                        "text/json": components["schemas"]["SocialLeadResponse"];
+                        "text/plain": components["schemas"]["SocialLeadResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["UpdateSocialLeadRequest"];
+                    "application/json": components["schemas"]["UpdateSocialLeadRequest"];
+                    "text/json": components["schemas"]["UpdateSocialLeadRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialLeadResponse"];
+                        "text/json": components["schemas"]["SocialLeadResponse"];
+                        "text/plain": components["schemas"]["SocialLeadResponse"];
+                    };
+                };
+            };
+        };
         trace?: never;
     };
     "/api/social/permission-letter/pdf": {
@@ -19660,6 +20231,22 @@ export interface components {
             /** Format: date-time */
             savedAt: null | string;
         };
+        BoostSocialPostRequest: {
+            audience: components["schemas"]["SocialAdAudience"];
+            chat: null | components["schemas"]["SocialAdChat"];
+            /** Format: double */
+            dailyBudget: null | number;
+            /** Format: int32 */
+            days: number;
+            goal: components["schemas"]["SocialAdGoal"];
+            housing: boolean;
+            leadFormId: null | string;
+            name: null | string;
+            /** Format: int64 */
+            targetId: number;
+            /** Format: double */
+            totalBudget: null | number;
+        };
         /** @enum {unknown} */
         BoqAdjustmentType: "none" | "percent" | "total";
         BoqDeliveryResponse: {
@@ -20322,6 +20909,8 @@ export interface components {
             /** Format: double */
             advanceWriteOffs: number;
             /** Format: double */
+            advertising: number;
+            /** Format: double */
             expenses: number;
             /** Format: double */
             fixedSalaries: number;
@@ -20355,6 +20944,8 @@ export interface components {
             adminSalaries: number;
             /** Format: double */
             advanceWriteOffs: number;
+            /** Format: double */
+            advertising: number;
             /** Format: int32 */
             clientsServed: number;
             /** Format: double */
@@ -20392,6 +20983,7 @@ export interface components {
             to: string;
             unconvertedAdminSalaries: components["schemas"]["CurrencyTotalResponse"][];
             unconvertedAdvanceWriteOffs: components["schemas"]["CurrencyTotalResponse"][];
+            unconvertedAdvertising: components["schemas"]["CurrencyTotalResponse"][];
             unconvertedFixedSalaries: components["schemas"]["CurrencyTotalResponse"][];
             unconvertedInvoices: components["schemas"]["UnconvertedInvoicesResponse"][];
             unconvertedOneOffExpenses: components["schemas"]["CurrencyTotalResponse"][];
@@ -24166,7 +24758,7 @@ export interface components {
         /** @enum {unknown} */
         ProtonMessageRole: "user" | "proton";
         /** @enum {unknown} */
-        ProtonPage: "dashboard" | "projects" | "clients" | "people" | "financials" | "meetings" | "activity" | "reports" | "company_overview" | "company_expenses" | "settings" | "notifications" | "messages" | "help" | "schedules" | "salaries" | "project_pay" | "proton_budget" | "company_settings" | "company_profile" | "launcher" | "my_work" | "my_profile" | "pocket" | "site_logs" | "daily_log" | "my_sites" | "website_projects" | "website_analytics" | "website_services" | "website_locations" | "website_contact" | "website_site" | "website_staff" | "social_calendar" | "social_posts" | "social_library" | "social_campaigns" | "social_accounts" | "social_analytics" | "calendar" | null;
+        ProtonPage: "dashboard" | "projects" | "clients" | "people" | "financials" | "meetings" | "activity" | "reports" | "company_overview" | "company_expenses" | "settings" | "notifications" | "messages" | "help" | "schedules" | "salaries" | "project_pay" | "proton_budget" | "company_settings" | "company_profile" | "launcher" | "my_work" | "my_profile" | "pocket" | "site_logs" | "daily_log" | "my_sites" | "website_projects" | "website_analytics" | "website_services" | "website_locations" | "website_contact" | "website_site" | "website_staff" | "social_calendar" | "social_posts" | "social_library" | "social_campaigns" | "social_accounts" | "social_analytics" | "social_ads" | "social_leads" | "calendar" | null;
         ProtonPageContext: {
             area: string;
             /** Format: int64 */
@@ -25559,6 +26151,163 @@ export interface components {
         };
         /** @enum {unknown} */
         SocialAccountStatus: "ok" | "needs_attention" | "disconnected";
+        SocialAdAudience: {
+            /** Format: int32 */
+            ageMax: number;
+            /** Format: int32 */
+            ageMin: number;
+            facebook: boolean;
+            instagram: boolean;
+            interests: components["schemas"]["SocialAdInterest"][];
+            places: components["schemas"]["SocialAdPlace"][];
+        };
+        SocialAdCapsResponse: {
+            currency: null | string;
+            /** Format: int32 */
+            maxDays: number;
+            /** Format: double */
+            minDailyBudget: number;
+            /** Format: double */
+            perBoost: null | number;
+            /** Format: double */
+            perMonth: null | number;
+            /** Format: double */
+            plannedThisMonth: number;
+            /** Format: double */
+            spentThisMonth: number;
+        };
+        /** @enum {unknown} */
+        SocialAdChat: "messenger" | "instagram_direct";
+        SocialAdDayResponse: {
+            /** Format: int64 */
+            clicks: null | number;
+            /** Format: date */
+            day: string;
+            /** Format: int64 */
+            impressions: null | number;
+            /** Format: int64 */
+            leads: null | number;
+            /** Format: int64 */
+            messages: null | number;
+            /** Format: int64 */
+            reach: null | number;
+            /** Format: double */
+            spend: number;
+        };
+        /** @enum {unknown} */
+        SocialAdGoal: "seen" | "messages" | "leads" | "other";
+        SocialAdInterest: {
+            id: string;
+            name: string;
+        };
+        SocialAdPlace: {
+            key: string;
+            kind: components["schemas"]["SocialAdPlaceKind"];
+            name: string;
+            /** Format: int32 */
+            radiusKm: null | number;
+        };
+        /** @enum {unknown} */
+        SocialAdPlaceKind: "country" | "city";
+        SocialAdResponse: {
+            audience: null | components["schemas"]["SocialAdAudience"];
+            campaign: components["schemas"]["SocialAdRowResponse"];
+            chat: null | components["schemas"]["SocialAdChat"];
+            days: components["schemas"]["SocialAdDayResponse"][];
+            housing: boolean;
+            /** Format: date-time */
+            lastReadAt: null | string;
+            leadFormName: null | string;
+            metaStatus: null | string;
+        };
+        SocialAdRowResponse: {
+            canPause: boolean;
+            canResume: boolean;
+            canRetry: boolean;
+            canStop: boolean;
+            /** Format: int64 */
+            clicks: number;
+            currency: string;
+            /** Format: double */
+            dailyBudget: null | number;
+            /** Format: date-time */
+            endsAt: null | string;
+            errorMessage: null | string;
+            facebook: boolean;
+            fromHourline: boolean;
+            goal: components["schemas"]["SocialAdGoal"];
+            /** Format: int64 */
+            id: number;
+            /** Format: int64 */
+            impressions: number;
+            instagram: boolean;
+            /** Format: int64 */
+            leads: number;
+            /** Format: int64 */
+            messages: number;
+            name: string;
+            permalink: null | string;
+            placement: null | components["schemas"]["SocialPlacement"];
+            platform: null | components["schemas"]["SocialPlatform"];
+            /** Format: int64 */
+            postId: null | number;
+            /** Format: int64 */
+            reach: number;
+            /** Format: double */
+            spend: number;
+            /** Format: date-time */
+            startsAt: null | string;
+            status: components["schemas"]["SocialAdStatus"];
+            /** Format: double */
+            totalBudget: null | number;
+        };
+        /** @enum {unknown} */
+        SocialAdStatus: "setting_up" | "in_review" | "active" | "paused" | "finished" | "stopped" | "rejected" | "failed";
+        /** @enum {unknown} */
+        SocialAdTargetingKind: "place" | "interest";
+        SocialAdTargetingOptionResponse: {
+            countryCode: null | string;
+            key: string;
+            name: string;
+            placeKind: null | components["schemas"]["SocialAdPlaceKind"];
+        };
+        SocialAdTotalsResponse: {
+            /** Format: int64 */
+            clicks: number;
+            /** Format: double */
+            costPerLead: null | number;
+            /** Format: double */
+            costPerMessage: null | number;
+            currency: null | string;
+            /** Format: int64 */
+            impressions: number;
+            /** Format: int64 */
+            leads: number;
+            /** Format: int64 */
+            messages: number;
+            /** Format: int64 */
+            reach: number;
+            /** Format: double */
+            spend: number;
+        };
+        SocialAdsRefreshResponse: {
+            /** Format: date-time */
+            lastReadAt: null | string;
+            /** Format: int32 */
+            read: number;
+        };
+        SocialAdsResponse: {
+            campaigns: components["schemas"]["SocialAdRowResponse"][];
+            caps: components["schemas"]["SocialAdCapsResponse"];
+            connected: boolean;
+            /** Format: date */
+            from: string;
+            /** Format: date-time */
+            lastReadAt: null | string;
+            /** Format: date */
+            to: string;
+            totals: components["schemas"]["SocialAdTotalsResponse"];
+        };
         SocialAnalyticsRefreshResponse: {
             /** Format: date-time */
             lastReadAt: null | string;
@@ -25808,6 +26557,68 @@ export interface components {
         SocialIdeasResponse: {
             holidays: components["schemas"]["SocialCalendarHolidayResponse"][];
             websiteProjects: components["schemas"]["SocialIdeaProjectResponse"][];
+        };
+        SocialLeadAnswer: {
+            answer: string;
+            question: string;
+        };
+        SocialLeadFormResponse: {
+            active: boolean;
+            id: string;
+            name: string;
+        };
+        SocialLeadResponse: {
+            answers: components["schemas"]["SocialLeadAnswer"][];
+            /** Format: int64 */
+            campaignId: null | number;
+            campaignName: null | string;
+            /** Format: int64 */
+            clientId: null | number;
+            email: null | string;
+            formName: null | string;
+            fullName: null | string;
+            /** Format: date-time */
+            handledAt: null | string;
+            handledByName: null | string;
+            /** Format: int64 */
+            id: number;
+            note: null | string;
+            phone: null | string;
+            /** Format: date-time */
+            receivedAt: string;
+            /** Format: date-time */
+            sentAt: string;
+            status: components["schemas"]["SocialLeadStatus"];
+        };
+        SocialLeadRowResponse: {
+            /** Format: int64 */
+            campaignId: null | number;
+            campaignName: null | string;
+            /** Format: int64 */
+            clientId: null | number;
+            email: null | string;
+            formName: null | string;
+            fullName: null | string;
+            hasNote: boolean;
+            /** Format: int64 */
+            id: number;
+            phone: null | string;
+            /** Format: date-time */
+            sentAt: string;
+            status: components["schemas"]["SocialLeadStatus"];
+        };
+        /** @enum {unknown} */
+        SocialLeadStatus: "new" | "contacted" | "became_client" | "not_interested";
+        SocialLeadsResponse: {
+            items: components["schemas"]["SocialLeadRowResponse"][];
+            /** Format: int32 */
+            newCount: number;
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            totalCount: number;
         };
         SocialLogoResponse: {
             /** Format: int64 */
@@ -26546,6 +27357,12 @@ export interface components {
         UpdateProjectStaffRequest: {
             staffIds?: number[];
         };
+        UpdateSocialAdCapsRequest: {
+            /** Format: double */
+            perBoost: null | number;
+            /** Format: double */
+            perMonth: null | number;
+        };
         UpdateSocialAssetRequest: {
             credit?: null | string;
             name?: string;
@@ -26555,6 +27372,12 @@ export interface components {
             captionSignOff?: null | string;
             /** Format: int64 */
             logoAssetId?: null | number;
+        };
+        UpdateSocialLeadRequest: {
+            /** Format: int64 */
+            clientId: null | number;
+            note: null | string;
+            status: components["schemas"]["SocialLeadStatus"];
         };
         UpdateSocialSettingsRequest: {
             keepOriginals?: boolean;

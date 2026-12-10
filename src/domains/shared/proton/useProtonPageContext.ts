@@ -28,6 +28,7 @@ const WEBSITE_PAGES: Record<string, Page> = {
 };
 const SOCIAL_PAGES: Record<string, Page> = {
     calendar: "social_calendar", posts: "social_posts", library: "social_library", campaigns: "social_campaigns", accounts: "social_accounts", analytics: "social_analytics",
+    ads: "social_ads", leads: "social_leads",
 };
 const RECORDS: Record<string, Schemas["ProtonRefType"]> = { projects: "project", clients: "client", people: "person" };
 const SECTIONS: readonly Section[] = ["financials", "payments", "vos", "insights", "overview", "analytics", "contributors", "requirements", "timeline", "meetings", "files", "portal"];

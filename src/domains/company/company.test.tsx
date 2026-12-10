@@ -41,8 +41,9 @@ describe("the Company overview", () => {
         expect(within(keeps).getByText("Paid leave").closest(".co-line")).toHaveTextContent(money.fmt(o.paidLeave));
         // and the overtime premium past a salary's threshold, which projects carry at the hourly rate only
         expect(within(keeps).getByText("Overtime premium").closest(".co-line")).toHaveTextContent(money.fmt(o.overtimePremium));
-        // no advance was written off, so there is no line for it
+        // no advance was written off and no ad spent, so there is no line for either
         expect(within(keeps).queryByText("Advances written off")).toBeNull();
+        expect(within(keeps).queryByText("Advertising")).toBeNull();
         const across = screen.getByText("Across both").closest(".panel") as HTMLElement;
         expect(within(across).getByText("Clients served").closest(".cost-row")).toHaveTextContent(String(o.clientsServed));
         expect(screen.getAllByRole("button", { name: "Manage" })).toHaveLength(2);
@@ -55,6 +56,16 @@ describe("the Company overview", () => {
         await userEvent.click(await within(keeps).findByRole("button", { name: "Show what the expenses are made of" }));
         expect(within(keeps).getByText("Advances written off").closest(".co-line")).toHaveTextContent(money.fmt(75));
         expect(within(keeps).getByText(`+ ${money.short(9_000_000, "LBP")}`)).toBeInTheDocument();
+    });
+
+    it("lists what the ads spent under the expenses, with what stayed in another currency, once there is some", async () => {
+        const advertised = { ...o, advertising: 320.5, unconvertedAdvertising: [{ currency: "LBP", total: 4_500_000 }] };
+        renderApp("/company/overview", rana, http.get("/api/company/overview", () => HttpResponse.json(advertised)), ...companyHandlers);
+        const keeps = (await screen.findByText("What the company keeps")).closest(".panel") as HTMLElement;
+        await userEvent.click(await within(keeps).findByRole("button", { name: "Show what the expenses are made of" }));
+        expect(within(keeps).getByText("Advertising").closest(".co-line")).toHaveTextContent(money.fmt(320.5));
+        expect(within(keeps).getByText(`+ ${money.short(4_500_000, "LBP")}`)).toBeInTheDocument();
+        expect(keeps).toHaveTextContent("Advertising is what the company's Facebook and Instagram ads spent");
     });
 
     it("folds the expenses away again each time the page opens", async () => {
@@ -374,6 +385,7 @@ describe("Company expenses", () => {
         expect(await screen.findByText("September 2025")).toBeInTheDocument();
         expect(screen.getByRole("columnheader", { name: "One-off expenses" })).toBeInTheDocument();
         expect(screen.getByRole("columnheader", { name: "Advances written off" })).toBeInTheDocument();
+        expect(screen.getByRole("columnheader", { name: "Advertising" })).toBeInTheDocument();
         expect(screen.queryByText("January 2026")).toBeNull();
     });
 
