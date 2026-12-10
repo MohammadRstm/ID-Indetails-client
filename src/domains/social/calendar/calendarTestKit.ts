@@ -5,6 +5,7 @@ import type { CalendarPost, GridPost, SocialCalendar, SocialGrid } from "./calen
 /** What the calendar's tests share: the API's shapes as small builders, and a calendar that answers what a test puts in it. */
 
 export const calendarPath = "/api/social/calendar";
+export const planPath = "/api/social/plan-runs";
 
 /** A scheduled Instagram post at 9:00 on a day, that the caller may move, unless a test says otherwise. */
 export const itemOf = (id: number, day: string, change: Partial<CalendarPost> = {}): CalendarPost => ({
@@ -30,6 +31,8 @@ export function liveCalendar(initial: SocialCalendar = calendarOf([]), grid: Soc
     const box = { calendar: initial, grid, asked: [] as { from: string; to: string }[], gridAsked: 0, ideas: { websiteProjects: [], holidays: [] } as SocialIdeas };
     const handlers: RequestHandler[] = [
         http.get("/api/social/ideas", () => HttpResponse.json(box.ideas)),
+        // no plan run yet; the plan tests answer their own
+        http.get(`${planPath}/current`, () => new HttpResponse(null, { status: 204 })),
         http.get(calendarPath, ({ request }) => {
             const url = new URL(request.url);
             box.asked.push({ from: url.searchParams.get("from")!, to: url.searchParams.get("to")! });

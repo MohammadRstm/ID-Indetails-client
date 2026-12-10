@@ -174,6 +174,12 @@ export const keys = {
             range: (from: string, to: string) => ["social", "calendar", "range", from, to] as const,
             grid: ["social", "calendar", "grid"] as const,
         },
+        /** Proton planning the calendar: the run going or last finished, and what a run would take. */
+        planRuns: {
+            all: ["social", "plan-runs"] as const,
+            current: ["social", "plan-runs", "current"] as const,
+            estimate: (campaignIds: number[]) => ["social", "plan-runs", "estimate", campaignIds] as const,
+        },
         /** How the posts and accounts do: a span's report, and one post's figures. */
         analytics: {
             all: ["social", "analytics"] as const,
@@ -214,6 +220,20 @@ export const keys = {
         settings: ["lead-search", "settings"] as const,
         objectives: ["lead-search", "objectives"] as const,
         draftEstimate: ["lead-search", "draft-estimate"] as const,
+    },
+    /** The Talent area: the jobs, and the people who applied with their CVs. */
+    talent: {
+        all: ["talent"] as const,
+        /** Every job, and one job under it (so a change to the jobs refreshes both). */
+        jobs: ["talent", "jobs"] as const,
+        job: (id: number) => ["talent", "jobs", id] as const,
+        applications: {
+            all: ["talent", "applications"] as const,
+            list: (jobId: number | null) => ["talent", "applications", "list", jobId] as const,
+            one: (id: number) => ["talent", "applications", id] as const,
+        },
+        /** A CV's file, read once while its window is open: kept apart, so saving a status doesn't load it again. */
+        cv: (id: number) => ["talent", "cv", id] as const,
     },
     search: (q: string) => ["search", q] as const,
     /** Whether this browser gets the signed-in person's notifications (app/pwa/push.ts). */

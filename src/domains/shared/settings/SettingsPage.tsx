@@ -38,6 +38,8 @@ const COMPANY_WIDE: Section[] = ["general", "labels", "types", "admins", "contac
 const WEBSITE: Section[] = ["general", "contact"];
 /** What the Social media area's Settings have: the same, and where its media is stored. */
 const SOCIAL: Section[] = ["general", "media", "contact"];
+/** What the Talent area's Settings have: the same as the website's. */
+const TALENT: Section[] = ["general", "contact"];
 
 type Choice = { domains: Domain[]; pick: (domain: Domain) => void };
 
@@ -54,6 +56,11 @@ export function WebsiteSettingsPage() {
 /** The Social media area's Settings: how the app looks, media storage, and Contact the developer. */
 export function SocialSettingsPage() {
     return <Settings domain={null} only={SOCIAL} />;
+}
+
+/** The Talent area's Settings: how the app looks, and Contact the developer. */
+export function TalentSettingsPage() {
+    return <Settings domain={null} only={TALENT} />;
 }
 
 /**

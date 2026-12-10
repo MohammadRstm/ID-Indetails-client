@@ -24,7 +24,7 @@ import AddSupportStaffModal from "./AddSupportStaffModal";
 import { personName, usePeople, type EmployeeSummary } from "../../shared/people/peopleApi";
 
 type Status = "all" | "active" | "invited" | "deactivated";
-type Where = "all" | "design" | "execution" | "website" | "social" | "company" | "staff";
+type Where = "all" | "design" | "execution" | "website" | "social" | "talent" | "company" | "staff";
 
 const PAGE = 25;
 const ROLE: Record<string, string> = { super_admin: "Super admin", admin: "Admin", employee: "Employee", staff: "Support staff" };
@@ -38,11 +38,11 @@ const whereParams = (where: Where) =>
  * invited and who has left. People are added by invitation, and never edited here: their account is ended and
  * started again (deactivate and reactivate), which keeps their history. Their details are on their profile.
  * Given a business, it lists only that business's people (its Employees page, for someone who can't see
- * everyone's hours); given the website or social media, its staff.
+ * everyone's hours); given the website, social media or talent, its staff.
  */
-export default function CompanyPeople({ domain }: { domain?: Domain | "website" | "social" }) {
+export default function CompanyPeople({ domain }: { domain?: Domain | "website" | "social" | "talent" }) {
     const permissions = usePermissions();
-    const service = domain === "website" || domain === "social";
+    const service = domain === "website" || domain === "social" || domain === "talent";
     const [search, setSearch] = useState("");
     const [status, setStatus] = useState<Status>("all");
     const [where, setWhere] = useState<Where>(domain ?? "all");
@@ -81,12 +81,12 @@ export default function CompanyPeople({ domain }: { domain?: Domain | "website" 
                 {!domain && (
                     <Select className="select sm" style={{ width: 170 }} aria-label="Business" value={where} onChange={filter(setWhere)} options={[
                         { value: "all", label: "Everyone" }, { value: "design", label: "Design" }, { value: "execution", label: "Execution" },
-                        { value: "website", label: "Website" }, { value: "social", label: "Social media" }, { value: "company", label: "Super admins" },
+                        { value: "website", label: "Website" }, { value: "social", label: "Social media" }, { value: "talent", label: "Talent" }, { value: "company", label: "Super admins" },
                         ...(permissions.isSuperAdmin ? [{ value: "staff" as const, label: "Support staff" }] : []),
                     ]} />
                 )}
                 {canAddStaff && <button className="btn btn-sm" onClick={() => setAddingStaff(true)}><Icon name="plus" />Add support staff</button>}
-                {canInvite && <button className="btn btn-primary btn-sm" onClick={() => setInviting(true)}><Icon name="userPlus" />{domain === "website" || domain === "social" ? "Add staff" : "Add person"}</button>}
+                {canInvite && <button className="btn btn-primary btn-sm" onClick={() => setInviting(true)}><Icon name="userPlus" />{service ? "Add staff" : "Add person"}</button>}
             </div>
 
             {only && (

@@ -1,8 +1,8 @@
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "react-router";
 import { usePermissions } from "@/app/permissions/usePermissions";
 import { canOpen } from "@/app/routing/routeTable";
-import { fmtArea } from "@/domains/shared/projectTypes/projectTypesApi";
 import Panel from "@/shared/components/Data/Panel";
 import LoadError from "@/shared/components/Feedback/LoadError";
 import { SkeletonLines } from "@/shared/components/Feedback/Skeleton";
@@ -11,7 +11,7 @@ import { fmtDateY, fmtNumber } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import { Where } from "../PlatformLogo";
 import { useLinksExpire } from "../useLinksExpire";
-import { useBoostSuggestions, type AdCaps, type BoostSuggestion, type BoostSuggestions, type MarkType } from "./adsApi";
+import { useBoostSuggestions, type AdCaps, type BoostSuggestion, type BoostSuggestions } from "./adsApi";
 import BoostWindow from "./BoostWindow";
 
 const pct = (share: number) => `${Math.round(share * 100)}%`;
@@ -28,13 +28,12 @@ export default function WorthBoosting({ caps }: { caps: AdCaps }) {
     const data = query.data;
 
     return (
-        <Panel title="Worth boosting" sub="Posts that fit the work the company mostly gets and already did well. A suggestion only: nothing is boosted until you send it.">
+        <Panel className="boost-suggestions" title="Worth boosting">
             {query.isError && !data ? <LoadError error={query.error} retry={() => query.refetch()} what="the suggestions" />
                 : !data ? <SkeletonLines lines={3} />
                     : (
                         <>
                             <Mark data={data} />
-                            <Missing data={data} />
                             {data.posts.length === 0 ? (
                                 <p className="muted mt-s">No post to suggest right now. Posts boosted lately, and those less than two days old, are left out.</p>
                             ) : (
@@ -55,35 +54,28 @@ export default function WorthBoosting({ caps }: { caps: AdCaps }) {
     );
 }
 
-/** "Your mark: Villa 48%, Apartment building 22%", with each type's usual size and where its clients live. */
+/** "Your mark: Villa 48%, Apartment building 22%", with a "!" at the end when some projects couldn't be counted. */
 function Mark({ data }: { data: BoostSuggestions }) {
     const inMark = data.mark.filter((t) => t.inMark);
     if (inMark.length === 0) {
-        return <p className="muted">No mark yet: give client projects a type, and the kinds of work the company mostly gets show here.</p>;
+        return <p className="muted">No mark yet: give client projects a type, and the kinds of work the company mostly gets show here. <Missing data={data} /></p>;
     }
     return (
-        <div>
-            <p>
-                <b>Your mark:</b> {inMark.map((t) => `${t.name} ${pct(t.share)}`).join(", ")}
-                <span className="muted"> · from {fmtNumber(data.projects)} client {data.projects === 1 ? "project" : "projects"} since {fmtDateY(data.since)}</span>
-            </p>
-            <ul className="muted" style={{ fontSize: 12, margin: "4px 0 0", paddingLeft: 18 }} aria-label="The mark's types">
-                {inMark.map((t) => <li key={t.typeId}>{markDetail(t)}</li>)}
-            </ul>
-        </div>
+        <p>
+            <b>Your mark:</b> {inMark.map((t) => `${t.name} ${pct(t.share)}`).join(", ")}
+            <span className="muted"> · from {fmtNumber(data.projects)} client {data.projects === 1 ? "project" : "projects"} since {fmtDateY(data.since)}</span>
+            {" "}<Missing data={data} />
+        </p>
     );
 }
 
-function markDetail(t: MarkType): string {
-    const parts = [`${t.name}: ${fmtNumber(t.projects)} ${t.projects === 1 ? "project" : "projects"}`];
-    if (t.usualAreaFrom != null && t.usualAreaTo != null) parts.push(`usually ${fmtArea(t.usualAreaFrom)} to ${fmtArea(t.usualAreaTo)}`);
-    if (t.countries.length) parts.push(`clients in ${t.countries.map(countryName).join(", ")}`);
-    return parts.join(" · ");
-}
-
-/** What the mark couldn't count, so the person knows how far to trust it and what to fill in. */
+/**
+ * What the mark couldn't count, as a "!" whose explanation shows on hover or focus (the charts' .tip bubble). Pressing
+ * it opens the projects, where a type, an area or a client's country is filled in.
+ */
 function Missing({ data }: { data: BoostSuggestions }) {
     const permissions = usePermissions();
+    const [at, setAt] = useState<{ x: number; y: number } | null>(null);
     const domain = permissions.visibleDomains.find((d) => canOpen(permissions, d, "projects"));
     const total = data.projects;
     const notes: string[] = [];
@@ -91,16 +83,37 @@ function Missing({ data }: { data: BoostSuggestions }) {
     if (data.projectsWithoutArea > 0) notes.push(`${fmtNumber(data.projectsWithoutArea)} have no area`);
     if (data.clientsWithoutCountry > 0) notes.push(`${fmtNumber(data.clientsWithoutCountry)} ${data.clientsWithoutCountry === 1 ? "client has" : "clients have"} no country`);
     if (notes.length === 0) return null;
-    const fix = domain ? <Link className="link" to={`/${domain}/projects`}>give projects a type</Link> : "give projects a type";
+    const text = `${notes.join(", ")}. Give projects a type to sharpen this.`;
+    const show = (el: HTMLElement) => {
+        const r = el.getBoundingClientRect();
+        setAt({ x: Math.max(8, Math.min(r.left - 8, window.innerWidth - 296)), y: r.bottom + 6 });
+    };
+    const handlers = {
+        onMouseEnter: (e: React.MouseEvent<HTMLElement>) => show(e.currentTarget),
+        onMouseLeave: () => setAt(null),
+        onFocus: (e: React.FocusEvent<HTMLElement>) => show(e.currentTarget),
+        onBlur: () => setAt(null),
+    };
+    const icon = <Icon name="alert" style={{ display: "inline-block", width: 15, height: 15, verticalAlign: -3 }} />;
     return (
-        <p className="muted mt-s" style={{ fontSize: 12 }}>
-            <Icon name="info" style={{ width: 13, height: 13, verticalAlign: -2 }} /> {notes.join(", ")}: {fix} to sharpen this.
-        </p>
+        <>
+            {domain ? (
+                <Link to={`/${domain}/projects`} className="link" aria-label={`${text} Open the projects`} {...handlers}>{icon}</Link>
+            ) : (
+                <span tabIndex={0} aria-label={text} {...handlers}>{icon}</span>
+            )}
+            {at && createPortal(<div role="tooltip" className="tip help-bubble" style={{ left: at.x, top: at.y }}>{text}</div>, document.body)}
+        </>
     );
 }
 
-/** One suggested post: its picture, where it went, its score, its project and type, why, and where its clients live. */
+/**
+ * One suggested post: its picture, where it went, its score, its project and type, the countries suggested for its
+ * boost (where clients of its type live), and its reasons behind a Why button.
+ */
 function SuggestionCard({ post, onImageFailed, onBoost }: { post: BoostSuggestion; onImageFailed: () => void; onBoost: () => void }) {
+    const [showWhy, setShowWhy] = useState(false);
+    const whyId = `why-${post.targetId}`;
     return (
         <li className="post-row" aria-label={`Suggested post scoring ${post.score} out of 100`} style={{ alignItems: "flex-start" }}>
             <Link className="post-thumb" to={`/social/posts/${post.postId}`} aria-label="Open the post">
@@ -112,21 +125,33 @@ function SuggestionCard({ post, onImageFailed, onBoost }: { post: BoostSuggestio
                     <span className="post-meta muted"><Where platform={post.platform} placement={post.placement} /> · {fmtDateY(post.publishedOn)}</span>
                 </span>
                 <span className="post-text">{post.caption.trim() ? post.caption : <span className="muted">No text</span>}</span>
-                {post.projectTitle && (
-                    <span className="muted">{post.projectTitle}{post.typeName ? ` · ${post.typeName}` : ""}</span>
+                {(post.projectTitle || post.countries.length > 0) && (
+                    <span className="row wrap" style={{ gap: "6px 16px" }}>
+                        {post.projectTitle && <span className="muted">{post.projectTitle}{post.typeName ? ` · ${post.typeName}` : ""}</span>}
+                        {post.countries.length > 0 && (
+                            <span className="row wrap" style={{ gap: 6 }}>
+                                <b style={{ fontSize: 12 }}>Suggested countries</b>
+                                <span className="chips" aria-label="Suggested countries">
+                                    {post.countries.map((c) => <span key={c} className="chip">{countryName(c)}</span>)}
+                                </span>
+                            </span>
+                        )}
+                    </span>
                 )}
-                {post.reasons.length > 0 && (
-                    <ul style={{ margin: "4px 0 0", paddingLeft: 18, fontSize: 12 }} aria-label="Why">
+                {showWhy && post.reasons.length > 0 && (
+                    <ul id={whyId} style={{ margin: "6px 0 0", paddingLeft: 18, fontSize: 12 }} aria-label="Why">
                         {post.reasons.map((r) => <li key={r}>{r}</li>)}
                     </ul>
                 )}
-                {post.countries.length > 0 && (
-                    <span className="chips mt-s" aria-label="Where its clients live">
-                        {post.countries.map((c) => <span key={c} className="chip">{countryName(c)}</span>)}
-                    </span>
-                )}
             </span>
-            <button type="button" className="btn btn-sm btn-primary" onClick={onBoost}><Icon name="trendUp" />Boost</button>
+            <span className="row" style={{ gap: 6, flexShrink: 0 }}>
+                {post.reasons.length > 0 && (
+                    <button type="button" className="btn btn-sm" aria-expanded={showWhy} aria-controls={whyId} onClick={() => setShowWhy((v) => !v)}>
+                        <Icon name="info" />Why
+                    </button>
+                )}
+                <button type="button" className="btn btn-sm btn-primary" onClick={onBoost}><Icon name="trendUp" />Boost</button>
+            </span>
         </li>
     );
 }

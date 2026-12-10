@@ -5,13 +5,14 @@ import { FieldError } from "@/shared/components/Forms/Field";
 import Select from "@/shared/components/Forms/Select";
 import Modal from "@/shared/components/Overlays/Modal";
 import { plural } from "@/shared/format/labels";
-import { addMonths, companyToday, fmtDate, MONTHS_LONG, partsOf } from "@/shared/format/time";
+import { addMonths, companyToday, fmtDate, fmtDayDate, fmtMinutes, MONTHS_LONG, partsOf } from "@/shared/format/time";
 import { useFormErrors } from "@/shared/hooks/useFormErrors";
 import Icon from "@/shared/icons/Icon";
 import { holidayMonths } from "../../shared/holidays/holidayCalendar";
 import HolidayMonth from "../../shared/holidays/HolidayMonth";
 import {
-    HOLIDAY_DAYS_MAX, HOLIDAY_FIRST_DAY, HOLIDAY_NAME_MAX, holidayDays, useHolidayHours, useHolidays, useRemoveHoliday, useSaveHoliday, type Holiday,
+    HOLIDAY_DAYS_MAX, HOLIDAY_FIRST_DAY, HOLIDAY_NAME_MAX, HOLIDAY_START_CHOICES, holidayDays, useHolidayHours, useHolidays, useRemoveHoliday,
+    useSaveHoliday, type Holiday,
 } from "../../shared/holidays/holidaysApi";
 
 /**
@@ -27,6 +28,8 @@ export default function HolidayModal({ holiday, month: shown, year, onClose }: {
     const today = companyToday();
     const [name, setName] = useState(holiday?.name ?? "");
     const [picked, setPicked] = useState(() => new Set(holiday?.days ?? []));
+    // a day starts at an hour (minutes after midnight) or, without one here, is the whole day
+    const [starts, setStarts] = useState<Record<string, number>>(() => Object.fromEntries((holiday?.starts ?? []).map((s) => [s.day, s.minute])));
     const [chosen, setMonth] = useState<string | null>(holiday?.days[0]?.slice(0, 7) ?? shown ?? (year != null ? null : today.slice(0, 7)));
     const month = chosen ?? today.slice(0, 7);
     const [removing, setRemoving] = useState(false);
@@ -52,7 +55,8 @@ export default function HolidayModal({ holiday, month: shown, year, onClose }: {
     function submit() {
         if (save.isPending) return;
         if (nameError || daysError) return errors.tried();
-        save.mutate({ id: holiday?.id, name: name.trim(), days }, {
+        const dayStarts = days.filter((d) => starts[d] != null).map((d) => ({ day: d, minute: starts[d] }));
+        save.mutate({ id: holiday?.id, name: name.trim(), days, starts: dayStarts }, {
             onSuccess: (h) => {
                 toast({ text: `${h.name} ${holiday ? "saved" : "added"}`, sub: `${plural(h.days.length, "paid day")} off for everyone.`, icon: "checkCircle" });
                 onClose();
@@ -111,6 +115,25 @@ export default function HolidayModal({ holiday, month: shown, year, onClose }: {
                     {days.length === 0 ? "Click the days the holiday covers. They don't have to follow each other."
                         : `${plural(days.length, "day")}: ${days.map(fmtDate).join(", ")}`}
                 </p>
+                {days.length > 0 && (
+                    <div className="hol-starts mt-s">
+                        {days.map((d) => (
+                            <div key={d} className="row hol-start">
+                                <span className="grow">{fmtDayDate(d)}</span>
+                                <Select aria-label={`When ${fmtDayDate(d)} starts`} className="select sm" style={{ width: 170 }}
+                                    value={starts[d] == null ? "" : String(starts[d])}
+                                    onChange={(v) => setStarts((s) => {
+                                        const next = { ...s };
+                                        if (v === "") delete next[d];
+                                        else next[d] = Number(v);
+                                        return next;
+                                    })}
+                                    options={[{ value: "", label: "Whole day" }, ...HOLIDAY_START_CHOICES.map((m) => ({ value: String(m), label: `From ${fmtMinutes(m)}` }))]} />
+                            </div>
+                        ))}
+                        <p className="hint">From a time: the day is worked until then, and the rest of each person's own hours is paid holiday.</p>
+                    </div>
+                )}
                 <FieldError message={errors.show("days", daysError)} />
             </div>}
             {chosen == null && <FieldError message={errors.show("days", daysError)} />}
