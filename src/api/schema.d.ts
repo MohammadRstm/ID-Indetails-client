@@ -25305,6 +25305,32 @@ export interface components {
         /** @enum {unknown} */
         /** One of Execution's expense categories' codes (GET /api/expense-categories?domain=execution). */
         SiteExpenseCategory: string;
+        CompanyCashAdjustmentResponse: {
+            /** Format: int64 */
+            id: number;
+            /** Format: date */
+            day: string;
+            /** Format: double */
+            amount: number;
+            reason: string;
+            by: string;
+        };
+        CompanyCashYearResponse: {
+            /** Format: int32 */
+            year: number;
+            /** Format: int32 */
+            firstYear: number;
+            /** Format: double */
+            opening?: null | number;
+            openingSet: boolean;
+            reason?: null | string;
+            setBy?: null | string;
+            /** Format: date-time */
+            setAt?: null | string;
+            /** Format: double */
+            lastClosing?: null | number;
+            adjustments: components["schemas"]["CompanyCashAdjustmentResponse"][];
+        };
         ExpenseCategoryResponse: {
             code: string;
             domain: string;

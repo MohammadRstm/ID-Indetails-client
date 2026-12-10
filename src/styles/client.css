@@ -1714,3 +1714,17 @@ a.post-row:hover { background: var(--surface-2); }
   .rp-layout { grid-template-columns: minmax(0, 1fr); }
   .rp-frame { height: 70vh; }
 }
+
+/* Settings › Finance: the company's cash book */
+.cash-figure { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cash-note { font-size: 12.5px; color: var(--ink-3); margin-top: 4px; }
+.cash-gap { margin-top: 6px; }
+.cash-form { border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-top: 12px; }
+.cash-adjustments { margin-top: 22px; }
+.cash-row { gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); align-items: flex-start; }
+.cash-day { width: 120px; flex: none; color: var(--ink-2); }
+.cash-amount { width: 120px; flex: none; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+@media (max-width: 640px) {
+    .cash-row { flex-wrap: wrap; }
+    .cash-day, .cash-amount { width: auto; }
+}
