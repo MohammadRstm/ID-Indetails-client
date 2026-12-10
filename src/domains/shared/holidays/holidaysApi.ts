@@ -2,8 +2,29 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { http } from "@/api/http";
 import { keys, useInvalidate } from "@/api/keys";
 import type { Schemas } from "@/api/types";
+import { fmtMinutes } from "@/shared/format/time";
 
 export type Holiday = Schemas["HolidayResponse"];
+
+/** A holiday day that starts at an hour: its minute after midnight. */
+export type HolidayStart = Schemas["HolidayStartResponse"];
+
+/** Start times are on the quarter hour (HolidayRules.StartStep). */
+export const HOLIDAY_START_STEP = 15;
+
+/** The start times offered: every quarter hour from 6 AM to 10 PM. */
+export const HOLIDAY_START_CHOICES = Array.from({ length: (22 - 6) * 4 + 1 }, (_, i) => 6 * 60 + i * HOLIDAY_START_STEP);
+
+/** The minute a holiday starts on a day, when it starts at an hour; undefined for a whole day. */
+export function holidayStartOn(holiday: Holiday | undefined, day: string): number | undefined {
+    return holiday?.starts?.find((s) => s.day === day)?.minute;
+}
+
+/** "from 1:00 PM" for a day that starts at an hour, nothing for a whole day. */
+export function holidayFromLabel(holiday: Holiday | undefined, day: string): string | undefined {
+    const start = holidayStartOn(holiday, day);
+    return start == null ? undefined : `from ${fmtMinutes(start)}`;
+}
 
 /** What a holiday's name may hold, as the API keeps it (HolidayRules.MaxNameLength). */
 export const HOLIDAY_NAME_MAX = 100;
@@ -49,8 +70,11 @@ function useInvalidateHolidays() {
 export function useSaveHoliday() {
     const done = useInvalidateHolidays();
     return useMutation({
-        mutationFn: async ({ id, ...body }: { id?: number; name: string; days: string[] }) =>
-            (id == null ? await http.post<Holiday>("/holidays", body) : await http.put<Holiday>(`/holidays/${id}`, body)).data,
+        mutationFn: async ({ id, starts, ...rest }: { id?: number; name: string; days: string[]; starts?: HolidayStart[] }) => {
+            // a holiday of whole days sends no starts
+            const body = starts?.length ? { ...rest, starts } : rest;
+            return (id == null ? await http.post<Holiday>("/holidays", body) : await http.put<Holiday>(`/holidays/${id}`, body)).data;
+        },
         onSuccess: done,
     });
 }

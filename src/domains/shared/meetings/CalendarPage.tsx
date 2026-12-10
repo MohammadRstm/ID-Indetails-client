@@ -19,7 +19,7 @@ import Icon from "@/shared/icons/Icon";
 import { clickable } from "@/shared/utils/clickable";
 import { cx } from "@/shared/utils/cx";
 import { linkedMonth } from "../holidays/holidayCalendar";
-import { holidayDays, useHolidays } from "../holidays/holidaysApi";
+import { holidayDays, holidayFromLabel, useHolidays } from "../holidays/holidaysApi";
 import { MeetingModal, MeetingNames } from "./Meetings";
 import { meetingTitle, useCanChangeMeeting, useMeetings, type Meeting } from "./meetingsApi";
 
@@ -82,10 +82,10 @@ export function CalendarPage() {
                                     const meetings = byDay.get(k) ?? [];
                                     const holiday = k.startsWith(month) ? holidays.get(k) : undefined;
                                     return (
-                                        <div key={k} role="group" aria-label={holiday ? `${fmtDayDateY(k)}, ${holiday.name}` : fmtDayDateY(k)}
+                                        <div key={k} role="group" aria-label={holiday ? `${fmtDayDateY(k)}, ${holiday.name}${holidayFromLabel(holiday, k) ? ` ${holidayFromLabel(holiday, k)}` : ""}` : fmtDayDateY(k)}
                                             className={cx("mcal-cell", !k.startsWith(month) && "out", holiday && "holiday", k === today && "today")}>
                                             <div className="mcal-day">{partsOf(k).day}{k === today && <span className="mcal-today">Today</span>}</div>
-                                            {holiday && <span className="mcal-hol" title={`${holiday.name}: a paid day off`}>{holiday.name}</span>}
+                                            {holiday && <span className="mcal-hol" title={holidayFromLabel(holiday, k) ? `${holiday.name}: paid ${holidayFromLabel(holiday, k)}` : `${holiday.name}: a paid day off`}>{holiday.name}{holidayFromLabel(holiday, k) ? ` · ${holidayFromLabel(holiday, k)}` : ""}</span>}
                                             {meetings.slice(0, SHOWN).map(chip)}
                                             {meetings.length > SHOWN && (
                                                 <button type="button" className="mcal-more" onClick={() => setDay(k)}>+{meetings.length - SHOWN} more</button>

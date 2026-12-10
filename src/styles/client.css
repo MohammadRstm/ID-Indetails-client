@@ -1737,3 +1737,9 @@ a.post-row:hover { background: var(--surface-2); }
     .cash-row { flex-wrap: wrap; }
     .cash-day, .cash-amount { width: auto; }
 }
+
+/* A holiday that starts at an hour: half red, with its time */
+.cc-cell.holiday.part, .cc-day.holiday.part { background: linear-gradient(135deg, var(--surface) 50%, var(--now-soft) 50%); }
+.cc-day-from { display: block; font-size: 11px; color: var(--now); margin-top: 2px; }
+.hol-starts { display: grid; gap: 6px; }
+.hol-start { gap: 10px; align-items: center; }
