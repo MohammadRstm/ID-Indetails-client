@@ -39,7 +39,7 @@ function dateOf(post: SocialPostSummary): string {
 
 /**
  * The company's social media posts (any social media permission), the most recently changed first, one status at a time.
- * A row opens the post; whoever manages social media starts a new one.
+ * A card opens the post; whoever manages social media starts a new one.
  */
 export default function PostsPage() {
     const [filter, setFilter] = useState<Filter>("all");
@@ -94,8 +94,8 @@ export default function PostsPage() {
                                 <PlatformChips value={platform} onChange={(v) => { setPlatform(v); setPage(1); }} />
                             </div>
                             {data.items.length > 0 ? (
-                                <ul className="post-list" aria-label="Posts">
-                                    {data.items.map((post) => <PostRow key={post.id} post={post} onImageFailed={imageFailed} />)}
+                                <ul className="post-grid" aria-label="Posts">
+                                    {data.items.map((post) => <PostCard key={post.id} post={post} onImageFailed={imageFailed} />)}
                                 </ul>
                             ) : filter !== "all" || search !== "" || platform !== "all" ? (
                                 <Empty art="search" title="No posts match" text="No post fits this search and these filters. Try another." />
@@ -107,6 +107,43 @@ export default function PostsPage() {
                         </Panel>
                     )}
         </div>
+    );
+}
+
+/** A post as it would look on the feed: its first picture square on top, then its words, where it goes and when. */
+function PostCard({ post, onImageFailed }: { post: SocialPostSummary; onImageFailed: () => void }) {
+    const status = POST_STATUS[post.status];
+    return (
+        <li>
+            <Link className="post-card" to={`/social/posts/${post.id}`}>
+                <span className="post-card-pic">
+                    {post.thumbnailUrl ? <img src={post.thumbnailUrl} alt="" loading="lazy" onError={onImageFailed} /> : <Icon name="file" />}
+                    <span className={`post-card-status ${status.badge}`}><Icon name={status.icon} />{status.label}</span>
+                    {post.pictures > 1 && <span className="post-card-count" aria-label={`${post.pictures} pictures`}><Icon name="grid" />{post.pictures}</span>}
+                </span>
+                <span className="post-card-body">
+                    <span className="post-card-text">{post.caption.trim() ? post.caption : <span className="muted">No text</span>}</span>
+                    <span className="grow" />
+                    <span className="post-marks">
+                        {post.pillar && <span className="badge badge-new">{post.pillar}</span>}
+                        {post.targets.map((t, i) => (
+                            <span key={i} className="post-mark">
+                                <Icon name={post.status === "draft" ? "send" : TARGET_STATUS[t.status].icon} />
+                                <Where platform={t.platform} placement={t.placement} size={14}>
+                                    {post.status !== "draft" && ` · ${TARGET_STATUS[t.status].label.toLowerCase()}`}
+                                </Where>
+                            </span>
+                        ))}
+                    </span>
+                    <span className="post-meta muted">
+                        {dateOf(post)}
+                        {post.createdBy && <> · {post.createdBy.name}</>}
+                        {post.scheduledWithNotice ? <> · <span className="badge badge-hold">Proton scheduled it</span></>
+                            : post.byProton && <> · <span className="badge">Proton</span></>}
+                    </span>
+                </span>
+            </Link>
+        </li>
     );
 }
 
@@ -147,12 +184,14 @@ export function PostRow({ post, onImageFailed }: { post: SocialPostSummary; onIm
 function Loading() {
     return (
         <div className="panel"><div className="panel-body" aria-busy="true" aria-label="Loading">
-            {[0, 1, 2, 3].map((i) => (
-                <div key={i} className="post-row">
-                    <span className="post-thumb"><Skeleton width="100%" height="100%" style={{ borderRadius: 0 }} /></span>
-                    <span className="post-main"><Skeleton width="60%" height={13} /><Skeleton width="40%" style={{ marginTop: 6 }} /></span>
-                </div>
-            ))}
+            <div className="post-grid">
+                {[0, 1, 2, 3].map((i) => (
+                    <div key={i} className="post-card">
+                        <span className="post-card-pic"><Skeleton width="100%" height="100%" style={{ borderRadius: 0 }} /></span>
+                        <span className="post-card-body"><Skeleton width="80%" height={13} /><Skeleton width="50%" style={{ marginTop: 6 }} /></span>
+                    </div>
+                ))}
+            </div>
         </div></div>
     );
 }

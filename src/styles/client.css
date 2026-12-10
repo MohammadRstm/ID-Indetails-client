@@ -1697,6 +1697,31 @@ a.post-row:hover { background: var(--surface-2); }
 /* A campaign's picture: a banner on its own page, beside its brief */
 .campaign-brief { display: flex; gap: 16px; align-items: flex-start; }
 .campaign-brief > :not(.campaign-banner) { flex: 1 1 auto; min-width: 0; margin: 0; }
+/* The Posts page: each post as a card shaped like the post itself, its first picture square on top. Two to a row on
+   phones, one on the narrowest. */
+.post-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+.post-card { display: flex; flex-direction: column; height: 100%; border: 1px solid var(--line); border-radius: var(--r2); background: var(--surface);
+  overflow: hidden; color: inherit; text-decoration: none; transition: border-color .12s ease, box-shadow .12s ease; }
+.post-card:hover { border-color: var(--line-2); box-shadow: var(--shadow-2); }
+.post-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.post-card-pic { position: relative; display: grid; place-items: center; aspect-ratio: 1 / 1; background: var(--surface-3); color: var(--ink-3); overflow: hidden; }
+.post-card-pic > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.post-card-pic > .ic { width: 28px; height: 28px; }
+.post-card-status { position: absolute; top: 8px; left: 8px; max-width: calc(100% - 16px); box-shadow: var(--shadow-1, 0 1px 2px rgba(0,0,0,.12)); }
+.post-card-count { position: absolute; top: 8px; right: 8px; display: inline-flex; align-items: center; gap: 3px; padding: 2px 7px; border-radius: 99px;
+  background: rgba(9,15,16,.62); color: #fff; font-size: 11px; font-weight: 600; }
+.post-card-count .ic { width: 12px; height: 12px; }
+.post-card-body { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 10px 12px 12px; font-size: 12.5px; }
+.post-card-text { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.45; overflow-wrap: anywhere; }
+.post-card-body .post-marks { flex-wrap: wrap; }
+.post-card-body .post-meta { overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .post-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .post-card-body { padding: 8px 9px 10px; font-size: 12px; }
+  .post-card-text { -webkit-line-clamp: 2; }
+}
+@media (max-width: 380px) { .post-grid { grid-template-columns: 1fr; } }
+
 /* The Campaigns page: a grid of cards, each with its website project's picture on top. */
 .campaign-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
 .campaign-card { display: flex; flex-direction: column; height: 100%; border: 1px solid var(--line); border-radius: var(--r2); background: var(--surface);
