@@ -10,6 +10,7 @@ import Modal from "@/shared/components/Overlays/Modal";
 import { companyToday } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import { useCampaigns } from "../campaigns/campaignsApi";
+import CampaignPicker from "./CampaignPicker";
 import {
     defaultPeriod, estimateText, periodProblem, PLAN_LIMITS, tooManyQuestions, usePlanEstimate, useStartPlanRun,
 } from "./planApi";
@@ -36,12 +37,9 @@ export default function PlanWindow({ onClose }: { onClose: () => void }) {
     const estimate = usePlanEstimate(chosen);
 
     const period = periodProblem(from, to, today);
-    const full = chosen.length >= PLAN_LIMITS.campaigns;
     const short = estimate.data != null && tooManyQuestions(estimate.data);
     const ready = chosen.length > 0 && period == null && estimate.data != null && !estimate.isPlaceholderData && !short;
     const fields = start.error ? toApiError(start.error).fieldErrors : {};
-
-    const toggle = (id: number, on: boolean) => setChosen(on ? [...chosen, id] : chosen.filter((c) => c !== id));
 
     function submit() {
         if (!ready || start.isPending) return;
@@ -65,30 +63,16 @@ export default function PlanWindow({ onClose }: { onClose: () => void }) {
             <div className="post-form">
                 <p>Proton reads each campaign's project, its pictures and files, and recent posts, then schedules posts across the period. Nothing goes out until someone approves it.</p>
 
-                <fieldset className="field" style={{ border: 0, padding: 0, margin: 0 }}>
-                    <legend className="label required">Campaigns</legend>
-                    {campaigns.isPending ? <SkeletonLines lines={3} />
+                <div className="field">
+                    <label className="label required" htmlFor="plan-campaigns">Campaigns</label>
+                    {campaigns.isPending ? <SkeletonLines lines={1} />
                         : loadFailed(campaigns) ? <LoadError error={campaigns.error} retry={() => campaigns.refetch()} what="the campaigns" />
                             : items.length === 0 ? <p className="muted">There are no campaigns yet. Start one on the Campaigns page.</p>
-                                : (
-                                    <ul className="stack" style={{ gap: 6, listStyle: "none", margin: 0, padding: 0 }} aria-label="Campaigns">
-                                        {items.map((c) => {
-                                            const on = chosen.includes(c.id);
-                                            const project = c.project?.title ?? c.websiteProject?.title;
-                                            return (
-                                                <li key={c.id}>
-                                                    <label className="post-tick">
-                                                        <input type="checkbox" checked={on} disabled={!on && full} onChange={(e) => toggle(c.id, e.target.checked)} />
-                                                        <span>{c.name}{project && <span className="muted"> · {project}</span>}</span>
-                                                    </label>
-                                                </li>
-                                            );
-                                        })}
-                                    </ul>
-                                )}
+                                : <CampaignPicker id="plan-campaigns" value={chosen} onChange={setChosen} max={PLAN_LIMITS.campaigns}
+                                    options={items.map((c) => ({ id: c.id, name: c.name, project: c.project?.title ?? c.websiteProject?.title }))} />}
                     <div className="hint">At most {PLAN_LIMITS.campaigns} campaigns at a time.</div>
                     <FieldError message={fields.campaignIds} />
-                </fieldset>
+                </div>
 
                 <div className="grid g-2">
                     <div className="field">
