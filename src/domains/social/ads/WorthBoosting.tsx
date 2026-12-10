@@ -27,7 +27,7 @@ export default function WorthBoosting({ caps }: { caps: AdCaps }) {
     const data = query.data;
 
     return (
-        <Panel title="Worth boosting" sub="Posts that fit the work the company mostly gets and already did well. A suggestion only: nothing is boosted until you send it.">
+        <Panel title="Proton suggests to boost" sub="Posts that fit the work the company mostly gets and already did well. A suggestion only: nothing is boosted until you send it.">
             {query.isError && !data ? <LoadError error={query.error} retry={() => query.refetch()} what="the suggestions" />
                 : !data ? <SkeletonLines lines={3} />
                     : (
@@ -86,8 +86,13 @@ function Missing({ data }: { data: BoostSuggestions }) {
     );
 }
 
-/** One suggested post: its picture, where it went, its score, its project and type, why, and where its clients live. */
+/**
+ * One suggested post: its picture, where it went, its score, its project and type, the countries suggested for its
+ * boost (where clients of its type live), and its reasons behind a Why button.
+ */
 function SuggestionCard({ post, onImageFailed, onBoost }: { post: BoostSuggestion; onImageFailed: () => void; onBoost: () => void }) {
+    const [showWhy, setShowWhy] = useState(false);
+    const whyId = `why-${post.targetId}`;
     return (
         <li className="post-row" aria-label={`Suggested post scoring ${post.score} out of 100`} style={{ alignItems: "flex-start" }}>
             <Link className="post-thumb" to={`/social/posts/${post.postId}`} aria-label="Open the post">
@@ -102,18 +107,28 @@ function SuggestionCard({ post, onImageFailed, onBoost }: { post: BoostSuggestio
                 {post.projectTitle && (
                     <span className="muted">{post.projectTitle}{post.typeName ? ` · ${post.typeName}` : ""}</span>
                 )}
-                {post.reasons.length > 0 && (
-                    <ul style={{ margin: "4px 0 0", paddingLeft: 18, fontSize: 12 }} aria-label="Why">
+                {post.countries.length > 0 && (
+                    <span className="row wrap mt-s" style={{ gap: 6 }}>
+                        <span className="muted" style={{ fontSize: 12 }}>Suggested countries to boost in{post.typeName ? `, where your ${post.typeName.toLowerCase()} clients live` : ""}:</span>
+                        <span className="chips" aria-label="Suggested countries">
+                            {post.countries.map((c) => <span key={c} className="chip">{countryName(c)}</span>)}
+                        </span>
+                    </span>
+                )}
+                {showWhy && post.reasons.length > 0 && (
+                    <ul id={whyId} style={{ margin: "6px 0 0", paddingLeft: 18, fontSize: 12 }} aria-label="Why">
                         {post.reasons.map((r) => <li key={r}>{r}</li>)}
                     </ul>
                 )}
-                {post.countries.length > 0 && (
-                    <span className="chips mt-s" aria-label="Where its clients live">
-                        {post.countries.map((c) => <span key={c} className="chip">{countryName(c)}</span>)}
-                    </span>
-                )}
             </span>
-            <button type="button" className="btn btn-sm btn-primary" onClick={onBoost}><Icon name="trendUp" />Boost</button>
+            <span className="row" style={{ gap: 6, flexShrink: 0 }}>
+                {post.reasons.length > 0 && (
+                    <button type="button" className="btn btn-sm" aria-expanded={showWhy} aria-controls={whyId} onClick={() => setShowWhy((v) => !v)}>
+                        <Icon name="info" />Why
+                    </button>
+                )}
+                <button type="button" className="btn btn-sm btn-primary" onClick={onBoost}><Icon name="trendUp" />Boost</button>
+            </span>
         </li>
     );
 }
