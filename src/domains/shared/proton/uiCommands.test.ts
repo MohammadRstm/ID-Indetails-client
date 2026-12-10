@@ -113,6 +113,14 @@ describe("the page context", () => {
         expect(pageContextOf("/social/settings", "?section=media")).toMatchObject({ area: "social", page: null });
     });
 
+    it("tells Proton the Lead Search area and which of its pages the person is on, never which lead", () => {
+        expect(pageContextOf("/leads/leads", "")).toEqual({ area: "leads", page: "lead_search_leads", entityType: null, entityId: null, section: null, part: null, surface: null });
+        expect(pageContextOf("/leads/leads/12", "")).toMatchObject({ area: "leads", page: "lead_search_leads", entityType: null, entityId: null });
+        expect(pageContextOf("/leads/searches", "")).toMatchObject({ area: "leads", page: "lead_search_searches" });
+        expect(pageContextOf("/leads/setup", "")).toMatchObject({ area: "leads", page: "lead_search_setup" });
+        expect(pageContextOf("/leads/profile", "")).toMatchObject({ area: "leads", page: "company_profile" });
+    });
+
     it("names an Execution site's part, ground labour included, and Execution's own pages", () => {
         // a site's page is its Financials tab unless another tab is open
         expect(pageContextOf("/execution/projects/7", "?part=boqs")).toMatchObject({ entityType: "project", entityId: 7, section: "financials", part: "boqs" });
@@ -218,6 +226,24 @@ describe("Proton opening forms and windows", () => {
         const maya = permissionsOf(personas.socialAdmin);
         expect(stepOf(command({ type: "open_page", page: "social_ads" }), maya, null)).toBeNull();
         expect(stepOf(command({ type: "open_page", page: "social_leads" }), maya, null)).toBeNull();
+    });
+
+    it("opens Lead Search's pages, and one lead by its id, only for whoever may enter it", () => {
+        const pages = { lead_search_leads: "leads", lead_search_searches: "searches", lead_search_setup: "setup" };
+        for (const [page, path] of Object.entries(pages)) {
+            expect(stepOf(command({ type: "open_page", page }), superAdmin, "design"), page).toEqual({ kind: "go", path: `/leads/${path}`, label: "It" });
+            // nobody else holds its permissions by default
+            expect(stepOf(command({ type: "open_page", page }), designAdmin, "design"), page).toBeNull();
+            expect(stepOf(command({ type: "open_page", page }), permissionsOf(personas.socialAdmin), null), page).toBeNull();
+        }
+        expect(stepOf(command({ type: "open_page", page: "lead_search_leads", id: 12 }), superAdmin, null)).toMatchObject({ path: "/leads/leads/12" });
+        // an id means something only on the leads page
+        expect(stepOf(command({ type: "open_page", page: "lead_search_searches", id: 12 }), superAdmin, null)).toMatchObject({ path: "/leads/searches" });
+        // someone given it by hand is taken there; run alone reads nothing
+        const viewer = permissionsOf(withPermissions(personas.designAdmin, { grant: [P.LEAD_SEARCH_VIEW] }));
+        expect(stepOf(command({ type: "open_page", page: "lead_search_setup" }), viewer, "design")).toMatchObject({ path: "/leads/setup" });
+        const runner = permissionsOf(withPermissions(personas.designAdmin, { grant: [P.LEAD_SEARCH_RUN] }));
+        expect(stepOf(command({ type: "open_page", page: "lead_search_leads" }), runner, "design")).toBeNull();
     });
 
     it("opens a Design project's files and client portal on their parts", () => {

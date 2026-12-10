@@ -1,21 +1,23 @@
 import type { Domain, Permissions } from "@/app/permissions/permissions";
 import type { IconName } from "@/shared/icons/icons";
 
-export type Area = Domain | "website" | "social" | "company";
+export type Area = Domain | "website" | "social" | "leads" | "company";
 
 export const AREAS: Record<Area, { label: string; tagline: string; icon: IconName }> = {
     design: { label: "Design", tagline: "Design and engineering", icon: "palette" },
     execution: { label: "Execution", tagline: "Construction and site delivery", icon: "building" },
     website: { label: "Website", tagline: "Projects, services, locations and contact", icon: "browser" },
     social: { label: "Social media", tagline: "The company's posts and pages", icon: "megaphone" },
+    leads: { label: "Lead Search", tagline: "Leads found on the web, with their sources", icon: "target" },
     company: { label: "Company", tagline: "Both businesses together", icon: "chartTile" },
 };
 
-/** Where the person can go: their visible businesses, the website, social media, and the company area when they hold a company permission. */
+/** Where the person can go: their visible businesses, the website, social media, Lead Search, and the company area when they hold a company permission. */
 export function areasOf(permissions: Permissions): Area[] {
     const areas: Area[] = [...permissions.visibleDomains];
     if (permissions.hasWebsiteArea) areas.push("website");
     if (permissions.hasSocialArea) areas.push("social");
+    if (permissions.hasLeadsArea) areas.push("leads");
     if (permissions.hasCompanyArea) areas.push("company");
     return areas;
 }
