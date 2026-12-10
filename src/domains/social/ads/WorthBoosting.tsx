@@ -125,15 +125,17 @@ function SuggestionCard({ post, onImageFailed, onBoost }: { post: BoostSuggestio
                     <span className="post-meta muted"><Where platform={post.platform} placement={post.placement} /> · {fmtDateY(post.publishedOn)}</span>
                 </span>
                 <span className="post-text">{post.caption.trim() ? post.caption : <span className="muted">No text</span>}</span>
-                {post.projectTitle && (
-                    <span className="muted">{post.projectTitle}{post.typeName ? ` · ${post.typeName}` : ""}</span>
-                )}
-                {post.countries.length > 0 && (
-                    <span className="row wrap mt-s" style={{ gap: 6 }}>
-                        <b style={{ fontSize: 12 }}>Suggested countries</b>
-                        <span className="chips" aria-label="Suggested countries">
-                            {post.countries.map((c) => <span key={c} className="chip">{countryName(c)}</span>)}
-                        </span>
+                {(post.projectTitle || post.countries.length > 0) && (
+                    <span className="row wrap" style={{ gap: "6px 16px" }}>
+                        {post.projectTitle && <span className="muted">{post.projectTitle}{post.typeName ? ` · ${post.typeName}` : ""}</span>}
+                        {post.countries.length > 0 && (
+                            <span className="row wrap" style={{ gap: 6 }}>
+                                <b style={{ fontSize: 12 }}>Suggested countries</b>
+                                <span className="chips" aria-label="Suggested countries">
+                                    {post.countries.map((c) => <span key={c} className="chip">{countryName(c)}</span>)}
+                                </span>
+                            </span>
+                        )}
                     </span>
                 )}
                 {showWhy && post.reasons.length > 0 && (
