@@ -5,10 +5,13 @@ import Panel, { PageHead } from "@/shared/components/Data/Panel";
 import LoadError from "@/shared/components/Feedback/LoadError";
 import { SkeletonLines } from "@/shared/components/Feedback/Skeleton";
 import { ChipGroup, SearchInput } from "@/shared/components/Forms/Filters";
-import { fmtDate, fmtTime } from "@/shared/format/time";
+import { fmtDate, fmtTime, relTime } from "@/shared/format/time";
 import useDebounce from "@/shared/hooks/useDebounce";
 import Icon from "@/shared/icons/Icon";
 import { clickable } from "@/shared/utils/clickable";
+import { cx } from "@/shared/utils/cx";
+import LeadContact from "./LeadContact";
+import { initialsOf, isWaiting, questionLabel } from "./leadRules";
 import LeadWindow from "./LeadWindow";
 import { LEAD_STATUS, useLeads, type LeadRow, type LeadStatus } from "./leadsApi";
 
@@ -16,7 +19,7 @@ const PAGE_SIZE = 30;
 
 /**
  * The Social media area's Leads page (social_leads:view): everyone who filled in one of the company's ad forms, newest
- * first, and how each was handled. Leads are people's details: they show only here, to whoever holds the permission.
+ * first, as cards with what they want and a way to reach them. Leads are people's details: they show only here, to whoever holds the permission.
  */
 export default function LeadsPage() {
     const [status, setStatus] = useState<LeadStatus | "all">("all");
@@ -44,16 +47,9 @@ export default function LeadsPage() {
                     : !data ? <SkeletonLines lines={5} />
                         : data.items.length === 0 ? <p className="muted">{status !== "all" || searched ? "No lead matches." : "No leads yet. They arrive here from the company's Leads ads."}</p>
                             : (
-                                <div className="tbl-wrap" style={{ opacity: query.isPlaceholderData ? 0.6 : 1 }}>
-                                    <table className="tbl tbl-min">
-                                        <thead>
-                                            <tr><th>Name</th><th>Phone</th><th>Email</th><th>From</th><th>Sent</th><th>Status</th></tr>
-                                        </thead>
-                                        <tbody>
-                                            {data.items.map((lead) => <Row key={lead.id} lead={lead} onOpen={() => setOpen(lead.id)} />)}
-                                        </tbody>
-                                    </table>
-                                </div>
+                                <ul className="lead-grid" aria-label="Leads" style={{ opacity: query.isPlaceholderData ? 0.6 : 1 }}>
+                                    {data.items.map((lead) => <LeadCard key={lead.id} lead={lead} onOpen={() => setOpen(lead.id)} />)}
+                                </ul>
                             )}
                 {data && <Pager page={page} pageSize={PAGE_SIZE} total={data.totalCount} onPage={setPage} anchor={top} />}
             </Panel>
@@ -62,19 +58,43 @@ export default function LeadsPage() {
     );
 }
 
-function Row({ lead, onOpen }: { lead: LeadRow; onOpen: () => void }) {
+const SHOWN_ANSWERS = 3;
+
+/** A lead as a card: who, what they want (their answers), how fresh, and one tap to call, WhatsApp or email them. */
+function LeadCard({ lead, onOpen }: { lead: LeadRow; onOpen: () => void }) {
     const status = LEAD_STATUS[lead.status];
+    const waiting = isWaiting(lead.status, lead.sentAt);
+    const more = lead.answers.length - SHOWN_ANSWERS;
     return (
-        <tr className="click" {...clickable(onOpen)}>
-            <td>
-                {lead.fullName ?? <span className="muted">No name</span>}
-                {lead.hasNote && <span title="Has a note" aria-label="Has a note"> <Icon name="chat" /></span>}
-            </td>
-            <td className="nowrap">{lead.phone ?? "–"}</td>
-            <td>{lead.email ?? "–"}</td>
-            <td>{lead.campaignName ?? lead.formName ?? "–"}</td>
-            <td className="nowrap">{fmtDate(lead.sentAt)}, {fmtTime(lead.sentAt)}</td>
-            <td className="nowrap"><span className={status.badge}>{status.label}</span></td>
-        </tr>
+        <li>
+            <div className={cx("lead-card", waiting && "waiting")} {...clickable(onOpen, "button")} aria-label={`Open ${lead.fullName ?? "the lead"}`}>
+                <div className="lead-head">
+                    <span className="lead-avatar" aria-hidden="true">{initialsOf(lead.fullName)}</span>
+                    <span className="lead-who">
+                        <strong className="trunc">{lead.fullName ?? <span className="muted">No name</span>}</strong>
+                        <span className="muted trunc" title={`${fmtDate(lead.sentAt)}, ${fmtTime(lead.sentAt)}`}>
+                            {relTime(lead.sentAt)}{(lead.campaignName ?? lead.formName) && <> · {lead.campaignName ?? lead.formName}</>}
+                        </span>
+                    </span>
+                    <span className={status.badge}>{status.label}</span>
+                </div>
+                {lead.answers.length > 0 && (
+                    <div className="chips" aria-label="What they answered">
+                        {lead.answers.slice(0, SHOWN_ANSWERS).map((a, i) => (
+                            <span key={i} className="chip lead-answer" title={questionLabel(a.question)}>{a.answer}</span>
+                        ))}
+                        {more > 0 && <span className="muted">+{more} more</span>}
+                    </div>
+                )}
+                {(waiting || lead.hasNote) && (
+                    <div className="lead-flags">
+                        {waiting && <span className="badge badge-hold"><Icon name="clock" />Waiting since {fmtDate(lead.sentAt)}</span>}
+                        {lead.hasNote && <span className="muted"><Icon name="chat" />Has a note</span>}
+                    </div>
+                )}
+                <span className="grow" />
+                <LeadContact phone={lead.phone} email={lead.email} name={lead.fullName} />
+            </div>
+        </li>
     );
 }

@@ -64,14 +64,14 @@ function Connected({ connection }: { connection: SocialConnection }) {
                     {connection.problems.map((problem) => <Banner key={problem} tone="hold" icon="alert">{problem}</Banner>)}
                 </div>
             )}
-            <Panel title="Connected accounts" flush={accounts.length > 0} tools={canPublish && (
+            <Panel title="Connected accounts" tools={canPublish && (
                 <button className="btn btn-sm" disabled={check.isPending}
                     onClick={() => check.mutate(undefined, { onSuccess: () => toast({ text: "Connection checked", icon: "checkCircle" }) })}>
                     <Icon name="refresh" />{check.isPending ? "Checking…" : "Check connection"}
                 </button>
             )}>
                 {check.error != null && (
-                    <div className="err" role="alert" style={{ margin: accounts.length > 0 ? "10px 14px" : "0 0 10px" }}>
+                    <div className="err" role="alert" style={{ margin: "0 0 10px" }}>
                         <Icon name="alert" /><span><ErrorMessage error={check.error} /></span>
                     </div>
                 )}
@@ -81,12 +81,7 @@ function Connected({ connection }: { connection: SocialConnection }) {
                 ) : accounts.length === 0 ? (
                     <Empty art="search" title="No accounts came back" text="Meta answered, but no Facebook Page or Instagram account is connected." />
                 ) : (
-                    <div className="tbl-wrap">
-                        <table className="tbl tbl-min">
-                            <thead><tr><th>Account</th><th>Status</th><th>Checked</th></tr></thead>
-                            <tbody>{accounts.map((a) => <AccountRow key={a.id} account={a} />)}</tbody>
-                        </table>
-                    </div>
+                    <ul className="account-cards" aria-label="Accounts">{accounts.map((a) => <AccountCard key={a.id} account={a} />)}</ul>
                 )}
             </Panel>
             <Facts connection={connection} />
@@ -94,21 +89,19 @@ function Connected({ connection }: { connection: SocialConnection }) {
     );
 }
 
-function AccountRow({ account: a }: { account: SocialAccount }) {
+/** One account as a card: its platform's logo first, then its name, and a Connected mark when it works. */
+function AccountCard({ account: a }: { account: SocialAccount }) {
     const status = STATUS[a.status];
     return (
-        <tr className={cx(a.status === "disconnected" && "social-off")}>
-            <td>
-                <div style={{ fontWeight: 600 }}>{a.name}</div>
-                {/* Instagram is already named by its handle */}
-                <div className="muted" style={{ fontSize: 11.5 }}><PlatformLogo platform={a.platform} size={14} /> {PLATFORM[a.platform]}{a.username && a.name !== `@${a.username}` && <> · @{a.username}</>}</div>
-            </td>
-            <td>
-                <span className={status.badge}>{status.label}</span>
-                {a.statusNote && <div className="muted" style={{ fontSize: 11.5, marginTop: 4 }}>{a.statusNote}</div>}
-            </td>
-            <td className="muted">{relTime(a.lastCheckedAt)}</td>
-        </tr>
+        <li className={cx("account-card", a.status === "disconnected" && "social-off")}>
+            <span className={cx("account-flag", status.badge)}>{a.status === "ok" && <Icon name="checkCircle" />}{status.label}</span>
+            <PlatformLogo platform={a.platform} size={72} />
+            <strong className="account-name">{a.name}</strong>
+            {/* Instagram is already named by its handle */}
+            <span className="muted">{PLATFORM[a.platform]}{a.username && a.name !== `@${a.username}` && <> · @{a.username}</>}</span>
+            {a.statusNote && <span className="account-note">{a.statusNote}</span>}
+            <span className="muted account-checked">Checked {relTime(a.lastCheckedAt)}</span>
+        </li>
     );
 }
 

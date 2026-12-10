@@ -46,10 +46,10 @@ const connectionHandler = (c: SocialConnection) => http.get("/api/social/connect
 const settingsHandler = (s: SocialSettings) => http.get("/api/social/settings", () => HttpResponse.json(s));
 
 describe("the Social media accounts page", () => {
-    it("lists the accounts with their status, note and when each was checked, the disconnected one last", async () => {
+    it("shows each account as a card with its status, note and when it was checked, the disconnected one last", async () => {
         renderApp("/social/accounts", rana, connectionHandler(connected));
         expect(await screen.findByRole("heading", { name: "Accounts" })).toBeInTheDocument();
-        const rows = (await screen.findAllByRole("row")).slice(1);
+        const rows = within(await screen.findByRole("list", { name: "Accounts" })).getAllByRole("listitem");
         expect(rows).toHaveLength(3);
         expect(rows[0]).toHaveTextContent("ID InDetails");
         expect(rows[0]).toHaveTextContent("Facebook Page");
@@ -138,7 +138,7 @@ describe("the Social media accounts page", () => {
         expect(await screen.findByText(message)).toBeInTheDocument();
         expect(screen.queryByText("Connection checked")).not.toBeInTheDocument();
         // what was on the page stays
-        expect(screen.getByText("ID InDetails", { selector: "td div" })).toBeInTheDocument();
+        expect(screen.getByText("ID InDetails", { selector: ".account-name" })).toBeInTheDocument();
     });
 
     it("sends a Design admin without a social media permission home, and asks nothing of the social API", async () => {

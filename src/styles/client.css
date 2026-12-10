@@ -1697,9 +1697,58 @@ a.post-row:hover { background: var(--surface-2); }
 /* A campaign's picture: a banner on its own page, beside its brief */
 .campaign-brief { display: flex; gap: 16px; align-items: flex-start; }
 .campaign-brief > :not(.campaign-banner) { flex: 1 1 auto; min-width: 0; margin: 0; }
+/* The Leads page: each lead as a card that says who, what they want and how to reach them. A lead left new for over
+   a day is edged amber. */
+.lead-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 12px; }
+.lead-grid > li { min-width: 0; }
+.lead-card { display: flex; flex-direction: column; gap: 10px; height: 100%; min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: var(--r2);
+  background: var(--surface); cursor: pointer; transition: border-color .12s ease, box-shadow .12s ease; }
+.lead-card:hover { border-color: var(--line-2); box-shadow: var(--shadow-2); }
+.lead-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.lead-card.waiting { border-left: 3px solid var(--hold, #d79a2b); }
+.lead-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.lead-avatar { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--accent-soft);
+  color: var(--accent-ink); font-weight: 700; font-size: 13px; }
+.lead-who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
+.lead-who strong { font-size: 14px; }
+.lead-answer { cursor: default; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.lead-flags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 12px; }
+.lead-flags > span { display: inline-flex; align-items: center; gap: 4px; }
+.lead-flags .ic { width: 13px; height: 13px; }
+.lead-contact { display: flex; flex-wrap: wrap; gap: 6px; }
+.lead-contact .btn { flex: 1 1 0; justify-content: center; min-width: 0; }
+.lead-contact.big .btn { height: 38px; font-size: 13px; }
+
+/* The Lead window: how to reach them, what they want, and the follow-up, each its own section. */
+.lead-section { padding: 14px 0; border-top: 1px solid var(--line); }
+.lead-section:first-child { padding-top: 0; border-top: 0; }
+.lead-section-title { margin: 0 0 10px; font-size: 12px; font-weight: 650; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3); }
+.lead-details { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; font-size: 12.5px; user-select: all; overflow-wrap: anywhere; }
+.lead-answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; margin: 0; }
+.lead-answers > div { min-width: 0; padding: 10px 12px; border-radius: var(--r1); background: var(--surface-2); }
+.lead-answers dt { font-size: 11.5px; color: var(--ink-3); margin-bottom: 3px; }
+.lead-answers dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+@media (max-width: 640px) {
+  .lead-grid { grid-template-columns: minmax(0, 1fr); }
+  .lead-answers { grid-template-columns: 1fr; }
+}
+
+/* The Accounts page: a card per account, its platform's logo the main thing, and a Connected mark when it works. */
+.account-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 320px)); gap: 14px; }
+.account-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 30px 18px 18px; text-align: center;
+  border: 1px solid var(--line); border-radius: var(--r2); background: var(--surface); }
+.account-card .platform-logo { margin-bottom: 10px; }
+.account-flag { position: absolute; top: 10px; right: 10px; }
+.account-flag .ic { width: 12px; height: 12px; }
+.account-name { font-size: 15px; overflow-wrap: anywhere; }
+.account-note { font-size: 12px; color: var(--ink-2); }
+.account-checked { margin-top: 4px; font-size: 11.5px; }
+@media (max-width: 640px) { .account-cards { grid-template-columns: 1fr; } }
+
 /* The Posts page: each post as a card shaped like the post itself, its first picture square on top. Two to a row on
    phones, one on the narrowest. */
-.post-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+.post-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); gap: 14px; }
+.post-grid > li, .campaign-grid > li { min-width: 0; }
 .post-card { display: flex; flex-direction: column; height: 100%; border: 1px solid var(--line); border-radius: var(--r2); background: var(--surface);
   overflow: hidden; color: inherit; text-decoration: none; transition: border-color .12s ease, box-shadow .12s ease; }
 .post-card:hover { border-color: var(--line-2); box-shadow: var(--shadow-2); }
