@@ -4,7 +4,7 @@ import { P } from "@/app/permissions/codes";
 import { accessLabel } from "@/app/permissions/permissions";
 import { usePermissions } from "@/app/permissions/usePermissions";
 import { AREAS } from "@/app/routing/areas";
-import { companyNav, domainNav, socialNav, talentNav, websiteNav } from "@/app/routing/routeTable";
+import { companyNav, domainNav, leadsNav, socialNav, talentNav, websiteNav } from "@/app/routing/routeTable";
 import { fullName, useCurrentUser, useSession } from "@/app/session/useSession";
 import ThemeToggle from "@/shared/components/Buttons/ThemeToggle";
 import Avatar from "@/shared/components/Identity/Avatar";
@@ -45,7 +45,7 @@ export default function TopBar({ area, onMenu, onSearch, sideShown = true }: Top
     const base = areaBase(area);
     const me = { name: fullName(user), photoFileId: user.photoFileId, online: true };
     const profilePath = myProfilePath(permissions, area, user.id);
-    const items = area.kind === "domain" ? domainNav(permissions, area.domain) : area.kind === "website" ? websiteNav(permissions) : area.kind === "social" ? socialNav(permissions) : area.kind === "talent" ? talentNav(permissions) : companyNav(permissions);
+    const items = area.kind === "domain" ? domainNav(permissions, area.domain) : area.kind === "website" ? websiteNav(permissions) : area.kind === "social" ? socialNav(permissions) : area.kind === "leads" ? leadsNav(permissions) : area.kind === "talent" ? talentNav(permissions) : companyNav(permissions);
     // Settings → Contact where the person has Settings, otherwise the Contact window
     const contact = () => {
         const path = contactPath(permissions, area);
@@ -64,7 +64,7 @@ export default function TopBar({ area, onMenu, onSearch, sideShown = true }: Top
             ) : (
                 <button className="top-search" onClick={onSearch}>
                     <Icon name="search" />
-                    <span>{area.kind === "website" || area.kind === "social" || area.kind === "talent" ? "Search…" : permissions.isAdmin ? "Search projects, people…" : "Search projects…"}</span>
+                    <span>{area.kind === "website" || area.kind === "social" || area.kind === "leads" || area.kind === "talent" ? "Search…" : permissions.isAdmin ? "Search projects, people…" : "Search projects…"}</span>
                     <span className="kbd">⌘K</span>
                 </button>
             )}

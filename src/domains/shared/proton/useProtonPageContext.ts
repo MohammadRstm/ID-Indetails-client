@@ -30,6 +30,10 @@ const SOCIAL_PAGES: Record<string, Page> = {
     calendar: "social_calendar", posts: "social_posts", library: "social_library", campaigns: "social_campaigns", accounts: "social_accounts", analytics: "social_analytics",
     ads: "social_ads", leads: "social_leads",
 };
+const LEADS_PAGES: Record<string, Page> = {
+    leads: "lead_search_leads", searches: "lead_search_searches", setup: "lead_search_setup", profile: "company_profile",
+    notifications: "notifications", messages: "messages", help: "help",
+};
 const TALENT_PAGES: Record<string, Page> = {
     jobs: "talent_jobs", applicants: "talent_applicants", profile: "company_profile", notifications: "notifications", messages: "messages", help: "help",
 };
@@ -49,8 +53,8 @@ const isId = (v: string | null | undefined): v is string => v != null && /^\d+$/
  */
 export function pageContextOf(pathname: string, search: string, surface: string | null = null): ProtonPageContext | null {
     const [area, page, id] = pathname.split("/").filter(Boolean);
-    if (area !== "design" && area !== "execution" && area !== "company" && area !== "website" && area !== "social" && area !== "talent") return null;
-    const pages = area === "company" ? COMPANY_PAGES : area === "website" ? WEBSITE_PAGES : area === "social" ? SOCIAL_PAGES : area === "talent" ? TALENT_PAGES : DOMAIN_PAGES;
+    if (area !== "design" && area !== "execution" && area !== "company" && area !== "website" && area !== "social" && area !== "leads" && area !== "talent") return null;
+    const pages = area === "company" ? COMPANY_PAGES : area === "website" ? WEBSITE_PAGES : area === "social" ? SOCIAL_PAGES : area === "leads" ? LEADS_PAGES : area === "talent" ? TALENT_PAGES : DOMAIN_PAGES;
     const known = pages[page ?? ""] ?? null;
     const query = new URLSearchParams(search);
     const tab = query.get("tab");

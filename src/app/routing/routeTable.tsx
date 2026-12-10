@@ -24,6 +24,10 @@ import {
     CompanySettingsPage,
     FinancialsRoute,
     HelpPage,
+    LeadSearchLeadPage,
+    LeadSearchLeadsPage,
+    LeadSearchSearchesPage,
+    LeadSearchSetupPage,
     LogHoursPage,
     MeetingsPage,
     MessagesPage,
@@ -388,6 +392,27 @@ export const socialRoutes: CompanyRoute[] = [
     { path: "help", element: <HelpPage />, access: () => true },
 ];
 
+const leadSearch = (p: Permissions) => p.has(P.LEAD_SEARCH_VIEW);
+
+/**
+ * The Lead Search area: the leads it found on the web, each with the quotes and page behind it, the searches and what
+ * they cost, and the company profile and objectives every search is given. Seeing it is lead_search:view; starting a
+ * search or a deeper look, deciding a lead and changing the setup is lead_search:run, which the pages check. Super admins
+ * only by default, and it has no staff of its own.
+ */
+export const leadsRoutes: CompanyRoute[] = [
+    { path: "leads", nav: { label: "Leads", icon: "target" }, element: <LeadSearchLeadsPage />, access: leadSearch },
+    // one lead, with its quotes beside the fields they support
+    { path: "leads/:id", element: <LeadSearchLeadPage />, access: leadSearch },
+    { path: "searches", nav: { label: "Searches", icon: "search" }, element: <LeadSearchSearchesPage />, access: leadSearch },
+    { path: "setup", nav: { label: "Setup", icon: "flag" }, element: <LeadSearchSetupPage />, access: leadSearch },
+    { path: "profile", element: <CompanyProfilePage />, access: () => true },
+    { path: "advances", element: <MySalaryAdvancesPage />, access: () => true },
+    { path: "notifications", element: <NotificationsPage />, access: () => true },
+    { path: "messages", element: <MessagesPage />, access: () => true },
+    { path: "help", element: <HelpPage />, access: () => true },
+];
+
 const talent = (p: Permissions) => p.hasAny(P.TALENT_VIEW, P.TALENT_MANAGE);
 
 /**
@@ -453,6 +478,10 @@ export function websiteNav(p: Permissions): NavItem[] {
 
 export function socialNav(p: Permissions): NavItem[] {
     return p.hasSocialArea ? areaNav(socialRoutes, p) : [];
+}
+
+export function leadsNav(p: Permissions): NavItem[] {
+    return p.hasLeadsArea ? areaNav(leadsRoutes, p) : [];
 }
 
 export function talentNav(p: Permissions): NavItem[] {

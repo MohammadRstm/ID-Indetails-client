@@ -1,7 +1,7 @@
 import type { Permissions } from "@/app/permissions/permissions";
 import { areasOf } from "@/app/routing/areas";
 import { homePath } from "@/app/routing/home";
-import { domainNav, socialNav, talentNav, websiteNav } from "@/app/routing/routeTable";
+import { domainNav, leadsNav, socialNav, talentNav, websiteNav } from "@/app/routing/routeTable";
 import type { IconName } from "@/shared/icons/icons";
 import { areaBase, type ShellArea } from "./useArea";
 
@@ -16,8 +16,8 @@ export type BarTab = {
 };
 
 /**
- * The page a person's bar keeps one tap away besides Home: an admin's Projects (the website's Analytics, social media's Accounts, talent's
- * Applicants), an employee's
+ * The page a person's bar keeps one tap away besides Home: an admin's Projects (the website's Analytics, social media's Accounts, Lead Search's Leads,
+ * talent's Applicants), an employee's
  * My work, site staff's My sites. People who reach several areas start on the launcher and have no such tab.
  */
 function pageTab(p: Permissions): BarTab | null {
@@ -25,8 +25,8 @@ function pageTab(p: Permissions): BarTab | null {
     if (areas.length !== 1) return null;
     const [only] = areas;
     if (only === "company") return null;
-    const items = only === "website" ? websiteNav(p) : only === "social" ? socialNav(p) : only === "talent" ? talentNav(p) : domainNav(p, only);
-    const key = only === "website" ? "analytics" : only === "social" ? "accounts" : only === "talent" ? "applicants" : p.isAdmin ? "projects" : only === "design" ? "my-work" : "sites";
+    const items = only === "website" ? websiteNav(p) : only === "social" ? socialNav(p) : only === "leads" ? leadsNav(p) : only === "talent" ? talentNav(p) : domainNav(p, only);
+    const key = only === "website" ? "analytics" : only === "social" ? "accounts" : only === "leads" ? "leads" : only === "talent" ? "applicants" : p.isAdmin ? "projects" : only === "design" ? "my-work" : "sites";
     // only a page this person may open has a nav item, so a tab never leads to "no access"
     const item = items.find((i) => i.key === key);
     return item ? { key: "page", label: item.label, icon: item.icon, path: `/${only}/${item.path}`, section: item.key } : null;

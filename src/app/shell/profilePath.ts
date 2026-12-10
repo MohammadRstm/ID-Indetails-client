@@ -3,12 +3,13 @@ import type { Permissions } from "@/app/permissions/permissions";
 import type { ShellArea } from "./useArea";
 
 /**
- * Where the signed-in person's own profile is: in the website, social media or talent area while there, a super admin's in the company area, an
+ * Where the signed-in person's own profile is: in the website, social media, Lead Search or talent area while there, a super admin's in the company area, an
  * admin's among the people they manage, an employee's in their business. None for an admin who can't see profiles.
  */
 export function myProfilePath(p: Permissions, area: ShellArea, userId: number): string | null {
     if (area.kind === "website") return "/website/profile";
     if (area.kind === "social") return "/social/profile";
+    if (area.kind === "leads") return "/leads/profile";
     if (area.kind === "talent") return "/talent/profile";
     if (area.kind === "company" || p.isSuperAdmin) return "/company/profile";
     if (!p.isAdmin) return `/${area.domain}/profile`;
@@ -19,6 +20,7 @@ export function myProfilePath(p: Permissions, area: ShellArea, userId: number): 
 export function myAdvancesPath(p: Permissions, area: ShellArea): string {
     if (area.kind === "website") return "/website/advances";
     if (area.kind === "social") return "/social/advances";
+    if (area.kind === "leads") return "/leads/advances";
     if (area.kind === "talent") return "/talent/advances";
     if (area.kind === "company" || p.isSuperAdmin) return "/company/advances";
     return `/${area.domain}/advances`;

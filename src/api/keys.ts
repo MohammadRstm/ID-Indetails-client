@@ -197,6 +197,23 @@ export const keys = {
             one: (id: number) => ["social", "leads", id] as const,
         },
     },
+    /** Lead Search: its leads, its searches and deeper looks with the next search's estimate, and its profile and objectives. */
+    leadSearch: {
+        all: ["lead-search"] as const,
+        leads: {
+            all: ["lead-search", "leads"] as const,
+            list: (params: object) => ["lead-search", "leads", "list", params] as const,
+            one: (id: number) => ["lead-search", "leads", id] as const,
+        },
+        searches: {
+            all: ["lead-search", "searches"] as const,
+            list: (params: object) => ["lead-search", "searches", "list", params] as const,
+            one: (id: number) => ["lead-search", "searches", id] as const,
+            estimate: ["lead-search", "searches", "estimate"] as const,
+        },
+        settings: ["lead-search", "settings"] as const,
+        objectives: ["lead-search", "objectives"] as const,
+    },
     /** The Talent area: the jobs, and the people who applied with their CVs. */
     talent: {
         all: ["talent"] as const,

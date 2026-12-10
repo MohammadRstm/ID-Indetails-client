@@ -80,6 +80,10 @@ export const WebsiteSitePage = named(website, "WebsiteSitePage");
 export const WebsiteStaffPage = named(website, "WebsiteStaffPage");
 // its charts and tables are a chunk of their own, loaded only by those who open it
 export const WebsiteAnalyticsPage = page(() => import("@/domains/website/analytics/WebsiteAnalyticsPage"));
+export const LeadSearchLeadPage = page(() => import("@/domains/leads/leads/LeadPage"));
+export const LeadSearchLeadsPage = page(() => import("@/domains/leads/leads/LeadsPage"));
+export const LeadSearchSearchesPage = page(() => import("@/domains/leads/searches/SearchesPage"));
+export const LeadSearchSetupPage = page(() => import("@/domains/leads/setup/SetupPage"));
 export const SocialAccountsPage = page(() => import("@/domains/social/SocialAccountsPage"));
 export const SocialAdPage = page(() => import("@/domains/social/ads/AdCampaignPage"));
 export const SocialAdsPage = page(() => import("@/domains/social/ads/AdsPage"));

@@ -1,8 +1,8 @@
 import { P } from "@/app/permissions/codes";
 import { DOMAINS, type Domain, type Permissions } from "@/app/permissions/permissions";
 import { hasSeveralAreas } from "@/app/routing/areas";
-import { domainHome, socialHome, talentHome, websiteHome } from "@/app/routing/home";
-import { canOpen, companyRoutes, socialRoutes, talentRoutes, websiteRoutes } from "@/app/routing/routeTable";
+import { domainHome, leadsHome, socialHome, talentHome, websiteHome } from "@/app/routing/home";
+import { canOpen, companyRoutes, leadsRoutes, socialRoutes, talentRoutes, websiteRoutes } from "@/app/routing/routeTable";
 import { seesSettingsSection, type SettingsSection } from "@/domains/shared/settings/settingsSections";
 import { DOMAIN_LABEL } from "@/shared/format/labels";
 import type { IconName } from "@/shared/icons/icons";
@@ -41,7 +41,7 @@ export type Place = {
     words: string[];
     targets: (ctx: PlaceContext) => Target[];
     /** Offered before anything is typed, for these people. */
-    starter?: "admin" | "employee" | "company" | "website" | "social" | "talent";
+    starter?: "admin" | "employee" | "company" | "website" | "social" | "leads" | "talent";
 };
 
 /** A matched place, ready to list. */
@@ -76,6 +76,12 @@ export function social(ctx: Where, path: string): Target[] {
     return ctx.p.hasSocialArea && route?.access(ctx.p) ? [{ path: `/social/${path}` }] : [];
 }
 
+/** A Lead Search area page, when this person may open it. */
+export function leads(ctx: Where, path: string): Target[] {
+    const route = leadsRoutes.find((r) => r.path === path.split("?")[0]);
+    return ctx.p.hasLeadsArea && route?.access(ctx.p) ? [{ path: `/leads/${path}` }] : [];
+}
+
 /** A Talent area page, when this person may open it. */
 export function talent(ctx: Where, path: string): Target[] {
     const route = talentRoutes.find((r) => r.path === path.split("?")[0]);
@@ -87,6 +93,7 @@ function inThisArea(ctx: Where, path: string): Target[] {
     if (ctx.area.kind === "company") return company(ctx, path);
     if (ctx.area.kind === "website") return website(ctx, path);
     if (ctx.area.kind === "social") return social(ctx, path);
+    if (ctx.area.kind === "leads") return leads(ctx, path);
     if (ctx.area.kind === "talent") return talent(ctx, path);
     return inBusinesses(ctx, path);
 }
@@ -561,6 +568,30 @@ export const PLACES: Place[] = [
         words: ["social media area", "go to social media", "social media", "social", "services area"],
         targets: (ctx) => when(ctx.p.hasSocialArea && ctx.area.kind !== "social", () => [{ path: socialHome(ctx.p) }]),
     },
+    // ---- Lead Search (its leads are organisations found on the web; social media's are people who filled in an ad form) ----
+    {
+        key: "lead-search-leads", icon: "target", label: "Open Lead Search's leads", starter: "leads",
+        words: ["lead search", "lead search leads", "found leads", "web leads", "tenders", "project leads", "shortlisted leads", "dismissed leads",
+            "new opportunities", "deadlines"],
+        targets: (ctx) => leads(ctx, "leads"),
+    },
+    {
+        key: "lead-search-searches", icon: "search", label: "Open lead searches", starter: "leads",
+        words: ["lead searches", "run a lead search", "start a lead search", "lead search cost", "search cost", "monthly cap", "deeper look",
+            "deeper looks", "cancel a search"],
+        targets: (ctx) => leads(ctx, "searches"),
+    },
+    {
+        key: "lead-search-setup", icon: "flag", label: "Open Lead Search's setup", starter: "leads",
+        words: ["lead search setup", "lead search profile", "search profile", "objectives", "lead objectives", "search objectives", "markets",
+            "high value objectives", "objectives to review"],
+        targets: (ctx) => leads(ctx, "setup"),
+    },
+    {
+        key: "go-leads", icon: "target", label: "Go to Lead Search",
+        words: ["lead search area", "go to lead search", "lead search", "find leads", "services area"],
+        targets: (ctx) => when(ctx.p.hasLeadsArea && ctx.area.kind !== "leads", () => [{ path: leadsHome(ctx.p) }]),
+    },
     // ---- the talent area ----
     {
         key: "talent-jobs", icon: "briefcase", label: "Open the job openings", starter: "talent",
@@ -661,7 +692,7 @@ export const STRONG = 75;
 /** The places this person may open that fit what they typed, best first; the starters of their area when nothing is typed. */
 export function findPlaces(ctx: PlaceContext, query: string): Found[] {
     const typed = words(query);
-    const starter = ctx.area.kind === "company" ? "company" : ctx.area.kind === "website" ? "website" : ctx.area.kind === "social" ? "social" : ctx.area.kind === "talent" ? "talent" : ctx.p.isAdmin ? "admin" : "employee";
+    const starter = ctx.area.kind === "company" ? "company" : ctx.area.kind === "website" ? "website" : ctx.area.kind === "social" ? "social" : ctx.area.kind === "leads" ? "leads" : ctx.area.kind === "talent" ? "talent" : ctx.p.isAdmin ? "admin" : "employee";
     const found: Found[] = [];
     PLACES.forEach((place, order) => {
         const label = typeof place.label === "function" ? place.label(ctx) : place.label;
@@ -670,7 +701,7 @@ export function findPlaces(ctx: PlaceContext, query: string): Found[] {
             : Math.max(...[label.replace(/^Open /, ""), label, ...place.words].map((t) => termScore(typed, words(t))));
         if (!score) return;
         for (const target of place.targets(ctx)) {
-            // in the company, website or social media area its own pages win a tie with a business's
+            // in the company, website, social media or Lead Search area its own pages win a tie with a business's
             const home = ctx.area.kind !== "domain" && "path" in target && target.path.startsWith(areaBase(ctx.area)) ? 0.5 : 0;
             found.push({ key: `${place.key}:${"path" in target ? target.path : "act"}`, label, icon: place.icon, target, score: score + home - order / 1000 });
         }

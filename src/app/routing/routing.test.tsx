@@ -3,11 +3,12 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { P } from "@/app/permissions/codes";
 import { permissionsOf } from "@/app/permissions/permissions";
+import { liveLeadSearch } from "@/domains/leads/leadSearchTestKit";
 import { liveCalendar } from "@/domains/social/calendar/calendarTestKit";
 import { MONEY_AND_HIRING, personas, withPermissions } from "@/test/personas";
 import { renderApp } from "@/test/renderApp";
 import { homePath } from "./home";
-import { canOpen, companyNav, domainNav, domainRoutes, pageFor, socialNav, talentNav, websiteNav } from "./routeTable";
+import { canOpen, companyNav, domainNav, domainRoutes, leadsNav, pageFor, socialNav, talentNav, websiteNav } from "./routeTable";
 
 const navLabels = (user: typeof personas.designAdmin, domain: "design" | "execution") =>
     domainNav(permissionsOf(user), domain).map((item) => item.label);
@@ -49,6 +50,13 @@ describe("the route table", () => {
         expect(social(personas.socialAdmin)).toEqual(["Calendar", "Library", "Posts", "Campaigns", "Analytics", "Accounts", "Settings"]);
         expect(social(personas.designAdmin)).toEqual([]);
         expect(social(withPermissions(personas.designAdmin, { grant: [P.SOCIAL_VIEW] }))).toEqual(["Calendar", "Library", "Posts", "Campaigns", "Accounts", "Staff", "Settings"]);
+        // Lead Search too: no staff, settings or assistant of its own, and only for its permissions (super admins by default)
+        const leads = (u: typeof personas.superAdmin) => leadsNav(permissionsOf(u)).map((i) => i.label);
+        expect(leads(personas.superAdmin)).toEqual(["Leads", "Searches", "Setup"]);
+        for (const name of ["designAdmin", "executionAdmin", "designEmployee", "executionEmployee", "websiteAdmin", "socialAdmin"] as const) {
+            expect(leads(personas[name]), name).toEqual([]);
+        }
+        expect(leads(withPermissions(personas.designAdmin, { grant: [P.LEAD_SEARCH_VIEW] }))).toEqual(["Leads", "Searches", "Setup"]);
         // and Talent: the jobs and the people who applied, and its staff for whoever may see people
         const talent = (u: typeof personas.superAdmin) => talentNav(permissionsOf(u)).map((i) => i.label);
         expect(talent(personas.superAdmin)).toEqual(["Jobs", "Applicants", "Staff", "Settings"]);
@@ -121,6 +129,8 @@ describe("the route table", () => {
         // so do social media's, and a Design admin given it gets the launcher
         expect(homePath(permissionsOf(personas.socialAdmin))).toBe("/social/calendar");
         expect(homePath(permissionsOf(withPermissions(personas.designAdmin, { grant: [P.SOCIAL_VIEW] })))).toBe("/company");
+        // a Design admin given Lead Search gets the launcher as well
+        expect(homePath(permissionsOf(withPermissions(personas.designAdmin, { grant: [P.LEAD_SEARCH_VIEW] })))).toBe("/company");
         // and Talent's
         expect(homePath(permissionsOf(personas.talentAdmin))).toBe("/talent/jobs");
         expect(homePath(permissionsOf(withPermissions(personas.designAdmin, { grant: [P.TALENT_VIEW] })))).toBe("/company");
@@ -222,6 +232,14 @@ describe("the guards", () => {
         await userEvent.click(tile);
         expect(await screen.findByRole("heading", { name: "Calendar" })).toBeInTheDocument();
         expect(window.location.pathname).toBe("/social/calendar");
+    });
+
+    it("opens Lead Search from its card for a super admin", async () => {
+        renderApp("/", personas.superAdmin, ...liveLeadSearch().handlers);
+        const tile = (await screen.findByText("Lead Search")).closest("button") as HTMLElement;
+        await userEvent.click(tile);
+        expect(await screen.findByRole("heading", { name: "Leads" })).toBeInTheDocument();
+        expect(window.location.pathname).toBe("/leads/leads");
     });
 
     it("lands social media's staff on social media, with nothing else in reach", async () => {
