@@ -210,7 +210,13 @@ describe("Lead Search's Setup page", () => {
         renderApp("/leads/setup", boss, ...live.handlers);
         expect(await screen.findByRole("heading", { name: "Setup" })).toBeInTheDocument();
         expect(await screen.findByText("Architecture and interior design for homes, schools and offices.")).toBeInTheDocument();
-        expect(screen.getByText(/Lebanon \(LB: Arabic, English\)/)).toBeInTheDocument();
+        const markets = within(screen.getByRole("region", { name: "Markets" })).getAllByRole("listitem");
+        expect(markets).toHaveLength(2);
+        expect(within(markets[0]).getByText("Lebanon")).toBeInTheDocument();
+        expect(within(markets[0]).getAllByText(/^(Arabic|English)$/).map((tag) => tag.textContent)).toEqual(["Arabic", "English"]);
+        const services = within(screen.getByRole("region", { name: "Services" })).getAllByRole("listitem");
+        expect(services.map((tag) => tag.textContent)).toEqual(["Architecture", "Interior design"]);
+        expect(within(screen.getByRole("region", { name: "Left out" })).getByRole("listitem")).toHaveTextContent("Jobs for staff");
 
         const codes = () => screen.getAllByRole("row").slice(1).map((r) => within(r).getAllByRole("cell")[0].textContent);
         await waitFor(() => expect(codes()).toEqual(["EN-01", "AR-01"]));
