@@ -18,6 +18,7 @@ import {
     PocketPage,
     CompanyOverviewPage,
     CompanyCalendarPage,
+    CompanyReportsPage,
     CompanyProfilePage,
     MySalaryAdvancesPage,
     CompanySettingsPage,
@@ -293,6 +294,8 @@ export const companyRoutes: CompanyRoute[] = [
     { path: "overview", nav: { label: "Overview", icon: "chartTile" }, element: <CompanyOverviewPage />, access: (p) => p.has(P.COMPANY_VIEW) },
     // everyone's Design hours a year at a time, and the company holidays (set from a month's view)
     { path: "calendar", nav: { label: "Calendar", icon: "calendar" }, element: <CompanyCalendarPage />, access: (p) => p.has(P.COMPANY_VIEW) },
+    // the monthly report to print or keep: the company's money, so the super admins' (company:view and financial:view)
+    { path: "reports", nav: { label: "Reports", icon: "reports" }, element: <CompanyReportsPage />, access: (p) => p.has(P.COMPANY_VIEW) && p.has(P.FINANCIAL_VIEW) },
     { path: "overhead", nav: { label: "Expenses", icon: "card" }, element: <CompanyExpensesPage />, access: (p) => p.hasAny(P.COMPANY_VIEW, P.OVERHEAD_MANAGE) },
     { path: "salaries", nav: { label: "Salaries", icon: "people" }, element: <SalariesPage />, access: (p) => p.has(P.SALARY_VIEW) },
     { path: "project-pay", nav: { label: "Project pay", icon: "briefcase" }, element: <ProjectPayPage />, access: (p) => p.has(P.SALARY_VIEW) },

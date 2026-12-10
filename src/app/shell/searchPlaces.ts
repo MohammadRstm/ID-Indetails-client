@@ -420,6 +420,12 @@ export const PLACES: Place[] = [
         targets: (ctx) => company(ctx, "time-off"),
     },
     {
+        key: "company-reports", icon: "reports", label: "Open the monthly reports",
+        words: ["monthly report", "monthly reports", "annual report", "company report", "print report", "month report", "financial report",
+            "profit and loss report", "p&l report", "report pdf"],
+        targets: (ctx) => company(ctx, "reports"),
+    },
+    {
         key: "company-calendar", icon: "calendar", label: "Open the company calendar",
         words: ["company calendar", "hours calendar", "work calendar", "year calendar", "hours heatmap", "who worked when",
             "busiest day", "hours per day", "daily hours", "hours by day"],
