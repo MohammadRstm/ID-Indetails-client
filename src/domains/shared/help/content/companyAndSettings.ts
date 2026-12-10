@@ -313,7 +313,7 @@ export const company: Article[] = [
             list(
                 "The website's staff are admins who look after the website and nothing else: they sign in straight to it, and see no projects, clients or money.",
                 "Someone in Design or Execution given “View the company website's content”, “Edit the company website” or the website's visitor statistics keeps their business and also gets the **Website** card on Home.",
-                "Social media is a service of its own, the same way: it has its own staff and its own card on Home.",
+                "Social media and Talent are services of their own, the same way: each has its own staff and its own card on Home.",
             ),
             only(has(P.EMPLOYEE_INVITE), steps(
                 step("Open **Staff** in the Website area and choose **Add staff**.", "Website", "Staff"),
@@ -615,6 +615,35 @@ export const company: Article[] = [
             links(link("Open social media's leads", { social: "leads" })),
         ],
         related: ["social-media-ads", "add-client"],
+    },
+    {
+        id: "talent-area",
+        title: "Job openings and the people who apply",
+        category: "talent",
+        who: hasAny(P.TALENT_VIEW, P.TALENT_MANAGE),
+        summary: "The Talent area holds the company's job openings, which the website's careers page shows, and everyone who applied: to a job, or to work with the company in general.",
+        ask: ["jobs", "job openings", "vacancies", "careers page", "hiring", "recruiting", "applicants", "applications", "candidates", "cv", "cvs", "general pool",
+            "open a job", "close a job", "must-have", "nice to have", "not selected", "shortlist", "put forward", "add a cv", "delete an applicant"],
+        blocks: [
+            steps(
+                step("Open the **Talent** card on Home, or go straight there if hiring is all you look after.", "Home", "Talent"),
+                step("**Jobs** lists every job: drafts, open ones and closed ones, with how many applied and how many are new."),
+                step("Click a job to see what the careers page shows and the people who applied to it. **Applicants** lists the people who applied to work with the company with no job in mind, or any job's."),
+            ),
+            only(has(P.TALENT_MANAGE), list(
+                "**New job** starts a draft: its title, place, description, an optional pay, and its requirements in order, each a **must-have** or a nice-to-have. Nothing shows on the careers page until you press **Open**.",
+                "A job opens with at least one must-have and a closing day that hasn't passed. It closes by itself the day after its closing day, or when you press **Close**. A closed job can be opened again.",
+                "Requirements ask what someone can do, never who they are: one about age, gender, religion, nationality, looks or family is refused. Ask for the right to work in the country instead of a nationality.",
+                "Click someone to read their CV and answers, set their **Status** and keep a **Note**. Only a person moves someone on: nothing is rejected, ranked or emailed by itself.",
+                "Choosing **Not selected** can tell them, in a short, kind email, once. **Put forward** makes them an application for another job with the same CV.",
+                "**Add someone** keeps a CV that came another way, such as by email or a referral. They get no email.",
+                "**Delete person** removes them, every application and every CV, for good: when they ask, or by mistake.",
+            )),
+            only(not(has(P.TALENT_MANAGE)), para("Writing jobs and moving people on needs the permission to manage hiring. Ask a super admin if you need it.")),
+            para("People are kept six months after their job closes (from the day they applied, for the general pool), or a year when they agreed to be kept for other roles. Each person's window says the day they will be deleted."),
+            links(link("Open the jobs", { talent: "jobs" }), link("Open the people who applied", { talent: "applicants" })),
+        ],
+        related: ["website-staff"],
     },
 ];
 

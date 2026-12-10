@@ -8,7 +8,7 @@ import { liveCalendar } from "@/domains/social/calendar/calendarTestKit";
 import { MONEY_AND_HIRING, personas, withPermissions } from "@/test/personas";
 import { renderApp } from "@/test/renderApp";
 import { homePath } from "./home";
-import { canOpen, companyNav, domainNav, domainRoutes, leadsNav, pageFor, socialNav, websiteNav } from "./routeTable";
+import { canOpen, companyNav, domainNav, domainRoutes, leadsNav, pageFor, socialNav, talentNav, websiteNav } from "./routeTable";
 
 const navLabels = (user: typeof personas.designAdmin, domain: "design" | "execution") =>
     domainNav(permissionsOf(user), domain).map((item) => item.label);
@@ -57,6 +57,11 @@ describe("the route table", () => {
             expect(leads(personas[name]), name).toEqual([]);
         }
         expect(leads(withPermissions(personas.designAdmin, { grant: [P.LEAD_SEARCH_VIEW] }))).toEqual(["Leads", "Searches", "Setup"]);
+        // and Talent: the jobs and the people who applied, and its staff for whoever may see people
+        const talent = (u: typeof personas.superAdmin) => talentNav(permissionsOf(u)).map((i) => i.label);
+        expect(talent(personas.superAdmin)).toEqual(["Jobs", "Applicants", "Staff", "Settings"]);
+        expect(talent(personas.talentAdmin)).toEqual(["Jobs", "Applicants", "Settings"]);
+        expect(talent(personas.designAdmin)).toEqual([]);
     });
 
     it("lists the BOQs page for whoever writes BOQ drafts but doesn't manage the pricing, in their own business", () => {
@@ -126,6 +131,9 @@ describe("the route table", () => {
         expect(homePath(permissionsOf(withPermissions(personas.designAdmin, { grant: [P.SOCIAL_VIEW] })))).toBe("/company");
         // a Design admin given Lead Search gets the launcher as well
         expect(homePath(permissionsOf(withPermissions(personas.designAdmin, { grant: [P.LEAD_SEARCH_VIEW] })))).toBe("/company");
+        // and Talent's
+        expect(homePath(permissionsOf(personas.talentAdmin))).toBe("/talent/jobs");
+        expect(homePath(permissionsOf(withPermissions(personas.designAdmin, { grant: [P.TALENT_VIEW] })))).toBe("/company");
     });
 
     it("says which pages a person may open, from a path", () => {

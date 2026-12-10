@@ -4,7 +4,7 @@ import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
 import { P } from "@/app/permissions/codes";
 import { permissionsOf } from "@/app/permissions/permissions";
-import { companyRoutes, domainRoutes, socialRoutes, websiteRoutes } from "@/app/routing/routeTable";
+import { companyRoutes, domainRoutes, socialRoutes, talentRoutes, websiteRoutes } from "@/app/routing/routeTable";
 import type { ShellArea } from "@/app/shell/useArea";
 import { settings } from "@/test/fixtures/settings";
 import { MONEY_AND_HIRING, personas, withPermissions, type PersonaName } from "@/test/personas";
@@ -24,6 +24,7 @@ const HOME: Record<PersonaName, ShellArea> = {
     executionEmployee: { kind: "domain", domain: "execution", section: "help" },
     websiteAdmin: { kind: "website", section: "help" },
     socialAdmin: { kind: "social", section: "help" },
+    talentAdmin: { kind: "talent", section: "help" },
 };
 const NAMES = Object.keys(HOME) as PersonaName[];
 
@@ -45,13 +46,13 @@ describe("Help's content", () => {
     });
 
     it("never offers a link nobody who reads the article can follow (so no link points at a page that doesn't exist)", () => {
-        const routes = new Set([...domainRoutes.map((r) => r.path), ...companyRoutes.map((r) => r.path), ...websiteRoutes.map((r) => r.path), ...socialRoutes.map((r) => r.path)]);
+        const routes = new Set([...domainRoutes.map((r) => r.path), ...companyRoutes.map((r) => r.path), ...websiteRoutes.map((r) => r.path), ...socialRoutes.map((r) => r.path), ...talentRoutes.map((r) => r.path)]);
         for (const a of ARTICLES) {
             const readers = NAMES.filter((n) => a.who(ctxOf(n)));
             for (const l of a.blocks.flatMap(function all(b): HelpLink[] { return b.kind === "links" ? b.links : b.kind === "only" ? b.blocks.flatMap(all) : []; })) {
                 const followed = readers.some((n) => resolveLink(l, ctxOf(n), personas[n].id).length > 0);
                 expect(followed, `${a.id}: ${l.label}`).toBe(true);
-                const path = "business" in l.to ? l.to.business : "company" in l.to ? l.to.company : "website" in l.to ? l.to.website : "social" in l.to ? l.to.social : "here" in l.to ? l.to.here : null;
+                const path = "business" in l.to ? l.to.business : "company" in l.to ? l.to.company : "website" in l.to ? l.to.website : "social" in l.to ? l.to.social : "talent" in l.to ? l.to.talent : "here" in l.to ? l.to.here : null;
                 if (path) expect([...routes].some((r) => r.split("/")[0] === path.split(/[?/]/)[0]), `${a.id}: ${path}`).toBe(true);
             }
         }

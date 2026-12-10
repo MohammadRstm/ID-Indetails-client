@@ -1,6 +1,6 @@
 import type { Domain, Permissions } from "@/app/permissions/permissions";
 import { areasOf } from "./areas";
-import { companyNav, domainNav, leadsNav, socialNav, websiteNav } from "./routeTable";
+import { companyNav, domainNav, leadsNav, socialNav, talentNav, websiteNav } from "./routeTable";
 
 /** Where a domain starts for this person: its first sidebar item (overview for admins, Log hours for Design employees). */
 export function domainHome(p: Permissions, domain: Domain): string {
@@ -26,6 +26,12 @@ export function leadsHome(p: Permissions): string {
     return first ? `/leads/${first.path}` : "/no-access";
 }
 
+/** Where the talent area starts for this person: its first sidebar item. */
+export function talentHome(p: Permissions): string {
+    const first = talentNav(p).find((item) => item.section !== "workspace");
+    return first ? `/talent/${first.path}` : "/no-access";
+}
+
 /** Where someone lands after signing in: the launcher when they can reach several areas, otherwise their only one. */
 export function homePath(p: Permissions): string {
     const areas = areasOf(p);
@@ -38,5 +44,6 @@ export function homePath(p: Permissions): string {
     if (areas[0] === "website") return websiteHome(p);
     if (areas[0] === "social") return socialHome(p);
     if (areas[0] === "leads") return leadsHome(p);
+    if (areas[0] === "talent") return talentHome(p);
     return domainHome(p, areas[0]);
 }
