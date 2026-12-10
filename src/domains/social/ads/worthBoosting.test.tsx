@@ -7,9 +7,9 @@ import { liveAds, suggestionOf, suggestionsOf } from "./adsTestKit";
 
 const boss = personas.superAdmin;
 
-const panel = async () => (await screen.findByText("Proton suggests to boost", { selector: ".panel-title" })).closest(".panel") as HTMLElement;
+const panel = async () => (await screen.findByText("Worth boosting", { selector: ".panel-title" })).closest(".panel") as HTMLElement;
 
-describe("Proton suggests to boost, on the Ads page", () => {
+describe("Worth boosting on the Ads page", () => {
     it("shows the mark from its types, without a line per type", async () => {
         renderApp("/social/ads", boss, ...liveAds().handlers);
         const worth = await panel();

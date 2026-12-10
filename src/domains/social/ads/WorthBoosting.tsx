@@ -28,7 +28,7 @@ export default function WorthBoosting({ caps }: { caps: AdCaps }) {
     const data = query.data;
 
     return (
-        <Panel className="boost-suggestions" title="Proton suggests to boost">
+        <Panel className="boost-suggestions" title="Worth boosting">
             {query.isError && !data ? <LoadError error={query.error} retry={() => query.refetch()} what="the suggestions" />
                 : !data ? <SkeletonLines lines={3} />
                     : (
@@ -94,7 +94,7 @@ function Missing({ data }: { data: BoostSuggestions }) {
         onFocus: (e: React.FocusEvent<HTMLElement>) => show(e.currentTarget),
         onBlur: () => setAt(null),
     };
-    const icon = <Icon name="alert" style={{ width: 15, height: 15, verticalAlign: -3 }} />;
+    const icon = <Icon name="alert" style={{ display: "inline-block", width: 15, height: 15, verticalAlign: -3 }} />;
     return (
         <>
             {domain ? (
