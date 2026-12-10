@@ -21,6 +21,7 @@ import { loadFailed } from "@/api/queryState";
 import LoadError from "@/shared/components/Feedback/LoadError";
 import { SkeletonLines } from "@/shared/components/Feedback/Skeleton";
 import EditProfileModal from "./EditProfileModal";
+import StaffTimeOffModal from "./StaffTimeOffModal";
 import { useChangeRole, useDeactivate, useEmployee, useEndSessions, useMoveEmployee, useReactivate, useResendInvitation, useRestoreSignIn, useTeams } from "./peopleWorkApi";
 
 export type Account = {
@@ -34,7 +35,7 @@ export type Account = {
     sessionsRevokedAt?: string | null;
 };
 
-type Dialog = "profile" | "role" | "move" | "deactivate" | "reactivate" | "end-sessions" | "restore-sign-in" | null;
+type Dialog = "profile" | "role" | "move" | "deactivate" | "reactivate" | "end-sessions" | "restore-sign-in" | "time-off" | null;
 
 const ROLES = [{ value: "employee", label: "Employee" }, { value: "admin", label: "Admin" }, { value: "super_admin", label: "Super admin" }] as const;
 const other = (d: string | null): Domain => (d === "design" ? "execution" : "design");
@@ -65,18 +66,22 @@ export default function PersonActions({ account }: { account: Account }) {
     const manage = permissions.has(P.EMPLOYEE_MANAGE) && guarded;
     const deactivated = account.status === "deactivated";
     const invited = account.status === "invited";
+    // support staff have no account: no role, business, sign-in or invitation to change
+    const staff = account.role === "staff";
     // between the two businesses only: a service's staff stay with their service
-    const canMove = manage && !deactivated && account.role !== "super_admin" && account.domain !== "website" && account.domain !== "social"
+    const canMove = manage && !deactivated && !staff && account.role !== "super_admin" && account.domain !== "website" && account.domain !== "social"
         && permissions.canSeeDomain("design") && permissions.canSeeDomain("execution");
     const canResend = invited && permissions.hasAny(P.EMPLOYEE_INVITE, P.EMPLOYEE_INVITE_SUPER_ADMIN);
     const suspended = !!account.sessionsRevokedAt;
-    const sessions = permissions.has(P.SESSION_MANAGE) && guarded;
+    const sessions = permissions.has(P.SESSION_MANAGE) && guarded && !staff;
     const canEndSessions = sessions && account.status === "active" && !suspended;
     const canRestore = sessions && suspended;
-    // a super admin has no profile page to edit them from, so their details and salary are edited here
-    const canEditProfile = account.role === "super_admin" && !deactivated && (manage || permissions.has(P.EMPLOYEE_PAY_MANAGE) || (guarded && permissions.has(P.EMPLOYEE_CHANGE_EMAIL)));
+    // super admins and support staff have no profile page to edit them from, so their details and salary are edited here
+    const canEditProfile = (account.role === "super_admin" || staff) && !deactivated && (manage || permissions.has(P.EMPLOYEE_PAY_MANAGE) || (guarded && permissions.has(P.EMPLOYEE_CHANGE_EMAIL)));
     // nobody changes their own account (an admin can reach their own profile from a notice or the feed)
-    if (account.id === me.id || (!manage && !sessions && !canResend && !canEditProfile)) return null;
+    // support staff can't ask for time off: a super admin records it
+    const canRecordTimeOff = staff && !deactivated && permissions.has(P.TIME_OFF_DECIDE);
+    if (account.id === me.id || (!manage && !sessions && !canResend && !canEditProfile && !canRecordTimeOff)) return null;
 
     function sendAgain() {
         resend.mutate(undefined, {
@@ -92,7 +97,8 @@ export default function PersonActions({ account }: { account: Account }) {
                     <div>
                         {canEditProfile && <button className="pop-item" onClick={() => { close(); setDialog("profile"); }}><Icon name="edit" />Edit profile and pay…</button>}
                         {canResend && <button className="pop-item" disabled={resend.isPending} onClick={() => { close(); sendAgain(); }}><Icon name="send" />Resend invitation</button>}
-                        {manage && !deactivated && !invited && <button className="pop-item" onClick={() => { close(); setDialog("role"); }}><Icon name="shield" />Change role…</button>}
+                        {canRecordTimeOff && <button className="pop-item" onClick={() => { close(); setDialog("time-off"); }}><Icon name="calendar" />Record time off…</button>}
+                        {manage && !deactivated && !invited && !staff && <button className="pop-item" onClick={() => { close(); setDialog("role"); }}><Icon name="shield" />Change role…</button>}
                         {canMove && <button className="pop-item" onClick={() => { close(); setDialog("move"); }}><Icon name="arrowRight" />Move to {AREAS[other(account.domain)].label}…</button>}
                         {canEndSessions && <button className="pop-item" onClick={() => { close(); setDialog("end-sessions"); }}><Icon name="logout" />End all sessions…</button>}
                         {canRestore && <button className="pop-item" onClick={() => { close(); setDialog("restore-sign-in"); }}><Icon name="refresh" />Restore sign-in…</button>}
@@ -108,6 +114,7 @@ export default function PersonActions({ account }: { account: Account }) {
             {dialog === "reactivate" && <ReactivateModal account={account} onClose={() => setDialog(null)} />}
             {dialog === "end-sessions" && <EndSessionsModal account={account} onClose={() => setDialog(null)} />}
             {dialog === "restore-sign-in" && <RestoreSignInModal account={account} onClose={() => setDialog(null)} />}
+            {dialog === "time-off" && <StaffTimeOffModal person={{ id: account.id, name: account.name }} onClose={() => setDialog(null)} />}
         </>
     );
 }

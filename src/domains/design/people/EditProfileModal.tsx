@@ -88,7 +88,8 @@ export default function EditProfileModal({ person, self, onClose }: { person: Pr
     const [position, setPosition] = useState(person.position ?? "");
     const [teamId, setTeamId] = useState(person.team ? String(person.team.id) : "");
     // a super admin's address also needs employee:invite_super_admin, as the API has it
-    const mayChangeEmail = permissions.has(P.EMPLOYEE_CHANGE_EMAIL) && (person.role !== "super_admin" || permissions.has(P.EMPLOYEE_INVITE_SUPER_ADMIN));
+    // support staff have no account, so no sign-in address to change (the stored one is a hidden placeholder)
+    const mayChangeEmail = person.role !== "staff" && permissions.has(P.EMPLOYEE_CHANGE_EMAIL) && (person.role !== "super_admin" || permissions.has(P.EMPLOYEE_INVITE_SUPER_ADMIN));
     const changesEmail = mayChangeEmail && person.status !== "deactivated";
     const [email, setEmail] = useState(person.email);
     const [password, setPassword] = useState("");
@@ -238,7 +239,7 @@ export default function EditProfileModal({ person, self, onClose }: { person: Pr
                             <div className="muted" style={{ fontSize: 12 }}>{person.phone || "No phone"} · their details need the permission to edit profiles</div>
                         </div>
                     )}
-                    <div className="field">
+                    {person.role !== "staff" && <div className="field">
                         <label className={cx("label", changesEmail && "required")} htmlFor="ep-email">Work email</label>
                         <input id="ep-email" className="input" type="email" value={email} readOnly={!changesEmail} onBlur={errors.touch("email")}
                             onChange={(e) => { setEmail(e.target.value); emailCall.reset(); }} />
@@ -249,7 +250,7 @@ export default function EditProfileModal({ person, self, onClose }: { person: Pr
                                     : person.status === "invited" ? "Their invitation goes again to a new address; the link sent to this one stops working."
                                         : "Their sign-in address. Changing it signs them out everywhere, and both addresses are emailed."}
                         </div>
-                    </div>
+                    </div>}
                     {self && emailChanged && (
                         <div className="field">
                             <label className="label required" htmlFor="ep-password">Your password</label>
