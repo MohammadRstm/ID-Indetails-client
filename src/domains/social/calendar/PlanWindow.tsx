@@ -22,7 +22,7 @@ function refusal(error: unknown) {
 }
 
 /**
- * Asks Proton to plan the calendar (social:publish and proton:use): which campaigns, and over which days. It shows what
+ * Asks Proton to plan the calendar (social:publish, social:manage and proton:use): which campaigns, and over which days. It shows what
  * the run would take before it starts; the API checks every limit again. The posts it schedules wait for approval.
  */
 export default function PlanWindow({ onClose }: { onClose: () => void }) {

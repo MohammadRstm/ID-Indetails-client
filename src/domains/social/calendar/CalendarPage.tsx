@@ -64,7 +64,7 @@ export default function CalendarPage() {
     const canManage = data?.canManage ?? permissions.has(P.SOCIAL_MANAGE);
     const publishes = data?.canPublish ?? permissions.has(P.SOCIAL_PUBLISH);
     // Proton plans with its own permission, and only someone who publishes may set it off: what it schedules still waits for approval
-    const canPlan = permissions.has(P.SOCIAL_PUBLISH) && permissions.has(P.PROTON_USE);
+    const canPlan = permissions.has(P.SOCIAL_PUBLISH) && permissions.has(P.SOCIAL_MANAGE) && permissions.has(P.PROTON_USE);
 
     const items = (data?.items ?? []).filter((i) => platform === "all" || i.targets.some((t) => t.platform === platform));
     const posts = byDay(items);
