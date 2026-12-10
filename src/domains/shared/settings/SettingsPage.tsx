@@ -11,6 +11,7 @@ import { cx } from "@/shared/utils/cx";
 import { revealInStrip } from "@/shared/utils/revealInStrip";
 import AccessSettings from "./AccessSettings";
 import AccountLabelsSettings from "./AccountLabelsSettings";
+import CompanyCashPanel from "./CompanyCashPanel";
 import CompanySettingsSection from "./CompanySettings";
 import ContactSection from "./ContactSection";
 import DataSettings from "./DataSettings";
@@ -122,6 +123,7 @@ function Settings({ domain, choice, only }: { domain: Domain | null; choice?: Ch
                     {domain === "design" && section === "time" && permissions.has(P.COMPANY_SETTINGS_MANAGE) && <ReopenedMonthsPanel />}
                     {domain && section === "finance" && <FinanceSettings domain={domain} />}
                     {(domain === "design" || domain === "execution") && section === "finance" && permissions.has(P.FINANCIAL_WRITE) && <ExpenseCategoriesPanel domain={domain} />}
+                    {section === "finance" && permissions.has(P.COMPANY_VIEW) && permissions.has(P.FINANCIAL_VIEW) && <CompanyCashPanel />}
                     {domain && section === "projects" && <ProjectSettings domain={domain} />}
                     {domain && section === "notifications" && <NotificationSettings domain={domain} />}
                     {domain && section === "teams" && <TeamsSettings domain={domain} />}
