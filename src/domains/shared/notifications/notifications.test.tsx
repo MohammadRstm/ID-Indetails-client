@@ -395,6 +395,13 @@ group("Social media notifications", () => {
             .toMatchObject({ text: "Nadia Karam scheduled 3 posts through Proton: approval needed", route: "/social/posts/5" });
     });
 
+    it("say Proton finished planning the calendar, with what it scheduled, and open the calendar", () => {
+        expect(describe(note("social_plan_done", { postsScheduled: 9, campaigns: 3 }), rana2))
+            .toMatchObject({ text: "Proton finished planning the calendar", sub: "9 posts for 3 campaigns · Nothing goes out until it's approved", icon: "calendar", route: "/social/calendar" });
+        expect(describe(note("social_plan_done", {}), rana2))
+            .toMatchObject({ sub: "Nothing goes out until it's approved", route: "/social/calendar" });
+    });
+
     it("open the post only for someone who may enter the area", () => {
         expect(openable(permissionsOf(personas.socialAdmin), "/social/posts/5")).toBe(true);
         expect(openable(permissionsOf(personas.socialAdmin), "/social/accounts")).toBe(true);
