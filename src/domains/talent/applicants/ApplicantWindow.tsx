@@ -102,7 +102,7 @@ function ApplicantDetail({ a, canManage, onClose, onOpen }: { a: Application; ca
                 <div className="talent-applicant">
                     <CvViewer application={a} />
                     <div className="stack" style={{ gap: 14 }}>
-                        <dl className="stack" style={{ gap: 8 }}>
+                        <dl className="talent-facts stack" style={{ gap: 8 }}>
                             {facts.map(([label, value]) => <div key={label}><dt className="muted">{label}</dt><dd>{value}</dd></div>)}
                         </dl>
                         {a.otherApplications.length > 0 && (

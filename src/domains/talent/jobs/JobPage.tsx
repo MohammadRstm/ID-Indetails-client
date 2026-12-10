@@ -68,7 +68,7 @@ function JobView({ job }: { job: Job }) {
 
             <Panel title="What the careers page shows" className="mt"
                 sub={s.status === "draft" ? "Not shown yet: it's a draft." : s.status === "closed" ? "Not shown: the job is closed." : undefined}>
-                <dl className="grid g-3" style={{ gap: 12, marginBottom: 14 }}>
+                <dl className="talent-facts grid g-3" style={{ gap: 12, marginBottom: 14 }}>
                     <div><dt className="muted">Closing day</dt><dd>{s.closesOn ? fmtDateY(s.closesOn) : "None: open until closed"}</dd></div>
                     <div><dt className="muted">Pay</dt><dd>{pay}</dd></div>
                     <div><dt className="muted">Portfolio link</dt><dd>{PORTFOLIO[job.portfolio]}</dd></div>
