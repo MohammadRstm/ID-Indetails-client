@@ -27,7 +27,7 @@ export default function WorthBoosting({ caps }: { caps: AdCaps }) {
     const data = query.data;
 
     return (
-        <Panel title="Proton suggests to boost" sub="Posts that fit the work the company mostly gets and already did well. A suggestion only: nothing is boosted until you send it.">
+        <Panel className="boost-suggestions" title="Proton suggests to boost">
             {query.isError && !data ? <LoadError error={query.error} retry={() => query.refetch()} what="the suggestions" />
                 : !data ? <SkeletonLines lines={3} />
                     : (
