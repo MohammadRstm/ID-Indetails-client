@@ -20757,6 +20757,7 @@ export interface components {
         };
         ClientResponse: {
             contacts: components["schemas"]["ClientContactResponse"][];
+            countryCode: null | string;
             /** Format: date-time */
             createdAt: string;
             displayName: string;
@@ -20773,11 +20774,15 @@ export interface components {
             /** Format: int32 */
             projectCount: number;
             projectMoney: null | components["schemas"]["ClientProjectMoneyResponse"][];
+            source: null | components["schemas"]["ClientSource"];
             work: null | components["schemas"]["ClientWorkResponse"];
         };
         /** @enum {unknown} */
         ClientSort: "name" | "projects" | "hours" | "activity" | "revenue" | "profit" | "margin" | "outstanding";
+        /** @enum {unknown} */
+        ClientSource: "referral" | "instagram" | "facebook" | "website" | "lead_ad" | "walk_in" | "other";
         ClientSummaryResponse: {
+            countryCode: null | string;
             displayName: string;
             domain: string;
             /** Format: int64 */
@@ -20790,6 +20795,7 @@ export interface components {
             primaryContact: null | components["schemas"]["ClientContactResponse"];
             /** Format: int32 */
             projectCount: number;
+            source: null | components["schemas"]["ClientSource"];
             work: null | components["schemas"]["ClientListWorkResponse"];
         };
         ClientWorkResponse: {
@@ -21103,11 +21109,13 @@ export interface components {
         };
         CreateClientRequest: {
             contacts?: components["schemas"]["ClientContactRequest"][];
+            countryCode?: null | string;
             domainCode?: null | string;
             label?: string;
             name?: string;
             note?: null | string;
             organisation?: null | string;
+            source?: null | components["schemas"]["ClientSource"];
         };
         CreateDesignVoRequest: {
             allocations?: components["schemas"]["DesignVoAllocationRequest"][];
@@ -21153,6 +21161,8 @@ export interface components {
             projectId?: number;
         };
         CreateProjectRequest: {
+            /** Format: double */
+            areaM2?: null | number;
             billingType?: components["schemas"]["BillingType"];
             buildingCode?: null | string;
             /** Format: double */
@@ -21170,6 +21180,8 @@ export interface components {
             projectCode?: null | string;
             /** Format: double */
             projectFee?: null | number;
+            /** Format: int64 */
+            projectTypeId?: null | number;
             /** Format: double */
             revenue?: null | number;
             staffIds?: null | number[];
@@ -24340,6 +24352,8 @@ export interface components {
         /** @enum {unknown} */
         ProjectReportSection: "summary" | "info" | "timeline" | "work" | "expenses" | "financials" | "billing" | "client" | "log";
         ProjectResponse: {
+            /** Format: double */
+            areaM2: null | number;
             billingType: components["schemas"]["BillingType"];
             buildingCode: string;
             client: null | components["schemas"]["ProjectClientResponse"];
@@ -24379,6 +24393,7 @@ export interface components {
             team: null | components["schemas"]["SiteTeamResponse"];
             tint: null | string;
             title: string;
+            type: null | components["schemas"]["ProjectTypeRefResponse"];
         };
         ProjectRiskGroupResponse: {
             code: string;
@@ -24424,6 +24439,8 @@ export interface components {
         /** @enum {unknown} */
         ProjectStatus: "active" | "hold" | "completed" | "archived";
         ProjectSummaryResponse: {
+            /** Format: double */
+            areaM2: null | number;
             billingType: components["schemas"]["BillingType"];
             buildingCode: string;
             client: null | components["schemas"]["ProjectClientResponse"];
@@ -24449,6 +24466,7 @@ export interface components {
             team: null | components["schemas"]["SiteTeamResponse"];
             tint: null | string;
             title: string;
+            type: null | components["schemas"]["ProjectTypeRefResponse"];
             work: null | components["schemas"]["ProjectListWorkResponse"];
         };
         ProjectTimelineResponse: {
@@ -24477,6 +24495,26 @@ export interface components {
             status: components["schemas"]["ProjectStatus"];
             tint: null | string;
             title: string;
+        };
+        ProjectTypeOrderRequest: {
+            ids?: number[];
+        };
+        ProjectTypeRefResponse: {
+            /** Format: int64 */
+            id: number;
+            name: string;
+        };
+        ProjectTypeRequest: {
+            name?: string;
+        };
+        ProjectTypeResponse: {
+            archived: boolean;
+            /** Format: int64 */
+            id: number;
+            inUse: boolean;
+            name: string;
+            /** Format: int32 */
+            position: number;
         };
         ProjectWorkResponse: {
             activityLevel: components["schemas"]["ActivityLevel"];
@@ -26423,6 +26461,49 @@ export interface components {
         };
         /** @enum {unknown} */
         SocialAssetStatus: "processing" | "ready" | "failed";
+        SocialBoostSuggestionResponse: {
+            caption: string;
+            countries: string[];
+            /** Format: int64 */
+            interactions: number;
+            permalink: null | string;
+            placement: components["schemas"]["SocialPlacement"];
+            platform: components["schemas"]["SocialPlatform"];
+            /** Format: int64 */
+            postId: number;
+            /** Format: int64 */
+            projectId: null | number;
+            projectTitle: null | string;
+            /** Format: date */
+            publishedOn: string;
+            /** Format: int64 */
+            reach: null | number;
+            reasons: string[];
+            /** Format: int32 */
+            score: number;
+            /** Format: int64 */
+            targetId: number;
+            thumbnailUrl: null | string;
+            typeName: null | string;
+        };
+        SocialBoostSuggestionsResponse: {
+            /** Format: int32 */
+            clientsWithoutCountry: number;
+            /** Format: date-time */
+            figuresReadAt: null | string;
+            mark: components["schemas"]["SocialMarkTypeResponse"][];
+            posts: components["schemas"]["SocialBoostSuggestionResponse"][];
+            /** Format: date-time */
+            previewsExpireAt: string;
+            /** Format: int32 */
+            projects: number;
+            /** Format: int32 */
+            projectsWithoutArea: number;
+            /** Format: int32 */
+            projectsWithoutType: number;
+            /** Format: date */
+            since: string;
+        };
         SocialCalendarHolidayResponse: {
             /** Format: date */
             day: string;
@@ -26658,6 +26739,21 @@ export interface components {
             url: null | string;
             /** Format: int32 */
             width: null | number;
+        };
+        SocialMarkTypeResponse: {
+            countries: string[];
+            inMark: boolean;
+            name: string;
+            /** Format: int32 */
+            projects: number;
+            /** Format: double */
+            share: number;
+            /** Format: int64 */
+            typeId: number;
+            /** Format: double */
+            usualAreaFrom: null | number;
+            /** Format: double */
+            usualAreaTo: null | number;
         };
         SocialNoticeScheduleItem: {
             /** Format: int64 */
@@ -27306,10 +27402,12 @@ export interface components {
         };
         UpdateClientRequest: {
             contacts?: components["schemas"]["ClientContactRequest"][];
+            countryCode?: null | string;
             label?: string;
             name?: string;
             note?: null | string;
             organisation?: null | string;
+            source?: null | components["schemas"]["ClientSource"];
         };
         UpdateCompanySettingsRequest: {
             address?: null | string;
@@ -27364,6 +27462,8 @@ export interface components {
             tvaRate?: null | number;
         };
         UpdateProjectRequest: {
+            /** Format: double */
+            areaM2?: null | number;
             buildingCode?: null | string;
             /** Format: double */
             cfaPrice?: null | number;
@@ -27373,6 +27473,8 @@ export interface components {
             /** Format: int64 */
             ownerId?: number;
             projectCode?: null | string;
+            /** Format: int64 */
+            projectTypeId?: null | number;
             /** Format: date */
             startDate?: null | string;
             /** Format: date */

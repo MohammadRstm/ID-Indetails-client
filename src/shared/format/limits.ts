@@ -27,6 +27,8 @@ export const WHOLE_PERCENT: NumberShape = { digits: 3, decimals: 0, max: 100 };
 export const BOQ_NUMBER: NumberShape = { digits: 10, decimals: 4 };
 /** A BOQ percentage as typed: a line's waste, or the whole BOQ's adjustment. Its range is checked by the form, so it can say so. */
 export const BOQ_PERCENT: NumberShape = { digits: 3, decimals: 2 };
+/** A project's area in m²: up to a million, to the hundredth, as the API allows. */
+export const AREA_M2: NumberShape = { digits: 7, decimals: 2, max: 1_000_000 };
 /** Hours excused in a month: at most the month itself. */
 export const MONTH_HOURS: NumberShape = { digits: 3, decimals: 2, max: 744 };
 

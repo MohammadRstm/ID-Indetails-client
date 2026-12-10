@@ -68,10 +68,12 @@ describe("the Leads page", () => {
         const form = await screen.findByRole("dialog", { name: "Add client" });
         expect(within(form).getByLabelText("Full name")).toHaveValue("Rana Saad");
         expect(within(form).getByLabelText("Email address")).toHaveValue("rana@mail.test");
+        // they found the company through an ad form
+        expect(within(form).getByLabelText("How they found us")).toHaveTextContent("Lead ad");
         await userEvent.click(within(form).getByRole("button", { name: "Add client" }));
 
         await waitFor(() => expect(created).toHaveLength(1));
-        expect(created[0]).toMatchObject({ name: "Rana Saad", domainCode: "design" });
+        expect(created[0]).toMatchObject({ name: "Rana Saad", domainCode: "design", source: "lead_ad" });
         expect((created[0].contacts as { kind: string; value: string }[]).map((c) => [c.kind, c.value])).toEqual([["email", "rana@mail.test"], ["phone", expect.stringContaining("70111222")]]);
         await waitFor(() => expect(live.box.patches).toEqual([{ status: "became_client", note: null, clientId: 77 }]));
         expect(await within(lead).findByRole("link", { name: "Rana Saad" })).toHaveAttribute("href", "/design/clients/77");

@@ -12,7 +12,8 @@ import { CLIENT_LABELS } from "@/shared/format/labels";
 import Icon from "@/shared/icons/Icon";
 import { cx } from "@/shared/utils/cx";
 import { isEmail } from "@/shared/utils/email";
-import { checkClient, useSaveClient, type Client } from "./clientsApi";
+import CountrySelect from "@/shared/components/Forms/CountrySelect";
+import { checkClient, CLIENT_SOURCES, useSaveClient, type Client, type ClientSource } from "./clientsApi";
 import HelpTip from "@/shared/components/Feedback/HelpTip";
 import FilledNote from "@/domains/shared/proton/FilledNote";
 import { fillEmpty, useProtonForm } from "@/domains/shared/proton/formFill";
@@ -39,18 +40,23 @@ type ClientModalProps = {
     prefillName?: string;
     /** Contact details to start a new client with, such as a social media lead's. */
     prefillContacts?: { email?: string | null; phone?: string | null };
+    /** How a new client found the company, when it is known (a lead from an ad form). */
+    prefillSource?: ClientSource;
     /** Called with the saved client, or nothing when cancelled. */
     onClose: (saved?: Client) => void;
 };
 
 /** Add or edit a client: name, organisation, label, contacts and a note (the prototype's P.ClientModal). */
-export default function ClientModal({ domain, client, prefillName, prefillContacts, onClose }: ClientModalProps) {
+export default function ClientModal({ domain, client, prefillName, prefillContacts, prefillSource, onClose }: ClientModalProps) {
     const navigate = useNavigate();
     const save = useSaveClient(client?.id);
     const [name, setName] = useState(client?.name ?? prefillName ?? "");
     const [organisation, setOrganisation] = useState(client?.organisation ?? "");
     const [label, setLabel] = useState(client?.label ?? "Client");
     const [note, setNote] = useState(client?.note ?? "");
+    // where they live and how they found the company, for the Ads page's mark
+    const [countryCode, setCountryCode] = useState(client?.countryCode ?? "");
+    const [source, setSource] = useState<ClientSource | "">(client?.source ?? prefillSource ?? "");
     const [contacts, setContacts] = useState<ContactDraft[]>(
         client?.contacts.map((c) => ({ key: String(c.id), kind: c.kind, value: c.value, label: c.label ?? "", isWhatsapp: c.isWhatsapp }))
             ?? startingContacts(prefillContacts),
@@ -107,6 +113,9 @@ export default function ClientModal({ domain, client, prefillName, prefillContac
                 organisation: organisation.trim() || null,
                 label: label.trim(),
                 note: note.trim() || null,
+                // the API replaces every field on an edit, so both always go, empty or not
+                countryCode: countryCode || null,
+                source: source || null,
                 domainCode: domain,
                 // The first contact is the one to use by default.
                 contacts: filled.map((c, i) => ({
@@ -228,6 +237,18 @@ export default function ClientModal({ domain, client, prefillName, prefillContac
                         <Icon name="plus" />Add another contact
                     </button>
                     <div className="hint">Used to identify and reach the client. They never receive anything from this system.</div>
+                </div>
+
+                <div className="grid g-2 mt">
+                    <div className="field">
+                        <label className="label optional" htmlFor="cl-country">Lives in</label>
+                        <CountrySelect id="cl-country" value={countryCode} onChange={setCountryCode} />
+                    </div>
+                    <div className="field">
+                        <label className="label optional" htmlFor="cl-source">How they found us</label>
+                        <Select id="cl-source" value={source} onChange={setSource}
+                            options={[{ value: "" as const, label: "Not known" }, ...CLIENT_SOURCES]} />
+                    </div>
                 </div>
 
                 <div className="field mt">

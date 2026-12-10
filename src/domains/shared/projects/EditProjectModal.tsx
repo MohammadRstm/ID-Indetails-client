@@ -10,7 +10,9 @@ import { FieldError } from "@/shared/components/Forms/Field";
 import Modal from "@/shared/components/Overlays/Modal";
 import { colorName, isHexColor } from "@/shared/format/color";
 import Icon from "@/shared/icons/Icon";
-import { WHOLE_AMOUNT } from "@/shared/format/limits";
+import NumberField from "@/shared/components/Forms/NumberField";
+import { AREA_M2, WHOLE_AMOUNT } from "@/shared/format/limits";
+import ProjectTypeSelect from "../projectTypes/ProjectTypeSelect";
 import { companyToday } from "@/shared/format/time";
 import { useFormErrors } from "@/shared/hooks/useFormErrors";
 import { useUpdateProject, type Project } from "./projectsApi";
@@ -29,6 +31,8 @@ export default function EditProjectModal({ project, onClose }: { project: Projec
     const [buildingCode, setBuildingCode] = useState(project.buildingCode);
     const [description, setDescription] = useState(project.description ?? "");
     const [location, setLocation] = useState(project.location ?? "");
+    const [typeId, setTypeId] = useState<number | null>(project.type?.id ?? null);
+    const [area, setArea] = useState(project.areaM2 != null ? String(project.areaM2) : "");
     const [target, setTarget] = useState(project.targetDate ?? "");
     const [start, setStart] = useState(project.startDate);
     // the colour its tile and its logged work are drawn in; the API gave it one when it was created
@@ -73,6 +77,8 @@ export default function EditProjectModal({ project, onClose }: { project: Projec
             title: title.trim(), projectCode, buildingCode, description: description.trim() || null, location: location.trim() || null,
             // left empty, the API keeps the colour it has
             icon: project.icon, tint: color.trim().toUpperCase() || null, targetDate: target || null, startDate: start, ownerId: project.owner.id,
+            // left out the API keeps them, so an emptied one goes back as 0, which clears it
+            projectTypeId: typeId ?? 0, areaM2: Number(area) > 0 ? Number(area) : 0,
             // 0 clears it
             ...(seesMoney ? { cfaPrice } : {}),
         }).then(
@@ -122,6 +128,16 @@ export default function EditProjectModal({ project, onClose }: { project: Projec
                                 <div className="hint">For reference - it is in no calculation.</div>
                             </div>
                         )}
+                    </div>
+                    <div className="grid g-2 mt">
+                        <div className="field">
+                            <label className="label optional" htmlFor="ep-type">Building type</label>
+                            <ProjectTypeSelect id="ep-type" value={typeId} onChange={setTypeId} current={project.type} />
+                        </div>
+                        <div className="field">
+                            <label className="label optional" htmlFor="ep-area">Area (m²)</label>
+                            <NumberField id="ep-area" shape={AREA_M2} placeholder="Optional - e.g. 450" value={area} onChange={setArea} />
+                        </div>
                     </div>
                     <div className="grid g-2 mt">
                         <div className="field">

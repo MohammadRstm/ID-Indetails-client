@@ -99,7 +99,7 @@ function LeadDetail({ lead, onClose }: { lead: Lead; onClose: () => void }) {
                 </div>
             </Modal>
             {making && (
-                <ClientModal domain={making} prefillName={lead.fullName ?? undefined} prefillContacts={{ email: lead.email, phone: lead.phone }}
+                <ClientModal domain={making} prefillName={lead.fullName ?? undefined} prefillContacts={{ email: lead.email, phone: lead.phone }} prefillSource="lead_ad"
                     onClose={(saved) => { setMaking(null); if (saved) madeClient(saved.id); }} />
             )}
         </>
