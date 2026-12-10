@@ -16140,6 +16140,80 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/social/analytics/metric-checks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialMetricChecksResponse"];
+                        "text/json": components["schemas"]["SocialMetricChecksResponse"];
+                        "text/plain": components["schemas"]["SocialMetricChecksResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/analytics/metric-checks/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialMetricChecksResponse"];
+                        "text/json": components["schemas"]["SocialMetricChecksResponse"];
+                        "text/plain": components["schemas"]["SocialMetricChecksResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/social/analytics/posts/{postId}": {
         parameters: {
             query?: never;
@@ -27550,6 +27624,23 @@ export interface components {
             notScheduled: components["schemas"]["SocialNotScheduledResponse"][];
             scheduled: number[];
         };
+        SocialMetricCheckResponse: {
+            level: components["schemas"]["SocialMetricLevel"];
+            metric: string;
+            note: null | string;
+            platform: components["schemas"]["SocialPlatform"];
+            status: components["schemas"]["SocialMetricStatus"];
+        };
+        SocialMetricChecksResponse: {
+            /** Format: date-time */
+            checkedAt: null | string;
+            configured: boolean;
+            metrics: components["schemas"]["SocialMetricCheckResponse"][];
+        };
+        /** @enum {unknown} */
+        SocialMetricLevel: "instagram_account" | "instagram_post" | "instagram_reel" | "instagram_story" | "facebook_page" | "facebook_post" | "facebook_reel" | "facebook_story";
+        /** @enum {unknown} */
+        SocialMetricStatus: "answers" | "empty" | "refused" | "not_asked";
         SocialNotScheduledResponse: {
             /** Format: int64 */
             postId: number;

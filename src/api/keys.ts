@@ -185,6 +185,8 @@ export const keys = {
             all: ["social", "analytics"] as const,
             span: (from: string, to: string) => ["social", "analytics", "span", from, to] as const,
             post: (postId: number) => ["social", "analytics", "post", postId] as const,
+            /** Not under `all`: reading the figures again doesn't change which ones the platforms give. */
+            metricChecks: ["social", "metric-checks"] as const,
         },
         /** The company's Meta ads: a period's campaigns, one campaign, and what a boost can choose from. */
         ads: {

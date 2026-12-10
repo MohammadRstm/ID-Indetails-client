@@ -12,6 +12,8 @@ export type Figures = Schemas["SocialFiguresResponse"];
 export type PostAnalytics = Schemas["SocialPostAnalyticsResponse"];
 export type TargetAnalytics = Schemas["SocialTargetAnalyticsResponse"];
 export type RefreshResult = Schemas["SocialAnalyticsRefreshResponse"];
+export type MetricChecks = Schemas["SocialMetricChecksResponse"];
+export type MetricCheck = Schemas["SocialMetricCheckResponse"];
 
 const ANALYTICS = "/social/analytics";
 
@@ -44,3 +46,21 @@ export function useRefreshSocialAnalytics() {
 
 /** The figures were read in the last five minutes, and the platforms' own don't move faster. */
 export const figuresJustRead = (error: unknown) => toApiError(error).code === "social_figures_just_read";
+
+/** Which figures the platforms give Hourline, as of the last check (social_analytics:view). Nothing is asked while `enabled` is false. */
+export function useSocialMetricChecks(enabled: boolean) {
+    return useQuery({
+        queryKey: keys.social.analytics.metricChecks,
+        queryFn: async () => (await http.get<MetricChecks>(`${ANALYTICS}/metric-checks`)).data,
+        enabled,
+    });
+}
+
+/** Asks the platforms for one of each figure now (social:publish); what they did replaces what the page shows. */
+export function useRunSocialMetricChecks() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async () => (await http.post<MetricChecks>(`${ANALYTICS}/metric-checks/run`)).data,
+        onSuccess: (checked) => queryClient.setQueryData(keys.social.analytics.metricChecks, checked),
+    });
+}

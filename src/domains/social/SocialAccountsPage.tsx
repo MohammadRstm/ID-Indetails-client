@@ -12,6 +12,7 @@ import { fmtDateY, relTime } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import { cx } from "@/shared/utils/cx";
 import { loadFailed } from "@/api/queryState";
+import MetricChecksPanel from "./analytics/MetricChecksPanel";
 import { PlatformLogo } from "./PlatformLogo";
 import { useCheckSocialConnection, useSocialConnection, type SocialAccount, type SocialConnection } from "./socialApi";
 
@@ -90,6 +91,7 @@ function Connected({ connection }: { connection: SocialConnection }) {
                 )}
             </Panel>
             <Facts connection={connection} />
+            <MetricChecksPanel />
         </>
     );
 }
