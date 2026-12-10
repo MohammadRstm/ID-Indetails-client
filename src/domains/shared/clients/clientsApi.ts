@@ -9,6 +9,20 @@ export type ClientContact = Schemas["ClientContactResponse"];
 export type ClientOverview = Schemas["ClientOverviewResponse"];
 export type ClientFilter = "active" | "owing" | "empty";
 export type ClientSort = Schemas["ClientSort"];
+export type ClientSource = Schemas["ClientSource"];
+
+/** How a client found the company, in plain words, in the order the form offers them. */
+export const CLIENT_SOURCES: { value: ClientSource; label: string }[] = [
+    { value: "referral", label: "Referral" },
+    { value: "instagram", label: "Instagram" },
+    { value: "facebook", label: "Facebook" },
+    { value: "website", label: "Website" },
+    { value: "lead_ad", label: "Lead ad" },
+    { value: "walk_in", label: "Walk-in" },
+    { value: "other", label: "Other" },
+];
+
+export const sourceLabel = (source: ClientSource) => CLIENT_SOURCES.find((s) => s.value === source)?.label ?? source;
 
 export type ClientListParams = {
     domain: string;

@@ -35,7 +35,8 @@ import { useInvoices, usePayments } from "../billing/billingApi";
 import { useProjects, type ProjectSummary } from "../projects/projectsApi";
 import { ClientMark, ContactRow } from "./ClientBits";
 import ClientModal from "./ClientModal";
-import { useArchiveClient, useClient, useDeleteClient, type Client } from "./clientsApi";
+import { sourceLabel, useArchiveClient, useClient, useDeleteClient, type Client } from "./clientsApi";
+import { countryName } from "@/shared/format/phone";
 import { loadFailed } from "@/api/queryState";
 import { useUrlFlag } from "@/shared/hooks/useUrlFlag";
 
@@ -122,6 +123,12 @@ function ClientView({ client }: { client: Client }) {
                             <span className="row" style={{ gap: 6 }}><Icon name="calendar" style={{ width: 14, height: 14 }} />Added <b className="sec">{fmtDateY(client.createdAt)}</b></span>
                             {firstProject && (
                                 <span className="row" style={{ gap: 6 }}><Icon name="projects" style={{ width: 14, height: 14 }} />First project <b className="sec">{fmtDateY(firstProject)}</b></span>
+                            )}
+                            {client.countryCode && (
+                                <span className="row" style={{ gap: 6 }}><Icon name="pin" style={{ width: 14, height: 14 }} />Lives in <b className="sec">{countryName(client.countryCode)}</b></span>
+                            )}
+                            {client.source && (
+                                <span className="row" style={{ gap: 6 }}><Icon name="target" style={{ width: 14, height: 14 }} />Found us through <b className="sec">{sourceLabel(client.source)}</b></span>
                             )}
                             <span className="row" style={{ gap: 6 }}><Icon name="lock" style={{ width: 14, height: 14 }} />No platform access</span>
                         </div>

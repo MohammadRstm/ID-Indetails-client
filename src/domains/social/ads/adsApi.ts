@@ -23,6 +23,9 @@ export type BoostBody = Schemas["BoostSocialPostRequest"];
 export type TargetingOption = Schemas["SocialAdTargetingOptionResponse"];
 export type LeadForm = Schemas["SocialLeadFormResponse"];
 export type AdsRefreshResult = Schemas["SocialAdsRefreshResponse"];
+export type BoostSuggestions = Schemas["SocialBoostSuggestionsResponse"];
+export type BoostSuggestion = Schemas["SocialBoostSuggestionResponse"];
+export type MarkType = Schemas["SocialMarkTypeResponse"];
 
 const ADS = "/social/ads";
 
@@ -45,6 +48,14 @@ export function useSocialAd(id: number | null) {
         queryKey: keys.social.ads.one(id ?? 0),
         queryFn: async () => (await http.get<AdDetail>(`${ADS}/${id}`)).data,
         enabled: id != null,
+    });
+}
+
+/** The posts most worth boosting, by the company's mark, with the mark itself and what couldn't be counted. A suggestion only. */
+export function useBoostSuggestions() {
+    return useQuery({
+        queryKey: keys.social.ads.suggestions,
+        queryFn: async () => (await http.get<BoostSuggestions>(`${ADS}/suggestions`)).data,
     });
 }
 

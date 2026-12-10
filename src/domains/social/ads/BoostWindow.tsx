@@ -18,12 +18,15 @@ import {
     type AdCaps, type AdChat, type AdDetail, type AdGoal, type AdInterest, type AdPlace,
 } from "./adsApi";
 
-type Target = SocialPost["targets"][number];
+/** A place of a post that went out: the account's name is shown when it is known. */
+type Target = Pick<SocialPost["targets"][number], "id" | "platform" | "placement"> & { accountName?: string };
 
 type Props = {
     /** The post's places that went out and can be boosted (at least one). */
     targets: Target[];
     caps: AdCaps;
+    /** Where to show it to start with, such as the countries a suggestion found the company's clients in. */
+    initialPlaces?: AdPlace[];
     onClose: () => void;
 };
 
@@ -35,7 +38,7 @@ const ageLabel = (age: string) => (Number(age) === MAX_AGE ? `${MAX_AGE}+` : age
  * The API checks every rule (the caps, Meta's housing limits) and answers in its own words; a Meta step that refused
  * leaves the boost failed with Meta's reason, to try again from here.
  */
-export default function BoostWindow({ targets, caps, onClose }: Props) {
+export default function BoostWindow({ targets, caps, initialPlaces, onClose }: Props) {
     const boost = useBoost();
     const [result, setResult] = useState<AdDetail | null>(null);
     const [targetId, setTargetId] = useState(targets[0].id);
@@ -44,7 +47,7 @@ export default function BoostWindow({ targets, caps, onClose }: Props) {
     const [perDay, setPerDay] = useState(true);
     const [budget, setBudget] = useState<number | null>(null);
     const [days, setDays] = useState("7");
-    const [places, setPlaces] = useState<AdPlace[]>([]);
+    const [places, setPlaces] = useState<AdPlace[]>(initialPlaces ?? []);
     const [ageMin, setAgeMin] = useState(MIN_AGE);
     const [ageMax, setAgeMax] = useState(MAX_AGE);
     const [interests, setInterests] = useState<AdInterest[]>([]);
@@ -133,7 +136,7 @@ export default function BoostWindow({ targets, caps, onClose }: Props) {
                             options={targets.map((t) => ({ value: String(t.id), label: <Where platform={t.platform} placement={t.placement} /> }))} />
                     </div>
                 )}
-                {targets.length === 1 && <div><Where platform={target.platform} placement={target.placement} /> on {target.accountName}</div>}
+                {targets.length === 1 && <div><Where platform={target.platform} placement={target.placement} />{target.accountName && <> on {target.accountName}</>}</div>}
 
                 <div className="field">
                     <span className="label">Goal</span>

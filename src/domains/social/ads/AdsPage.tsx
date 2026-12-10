@@ -15,6 +15,7 @@ import AdsRefreshButton from "./AdsRefreshButton";
 import AdsTable from "./AdsTable";
 import { fmtAdMoney, useSocialAds, type AdGoal, type AdStatus } from "./adsApi";
 import CapsPanel from "./CapsPanel";
+import WorthBoosting from "./WorthBoosting";
 
 /**
  * The Social media area's Ads page (social_ads:manage): what the company's Facebook and Instagram ads spent and
@@ -93,6 +94,7 @@ export default function AdsPage() {
                                 { key: "per-message", label: "Cost per message", value: fmtAdMoney(t.costPerMessage, t.currency) },
                                 { key: "per-lead", label: "Cost per lead", value: fmtAdMoney(t.costPerLead, t.currency) },
                             ]} />
+                            <WorthBoosting caps={data.caps} />
                             <AdsTable rows={data.campaigns} goal={goal} status={status} search={search}
                                 onGoal={setGoal} onStatus={setStatus} onSearch={setSearch} />
                             <CapsPanel caps={data.caps} />
