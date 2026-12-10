@@ -71,7 +71,7 @@ export default function PlanWindow({ onClose }: { onClose: () => void }) {
                         : loadFailed(campaigns) ? <LoadError error={campaigns.error} retry={() => campaigns.refetch()} what="the campaigns" />
                             : items.length === 0 ? <p className="muted">There are no campaigns yet. Start one on the Campaigns page.</p>
                                 : (
-                                    <ul className="stack" style={{ gap: 6 }} aria-label="Campaigns">
+                                    <ul className="stack" style={{ gap: 6, listStyle: "none", margin: 0, padding: 0 }} aria-label="Campaigns">
                                         {items.map((c) => {
                                             const on = chosen.includes(c.id);
                                             const project = c.project?.title ?? c.websiteProject?.title;

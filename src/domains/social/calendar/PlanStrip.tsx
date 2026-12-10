@@ -1,3 +1,4 @@
+import ProtonMarkdown from "@/domains/shared/proton/ProtonMarkdown";
 import { useEffect, useRef, useState } from "react";
 import { keys, useInvalidate } from "@/api/keys";
 import { ErrorMessage } from "@/shared/components/Feedback/ErrorText";
@@ -96,11 +97,11 @@ export default function PlanStrip() {
             <div className="grow" style={{ display: "grid", gap: 4 }}>
                 <div>{outcome(run)}</div>
                 {details && (
-                    <ul className="stack" style={{ gap: 6 }} aria-label="Each campaign">
+                    <ul className="stack" style={{ gap: 6, listStyle: "none", margin: 0, padding: 0 }} aria-label="Each campaign">
                         {run.campaigns.map((c) => (
                             <li key={c.campaignId}>
                                 <strong>{c.name}:</strong> {campaignResult(c)}
-                                {c.summary && <div className="muted">{c.summary}</div>}
+                                {c.summary && <div className="muted"><ProtonMarkdown text={c.summary} /></div>}
                             </li>
                         ))}
                     </ul>
