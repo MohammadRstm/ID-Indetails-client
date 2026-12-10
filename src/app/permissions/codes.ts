@@ -76,6 +76,8 @@ export const P = {
     SOCIAL_MANAGE: "social:manage",
     SOCIAL_PUBLISH: "social:publish",
     SOCIAL_ANALYTICS_VIEW: "social_analytics:view",
+    SOCIAL_ADS_MANAGE: "social_ads:manage",
+    SOCIAL_LEADS_VIEW: "social_leads:view",
 } as const;
 
 export type PermissionCode = (typeof P)[keyof typeof P];

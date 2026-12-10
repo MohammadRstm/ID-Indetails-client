@@ -572,6 +572,50 @@ export const company: Article[] = [
         ],
         related: ["social-media-area", "social-media-posts"],
     },
+    {
+        id: "social-media-ads",
+        title: "Boosting posts and seeing what ads spend",
+        category: "social",
+        who: has(P.SOCIAL_ADS_MANAGE),
+        summary: "Ads shows what the company's Facebook and Instagram ads spent and brought: messages, leads and reach. A published post can be boosted from its page with a budget and an audience. Ad spend is a company expense, never a project's.",
+        ask: ["ads", "ad", "boost", "boost a post", "promote a post", "sponsored", "ad spend", "advertising", "budget", "campaign spend", "cost per lead",
+            "cost per message", "spending cap", "caps", "pause ad", "stop ad", "ads manager", "meta ads", "housing ad"],
+        blocks: [
+            steps(
+                step("Open a post that went out on Facebook or Instagram (a post or reel, not a story), and press **Boost** under **Boosts**."),
+                step("Choose the **Goal**: **Seen** shows it to as many people as the budget reaches, **Messages** brings chats on Messenger or Instagram Direct, and **Leads** opens one of the Page's instant forms (from the Facebook post only)."),
+                step("Give a budget **A day** or **In all**, and the number of **Days**. The window says the most it spends."),
+                step("Choose the **Places** (countries, or cities with a radius), the ages, and any interests, then where it shows: Facebook, Instagram or both."),
+                step("Press **Boost**. Meta reviews the ad before it spends. If Meta refuses a step, the window says why and offers **Try again**."),
+            ),
+            list(
+                "**Ads** has the period's spend, messages, leads, reach and what each message and lead cost, then every campaign, including ones made in Ads Manager. Click one to see it day by day, and to **Pause**, **Start again** or **Stop** it. Stopping can't be undone.",
+                "**Spending caps** limit what one boost and one month may plan to spend. A boost past either is refused. Leave a cap empty for none.",
+                "Tick **housing** for an ad about selling or renting homes: Meta then shows it to every age, without interests, and cities need at least 15 km.",
+                "Ad spend comes out of the company's net profit as **Advertising** on the company overview, never out of a project.",
+                "Until the company's Meta ad account is set on the server, the page says ads aren't connected; figures already read still show.",
+            ),
+            links(link("Open social media's ads", { social: "ads" })),
+        ],
+        related: ["social-media-leads", "social-media-posts", "company-figures"],
+    },
+    {
+        id: "social-media-leads",
+        title: "Handling leads from the company's ad forms",
+        category: "social",
+        who: has(P.SOCIAL_LEADS_VIEW),
+        summary: "Leads lists everyone who filled in one of the company's Facebook instant forms, newest first, with their answers. Mark each as contacted or not interested, add a note, or make them a client.",
+        ask: ["leads", "lead", "instant form", "lead form", "new leads", "contacted", "not interested", "make a client", "lead to client", "who filled in the form"],
+        blocks: [
+            list(
+                "Click a lead to see their phone, email and every answer. Choose a **Status**, write a **Note** and press **Save**.",
+                "**Make a client** opens the usual client form filled in with the lead's name, phone and email. Once it's saved, the lead is marked **Became a client** and links to the client.",
+                "Leads are people's details: only those given leads see them, and a notification says only how many arrived and from which campaign.",
+            ),
+            links(link("Open social media's leads", { social: "leads" })),
+        ],
+        related: ["social-media-ads", "add-client"],
+    },
 ];
 
 export const settings: Article[] = [

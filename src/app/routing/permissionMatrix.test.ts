@@ -119,9 +119,10 @@ describe("the permission matrix", () => {
         const social = (name: PersonaName) =>
             Object.fromEntries(socialRoutes.map((r) => [r.path, r.access(permissionsOf(personas[name])) ? "open" : "denied"]));
         const pages = { calendar: "open", library: "open", posts: "open", "posts/new": "open", "posts/:id": "open", campaigns: "open", "campaigns/:id": "open", analytics: "open", accounts: "open", settings: "open", "assistant/:chatId?": "open", profile: "open", advances: "open", notifications: "open", messages: "open", help: "open" };
-        expect(social("superAdmin")).toEqual({ ...pages, staff: "open" });
+        // ads spend money and leads are people's details: super admins only by default
+        expect(social("superAdmin")).toEqual({ ...pages, staff: "open", ads: "open", "ads/:id": "open", leads: "open" });
         // its staff ask Proton by default, so its page is theirs too
-        expect(social("socialAdmin")).toEqual({ ...pages, staff: "denied" });
+        expect(social("socialAdmin")).toEqual({ ...pages, staff: "denied", ads: "denied", "ads/:id": "denied", leads: "denied" });
         // someone given social media's permissions but not Proton has no Proton page there
         const noProton = withPermissions(personas.socialAdmin, { revoke: [P.PROTON_USE] });
         expect(socialRoutes.find((r) => r.path === "assistant/:chatId?")!.access(permissionsOf(noProton))).toBe(false);
@@ -139,6 +140,15 @@ describe("the permission matrix", () => {
             // how the posts do needs its own permission, which none of the three gives
             expect(socialRoutes.find((r) => r.path === "analytics")!.access(permissionsOf(holder)), code).toBe(false);
         }
+        // either ads permission, given by hand, opens its own pages and the area (as in the API, where both belong to social)
+        const adBuyer = withPermissions(personas.designAdmin, { grant: [P.SOCIAL_ADS_MANAGE] });
+        expect(socialRoutes.find((r) => r.path === "ads")!.access(permissionsOf(adBuyer))).toBe(true);
+        expect(socialRoutes.find((r) => r.path === "leads")!.access(permissionsOf(adBuyer))).toBe(false);
+        expect(permissionsOf(adBuyer).hasSocialArea).toBe(true);
+        const leadHandler = withPermissions(personas.designAdmin, { grant: [P.SOCIAL_LEADS_VIEW] });
+        expect(socialRoutes.find((r) => r.path === "leads")!.access(permissionsOf(leadHandler))).toBe(true);
+        expect(socialRoutes.find((r) => r.path === "ads/:id")!.access(permissionsOf(leadHandler))).toBe(false);
+        expect(permissionsOf(leadHandler).hasSocialArea).toBe(true);
         // and the analytics permission alone opens that page without opening the area
         const analyst = withPermissions(personas.designAdmin, { grant: [P.SOCIAL_ANALYTICS_VIEW] });
         expect(socialRoutes.find((r) => r.path === "analytics")!.access(permissionsOf(analyst))).toBe(true);

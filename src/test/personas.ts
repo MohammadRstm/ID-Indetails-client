@@ -20,6 +20,8 @@ const WEBSITE: PermissionCode[] = [P.WEBSITE_VIEW, P.WEBSITE_MANAGE, P.WEBSITE_A
 const SOCIAL: PermissionCode[] = [P.SOCIAL_VIEW, P.SOCIAL_MANAGE, P.SOCIAL_PUBLISH];
 /** Seeing how social media does: its staff hold it, but it opens no area on its own (only the three above do). */
 const SOCIAL_ANALYTICS: PermissionCode[] = [P.SOCIAL_ANALYTICS_VIEW];
+/** Ads spend the company's money and leads are people's details: super admins only. Either opens the Social media area when granted. */
+const SOCIAL_ADS: PermissionCode[] = [P.SOCIAL_ADS_MANAGE, P.SOCIAL_LEADS_VIEW];
 const EXECUTION_ONLY: PermissionCode[] = [
     P.PROJECT_PRICING_MANAGE, P.MATERIAL_CREATE, P.MATERIAL_MANAGE,
     P.LABOUR_REPORT_CREATE, P.LABOUR_REPORT_MANAGE, P.SITE_LOG_CREATE, P.SITE_LOG_VIEW_ALL,
@@ -65,8 +67,8 @@ function user(id: number, first: string, role: string, domain: string | null, pe
 
 export const personas: Record<PersonaName, CurrentUser> = {
     superAdmin: user(1, "Rana", "super_admin", null, without(ALL, OWN_WORK), "Managing director"),
-    designAdmin: user(2, "Nadia", "admin", "design", without(ALL, COMPANY_ONLY, SUPER_ADMIN_ONLY, EXECUTION_ONLY, OWN_WORK, CLIENT_PORTAL, WEBSITE, SOCIAL, SOCIAL_ANALYTICS), "Design director"),
-    executionAdmin: user(3, "Karim", "admin", "execution", without(ALL, COMPANY_ONLY, SUPER_ADMIN_ONLY, DESIGN_ONLY, WEBSITE, SOCIAL, SOCIAL_ANALYTICS), "Operations manager"),
+    designAdmin: user(2, "Nadia", "admin", "design", without(ALL, COMPANY_ONLY, SUPER_ADMIN_ONLY, EXECUTION_ONLY, OWN_WORK, CLIENT_PORTAL, WEBSITE, SOCIAL, SOCIAL_ANALYTICS, SOCIAL_ADS), "Design director"),
+    executionAdmin: user(3, "Karim", "admin", "execution", without(ALL, COMPANY_ONLY, SUPER_ADMIN_ONLY, DESIGN_ONLY, WEBSITE, SOCIAL, SOCIAL_ANALYTICS, SOCIAL_ADS), "Operations manager"),
     designEmployee: user(4, "Sarah", "employee", "design",
         [P.PROJECT_VIEW, P.REQUIREMENT_VIEW, P.REQUIREMENT_COMPLETE_OWN, P.MEETING_CREATE, P.WORK_ENTRY_CREATE, P.WORK_ENTRY_VIEW_OWN, P.TIME_OFF_REQUEST, P.PROTON_USE], "Interior designer"),
     executionEmployee: user(5, "Tarek", "employee", "execution",
@@ -87,7 +89,7 @@ export function withPermissions(base: CurrentUser, change: { grant?: PermissionC
     change.grant?.forEach((c) => held.add(c));
     change.revoke?.forEach((c) => held.delete(c));
     const website = WEBSITE.some((c) => held.has(c)) && !base.visibleDomains.includes("website") ? ["website"] : [];
-    const social = SOCIAL.some((c) => held.has(c)) && !base.visibleDomains.includes("social") ? ["social"] : [];
+    const social = [...SOCIAL, ...SOCIAL_ADS].some((c) => held.has(c)) && !base.visibleDomains.includes("social") ? ["social"] : [];
     return {
         ...base,
         permissions: [...held].sort(),

@@ -110,6 +110,8 @@ const PAGES: Record<NonNullable<Schemas["ProtonPage"]>, { path: string; company?
     social_campaigns: { path: "campaigns", social: true },
     social_accounts: { path: "accounts", social: true },
     social_analytics: { path: "analytics", social: true },
+    social_ads: { path: "ads", social: true },
+    social_leads: { path: "leads", social: true },
 };
 
 const isId = (v: unknown): v is number => typeof v === "number" && Number.isSafeInteger(v) && v > 0;

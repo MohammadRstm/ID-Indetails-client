@@ -175,6 +175,20 @@ export const keys = {
             span: (from: string, to: string) => ["social", "analytics", "span", from, to] as const,
             post: (postId: number) => ["social", "analytics", "post", postId] as const,
         },
+        /** The company's Meta ads: a period's campaigns, one campaign, and what a boost can choose from. */
+        ads: {
+            all: ["social", "ads"] as const,
+            list: (params: object) => ["social", "ads", "list", params] as const,
+            one: (id: number) => ["social", "ads", id] as const,
+            targeting: (kind: string, q: string) => ["social", "ads", "targeting", kind, q] as const,
+            leadForms: ["social", "ads", "lead-forms"] as const,
+        },
+        /** Who filled in the company's ad forms: a page of them, and one with its answers. */
+        leads: {
+            all: ["social", "leads"] as const,
+            list: (params: object) => ["social", "leads", "list", params] as const,
+            one: (id: number) => ["social", "leads", id] as const,
+        },
     },
     search: (q: string) => ["search", q] as const,
     /** Whether this browser gets the signed-in person's notifications (app/pwa/push.ts). */
