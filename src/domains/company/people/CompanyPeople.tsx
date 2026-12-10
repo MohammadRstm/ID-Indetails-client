@@ -20,17 +20,18 @@ import Icon from "@/shared/icons/Icon";
 import PersonActions from "../../design/people/PersonActions";
 import { OffBadge } from "../../shared/timeOff/OffBadge";
 import InviteModal from "../../shared/people/InviteModal";
+import AddSupportStaffModal from "./AddSupportStaffModal";
 import { personName, usePeople, type EmployeeSummary } from "../../shared/people/peopleApi";
 
 type Status = "all" | "active" | "invited" | "deactivated";
-type Where = "all" | "design" | "execution" | "website" | "social" | "company";
+type Where = "all" | "design" | "execution" | "website" | "social" | "company" | "staff";
 
 const PAGE = 25;
-const ROLE: Record<string, string> = { super_admin: "Super admin", admin: "Admin", employee: "Employee" };
+const ROLE: Record<string, string> = { super_admin: "Super admin", admin: "Admin", employee: "Employee", staff: "Support staff" };
 
-/** Where the filter looks: a business, or the super admins above both. */
+/** Where the filter looks: a business, the super admins above both, or the support staff (who have no business). */
 const whereParams = (where: Where) =>
-    where === "company" ? { role: "super_admin" } : where === "all" ? {} : { domain: where };
+    where === "company" ? { role: "super_admin" } : where === "staff" ? { role: "staff" } : where === "all" ? {} : { domain: where };
 
 /**
  * Everyone in the company, in both businesses and above them (employee:view): who is working, who is still
@@ -47,6 +48,7 @@ export default function CompanyPeople({ domain }: { domain?: Domain | "website" 
     const [where, setWhere] = useState<Where>(domain ?? "all");
     const [page, setPage] = useState(1);
     const [inviting, setInviting] = useState(false);
+    const [addingStaff, setAddingStaff] = useState(false);
     const topRef = useRef<HTMLDivElement>(null);
     const typed = useDebounce({ value: search.trim(), debounceTimeMs: 300 });
     // ?person=<id> (from a security alert) lists only that person, with their actions at hand
@@ -56,6 +58,8 @@ export default function CompanyPeople({ domain }: { domain?: Domain | "website" 
     const query = usePeople({ id: only, search: typed, status: status === "all" ? undefined : status, ...whereParams(where), page, pageSize: PAGE });
     const list = query.data;
     const canInvite = permissions.hasAny(P.EMPLOYEE_INVITE, P.EMPLOYEE_INVITE_SUPER_ADMIN);
+    // support staff belong to no business: only the super admins add them, from the company's list
+    const canAddStaff = !domain && permissions.isSuperAdmin && permissions.hasAll(P.EMPLOYEE_INVITE, P.EMPLOYEE_PAY_MANAGE);
     // ?invite=1 (from search) opens the invitation
     const asked = params.get("invite") === "1" && canInvite;
     const closeInvite = () => {
@@ -78,8 +82,10 @@ export default function CompanyPeople({ domain }: { domain?: Domain | "website" 
                     <Select className="select sm" style={{ width: 170 }} aria-label="Business" value={where} onChange={filter(setWhere)} options={[
                         { value: "all", label: "Everyone" }, { value: "design", label: "Design" }, { value: "execution", label: "Execution" },
                         { value: "website", label: "Website" }, { value: "social", label: "Social media" }, { value: "company", label: "Super admins" },
+                        ...(permissions.isSuperAdmin ? [{ value: "staff" as const, label: "Support staff" }] : []),
                     ]} />
                 )}
+                {canAddStaff && <button className="btn btn-sm" onClick={() => setAddingStaff(true)}><Icon name="plus" />Add support staff</button>}
                 {canInvite && <button className="btn btn-primary btn-sm" onClick={() => setInviting(true)}><Icon name="userPlus" />{domain === "website" || domain === "social" ? "Add staff" : "Add person"}</button>}
             </div>
 
@@ -117,15 +123,18 @@ export default function CompanyPeople({ domain }: { domain?: Domain | "website" 
             </p>
 
             {(inviting || asked) && <InviteModal domain={domain ?? null} onClose={closeInvite} />}
+            {addingStaff && <AddSupportStaffModal onClose={() => setAddingStaff(false)} />}
         </div>
     );
 }
 
 function PersonRow({ person: p, business, team }: { person: EmployeeSummary; business: boolean; team: boolean }) {
     const name = personName(p);
+    // support staff have no account: their stored email is a hidden placeholder, and they're never online
+    const staff = p.role === "staff";
     return (
         <tr>
-            <td><PersonLine person={{ id: p.id, name, photoFileId: p.photoFileId, online: p.online, domain: p.domain }} size={30} presence link sub={p.position || (name !== p.email && p.email)} /></td>
+            <td><PersonLine person={{ id: p.id, name, photoFileId: p.photoFileId, online: p.online, domain: p.domain }} size={30} presence={!staff} link={!staff} sub={p.position || (!staff && name !== p.email && p.email)} /></td>
             <td className="nowrap">{ROLE[p.role] ?? p.role}{p.isJoker && <span className="badge" style={{ marginLeft: 6 }} title="Holds a different set of permissions from the role's">Custom</span>}</td>
             {business && <td className="muted nowrap">{p.domain ? DOMAIN_LABEL[p.domain] ?? p.domain : "Company"}</td>}
             {team && <td className="muted nowrap">{p.team?.name ?? "-"}</td>}
@@ -133,7 +142,7 @@ function PersonRow({ person: p, business, team }: { person: EmployeeSummary; bus
                 {p.status === "invited" ? <StatusBadge status="invited" />
                     : p.status === "deactivated" ? <span className="badge badge-archived"><Icon name="lock" />{p.leftOn ? `Left ${fmtDateY(p.leftOn)}` : "Deactivated"}</span>
                         : p.sessionsRevokedAt ? <span className="badge badge-hold" title={`Sessions ended ${fmtDateY(p.sessionsRevokedAt)}`}><Icon name="lock" />Sign-in suspended</span>
-                            : <span className="row wrap" style={{ gap: 6 }}><Presence online={p.online} lastSeenAt={p.lastSeenAt} /><OffBadge userId={p.id} /></span>}
+                            : <span className="row wrap" style={{ gap: 6 }}>{staff ? <span className="muted">No account</span> : <Presence online={p.online} lastSeenAt={p.lastSeenAt} />}<OffBadge userId={p.id} /></span>}
             </td>
             <td className="muted nowrap">{p.joinedOn ? fmtDateY(p.joinedOn) : "-"}</td>
             <td className="r"><PersonActions account={{ id: p.id, name, role: p.role, domain: p.domain, status: p.status, leftOn: p.leftOn, sessionsRevokedAt: p.sessionsRevokedAt }} /></td>

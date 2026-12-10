@@ -57,6 +57,16 @@ export function useTimeOffList(view: TimeOffView, page = 1, pageSize = 25) {
     });
 }
 
+/** Time off a super admin records for a support staff member, who can't ask: approved at once, paid or unpaid. */
+export function useRecordStaffTimeOff() {
+    const done = useInvalidateTimeOff();
+    return useMutation({
+        mutationFn: async (body: { userId: number; firstDay: string; lastDay: string; isPaid: boolean; note?: string }) =>
+            (await http.post<TimeOff>("/time-off/support-staff", body)).data,
+        onSuccess: done,
+    });
+}
+
 export function useApproveTimeOff() {
     const done = useInvalidateTimeOff();
     return useMutation({

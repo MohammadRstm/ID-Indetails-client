@@ -15,7 +15,7 @@ export const OVERTIME_HOURS = 184;
  */
 export const suggestedOvertimeRate = (salary: number, hours = OVERTIME_HOURS) => Math.round((salary / hours) * 100) / 100;
 
-/** Admins and super admins are paid a fixed monthly salary: they log no hours. */
+/** Admins, super admins and support staff are paid a fixed monthly salary: they log no hours. */
 export const hasFixedSalary = (role: string) => role !== "employee";
 
 /** Execution's site staff log no hours either, so like admins they earn no overtime. */

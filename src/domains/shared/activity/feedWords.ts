@@ -273,6 +273,7 @@ const WORDS: Record<string, Words> = {
     employee_updated: { icon: "edit", text: (e, _p, names) => (e.subjectId === e.actor?.id ? "updated their profile" : `updated ${subject(e, names)}'s profile`) },
     employee_deactivated: { icon: "lock", text: (e, _p, names) => `deactivated ${subject(e, names)}` },
     employee_reactivated: { icon: "refresh", text: (e, _p, names) => `reactivated ${subject(e, names)}` },
+    support_staff_added: { icon: "userPlus", text: (e, _p, names) => `added ${subject(e, names)} as support staff` },
     sessions_ended: { icon: "lock", text: (e, _p, names) => `ended every session of ${subject(e, names)} and suspended their sign-in` },
     sign_in_restored: { icon: "refresh", text: (e, _p, names) => `restored ${subject(e, names)}'s sign-in` },
     employee_email_changed: { icon: "mail", text: (e, _p, names) => (e.subjectId === e.actor?.id ? "changed their sign-in address" : `changed ${subject(e, names)}'s sign-in address`) },

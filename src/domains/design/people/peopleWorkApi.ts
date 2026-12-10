@@ -113,6 +113,16 @@ function useAccountChanged() {
     return () => { void invalidate(keys.employees.all, ME_KEY, keys.work.all, ["company"], ["messages"], ["teams"]); };
 }
 
+/** Adds a support staff member (a cleaner, a driver): no account, a fixed salary from the day they start. Super admins only. */
+export function useAddSupportStaff() {
+    const changed = useAccountChanged();
+    return useMutation({
+        mutationFn: async (body: { firstName: string; lastName: string; position?: string; phone?: string; startedOn: string; amount: number; currency: string }) =>
+            (await http.post<Employee>("/employees/support-staff", body)).data,
+        onSuccess: changed,
+    });
+}
+
 /** Ends their employment on their last working day and blocks sign-in; their history stays (employee:manage). */
 export function useDeactivate(userId: number) {
     const changed = useAccountChanged();

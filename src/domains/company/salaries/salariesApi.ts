@@ -14,7 +14,7 @@ export type SalaryYearRow = Schemas["SalaryYearRowResponse"];
 export type SalaryParams = { month: string; domain: string | null; role: SalaryRole | null; search: string; page: number; pageSize: number };
 
 /** The roles the salaries can be narrowed to. */
-export type SalaryRole = "super_admin" | "admin" | "employee";
+export type SalaryRole = "super_admin" | "admin" | "employee" | "staff";
 
 const salariesKey = ["company", "salaries"] as const;
 

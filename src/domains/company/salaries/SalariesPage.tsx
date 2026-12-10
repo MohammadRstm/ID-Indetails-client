@@ -55,7 +55,7 @@ function yearOf(asked: string | null, thisYear: number) {
 
 /** "Nadia Karam (admin), Omar Saad and 2 more" */
 function someone(people: Schemas["PersonWithoutPayResponse"][]) {
-    const named = people.slice(0, 3).map((p) => (hasFixedSalary(p.role) ? `${p.name} (${p.role === "super_admin" ? "super admin" : "admin"})` : p.name));
+    const named = people.slice(0, 3).map((p) => (hasFixedSalary(p.role) ? `${p.name} (${p.role === "super_admin" ? "super admin" : p.role === "staff" ? "support staff" : "admin"})` : p.name));
     const more = people.length - named.length;
     return more ? `${named.join(", ")} and ${more} more` : named.length > 1 ? `${named.slice(0, -1).join(", ")} and ${named[named.length - 1]}` : named[0];
 }
@@ -141,6 +141,7 @@ export default function SalariesPage() {
             )}
             <ChipGroup aria-label="Role" value={role} onChange={(v) => filter(() => setRole(v))} options={[
                 { value: "all", label: "Everyone" }, { value: "super_admin", label: "Super admins" }, { value: "admin", label: "Admins" }, { value: "employee", label: "Employees" },
+                { value: "staff", label: "Support staff" },
             ]} />
             <SearchInput value={q} onChange={(v) => filter(() => setQ(v))} placeholder="Search by name or email" width={240} />
             {r && !byYear && <span className="muted" style={{ fontSize: 12 }}>{total} of {filtered ? (everyone.data?.rows.totalCount ?? total) : total}</span>}
@@ -384,7 +385,7 @@ function SalaryLine({ row: r, running, advances, onOpen }: { row: SalaryRow; run
                     <PersonAvatar person={{ id: r.userId, name: r.name, photoFileId: r.photoFileId, domain: r.domain }} size={28} />
                     <div style={{ minWidth: 0 }}>
                         <div className="trunc" style={{ fontWeight: 600 }}>{r.name}</div>
-                        <div className="muted trunc" style={{ fontSize: "11.5px" }}>{r.domain ? AREAS[r.domain as Domain]?.label ?? r.domain : "Company"} · {r.email}</div>
+                        <div className="muted trunc" style={{ fontSize: "11.5px" }}>{r.role === "staff" ? "Support staff" : `${r.domain ? AREAS[r.domain as Domain]?.label ?? r.domain : "Company"} · ${r.email}`}</div>
                     </div>
                 </div>
             </td>
