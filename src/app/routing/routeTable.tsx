@@ -58,6 +58,11 @@ import {
     SocialPostsPage,
     SocialSettingsPage,
     SocialStaffPage,
+    TalentApplicantsPage,
+    TalentJobPage,
+    TalentJobsPage,
+    TalentSettingsPage,
+    TalentStaffPage,
     WebsiteAnalyticsPage,
     WebsiteContactPage,
     WebsiteLocationsPage,
@@ -383,6 +388,32 @@ export const socialRoutes: CompanyRoute[] = [
     { path: "help", element: <HelpPage />, access: () => true },
 ];
 
+const talent = (p: Permissions) => p.hasAny(P.TALENT_VIEW, P.TALENT_MANAGE);
+
+/**
+ * The Talent area: the company's job openings, written here and shown on the website's careers page, and the people
+ * who apply to them or to work with the company in general. It is open to its own staff, super admins and anyone given
+ * a talent permission. Seeing it is either permission; writing jobs and moving people on is talent:manage, which each
+ * page takes from the API's canManage. Only a person moves someone on: nothing here ranks, rejects or emails anyone.
+ */
+export const talentRoutes: CompanyRoute[] = [
+    // the jobs, the area's home: drafts, open ones and closed ones, with how many applied
+    { path: "jobs", nav: { label: "Jobs", icon: "briefcase" }, element: <TalentJobsPage />, access: talent },
+    // one job: what the careers page shows, and the people who applied to it
+    { path: "jobs/:id", element: <TalentJobPage />, access: talent },
+    // the people who applied: the general pool, or any job's
+    { path: "applicants", nav: { label: "Applicants", icon: "userPlus" }, element: <TalentApplicantsPage />, access: talent },
+    // the area's own staff, for whoever may see people
+    { path: "staff", nav: { label: "Staff", icon: "people", section: "workspace" }, element: <TalentStaffPage />, access: (p) => p.has(P.EMPLOYEE_VIEW) },
+    // the theme and Contact the developer
+    { path: "settings", nav: { label: "Settings", icon: "settings", section: "workspace" }, element: <TalentSettingsPage />, access: () => true },
+    { path: "profile", element: <CompanyProfilePage />, access: () => true },
+    { path: "advances", element: <MySalaryAdvancesPage />, access: () => true },
+    { path: "notifications", element: <NotificationsPage />, access: () => true },
+    { path: "messages", element: <MessagesPage />, access: () => true },
+    { path: "help", element: <HelpPage />, access: () => true },
+];
+
 /**
  * The page a person gets on a route: the admin page for admins; for employees their own page, or the admin
  * page where there is no employee version (it shows them what their permissions cover).
@@ -422,6 +453,10 @@ export function websiteNav(p: Permissions): NavItem[] {
 
 export function socialNav(p: Permissions): NavItem[] {
     return p.hasSocialArea ? areaNav(socialRoutes, p) : [];
+}
+
+export function talentNav(p: Permissions): NavItem[] {
+    return p.hasTalentArea ? areaNav(talentRoutes, p) : [];
 }
 
 function areaNav(routes: CompanyRoute[], p: Permissions): NavItem[] {

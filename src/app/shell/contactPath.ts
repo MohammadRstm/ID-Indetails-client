@@ -1,5 +1,5 @@
 import type { Permissions } from "@/app/permissions/permissions";
-import { canOpen, companyRoutes, socialRoutes, websiteRoutes } from "@/app/routing/routeTable";
+import { canOpen, companyRoutes, socialRoutes, talentRoutes, websiteRoutes } from "@/app/routing/routeTable";
 import { areaBase, type ShellArea } from "./useArea";
 
 /**
@@ -9,6 +9,6 @@ import { areaBase, type ShellArea } from "./useArea";
 export function contactPath(p: Permissions, area: ShellArea): string | null {
     const settings = "settings?section=contact";
     if (area.kind === "domain") return canOpen(p, area.domain, "settings") ? `/${area.domain}/${settings}` : null;
-    const routes = area.kind === "website" ? websiteRoutes : area.kind === "social" ? socialRoutes : companyRoutes;
+    const routes = area.kind === "website" ? websiteRoutes : area.kind === "social" ? socialRoutes : area.kind === "talent" ? talentRoutes : companyRoutes;
     return routes.find((r) => r.path === "settings")?.access(p) ? `${areaBase(area)}/${settings}` : null;
 }

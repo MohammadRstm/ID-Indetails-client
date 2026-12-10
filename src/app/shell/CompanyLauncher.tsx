@@ -6,7 +6,7 @@ import type { Schemas } from "@/api/types";
 import { P } from "@/app/permissions/codes";
 import { usePermissions } from "@/app/permissions/usePermissions";
 import { AREAS, hasSeveralAreas } from "@/app/routing/areas";
-import { domainHome, homePath, socialHome, websiteHome } from "@/app/routing/home";
+import { domainHome, homePath, socialHome, talentHome, websiteHome } from "@/app/routing/home";
 import { companyNav } from "@/app/routing/routeTable";
 import { fullName, useCurrentUser, useSession } from "@/app/session/useSession";
 import Avatar from "@/shared/components/Identity/Avatar";
@@ -31,7 +31,7 @@ type Overview = Schemas["CompanyOverviewResponse"];
 
 /**
  * Where someone who can reach several areas starts: pick Design, Execution or the company overview, or one of the
- * services (the website and social media). Each card shows only to whoever may open it. Above them are the
+ * services (the website, social media and talent). Each card shows only to whoever may open it. Above them are the
  * person's own picture (opening their profile), name and email, and beside the logo Messages, the bell and Settings.
  * Behind it all, the company's mark and name, large and faintly green.
  */
@@ -145,7 +145,7 @@ export default function CompanyLauncher() {
                     )}
                 </div>
 
-                {(permissions.hasWebsiteArea || permissions.hasSocialArea) && (
+                {(permissions.hasWebsiteArea || permissions.hasSocialArea || permissions.hasTalentArea) && (
                     <>
                         <h2 className="launch-sec">Services</h2>
                         <div className="launch-grid">
@@ -165,6 +165,16 @@ export default function CompanyLauncher() {
                                     <span className="launch-body">
                                         <span className="launch-name">{AREAS.social.label}</span>
                                         <span className="launch-sub">{AREAS.social.tagline}</span>
+                                    </span>
+                                    <Icon name="chevronRight" />
+                                </button>
+                            )}
+                            {permissions.hasTalentArea && (
+                                <button className="launch-tile" onClick={() => navigate(talentHome(permissions))}>
+                                    <span className="launch-ic"><Icon name={AREAS.talent.icon} /></span>
+                                    <span className="launch-body">
+                                        <span className="launch-name">{AREAS.talent.label}</span>
+                                        <span className="launch-sub">{AREAS.talent.tagline}</span>
                                     </span>
                                     <Icon name="chevronRight" />
                                 </button>

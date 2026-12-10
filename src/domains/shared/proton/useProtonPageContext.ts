@@ -30,6 +30,9 @@ const SOCIAL_PAGES: Record<string, Page> = {
     calendar: "social_calendar", posts: "social_posts", library: "social_library", campaigns: "social_campaigns", accounts: "social_accounts", analytics: "social_analytics",
     ads: "social_ads", leads: "social_leads",
 };
+const TALENT_PAGES: Record<string, Page> = {
+    jobs: "talent_jobs", applicants: "talent_applicants", profile: "company_profile", notifications: "notifications", messages: "messages", help: "help",
+};
 const RECORDS: Record<string, Schemas["ProtonRefType"]> = { projects: "project", clients: "client", people: "person" };
 const SECTIONS: readonly Section[] = ["financials", "payments", "vos", "insights", "overview", "analytics", "contributors", "requirements", "timeline", "meetings", "files", "portal"];
 const PARTS: Partial<Record<Section, readonly Part[]>> = {
@@ -46,12 +49,12 @@ const isId = (v: string | null | undefined): v is string => v != null && /^\d+$/
  */
 export function pageContextOf(pathname: string, search: string, surface: string | null = null): ProtonPageContext | null {
     const [area, page, id] = pathname.split("/").filter(Boolean);
-    if (area !== "design" && area !== "execution" && area !== "company" && area !== "website" && area !== "social") return null;
-    const pages = area === "company" ? COMPANY_PAGES : area === "website" ? WEBSITE_PAGES : area === "social" ? SOCIAL_PAGES : DOMAIN_PAGES;
+    if (area !== "design" && area !== "execution" && area !== "company" && area !== "website" && area !== "social" && area !== "talent") return null;
+    const pages = area === "company" ? COMPANY_PAGES : area === "website" ? WEBSITE_PAGES : area === "social" ? SOCIAL_PAGES : area === "talent" ? TALENT_PAGES : DOMAIN_PAGES;
     const known = pages[page ?? ""] ?? null;
     const query = new URLSearchParams(search);
     const tab = query.get("tab");
-    const entityType = area !== "company" && area !== "website" && area !== "social" && isId(id) ? RECORDS[page ?? ""] ?? null : null;
+    const entityType = (area === "design" || area === "execution") && isId(id) ? RECORDS[page ?? ""] ?? null : null;
     // a site's page opens on its Financials tab, where everything about the site is a part
     const site = entityType === "project" && area === "execution";
     const section = entityType === "project" && SECTIONS.includes(tab as Section) ? (tab as Section) : site && tab == null ? "financials" : null;

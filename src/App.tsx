@@ -17,6 +17,8 @@ import {
     RequireSession,
     SocialGuard,
     SocialHome,
+    TalentGuard,
+    TalentHome,
     WebsiteGuard,
     WebsiteHome,
 } from "@/app/routing/guards";
@@ -38,7 +40,7 @@ import {
     ResetPasswordPage,
     SignInPage,
 } from "@/app/routing/pages";
-import { companyRoutes, domainRoutes, socialRoutes, websiteRoutes } from "@/app/routing/routeTable";
+import { companyRoutes, domainRoutes, socialRoutes, talentRoutes, websiteRoutes } from "@/app/routing/routeTable";
 import { SessionProvider } from "@/app/session/SessionProvider";
 import LiveRoute from "@/app/live/LiveRoute";
 import AppShell from "@/app/shell/AppShell";
@@ -125,6 +127,13 @@ export function AppRoutes() {
                                 <Route path="/social" element={<SocialGuard />}>
                                     <Route index element={<SocialHome />} />
                                     {socialRoutes.map((route) => (
+                                        <Route key={route.path} path={route.path} element={<CompanyPage route={route} />} />
+                                    ))}
+                                    <Route path="*" element={<NotFound />} />
+                                </Route>
+                                <Route path="/talent" element={<TalentGuard />}>
+                                    <Route index element={<TalentHome />} />
+                                    {talentRoutes.map((route) => (
                                         <Route key={route.path} path={route.path} element={<CompanyPage route={route} />} />
                                     ))}
                                     <Route path="*" element={<NotFound />} />

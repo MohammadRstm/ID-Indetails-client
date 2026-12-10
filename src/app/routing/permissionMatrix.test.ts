@@ -4,7 +4,7 @@ import type { Domain } from "@/app/permissions/permissions";
 import { permissionsOf } from "@/app/permissions/permissions";
 import { P } from "@/app/permissions/codes";
 import { personas, withPermissions, type PersonaName } from "@/test/personas";
-import { companyRoutes, domainRoutes, pageFor, socialRoutes, websiteRoutes } from "./routeTable";
+import { companyRoutes, domainRoutes, pageFor, socialRoutes, talentRoutes, websiteRoutes } from "./routeTable";
 
 /*
  * The whole matrix: what each kind of person gets on every route of both businesses and of the company
@@ -47,6 +47,8 @@ const MATRIX: Record<PersonaName, Record<Domain, string>> = {
     websiteAdmin:      { design: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h", execution: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h" },
     // so do social media's
     socialAdmin:       { design: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h", execution: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h" },
+    // and Talent's
+    talentAdmin:       { design: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h", execution: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h" },
 };
 
 const LETTER: Record<string, Outcome> = { o: "open", h: "home", d: "denied" };
@@ -99,6 +101,8 @@ describe("the permission matrix", () => {
         // no Proton for the website's staff; social media's hold it by default
         expect(company("websiteAdmin")).toEqual({ ...onlyInbox, "assistant/:chatId?": "denied" });
         expect(company("socialAdmin")).toEqual(onlyInbox);
+        // nor for Talent's
+        expect(company("talentAdmin")).toEqual({ ...onlyInbox, "assistant/:chatId?": "denied" });
     });
 
     it("opens the website area's pages by the website's permissions, and its staff to whoever may see people", () => {
@@ -167,5 +171,22 @@ describe("the permission matrix", () => {
         // social media's staff can look and draft, not publish
         expect(permissionsOf(personas.socialAdmin).has(P.SOCIAL_PUBLISH)).toBe(false);
         expect(permissionsOf(personas.superAdmin).has(P.SOCIAL_PUBLISH)).toBe(true);
+    });
+
+    it("opens the Talent area's pages to either of its permissions, and its staff to whoever may see people", () => {
+        const talent = (name: PersonaName) =>
+            Object.fromEntries(talentRoutes.map((r) => [r.path, r.access(permissionsOf(personas[name])) ? "open" : "denied"]));
+        const pages = { jobs: "open", "jobs/:id": "open", applicants: "open", settings: "open", profile: "open", advances: "open", notifications: "open", messages: "open", help: "open" };
+        expect(talent("superAdmin")).toEqual({ ...pages, staff: "open" });
+        expect(talent("talentAdmin")).toEqual({ ...pages, staff: "denied" });
+        // seeing the jobs is enough to enter: whether someone may change them comes from the API
+        const viewer = withPermissions(personas.designAdmin, { grant: [P.TALENT_VIEW] });
+        expect(talentRoutes.find((r) => r.path === "applicants")!.access(permissionsOf(viewer))).toBe(true);
+        expect(permissionsOf(viewer).hasTalentArea).toBe(true);
+        // the business admins don't see it by default
+        expect(talentRoutes.find((r) => r.path === "jobs")!.access(permissionsOf(personas.designAdmin))).toBe(false);
+        expect(permissionsOf(personas.designAdmin).hasTalentArea).toBe(false);
+        expect(permissionsOf(personas.executionAdmin).hasTalentArea).toBe(false);
+        expect(permissionsOf(personas.talentAdmin).isTalentStaff).toBe(true);
     });
 });

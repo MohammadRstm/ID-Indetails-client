@@ -26,14 +26,14 @@ import FilledNote from "@/domains/shared/proton/FilledNote";
 import { fillEmpty, useProtonForm } from "@/domains/shared/proton/formFill";
 
 type Role = "employee" | "admin" | "super_admin";
-/** A business, or a service (the website, social media), whose staff are admins only. */
-type Joins = Domain | "website" | "social";
+/** A business, or a service (the website, social media, talent), whose staff are admins only. */
+type Joins = Domain | "website" | "social" | "talent";
 const ACCESS: Record<Role, { label: string; sub: string }> = {
     employee: { label: "Employee", sub: "Their own projects and work" },
     admin: { label: "Admin", sub: "Everything inside one domain" },
     super_admin: { label: "Super admin", sub: "Both domains and the company view" },
 };
-const POSITION: Record<Joins, string> = { design: "Interior Architect", execution: "Site Engineer", website: "Web Editor", social: "Social Media Manager" };
+const POSITION: Record<Joins, string> = { design: "Interior Architect", execution: "Site Engineer", website: "Web Editor", social: "Social Media Manager", talent: "Recruiter" };
 
 /** "amara" from "amara@studio.com", for the avatar until they give their name. */
 const nameFromEmail = (email: string) => email.split("@")[0].replace(/[._-]+/g, " ").trim() || "New Person";
@@ -56,7 +56,7 @@ export default function InviteModal({ domain: fixed, initialRole = "employee", o
     const errors = useFormErrors();
     const [chosen, setChosen] = useState<Joins>("design");
     const domain = fixed ?? chosen;
-    const service = domain === "website" || domain === "social";
+    const service = domain === "website" || domain === "social" || domain === "talent";
     const teams = useTeams(domain, !service).data ?? [];
     const design = domain === "design";
     // a service's staff are admins only
@@ -74,7 +74,7 @@ export default function InviteModal({ domain: fixed, initialRole = "employee", o
         fillEmpty(teamId, v.teamId == null ? null : String(v.teamId), setTeamId, "team", done);
         return done;
     });
-    const [role, setRole] = useState<Role>(fixed === "website" || fixed === "social" ? "admin" : initialRole);
+    const [role, setRole] = useState<Role>(fixed === "website" || fixed === "social" || fixed === "talent" ? "admin" : initialRole);
     const [amount, setAmount] = useState(0);
     // a salary's overtime rate follows the salary until it is typed over
     const [typedOvertime, setTypedOvertime] = useState<number | null>(null);
@@ -101,7 +101,7 @@ export default function InviteModal({ domain: fixed, initialRole = "employee", o
         // another business: its own departments
         setChosen(next);
         setTeamId("");
-        if (next === "website" || next === "social") setRole("admin");
+        if (next === "website" || next === "social" || next === "talent") setRole("admin");
     }
 
     function send() {
@@ -139,7 +139,7 @@ export default function InviteModal({ domain: fixed, initialRole = "employee", o
                         <div className="muted" style={{ fontSize: 11 }}>To: {sent.email}</div>
                         <div style={{ fontWeight: 650, marginTop: 6 }}>You have been invited to ID InDetails</div>
                         <p className="sec mt-s" style={{ fontSize: "12.5px" }}>
-                            You were added to {company?.name ?? "the company"}. Accept the invitation, set your name and password, and you can {domain === "website" ? "look after the company website" : domain === "social" ? "look after the company's social media" : "see the projects you work on"}.
+                            You were added to {company?.name ?? "the company"}. Accept the invitation, set your name and password, and you can {domain === "website" ? "look after the company website" : domain === "social" ? "look after the company's social media" : domain === "talent" ? "look after the company's job openings" : "see the projects you work on"}.
                         </p>
                     </div>
                 </div>
@@ -149,8 +149,8 @@ export default function InviteModal({ domain: fixed, initialRole = "employee", o
     }
 
     return (
-        <Modal surfaceId={fixed === "website" ? "invite_website_staff" : "invite_person"} title={fixed === "website" || fixed === "social" ? "Add staff" : fixed ? "Add employee" : "Add person"}
-            sub={`They get an invitation and appear in the ${fixed === "website" || fixed === "social" ? "staff" : fixed ? "employee" : "people"} list straight away.`} onClose={onClose}
+        <Modal surfaceId={fixed === "website" ? "invite_website_staff" : "invite_person"} title={fixed === "website" || fixed === "social" || fixed === "talent" ? "Add staff" : fixed ? "Add employee" : "Add person"}
+            sub={`They get an invitation and appear in the ${fixed === "website" || fixed === "social" || fixed === "talent" ? "staff" : fixed ? "employee" : "people"} list straight away.`} onClose={onClose}
             foot={
                 <>
                     <div className="grow">{invite.error ? <span className="err"><Icon name="alert" /><ErrorMessage error={invite.error} /></span> : null}</div>
@@ -212,7 +212,7 @@ export default function InviteModal({ domain: fixed, initialRole = "employee", o
                         <div className="field">
                             <label className="label required">Access</label>
                             <Segmented value={role} onChange={setRole} aria-label="Access" options={roles.map((r) => ({ value: r, label: ACCESS[r].label }))} />
-                            <div className="hint">{service ? `${DOMAIN_LABEL[domain]}'s staff are admins: they look after ${domain === "website" ? "the website" : "social media"} and nothing else.` : ACCESS[role].sub}</div>
+                            <div className="hint">{service ? `${DOMAIN_LABEL[domain]}'s staff are admins: they look after ${domain === "website" ? "the website" : domain === "talent" ? "the job openings" : "social media"} and nothing else.` : ACCESS[role].sub}</div>
                         </div>
                         {role !== "super_admin" && (fixed ? (
                             <div className="field">
@@ -226,7 +226,7 @@ export default function InviteModal({ domain: fixed, initialRole = "employee", o
                             <div className="field">
                                 <label className="label required">Where they join</label>
                                 <Segmented value={domain} onChange={choose} aria-label="Where they join"
-                                    options={(["design", "execution", ...(permissions.hasWebsiteArea ? ["website" as const] : []), ...(permissions.hasSocialArea ? ["social" as const] : [])] as Joins[]).map((d) => ({ value: d, label: DOMAIN_LABEL[d] }))} />
+                                    options={(["design", "execution", ...(permissions.hasWebsiteArea ? ["website" as const] : []), ...(permissions.hasSocialArea ? ["social" as const] : []), ...(permissions.hasTalentArea ? ["talent" as const] : [])] as Joins[]).map((d) => ({ value: d, label: DOMAIN_LABEL[d] }))} />
                             </div>
                         ))}
                     </div>
