@@ -1704,6 +1704,7 @@ a.post-row:hover { background: var(--surface-2); }
 .sa-windows li { display: grid; gap: 2px; padding: 10px 12px 10px 40px; position: relative; border: 1px solid var(--line); border-radius: var(--r2); font-size: 12.5px; }
 .sa-windows li::before { counter-increment: sa-window; content: counter(sa-window); position: absolute; left: 12px; top: 11px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-ink); font-weight: 650; font-size: 11.5px; }
 .sa-windows strong { font-size: 13.5px; }
+.sa .tbl tr.selected > td { background: var(--accent-soft); }
 .sa-slots { width: 100%; min-width: 380px; border-collapse: separate; border-spacing: 3px; font-size: 11.5px; font-variant-numeric: tabular-nums; }
 .sa-slots th { font-weight: 550; color: var(--ink-3); text-align: center; padding: 0 4px; }
 .sa-slots th[scope="row"] { text-align: left; width: 34px; }

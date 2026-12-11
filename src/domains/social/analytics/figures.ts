@@ -1,5 +1,5 @@
 import { addDays, companyToday, fmtNumber, MINUS } from "@/shared/format/time";
-import type { AudienceKind, Confidence, ItemFormat, Standing, Weekday } from "./analyticsApi";
+import type { AdDimension, AudienceKind, Confidence, ItemFormat, PaidResult, Standing, Weekday } from "./analyticsApi";
 
 /** A figure the platform gave, or a dash when it didn't: never 0 for a figure nobody reported. */
 export const fmtFigure = (value: number | null | undefined) => (value == null ? "–" : fmtNumber(value));
@@ -84,6 +84,30 @@ export const WEEKDAYS: Weekday[] = ["monday", "tuesday", "wednesday", "thursday"
 export const WEEKDAY_NAME: Record<Weekday, string> = {
     monday: "Monday", tuesday: "Tuesday", wednesday: "Wednesday", thursday: "Thursday", friday: "Friday", saturday: "Saturday", sunday: "Sunday",
 };
+
+/** What a goal's result is called, and what its cost is the cost of. */
+export const PAID_RESULT: Record<PaidResult, { label: string; cost: string }> = {
+    impressions: { label: "Impressions", cost: "Cost per 1,000 impressions" },
+    messages: { label: "Chats started", cost: "Cost per chat" },
+    leads: { label: "Leads", cost: "Cost per lead" },
+};
+
+export const AD_DIMENSION: Record<AdDimension, string> = {
+    platform: "Platform", position: "Position", age_gender: "Age and gender", country: "Country",
+};
+
+const titled = (word: string) => word.split("_").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+
+/** A part of a split in words: "instagram.feed" is Instagram · Feed, "25-34.female" is 25-34 · Women, "LB" is Lebanon. */
+export function adPartName(dimension: AdDimension, key: string): string {
+    if (dimension === "country") return countryName(key);
+    const parts = key.split(".");
+    if (dimension === "age_gender") {
+        const gender = { female: "Women", male: "Men" }[parts[1]?.toLowerCase() ?? ""] ?? "Unknown";
+        return `${parts[0]} · ${gender}`;
+    }
+    return parts.map(titled).join(" · ");
+}
 
 export const posts = (count: number) => (count === 1 ? "1 post" : `${fmtNumber(count)} posts`);
 

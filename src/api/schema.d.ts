@@ -16182,6 +16182,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/social/analytics/campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    From?: string;
+                    Platform?: components["schemas"]["SocialPlatform"];
+                    To?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialCampaignAnalyticsResponse"];
+                        "text/json": components["schemas"]["SocialCampaignAnalyticsResponse"];
+                        "text/plain": components["schemas"]["SocialCampaignAnalyticsResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/social/analytics/content": {
         parameters: {
             query?: never;
@@ -16326,6 +16367,47 @@ export interface paths {
                         "application/json": components["schemas"]["SocialOverviewResponse"];
                         "text/json": components["schemas"]["SocialOverviewResponse"];
                         "text/plain": components["schemas"]["SocialOverviewResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/analytics/paid": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    From?: string;
+                    Platform?: components["schemas"]["SocialPlatform"];
+                    To?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialPaidResponse"];
+                        "text/json": components["schemas"]["SocialPaidResponse"];
+                        "text/plain": components["schemas"]["SocialPaidResponse"];
                     };
                 };
             };
@@ -27310,6 +27392,8 @@ export interface components {
             spend: number;
         };
         /** @enum {unknown} */
+        SocialAdDimension: "platform" | "position" | "age_gender" | "country";
+        /** @enum {unknown} */
         SocialAdGoal: "seen" | "messages" | "leads" | "other";
         SocialAdInterest: {
             id: string;
@@ -27585,6 +27669,38 @@ export interface components {
             /** Format: date */
             since: string;
         };
+        SocialBoostedPostResponse: {
+            /** Format: date */
+            boostStart: null | string;
+            /** Format: int64 */
+            campaignId: number;
+            campaignName: string;
+            /** Format: double */
+            costPerResult: null | number;
+            goal: components["schemas"]["SocialAdGoal"];
+            /** Format: int64 */
+            interactionsBefore: null | number;
+            /** Format: int64 */
+            interactionsNow: null | number;
+            /** Format: int64 */
+            paidImpressions: null | number;
+            placement: components["schemas"]["SocialPlacement"];
+            platform: components["schemas"]["SocialPlatform"];
+            /** Format: int64 */
+            postId: number;
+            /** Format: int64 */
+            reachBefore: null | number;
+            /** Format: int64 */
+            reachNow: null | number;
+            resultKind: components["schemas"]["SocialPaidResult"];
+            /** Format: int64 */
+            results: null | number;
+            /** Format: double */
+            spend: number;
+            status: components["schemas"]["SocialAdStatus"];
+            /** Format: int64 */
+            targetId: number;
+        };
         SocialCalendarHolidayResponse: {
             /** Format: date */
             day: string;
@@ -27619,6 +27735,45 @@ export interface components {
             linksExpireAt: string;
             /** Format: date */
             to: string;
+        };
+        SocialCampaignAnalyticsResponse: {
+            campaigns: components["schemas"]["SocialCampaignPerformanceResponse"][];
+            configured: boolean;
+            /** Format: date */
+            from: string;
+            /** Format: date-time */
+            lastReadAt: null | string;
+            /** Format: date-time */
+            linksExpireAt: string;
+            stale: boolean;
+            /** Format: date */
+            to: string;
+        };
+        SocialCampaignPerformanceResponse: {
+            best: null | components["schemas"]["SocialPostCardResponse"];
+            /** Format: int32 */
+            boosted: number;
+            /** Format: int64 */
+            campaignId: null | number;
+            confidence: components["schemas"]["SocialConfidence"];
+            /** Format: date */
+            firstDay: null | string;
+            /** Format: double */
+            interactionRate: null | number;
+            /** Format: int64 */
+            interactions: null | number;
+            /** Format: date */
+            lastDay: null | string;
+            /** Format: double */
+            medianAgainstUsual: null | number;
+            /** Format: int64 */
+            medianReach: null | number;
+            name: null | string;
+            posts: components["schemas"]["SocialPostCardResponse"][];
+            /** Format: int32 */
+            postsOut: number;
+            /** Format: int32 */
+            sample: number;
         };
         SocialCampaignProjectResponse: {
             /** Format: int64 */
@@ -28023,6 +28178,78 @@ export interface components {
             /** Format: date */
             to: string;
             weakest: null | components["schemas"]["SocialPostCardResponse"];
+        };
+        SocialPaidCampaignResponse: {
+            /** Format: int64 */
+            clicks: null | number;
+            /** Format: double */
+            costPerResult: null | number;
+            fromHourline: boolean;
+            goal: components["schemas"]["SocialAdGoal"];
+            /** Format: int64 */
+            id: number;
+            /** Format: int64 */
+            impressions: null | number;
+            name: string;
+            resultKind: components["schemas"]["SocialPaidResult"];
+            /** Format: int64 */
+            results: null | number;
+            /** Format: double */
+            spend: number;
+            status: components["schemas"]["SocialAdStatus"];
+        };
+        SocialPaidGoalResponse: {
+            /** Format: int32 */
+            campaigns: number;
+            costPerResult: components["schemas"]["SocialKpiResponse"];
+            goal: components["schemas"]["SocialAdGoal"];
+            resultKind: components["schemas"]["SocialPaidResult"];
+            results: components["schemas"]["SocialKpiResponse"];
+            spend: components["schemas"]["SocialKpiResponse"];
+        };
+        SocialPaidPartResponse: {
+            /** Format: int64 */
+            clicks: null | number;
+            /** Format: int64 */
+            impressions: null | number;
+            key: string;
+            /** Format: int64 */
+            results: null | number;
+            /** Format: double */
+            spend: number;
+            /** Format: double */
+            spendShare: null | number;
+        };
+        SocialPaidResponse: {
+            boosted: components["schemas"]["SocialBoostedPostResponse"][];
+            campaigns: components["schemas"]["SocialPaidCampaignResponse"][];
+            /** Format: double */
+            capPerMonth: null | number;
+            clicks: components["schemas"]["SocialKpiResponse"];
+            connected: boolean;
+            currency: null | string;
+            /** Format: date */
+            from: string;
+            goals: components["schemas"]["SocialPaidGoalResponse"][];
+            impressions: components["schemas"]["SocialKpiResponse"];
+            /** Format: date-time */
+            lastReadAt: null | string;
+            /** Format: date */
+            previousFrom: string;
+            /** Format: date */
+            previousTo: string;
+            spend: components["schemas"]["SocialKpiResponse"];
+            /** Format: double */
+            spentThisMonth: number;
+            splits: components["schemas"]["SocialPaidSplitResponse"][];
+            /** Format: date */
+            to: string;
+        };
+        /** @enum {unknown} */
+        SocialPaidResult: "impressions" | "messages" | "leads";
+        SocialPaidSplitResponse: {
+            dimension: components["schemas"]["SocialAdDimension"];
+            parts: components["schemas"]["SocialPaidPartResponse"][];
         };
         SocialPartLinkResponse: {
             /** Format: int32 */

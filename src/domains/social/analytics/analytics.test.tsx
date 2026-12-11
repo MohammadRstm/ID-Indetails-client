@@ -5,7 +5,7 @@ import { P } from "@/app/permissions/codes";
 import { personas, withPermissions } from "@/test/personas";
 import { renderApp } from "@/test/renderApp";
 import { livePost, postOf, servedOptions, targetOf } from "../posts/postsTestKit";
-import { cardOf, contentOf, liveAnalytics, overviewOf } from "./analyticsTestKit";
+import { cardOf, campaignsOf, contentOf, liveAnalytics, overviewOf, paidOf } from "./analyticsTestKit";
 import { fmtChange, fmtFigure, presetRange } from "./figures";
 
 const maya = personas.socialAdmin;
@@ -359,6 +359,110 @@ describe("the Analytics workspace's Publishing", () => {
         expect(within(instagram).getByRole("img", { name: "Posts a week on Instagram" })).toBeInTheDocument();
         const facebook = [...screen.getByRole("group", { name: "Facebook ID InDetails" }).querySelectorAll(".kpi")].map((k) => k.textContent);
         expect(facebook[2]).toContain("Longest gap–");
+    });
+});
+
+describe("the Analytics workspace's Campaigns", () => {
+    it("lists each campaign as the API compared it, and says when a campaign has too few posts to judge", async () => {
+        const live = liveAnalytics();
+        renderApp("/social/analytics/campaigns", maya, ...live.handlers);
+        const table = await screen.findByRole("table", { name: "Campaigns" });
+        expect(live.box.asked.map((a) => a.tab)).toEqual(["campaigns"]);
+        const cells = (name: string) => within(within(table).getByRole("row", { name: new RegExp(`^${name}`) })).getAllByRole("cell").map((c) => c.textContent);
+        expect(cells("Villa in Batroun")).toEqual(["Villa in Batroun", "6", "1", "1,500", "420", "7.50%", "×1.4 the usual · 5 posts · Early signal"]);
+        // one post, nothing read: dashes and no verdict, never zeros
+        expect(cells("Open day")).toEqual(["Open day", "1", "0", "–", "–", "–", "Too few posts to say"]);
+        expect(cells("Not in a campaign")[6]).toBe("Too few posts to say");
+    });
+
+    it("opens a campaign with its posts by day and its best post, the first one to begin with", async () => {
+        renderApp("/social/analytics/campaigns", maya, ...liveAnalytics().handlers);
+        const opened = await screen.findByRole("group", { name: "Villa in Batroun" });
+        expect(opened).toHaveTextContent("6 posts · Nov 20 to Dec 1");
+        expect(within(opened).getByRole("link", { name: "Open the campaign" })).toHaveAttribute("href", "/social/campaigns/7");
+        expect(opened).toHaveTextContent("Best post");
+
+        await userEvent.click(screen.getByRole("button", { name: "Open day" }));
+        const openDay = screen.getByRole("group", { name: "Open day" });
+        expect(openDay).toHaveTextContent("1 post · Dec 9");
+        expect(openDay).toHaveTextContent("No post of this campaign can be compared yet.");
+        expect(screen.queryByRole("group", { name: "Villa in Batroun" })).toBeNull();
+
+        // the posts in no campaign have no campaign to open
+        await userEvent.click(screen.getByRole("button", { name: "Not in a campaign" }));
+        expect(within(screen.getByRole("group", { name: "Not in a campaign" })).queryByRole("link", { name: "Open the campaign" })).toBeNull();
+    });
+
+    it("says when nothing went out", async () => {
+        renderApp("/social/analytics/campaigns", maya, ...liveAnalytics({ campaigns: campaignsOf({ campaigns: [] }) }).handlers);
+        expect(await screen.findByText("Nothing went out in this period.")).toBeInTheDocument();
+    });
+});
+
+describe("the Analytics workspace's Paid media", () => {
+    it("is shown only to those who run the ads; its address opens the Overview for anyone else", async () => {
+        const live = liveAnalytics();
+        renderApp("/social/analytics/paid", maya, ...live.handlers);
+        expect(await screen.findByRole("tab", { name: "Campaigns" })).toBeInTheDocument();
+        expect(screen.queryByRole("tab", { name: "Paid media" })).toBeNull();
+        await screen.findByRole("group", { name: "Instagram idindetails" });
+        expect(live.box.asked.map((a) => a.tab)).toEqual(["overview"]);
+    });
+
+    it("shows the spend beside the days before, the month against its cap, and each goal with the cost of its own result", async () => {
+        const live = liveAnalytics();
+        renderApp("/social/analytics/paid", boss, ...live.handlers);
+        const messages = await screen.findByRole("group", { name: "Goal Messages" });
+        expect(live.box.asked.map((a) => a.tab)).toEqual(["paid"]);
+        expect(screen.getByRole("tab", { name: "Paid media" })).toHaveAttribute("aria-selected", "true");
+        expect(messages).toHaveTextContent("Chats started");
+        expect(messages).toHaveTextContent("Cost per chat");
+        expect(messages).toHaveTextContent("$2.50");
+        // a cost that halved is good news
+        expect(within(messages).getByText("−50%").closest(".kpi-delta")).toHaveClass("up");
+        // no lead yet: no cost, never $0.00
+        const leads = screen.getByRole("group", { name: "Goal Leads" });
+        expect(leads).toHaveTextContent("Cost per lead");
+        expect(leads).not.toHaveTextContent("$0.00");
+        expect(leads).toHaveTextContent("Nothing to compare with yet");
+        expect(screen.getByText("of a $300.00 cap")).toBeInTheDocument();
+        expect(screen.getByText("$45.50")).toBeInTheDocument();
+        expect(screen.getByRole("link", { name: "Open Ads" })).toHaveAttribute("href", "/social/ads");
+    });
+
+    it("orders the campaigns as asked, one with no result last, and names where the money went", async () => {
+        renderApp("/social/analytics/paid", boss, ...liveAnalytics().handlers);
+        const table = await screen.findByRole("table", { name: "Ad campaigns" });
+        const names = () => within(table).getAllByRole("row").slice(1).map((r) => within(r).getAllByRole("cell")[0].textContent);
+        expect(names()).toEqual(["Spring leads", "Boost: a villa above the sea"]);
+        await userEvent.click(screen.getByRole("tab", { name: "Lowest cost" }));
+        expect(names()).toEqual(["Boost: a villa above the sea", "Spring leads"]);
+        expect(within(table).getByRole("row", { name: /^Spring leads/ })).toHaveTextContent("– leads");
+
+        const byPlatform = screen.getByRole("group", { name: "Spend by platform" });
+        expect(byPlatform).toHaveTextContent("Instagram · 75% · 36,000 impressions · 12 results");
+        expect(byPlatform).toHaveTextContent("Facebook · 25% · 12,000 impressions");
+        await userEvent.click(screen.getByRole("tab", { name: "Age and gender" }));
+        expect(screen.getByRole("group", { name: "Spend by age and gender" })).toHaveTextContent("25-34 · Women · 58%");
+        await userEvent.click(screen.getByRole("tab", { name: "Country" }));
+        expect(screen.getByRole("group", { name: "Spend by country" })).toHaveTextContent("Lebanon · 100%");
+    });
+
+    it("sets a boosted post's own reach before and now beside its ad, a dash where it wasn't read before", async () => {
+        renderApp("/social/analytics/paid", boss, ...liveAnalytics().handlers);
+        const table = await screen.findByRole("table", { name: "Boosted posts" });
+        const cells = within(within(table).getAllByRole("row")[1]).getAllByRole("cell");
+        expect(cells.map((c) => c.textContent)).toEqual(["Boost: a villa above the sea", "Facebook", "Nov 20", "–", "9,400", "–", "210", "$40.00", "16 chats started", "$2.50", "Open the post"]);
+        expect(cells[3]).toHaveAttribute("title", "The post wasn't read before its boost began");
+        expect(within(cells[10]).getByRole("link")).toHaveAttribute("href", "/social/posts/3");
+    });
+
+    it("says when the ad account was never read, and when no ad ran", async () => {
+        const { unmount } = renderApp("/social/analytics/paid", boss, ...liveAnalytics({ paid: paidOf({ connected: false, lastReadAt: null }) }).handlers);
+        expect(await screen.findByText("The ad account isn't connected yet")).toBeInTheDocument();
+        unmount();
+        renderApp("/social/analytics/paid", boss, ...liveAnalytics({ paid: paidOf({ campaigns: [], goals: [], splits: [], boosted: [], spend: { value: null, previous: null, change: null, changePercent: null } }) }).handlers);
+        expect(await screen.findByText("No ad ran in this period.")).toBeInTheDocument();
     });
 });
 

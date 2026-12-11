@@ -1,5 +1,5 @@
 import { http, HttpResponse, type RequestHandler } from "msw";
-import type { Audience, Content, Figures, Publishing, Kpi, Overview, PlatformOverview, PostAnalytics, PostCard, TargetAnalytics } from "./analyticsApi";
+import type { Audience, CampaignAnalytics, Content, Figures, Paid, Publishing, Kpi, Overview, PlatformOverview, PostAnalytics, PostCard, TargetAnalytics } from "./analyticsApi";
 
 /** What the analytics tests share: the API's shapes as small builders, and an API that answers what a test puts in it. */
 
@@ -135,6 +135,68 @@ const targetOf = (change: Partial<TargetAnalytics>): TargetAnalytics => ({
     format: "picture", boosted: false, ageDays: 9, interactionRate: null, standing: "unknown", againstUsual: null, detail: null, curve: null, ...change,
 });
 
+/** Two campaigns and the posts in none: one with enough posts to say, one with a single post. */
+export const campaignsOf = (change: Partial<CampaignAnalytics> = {}): CampaignAnalytics => ({
+    from: "2026-11-13", to: "2026-12-10", configured: true, lastReadAt: new Date(Date.now() - 3 * 60_000).toISOString(), stale: false,
+    campaigns: [
+        {
+            campaignId: 7, name: "Villa in Batroun", postsOut: 6, boosted: 1, firstDay: "2026-11-20", lastDay: "2026-12-01", medianReach: 1500, interactions: 420,
+            interactionRate: 7.5, medianAgainstUsual: 1.4, sample: 5, confidence: "early_signal",
+            best: cardOf(1, { campaignId: 7, campaignName: "Villa in Batroun" }),
+            posts: [
+                cardOf(1, { campaignId: 7, campaignName: "Villa in Batroun" }),
+                cardOf(2, { campaignId: 7, campaignName: "Villa in Batroun", day: "2026-11-20", figures: figuresOf({ reach: 900 }) }),
+                cardOf(3, { campaignId: 7, campaignName: "Villa in Batroun", day: "2026-11-20", figures: null, standing: "unknown", againstUsual: null }),
+            ],
+        },
+        {
+            campaignId: 8, name: "Open day", postsOut: 1, boosted: 0, firstDay: "2026-12-09", lastDay: "2026-12-09", medianReach: null, interactions: null,
+            interactionRate: null, medianAgainstUsual: null, sample: 0, confidence: "not_enough", best: null,
+            posts: [cardOf(5, { campaignId: 8, campaignName: "Open day", day: "2026-12-09", figures: null, standing: "settling", againstUsual: null })],
+        },
+        {
+            campaignId: null, name: null, postsOut: 2, boosted: 0, firstDay: "2026-11-15", lastDay: "2026-11-16", medianReach: 700, interactions: 30,
+            interactionRate: 4.2, medianAgainstUsual: null, sample: 2, confidence: "not_enough", best: null, posts: [cardOf(6, { day: "2026-11-15" })],
+        },
+    ],
+    linksExpireAt: "2099-01-01T00:00:00Z",
+    ...change,
+});
+
+/** What the ads bought: a leads campaign from Ads Manager and a boost for messages, two splits, one boosted post. */
+export const paidOf = (change: Partial<Paid> = {}): Paid => ({
+    from: "2026-11-13", to: "2026-12-10", previousFrom: "2026-10-16", previousTo: "2026-11-12", connected: true,
+    lastReadAt: new Date(Date.now() - 3 * 60_000).toISOString(), currency: "USD",
+    spend: kpiOf(120, 100, 20), impressions: kpiOf(48000, 60000, -20), clicks: kpiOf(900), capPerMonth: 300, spentThisMonth: 45.5,
+    goals: [
+        { goal: "messages", resultKind: "messages", campaigns: 1, spend: kpiOf(40, 50, -20), results: kpiOf(16, 10, 60), costPerResult: kpiOf(2.5, 5, -50) },
+        { goal: "leads", resultKind: "leads", campaigns: 1, spend: kpiOf(80), results: kpiOf(null), costPerResult: kpiOf(null) },
+    ],
+    campaigns: [
+        { id: 31, name: "Spring leads", goal: "leads", status: "active", fromHourline: false, spend: 80, impressions: 30000, clicks: 600, resultKind: "leads", results: null, costPerResult: null },
+        { id: 32, name: "Boost: a villa above the sea", goal: "messages", status: "finished", fromHourline: true, spend: 40, impressions: 18000, clicks: 300, resultKind: "messages", results: 16, costPerResult: 2.5 },
+    ],
+    splits: [
+        {
+            dimension: "platform",
+            parts: [
+                { key: "instagram", spend: 90, spendShare: 75, impressions: 36000, clicks: 700, results: 12 },
+                { key: "facebook", spend: 30, spendShare: 25, impressions: 12000, clicks: 200, results: null },
+            ],
+        },
+        { dimension: "age_gender", parts: [{ key: "25-34.female", spend: 70, spendShare: 58.3, impressions: 26000, clicks: 500, results: 9 }] },
+        { dimension: "country", parts: [{ key: "LB", spend: 120, spendShare: 100, impressions: 48000, clicks: 900, results: 16 }] },
+    ],
+    boosted: [
+        {
+            campaignId: 32, campaignName: "Boost: a villa above the sea", goal: "messages", status: "finished", postId: 3, targetId: 503, platform: "facebook", placement: "feed",
+            boostStart: "2026-11-20", reachBefore: null, interactionsBefore: null, reachNow: 9400, interactionsNow: 210, spend: 40, paidImpressions: 18000,
+            resultKind: "messages", results: 16, costPerResult: 2.5,
+        },
+    ],
+    ...change,
+});
+
 export const postReportOf = (change: Partial<PostAnalytics> = {}): PostAnalytics => ({
     postId: 7, lastReadAt: new Date(Date.now() - 60 * 60_000).toISOString(),
     targets: [
@@ -159,12 +221,14 @@ export const postReportOf = (change: Partial<PostAnalytics> = {}): PostAnalytics
  * The analytics answering each tab from `box` (`overview`, `content`, `audience`, `publishing`) for whatever span is asked (keeping each ask), one post's
  * figures answering `box.post`, and a refresh that answers `box.refresh` or the refusal `box.refuse`.
  */
-export function liveAnalytics(initial: { overview?: Overview; content?: Content; audience?: Audience; publishing?: Publishing } = {}) {
+export function liveAnalytics(initial: { overview?: Overview; content?: Content; audience?: Audience; publishing?: Publishing; campaigns?: CampaignAnalytics; paid?: Paid } = {}) {
     const box = {
         overview: initial.overview ?? overviewOf(),
         content: initial.content ?? contentOf(),
         audience: initial.audience ?? audienceOf(),
         publishing: initial.publishing ?? publishingOf(),
+        campaigns: initial.campaigns ?? campaignsOf(),
+        paid: initial.paid ?? paidOf(),
         post: postReportOf(),
         asked: [] as { tab: string; from: string; to: string; platform: string | null }[],
         postAsked: 0,
@@ -181,6 +245,8 @@ export function liveAnalytics(initial: { overview?: Overview; content?: Content;
         http.get(`${analyticsPath}/content`, ({ request }) => { ask("content", request); return HttpResponse.json(box.content); }),
         http.get(`${analyticsPath}/audience`, ({ request }) => { ask("audience", request); return HttpResponse.json(box.audience); }),
         http.get(`${analyticsPath}/publishing`, ({ request }) => { ask("publishing", request); return HttpResponse.json(box.publishing); }),
+        http.get(`${analyticsPath}/campaigns`, ({ request }) => { ask("campaigns", request); return HttpResponse.json(box.campaigns); }),
+        http.get(`${analyticsPath}/paid`, ({ request }) => { ask("paid", request); return HttpResponse.json(box.paid); }),
         http.get(`${analyticsPath}/posts/:id`, () => { box.postAsked += 1; return HttpResponse.json(box.post); }),
         http.post(`${analyticsPath}/refresh`, () => {
             box.refreshed += 1;

@@ -187,6 +187,7 @@ export const keys = {
             content: (from: string, to: string, platform: string) => ["social", "analytics", "content", from, to, platform] as const,
             audience: (from: string, to: string, platform: string) => ["social", "analytics", "audience", from, to, platform] as const,
             publishing: (from: string, to: string, platform: string) => ["social", "analytics", "publishing", from, to, platform] as const,
+            campaigns: (from: string, to: string, platform: string) => ["social", "analytics", "campaigns", from, to, platform] as const,
             post: (postId: number) => ["social", "analytics", "post", postId] as const,
             /** Not under `all`: reading the figures again doesn't change which ones the platforms give. */
             metricChecks: ["social", "metric-checks"] as const,
@@ -200,6 +201,8 @@ export const keys = {
             leadForms: ["social", "ads", "lead-forms"] as const,
             /** The posts most worth boosting, by the company's mark. */
             suggestions: ["social", "ads", "suggestions"] as const,
+            /** The Analytics workspace's Paid media tab; under ads so reading the ad account asks for it again. */
+            paid: (from: string, to: string, platform: string) => ["social", "ads", "paid", from, to, platform] as const,
         },
         /** Who filled in the company's ad forms: a page of them, and one with its answers. */
         leads: {
