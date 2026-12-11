@@ -62,26 +62,53 @@ const checked: MetricChecks = {
 const checksHandler = (c: MetricChecks) => http.get("/api/social/analytics/metric-checks", () => HttpResponse.json(c));
 
 describe("what the platforms give, on the accounts page", () => {
-    const table = () => screen.findByRole("table", { name: "What the platforms give" });
+    const table = () => screen.findByRole("list", { name: "What the platforms give" });
+    const card = async (name: string) => within(await table()).getByRole("listitem", { name });
 
-    it("lists each kind with how many figures it is given, and the ones it isn't with the platform's reason", async () => {
+    it("names each figure in plain words, counts what is given, and says each reason once", async () => {
         renderApp("/social/accounts", maya, connectionHandler(connection({ accounts: [page] })), checksHandler(checked));
-        const rows = within(await table()).getAllByRole("row").slice(1);
-        expect(rows).toHaveLength(3);
-        expect(rows[0]).toHaveTextContent("Instagram account");
-        expect(rows[0]).toHaveTextContent("2 of 3");
-        expect(within(rows[0]).getByText("follower_demographics")).toBeInTheDocument();
-        expect(within(rows[0]).getByText("Nothing yet")).toBeInTheDocument();
+        const instagram = await card("Instagram account");
+        expect(instagram).toHaveTextContent("2 of 3 given");
+        expect(within(instagram).getByText("People reached")).toBeInTheDocument();
+        expect(within(instagram).getByText("Who the followers are")).toBeInTheDocument();
+        expect(instagram).toHaveTextContent("Not given: asked, but nothing has come back yet");
+        // never Meta's own code names
+        expect(within(instagram).queryByText("follower_demographics")).not.toBeInTheDocument();
+
         // nothing of the kind went out, so nothing was asked: said once, not figure by figure
-        expect(rows[1]).toHaveTextContent("Instagram reels");
-        expect(rows[1]).toHaveTextContent("Nothing of this kind went out lately.");
-        expect(within(rows[1]).queryByText("reels_skip_rate")).not.toBeInTheDocument();
-        expect(rows[2]).toHaveTextContent("1 of 2");
-        expect(within(rows[2]).getByText("Refused")).toBeInTheDocument();
-        expect(rows[2]).toHaveTextContent("(#100) The value must be a valid insights metric");
-        expect(screen.getByText("Asked 5 minutes ago")).toBeInTheDocument();
+        const reels = await card("Instagram reels");
+        expect(reels).toHaveTextContent("Nothing of this kind went out lately.");
+        expect(within(reels).queryByText("Skip rate")).not.toBeInTheDocument();
+
+        const facebook = await card("Facebook Page");
+        expect(facebook).toHaveTextContent("1 of 2 given");
+        expect(facebook).toHaveTextContent("Not given: Meta doesn't offer these for this account");
+        expect(facebook).toHaveTextContent("The platform's own words: (#100) The value must be a valid insights metric");
+        expect(within(facebook).getByText("Followers by city")).toBeInTheDocument();
+
+        expect(screen.getByText(/Asked 5 minutes ago/)).toBeInTheDocument();
         // asking the platforms is for those who publish
         expect(screen.queryByRole("button", { name: "Check figures" })).not.toBeInTheDocument();
+    });
+
+    it("says a reason shared by every figure once, above all of them", async () => {
+        const blocked = "API access blocked. (Meta's code 200)";
+        renderApp("/social/accounts", maya, connectionHandler(connection({ accounts: [page] })), checksHandler({
+            configured: true, checkedAt: minutesAgo(1),
+            metrics: ["reach", "views", "follower_count"].map((n) => metric("instagram_account", n, "refused", blocked)),
+        }));
+        const instagram = await card("Instagram account");
+        expect(instagram).toHaveTextContent("None of 3 given");
+        expect(within(instagram).getAllByText(/Meta hasn't given the company's app permission to read these yet/)).toHaveLength(1);
+        expect(within(instagram).getAllByText(/API access blocked/)).toHaveLength(1);
+        expect(within(instagram).getByText("Followers")).toBeInTheDocument();
+    });
+
+    it("takes Facebook's blocked access without a code as the same missing permission", async () => {
+        renderApp("/social/accounts", maya, connectionHandler(connection({ accounts: [page] })), checksHandler({
+            configured: true, checkedAt: minutesAgo(1), metrics: [metric("facebook_page", "page_views_total", "refused", "API access blocked.")],
+        }));
+        expect(await card("Facebook Page")).toHaveTextContent("Not given: Meta hasn't given the company's app permission to read these yet");
     });
 
     it("asks the platforms for a publisher, shows what they did and says so", async () => {

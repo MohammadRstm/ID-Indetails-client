@@ -2016,3 +2016,20 @@ img.talent-cv { height: auto; max-height: 68vh; object-fit: contain; }
 .cc-day-from { display: block; font-size: 11px; color: var(--now); margin-top: 2px; }
 .hol-starts { display: grid; gap: 6px; }
 .hol-start { gap: 10px; align-items: center; }
+
+/* What the platforms give (the Accounts page): a card per kind of figure, given and not given as plain names, each
+   reason said once above the figures it covers. */
+.mc-levels { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 12px; }
+.mc-level { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 14px 16px; border: 1px solid var(--line-2); border-radius: var(--r2); background: var(--surface); }
+.mc-head { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.mc-group { display: flex; flex-direction: column; gap: 6px; }
+.mc-label { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--ok); }
+.mc-label .ic { width: 14px; height: 14px; flex: none; }
+.mc-label.mc-missing { color: var(--warn); }
+.mc-detail { font-size: 11.5px; }
+.mc-note { margin: 0; font-size: 13px; }
+.mc-level .chips { gap: 6px; }
+.mc-level .chip { cursor: default; height: 26px; font-size: 12px; }
+.mc-level .chip.mc-given { background: var(--ok-soft); border-color: transparent; color: var(--ink); }
+.mc-level .chip.mc-not { background: var(--surface-3); border-color: var(--line-2); color: var(--ink-2); }
+@media (max-width: 720px) { .mc-levels { grid-template-columns: 1fr; } }
