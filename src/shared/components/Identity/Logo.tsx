@@ -1,19 +1,24 @@
+import { useBrand } from "@/shared/brand";
 import { COMPANY_MARK, COMPANY_MARK_BOX } from "./companyMark";
 import { useBranding } from "./useBranding";
 
-/** The company logo when one is uploaded, otherwise the company's mark on a tile, as on the favicon. */
+/**
+ * The company logo when one is uploaded, otherwise the company's mark on a tile, as on the favicon. In the monochrome
+ * look the logo is black artwork shown whole, white in dark mode (brand.css).
+ */
 export default function Logo({ size = 27 }: { size?: number }) {
     const branding = useBranding();
+    const monochrome = useBrand().theme === "monochrome";
     if (branding.data?.hasLogo) {
         return (
             <img
-                className="logo-mark"
+                className={monochrome ? "logo-mark brand-art" : "logo-mark"}
                 // the file changes with every new logo, so a cached old one is never shown
                 src={`/api/company/logo?v=${branding.data.logoFileId ?? ""}`}
                 width={size}
                 height={size}
                 alt=""
-                style={{ width: size, height: size, borderRadius: 8, objectFit: "cover" }}
+                style={{ width: size, height: size, borderRadius: monochrome ? 0 : 8, objectFit: monochrome ? "contain" : "cover" }}
             />
         );
     }

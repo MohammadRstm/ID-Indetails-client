@@ -22,6 +22,7 @@ import { InvoiceTable, PaymentTable, type Tile } from "./BillingTables";
 import { invoiceStateOf } from "./invoiceStatus";
 import { loadFailed } from "@/api/queryState";
 import HelpHint from "@/domains/shared/help/HelpHint";
+import { useAppName } from "@/shared/brand";
 
 type Filter = "all" | "open" | "overdue" | "paid" | "draft";
 
@@ -38,6 +39,7 @@ const ageLabel = (a: { fromDays: number; toDays: number | null }) =>
 
 /** Financials → Billing: collections, not profitability (the prototype's P.BillingTab). */
 export default function BillingTab({ domain, tiles }: { domain: Domain; tiles: Map<number, Tile> }) {
+    const appName = useAppName();
     const navigate = useNavigate();
     const permissions = usePermissions();
     const links = useBillingLinks();
@@ -128,7 +130,7 @@ export default function BillingTab({ domain, tiles }: { domain: Domain; tiles: M
                     {!b ? <SkeletonLines lines={4} /> : (
                         <>
                             <RankBars format={(v) => money.short(v)} unit="Collected" showPct items={b.byMethod.map((m) => ({ label: PAYMENT_METHODS[m.method] ?? m.method, value: m.amount }))} />
-                            <div className="chart-note">ID InDetails never touches the money: it records what arrived, how it arrived, and against which invoice.</div>
+                            <div className="chart-note">{appName} never touches the money: it records what arrived, how it arrived, and against which invoice.</div>
                         </>
                     )}
                 </Figure>

@@ -50,6 +50,7 @@ import CompanyLauncher from "@/app/shell/CompanyLauncher";
 import Toasts from "@/shared/components/Feedback/Toasts";
 import TipHost from "@/shared/components/Overlays/TipHost";
 import { usePushLinks } from "@/app/pwa/push";
+import { useApplyBranding } from "@/shared/components/Identity/useBranding";
 
 export default function App() {
     const [queryClient] = useState(createQueryClient);
@@ -57,6 +58,7 @@ export default function App() {
         <QueryClientProvider client={queryClient}>
             <BrowserRouter>
                 <SessionProvider>
+                    <Branding />
                     <AppRoutes />
                     <Toasts />
                     <TipHost />
@@ -64,6 +66,12 @@ export default function App() {
             </BrowserRouter>
         </QueryClientProvider>
     );
+}
+
+/** The company's own look and name, on every page, signed in or not. */
+function Branding() {
+    useApplyBranding();
+    return null;
 }
 
 /** A page that throws while rendering shows a calm error instead of a blank screen. */

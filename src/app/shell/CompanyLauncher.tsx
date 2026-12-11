@@ -11,7 +11,10 @@ import { companyNav } from "@/app/routing/routeTable";
 import { fullName, useCurrentUser, useSession } from "@/app/session/useSession";
 import Avatar from "@/shared/components/Identity/Avatar";
 import Logo from "@/shared/components/Identity/Logo";
+import BrandBackdrop from "@/shared/components/Identity/BrandBackdrop";
 import { COMPANY_MARK, COMPANY_MARK_BOX } from "@/shared/components/Identity/companyMark";
+import { useBrandPictures } from "@/shared/components/Identity/useBranding";
+import { useAppName } from "@/shared/brand";
 import Skeleton from "@/shared/components/Feedback/Skeleton";
 import { money } from "@/shared/format/money";
 import NotificationBell from "@/domains/shared/notifications/NotificationBell";
@@ -42,6 +45,7 @@ export default function CompanyLauncher() {
     const user = useCurrentUser();
     const { signOut } = useSession();
     const company = useCompanySettings();
+    const appName = useAppName();
     const area = useArea();
     const phone = useIsPhone();
     const [searching, setSearching] = useState(false);
@@ -67,7 +71,7 @@ export default function CompanyLauncher() {
                 <div className="row" style={{ gap: 11, marginBottom: 26 }}>
                     <Logo size={32} />
                     <div>
-                        <div className="logo-name" style={{ fontSize: 15 }}>ID InDetails</div>
+                        <div className="logo-name" style={{ fontSize: 15 }}>{appName}</div>
                         <div className="logo-sub">{company.data?.name ?? ""}</div>
                     </div>
                     <span className="grow" />
@@ -213,15 +217,19 @@ export default function CompanyLauncher() {
 /**
  * The company's mark and name behind the launcher, as on its logo, tinted with the accent green, and half of the mark
  * coming in from each side (up on the left, down on the right), fading out towards the middle as on the PDFs a client
- * receives. Decoration only.
+ * receives. A company with its own background mark (Settings → Branding) has only that, faint in the middle.
+ * Decoration only.
  */
 function Backdrop() {
+    const appName = useAppName();
+    const ownMark = useBrandPictures().mark;
+    if (ownMark) return <BrandBackdrop src={ownMark} />;
     const mark = (className: string) => <svg viewBox={COMPANY_MARK_BOX} className={className}><path d={COMPANY_MARK} /></svg>;
     return (
         <div className="launch-backdrop" aria-hidden="true">
             <div className="launch-backdrop-center">
                 {mark("launch-backdrop-mark")}
-                <div className="launch-backdrop-name">ID-INDETAILS</div>
+                <div className="launch-backdrop-name">{appName.toUpperCase()}</div>
             </div>
             {mark("launch-ring left")}
             {mark("launch-ring right")}

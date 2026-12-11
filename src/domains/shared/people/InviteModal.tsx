@@ -24,6 +24,7 @@ import { useOvertimeHours } from "../settings/settingsApi";
 import { useInvite, useTeams } from "../../design/people/peopleWorkApi";
 import FilledNote from "@/domains/shared/proton/FilledNote";
 import { fillEmpty, useProtonForm } from "@/domains/shared/proton/formFill";
+import { useAppName } from "@/shared/brand";
 
 type Role = "employee" | "admin" | "super_admin";
 /** A business, or a service (the website, social media, talent), whose staff are admins only. */
@@ -48,6 +49,7 @@ export default function InviteModal({ domain: fixed, initialRole = "employee", o
     initialRole?: Role;
     onClose: () => void;
 }) {
+    const appName = useAppName();
     const navigate = useNavigate();
     const overtimeHours = useOvertimeHours();
     const permissions = usePermissions();
@@ -137,7 +139,7 @@ export default function InviteModal({ domain: fixed, initialRole = "employee", o
                 <div className="panel" style={{ background: "var(--surface-2)" }}>
                     <div className="panel-body">
                         <div className="muted" style={{ fontSize: 11 }}>To: {sent.email}</div>
-                        <div style={{ fontWeight: 650, marginTop: 6 }}>You have been invited to ID InDetails</div>
+                        <div style={{ fontWeight: 650, marginTop: 6 }}>You have been invited to {appName}</div>
                         <p className="sec mt-s" style={{ fontSize: "12.5px" }}>
                             You were added to {company?.name ?? "the company"}. Accept the invitation, set your name and password, and you can {domain === "website" ? "look after the company website" : domain === "social" ? "look after the company's social media" : domain === "talent" ? "look after the company's job openings" : "see the projects you work on"}.
                         </p>

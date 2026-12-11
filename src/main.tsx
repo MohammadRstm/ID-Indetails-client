@@ -6,7 +6,8 @@ import "@/styles/fonts.css";
 import "@/styles/client.css";
 import "@/styles/portal.css";
 import "@/styles/portal-notifications.css";
-import { applyTheme } from "@/shared/theme";
+import "@/styles/brand.css";
+import { applyBrand } from "@/shared/brand";
 import { stopFieldZoomOnIos } from "@/app/pwa/fieldZoom";
 import { catchInstallPrompt } from "@/app/pwa/install";
 import { watchForNewVersion } from "@/app/pwa/newVersion";
@@ -15,7 +16,8 @@ import App from "./App";
 
 // The production CSP allows no string evaluation: zod validates without compiling code (and stops probing for it).
 z.config({ jitless: true });
-applyTheme();
+// the theme, with the company's own look when it has one
+applyBrand();
 registerServiceWorker();
 watchForNewVersion();
 // before React draws anything: the browser offers installing once, early

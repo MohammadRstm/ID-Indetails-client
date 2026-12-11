@@ -1,3 +1,4 @@
+import type { OrbStyle } from "@/shared/brand";
 import type { ProtonMood } from "../blob/protonMood";
 
 /*
@@ -43,7 +44,16 @@ const LOOKS: Record<ProtonMood, OrbLook> = {
     asleep: { energy: 0.05, flow: 0.12, swirl: 0, glow: 0.55, dim: 0.55, breath: 0.6, colors: [[0.36, 0.31, 0.56], [0.46, 0.39, 0.63], [0.62, 0.56, 0.76]] },
 };
 
-export const lookOf = (mood: ProtonMood): OrbLook => LOOKS[mood];
+/** The greyscale orb (Settings → Branding): the same moods in black, grey and white; an error stays red, to be noticed. */
+const GREY: OrbLook["colors"] = [[0.08, 0.08, 0.08], [0.38, 0.38, 0.38], [0.78, 0.78, 0.78]];
+const GREY_LOOKS: Record<ProtonMood, OrbLook> = {
+    ...(Object.fromEntries(Object.entries(LOOKS).map(([mood, look]) => [mood, { ...look, colors: GREY }])) as Record<ProtonMood, OrbLook>),
+    happy: { ...LOOKS.happy, colors: [[0.15, 0.15, 0.15], [0.5, 0.5, 0.5], [0.92, 0.92, 0.92]] },
+    error: LOOKS.error,
+    asleep: { ...LOOKS.asleep, colors: [[0.34, 0.34, 0.34], [0.46, 0.46, 0.46], [0.64, 0.64, 0.64]] },
+};
+
+export const lookOf = (mood: ProtonMood, style: OrbStyle = "colour"): OrbLook => (style === "greyscale" ? GREY_LOOKS : LOOKS)[mood];
 
 /** How much of the way to a target to move in `dt` seconds at `rate`: the same feel whatever the frame rate. */
 export const easeFactor = (dt: number, rate: number) => 1 - Math.exp(-dt * rate);

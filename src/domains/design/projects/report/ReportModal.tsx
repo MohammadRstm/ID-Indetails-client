@@ -193,7 +193,7 @@ export default function ReportModal({ project, onClose }: { project: Project; on
                             <Logo size={34} />
                             <div className="grow">
                                 <div className="rep-title">{project.title}</div>
-                                <div style={{ fontSize: 12, color: "#46514F" }}>{title} · {range.label} · {company?.name ?? ""}</div>
+                                <div style={{ fontSize: 12, color: "var(--paper-ink-2, #46514F)" }}>{title} · {range.label} · {company?.name ?? ""}</div>
                             </div>
                             <div style={{ textAlign: "right", fontSize: 11, color: "#6B7674" }}>
                                 <div>Generated {fmtDateY(today)}</div>
@@ -238,7 +238,7 @@ export default function ReportModal({ project, onClose }: { project: Project; on
                                     <Fact label="Progress">{project.progressPct}%</Fact>
                                     <Fact label="Work entries">{fmtNumber(entries)}</Fact>
                                 </div>
-                                {project.description && <p style={{ marginTop: 12, fontSize: 12, color: "#46514F" }}>{project.description}</p>}
+                                {project.description && <p style={{ marginTop: 12, fontSize: 12, color: "var(--paper-ink-2, #46514F)" }}>{project.description}</p>}
                             </div>
                         )}
 
@@ -316,7 +316,7 @@ export default function ReportModal({ project, onClose }: { project: Project; on
                                             {expenses.totals.map((t) => <tr key={t.currency}><td colSpan={3}><b>Total</b></td><td className="r mono"><b>{money.exact(t.total, t.currency)}</b></td></tr>)}
                                         </tbody>
                                     </table>
-                                ) : <p style={{ fontSize: 12, color: "#46514F" }}>No project expenses were recorded.</p>}
+                                ) : <p style={{ fontSize: 12, color: "var(--paper-ink-2, #46514F)" }}>No project expenses were recorded.</p>}
                                 {categories.size > 0 && (
                                     <div style={{ marginTop: 10 }}>
                                         <RankBars format={(v) => money.short(v)} unit="Expenses" showPct
@@ -383,7 +383,7 @@ export default function ReportModal({ project, onClose }: { project: Project; on
                                             ))}
                                         </tbody>
                                     </table>
-                                ) : <p style={{ fontSize: 12, color: "#46514F", marginTop: 8 }}>No invoice has been issued yet.</p>}
+                                ) : <p style={{ fontSize: 12, color: "var(--paper-ink-2, #46514F)", marginTop: 8 }}>No invoice has been issued yet.</p>}
                                 {received.length > 0 && (
                                     <table className="tbl" style={{ marginTop: 10 }}>
                                         <thead><tr><th>Received</th><th>Against</th><th>Method</th><th>Reference</th><th className="r">Amount</th></tr></thead>
@@ -415,7 +415,7 @@ export default function ReportModal({ project, onClose }: { project: Project; on
                                     <Fact label="Client since">{fmtDateY(who.createdAt)}</Fact>
                                     <Fact label="Projects to date">{who.projectCount}</Fact>
                                 </div>
-                                {who.contacts.length > 0 && <div style={{ marginTop: 8, fontSize: 12, color: "#46514F" }}>{who.contacts.map((c) => c.value).join(" · ")}</div>}
+                                {who.contacts.length > 0 && <div style={{ marginTop: 8, fontSize: 12, color: "var(--paper-ink-2, #46514F)" }}>{who.contacts.map((c) => c.value).join(" · ")}</div>}
                             </div>
                         )}
 
