@@ -17503,6 +17503,116 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/social/enquiries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    Page?: number;
+                    PageSize?: number;
+                    Search?: string;
+                    Status?: components["schemas"]["SocialLeadStatus"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialEnquiriesResponse"];
+                        "text/json": components["schemas"]["SocialEnquiriesResponse"];
+                        "text/plain": components["schemas"]["SocialEnquiriesResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/enquiries/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialEnquiryResponse"];
+                        "text/json": components["schemas"]["SocialEnquiryResponse"];
+                        "text/plain": components["schemas"]["SocialEnquiryResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["UpdateSocialEnquiryRequest"];
+                    "application/json": components["schemas"]["UpdateSocialEnquiryRequest"];
+                    "text/json": components["schemas"]["UpdateSocialEnquiryRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialEnquiryResponse"];
+                        "text/json": components["schemas"]["SocialEnquiryResponse"];
+                        "text/plain": components["schemas"]["SocialEnquiryResponse"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
     "/api/social/ideas": {
         parameters: {
             query?: never;
@@ -25981,7 +26091,7 @@ export interface components {
         /** @enum {unknown} */
         ProtonMessageRole: "user" | "proton";
         /** @enum {unknown} */
-        ProtonPage: "dashboard" | "projects" | "clients" | "people" | "financials" | "meetings" | "activity" | "reports" | "company_overview" | "company_expenses" | "settings" | "notifications" | "messages" | "help" | "schedules" | "salaries" | "project_pay" | "proton_budget" | "company_settings" | "company_profile" | "launcher" | "my_work" | "my_profile" | "pocket" | "site_logs" | "daily_log" | "my_sites" | "website_projects" | "website_analytics" | "website_services" | "website_locations" | "website_contact" | "website_site" | "website_staff" | "social_calendar" | "social_posts" | "social_library" | "social_campaigns" | "social_accounts" | "social_analytics" | "social_ads" | "social_leads" | "lead_search_leads" | "lead_search_searches" | "lead_search_setup" | "calendar" | null;
+        ProtonPage: "dashboard" | "projects" | "clients" | "people" | "financials" | "meetings" | "activity" | "reports" | "company_overview" | "company_expenses" | "settings" | "notifications" | "messages" | "help" | "schedules" | "salaries" | "project_pay" | "proton_budget" | "company_settings" | "company_profile" | "launcher" | "my_work" | "my_profile" | "pocket" | "site_logs" | "daily_log" | "my_sites" | "website_projects" | "website_analytics" | "website_services" | "website_locations" | "website_contact" | "website_site" | "website_staff" | "social_calendar" | "social_posts" | "social_library" | "social_campaigns" | "social_accounts" | "social_analytics" | "social_ads" | "social_leads" | "social_enquiries" | "lead_search_leads" | "lead_search_searches" | "lead_search_setup" | "calendar" | null;
         ProtonPageContext: {
             area: string;
             /** Format: int64 */
@@ -27983,6 +28093,62 @@ export interface components {
             views: components["schemas"]["SocialFollowSplitResponse"];
             viewsByType: components["schemas"]["SocialShareResponse"][];
         };
+        SocialEnquiriesResponse: {
+            items: components["schemas"]["SocialEnquiryRowResponse"][];
+            /** Format: int32 */
+            newCount: number;
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            totalCount: number;
+        };
+        SocialEnquiryResponse: {
+            /** Format: int64 */
+            campaignId: null | number;
+            campaignName: null | string;
+            /** Format: int64 */
+            clientId: null | number;
+            /** Format: date */
+            deletedOn: null | string;
+            email: string;
+            /** Format: date-time */
+            handledAt: null | string;
+            handledBy: null | string;
+            /** Format: int64 */
+            id: number;
+            message: string;
+            name: string;
+            note: null | string;
+            paid: boolean;
+            phone: null | string;
+            platform: null | components["schemas"]["SocialPlatform"];
+            /** Format: date-time */
+            receivedAt: string;
+            source: null | string;
+            status: components["schemas"]["SocialLeadStatus"];
+        };
+        SocialEnquiryRowResponse: {
+            /** Format: int64 */
+            campaignId: null | number;
+            campaignName: null | string;
+            /** Format: int64 */
+            clientId: null | number;
+            email: string;
+            hasNote: boolean;
+            /** Format: int64 */
+            id: number;
+            messageStart: string;
+            name: string;
+            paid: boolean;
+            phone: null | string;
+            platform: null | components["schemas"]["SocialPlatform"];
+            /** Format: date-time */
+            receivedAt: string;
+            source: null | string;
+            status: components["schemas"]["SocialLeadStatus"];
+        };
         SocialFiguresDayResponse: {
             /** Format: date */
             day: string;
@@ -29249,6 +29415,12 @@ export interface components {
             captionSignOff?: null | string;
             /** Format: int64 */
             logoAssetId?: null | number;
+        };
+        UpdateSocialEnquiryRequest: {
+            /** Format: int64 */
+            clientId?: null | number;
+            note?: null | string;
+            status?: components["schemas"]["SocialLeadStatus"];
         };
         UpdateSocialLeadRequest: {
             /** Format: int64 */

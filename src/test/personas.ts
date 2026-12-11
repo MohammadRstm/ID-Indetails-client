@@ -18,8 +18,8 @@ const COMPANY_ONLY: PermissionCode[] = [
 const WEBSITE: PermissionCode[] = [P.WEBSITE_VIEW, P.WEBSITE_MANAGE, P.WEBSITE_ANALYTICS_VIEW];
 /** Social media's own: its staff hold the first two, and anyone else only when granted (which opens the Social media area). */
 const SOCIAL: PermissionCode[] = [P.SOCIAL_VIEW, P.SOCIAL_MANAGE, P.SOCIAL_PUBLISH];
-/** Seeing how social media does: its staff hold it, but it opens no area on its own (only the three above do). */
-const SOCIAL_ANALYTICS: PermissionCode[] = [P.SOCIAL_ANALYTICS_VIEW];
+/** Seeing how social media does, and the website's enquiries: its staff hold them, but they open no area on their own (only the three above do). */
+const SOCIAL_ANALYTICS: PermissionCode[] = [P.SOCIAL_ANALYTICS_VIEW, P.SOCIAL_ENQUIRIES_VIEW];
 /** Ads spend the company's money and leads are people's details: super admins only. Either opens the Social media area when granted. */
 const SOCIAL_ADS: PermissionCode[] = [P.SOCIAL_ADS_MANAGE, P.SOCIAL_LEADS_VIEW];
 /** Lead Search pays outside providers: super admins only. Either opens the Lead Search area when granted. */
@@ -79,7 +79,7 @@ export const personas: Record<PersonaName, CurrentUser> = {
     websiteAdmin: user(6, "Lea", "admin", "website", WEBSITE, "Web editor"),
     // social media's staff: admins who view, draft and see how their posts do, but cannot publish or change the settings unless it is given them.
     // They ask Proton too (the one permission outside their area they hold by default); the website's staff don't
-    socialAdmin: user(7, "Maya", "admin", "social", [P.SOCIAL_VIEW, P.SOCIAL_MANAGE, P.SOCIAL_ANALYTICS_VIEW, P.PROTON_USE], "Social media manager"),
+    socialAdmin: user(7, "Maya", "admin", "social", [P.SOCIAL_VIEW, P.SOCIAL_MANAGE, P.SOCIAL_ANALYTICS_VIEW, P.SOCIAL_ENQUIRIES_VIEW, P.PROTON_USE], "Social media manager"),
 };
 
 /** What a super admin may hand an admin back by hand: seeing money and handling it. */

@@ -207,6 +207,12 @@ export const keys = {
             /** The Analytics workspace's Paid media tab; under ads so reading the ad account asks for it again. */
             paid: (from: string, to: string, platform: string) => ["social", "ads", "paid", from, to, platform] as const,
         },
+        /** Who wrote through the website's contact form: a page of them, and one with its whole message. */
+        enquiries: {
+            all: ["social", "enquiries"] as const,
+            list: (params: object) => ["social", "enquiries", "list", params] as const,
+            one: (id: number) => ["social", "enquiries", id] as const,
+        },
         /** Who filled in the company's ad forms: a page of them, and one with its answers. */
         leads: {
             all: ["social", "leads"] as const,

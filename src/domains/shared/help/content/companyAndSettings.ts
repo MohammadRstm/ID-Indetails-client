@@ -612,6 +612,25 @@ export const company: Article[] = [
         related: ["social-media-leads", "social-media-posts", "company-figures"],
     },
     {
+        id: "social-media-enquiries",
+        title: "Handling enquiries from the website",
+        category: "social",
+        who: has(P.SOCIAL_ENQUIRIES_VIEW),
+        summary: "Enquiries lists everyone who wrote through the website's contact form, newest first, with the link they arrived by when it can be traced. Mark each as contacted or not interested, add a note, or make them a client.",
+        ask: ["enquiries", "enquiry", "contact form", "website message", "who wrote to us", "where did they come from", "arrived by", "make a client", "enquiry to client"],
+        blocks: [
+            list(
+                "Each message the website's contact form sends is still emailed to the company, and is also kept here.",
+                "**Arrived by** names the platform and the campaign when the visitor came by one of Hourline's tagged links (**Link to the website** on a campaign, **Link for the bio** on Accounts). **Not known** means the link carried no tag: the visitor may still have come from social media.",
+                "Click an enquiry to read the whole message. Choose a **Status**, write a **Note** and press **Save**.",
+                "**Make a client** opens the usual client form filled in with their name, email and phone. Once it's saved, the enquiry is marked **Became a client** and links to the client.",
+                "Enquiries are people's details: only those given enquiries see them. One that no client came of is deleted 12 months after it arrived; its window says the day.",
+            ),
+            links(link("Open the website's enquiries", { social: "enquiries" })),
+        ],
+        related: ["social-media-leads", "social-media-campaigns", "add-client"],
+    },
+    {
         id: "social-media-leads",
         title: "Handling leads from the company's ad forms",
         category: "social",

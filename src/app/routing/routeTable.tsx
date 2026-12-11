@@ -56,6 +56,7 @@ import {
     SocialCalendarPage,
     SocialCampaignPage,
     SocialCampaignsPage,
+    SocialEnquiriesPage,
     SocialLeadsPage,
     SocialLibraryPage,
     SocialPostPage,
@@ -373,6 +374,8 @@ export const socialRoutes: CompanyRoute[] = [
     { path: "ads/:id", element: <SocialAdPage />, access: (p) => p.has(P.SOCIAL_ADS_MANAGE) },
     // who filled in the company's ad forms: people's details, super admins only by default
     { path: "leads", nav: { label: "Leads", icon: "userPlus" }, element: <SocialLeadsPage />, access: (p) => p.has(P.SOCIAL_LEADS_VIEW) },
+    // who wrote through the website's contact form: people's details, its own permission (the area's staff hold it)
+    { path: "enquiries", nav: { label: "Enquiries", icon: "mail" }, element: <SocialEnquiriesPage />, access: (p) => p.has(P.SOCIAL_ENQUIRIES_VIEW) },
     // the connected accounts: seeing them is any of the three permissions, checking the connection is social:publish
     { path: "accounts", nav: { label: "Accounts", icon: "megaphone" }, element: <SocialAccountsPage />, access: social },
     // the area's own staff, for whoever may see people
