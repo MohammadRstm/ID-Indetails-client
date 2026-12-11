@@ -24,6 +24,8 @@ const SOCIAL_ANALYTICS: PermissionCode[] = [P.SOCIAL_ANALYTICS_VIEW, P.SOCIAL_EN
 const SOCIAL_ADS: PermissionCode[] = [P.SOCIAL_ADS_MANAGE, P.SOCIAL_LEADS_VIEW];
 /** Lead Search pays outside providers: super admins only. Either opens the Lead Search area when granted. */
 const LEAD_SEARCH: PermissionCode[] = [P.LEAD_SEARCH_VIEW, P.LEAD_SEARCH_RUN];
+/** Hiring's own: its staff hold both, and anyone else only when granted (which opens the Talent area). */
+const TALENT: PermissionCode[] = [P.TALENT_VIEW, P.TALENT_MANAGE];
 const EXECUTION_ONLY: PermissionCode[] = [
     P.PROJECT_PRICING_MANAGE, P.MATERIAL_CREATE, P.MATERIAL_MANAGE,
     P.LABOUR_REPORT_CREATE, P.LABOUR_REPORT_MANAGE, P.SITE_LOG_CREATE, P.SITE_LOG_VIEW_ALL,
@@ -44,7 +46,7 @@ const OWN_WORK: PermissionCode[] = [P.WORK_ENTRY_CREATE, P.WORK_ENTRY_VIEW_OWN, 
 
 const without = (codes: PermissionCode[], ...remove: PermissionCode[][]) => codes.filter((c) => !remove.flat().includes(c));
 
-export type PersonaName = "superAdmin" | "designAdmin" | "executionAdmin" | "designEmployee" | "executionEmployee" | "websiteAdmin" | "socialAdmin";
+export type PersonaName = "superAdmin" | "designAdmin" | "executionAdmin" | "designEmployee" | "executionEmployee" | "websiteAdmin" | "socialAdmin" | "talentAdmin";
 
 function user(id: number, first: string, role: string, domain: string | null, permissions: PermissionCode[], position: string | null): CurrentUser {
     return {
@@ -62,15 +64,15 @@ function user(id: number, first: string, role: string, domain: string | null, pe
         mustChangePassword: false,
         permissions: [...permissions].sort(),
         isJoker: false,
-        visibleDomains: domain ? [domain] : ["design", "execution", "website", "social", "leads"],
+        visibleDomains: domain ? [domain] : ["design", "execution", "website", "social", "leads", "talent"],
         protonReplySuggestions: true,
     };
 }
 
 export const personas: Record<PersonaName, CurrentUser> = {
     superAdmin: user(1, "Rana", "super_admin", null, without(ALL, OWN_WORK), "Managing director"),
-    designAdmin: user(2, "Nadia", "admin", "design", without(ALL, COMPANY_ONLY, SUPER_ADMIN_ONLY, EXECUTION_ONLY, OWN_WORK, CLIENT_PORTAL, WEBSITE, SOCIAL, SOCIAL_ANALYTICS, SOCIAL_ADS, LEAD_SEARCH), "Design director"),
-    executionAdmin: user(3, "Karim", "admin", "execution", without(ALL, COMPANY_ONLY, SUPER_ADMIN_ONLY, DESIGN_ONLY, WEBSITE, SOCIAL, SOCIAL_ANALYTICS, SOCIAL_ADS, LEAD_SEARCH), "Operations manager"),
+    designAdmin: user(2, "Nadia", "admin", "design", without(ALL, COMPANY_ONLY, SUPER_ADMIN_ONLY, EXECUTION_ONLY, OWN_WORK, CLIENT_PORTAL, WEBSITE, SOCIAL, SOCIAL_ANALYTICS, SOCIAL_ADS, LEAD_SEARCH, TALENT), "Design director"),
+    executionAdmin: user(3, "Karim", "admin", "execution", without(ALL, COMPANY_ONLY, SUPER_ADMIN_ONLY, DESIGN_ONLY, WEBSITE, SOCIAL, SOCIAL_ANALYTICS, SOCIAL_ADS, LEAD_SEARCH, TALENT), "Operations manager"),
     designEmployee: user(4, "Sarah", "employee", "design",
         [P.PROJECT_VIEW, P.REQUIREMENT_VIEW, P.REQUIREMENT_COMPLETE_OWN, P.MEETING_CREATE, P.WORK_ENTRY_CREATE, P.WORK_ENTRY_VIEW_OWN, P.TIME_OFF_REQUEST, P.PROTON_USE], "Interior designer"),
     executionEmployee: user(5, "Tarek", "employee", "execution",
@@ -80,12 +82,14 @@ export const personas: Record<PersonaName, CurrentUser> = {
     // social media's staff: admins who view, draft and see how their posts do, but cannot publish or change the settings unless it is given them.
     // They ask Proton too (the one permission outside their area they hold by default); the website's staff don't
     socialAdmin: user(7, "Maya", "admin", "social", [P.SOCIAL_VIEW, P.SOCIAL_MANAGE, P.SOCIAL_ANALYTICS_VIEW, P.SOCIAL_ENQUIRIES_VIEW, P.PROTON_USE], "Social media manager"),
+    // hiring's staff: admins with talent's permissions and nothing else (no Proton by default)
+    talentAdmin: user(8, "Rami", "admin", "talent", TALENT, "Recruiter"),
 };
 
 /** What a super admin may hand an admin back by hand: seeing money and handling it. */
 export const MONEY_AND_HIRING = SUPER_ADMIN_ONLY;
 
-/** A persona with some permissions granted or revoked, as a personal override would. A website, social media or lead search permission opens that area, as in the API. */
+/** A persona with some permissions granted or revoked, as a personal override would. A website, social media, lead search or talent permission opens that area, as in the API. */
 export function withPermissions(base: CurrentUser, change: { grant?: PermissionCode[]; revoke?: PermissionCode[]; visibleDomains?: string[] }): CurrentUser {
     const held = new Set(base.permissions);
     change.grant?.forEach((c) => held.add(c));
@@ -93,10 +97,11 @@ export function withPermissions(base: CurrentUser, change: { grant?: PermissionC
     const website = WEBSITE.some((c) => held.has(c)) && !base.visibleDomains.includes("website") ? ["website"] : [];
     const social = [...SOCIAL, ...SOCIAL_ADS].some((c) => held.has(c)) && !base.visibleDomains.includes("social") ? ["social"] : [];
     const leads = LEAD_SEARCH.some((c) => held.has(c)) && !base.visibleDomains.includes("leads") ? ["leads"] : [];
+    const talent = TALENT.some((c) => held.has(c)) && !base.visibleDomains.includes("talent") ? ["talent"] : [];
     return {
         ...base,
         permissions: [...held].sort(),
         isJoker: true,
-        visibleDomains: change.visibleDomains ?? [...base.visibleDomains, ...website, ...social, ...leads],
+        visibleDomains: change.visibleDomains ?? [...base.visibleDomains, ...website, ...social, ...leads, ...talent],
     };
 }
