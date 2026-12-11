@@ -126,7 +126,8 @@ export const ChangePasswordPage = page(() => import("@/auth/ChangePasswordPage")
 // without its password. A production build leaves it out, as it does the API's endpoints for it.
 export const DevAccountPicker = import.meta.env.DEV && import.meta.env.MODE !== "test" ? page(() => import("@/auth/DevAccountPicker")) : null;
 // the same picker on the public demo server (the API's docs/demo.md), behind its access code: loaded only there
-export const DemoAccountPicker = page(() => import("@/auth/DevAccountPicker"));
+// lazy(load(...)) rather than page(): page() types every page as taking no props, and this one takes the demo's
+export const DemoAccountPicker = lazy(load(() => import("@/auth/DevAccountPicker")));
 
 // the client portal: its own pages and session, apart from the staff app
 export const PortalRoot = page(() => import("@/portal/PortalRoot"));
