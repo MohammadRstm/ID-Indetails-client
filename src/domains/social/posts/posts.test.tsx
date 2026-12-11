@@ -4,6 +4,7 @@ import { http, HttpResponse } from "msw";
 import { afterEach, describe, expect, it } from "vitest";
 import { P } from "@/app/permissions/codes";
 import { liveAnalytics } from "../analytics/analyticsTestKit";
+import { campaignOf, campaignsOf, liveCampaigns } from "../campaigns/campaignsTestKit";
 import { assetOf, libraryOf, servedLibrary } from "../library/libraryTestKit";
 import { personas, withPermissions } from "@/test/personas";
 import { renderApp } from "@/test/renderApp";
@@ -623,6 +624,32 @@ describe("the preview's two levels of tabs", () => {
         expect(within(panel).getByText("3 / 3")).toBeInTheDocument();
         await userEvent.click(within(panel).getByRole("button", { name: "Close the picture" }));
         expect(within(panel).getAllByRole("button", { name: /^Open picture/ })).toHaveLength(3);
+        // with no campaign, grey stand-ins fill the feed under it
+        const feed = within(panel).getByLabelText("Other posts in the feed");
+        expect(feed.querySelectorAll("article.stand")).toHaveLength(2);
+    });
+
+    it("fills the feed under the post with its campaign's other posts, the ones before it first", async () => {
+        const inCampaign = postOf(8, {
+            scheduledAt: "2026-12-18T16:30:00Z", campaign: { id: 4, name: "Palmeraie Riad" },
+            media: [mediaOf(1, "Lobby")], targets: [targetOf(10, "instagram", "feed")],
+        });
+        const feedTarget = [{ platform: "instagram" as const, placement: "feed" as const, status: "pending" as const }];
+        const campaign = campaignOf(4, "Palmeraie Riad", {
+            posts: [
+                summaryOf(8, { caption: "This one", scheduledAt: "2026-12-18T16:30:00Z", targets: feedTarget }),
+                summaryOf(20, { caption: "The courtyard at noon", scheduledAt: "2026-12-11T16:30:00Z", targets: feedTarget }),
+                summaryOf(21, { caption: "The garden gate", scheduledAt: "2026-12-25T16:30:00Z", targets: feedTarget }),
+            ],
+        });
+        ask("/social/posts/8", maya, servedOptions(), pictures, ...livePost(inCampaign).handlers, ...liveCampaigns(campaignsOf([]), campaign).handlers);
+        const panel = await screen.findByRole("tabpanel", { name: "Preview of the Instagram post" });
+        const feed = within(panel).getByLabelText("Other posts in the feed");
+        await waitFor(() => expect(feed.querySelectorAll("article")).toHaveLength(2));
+        const posts = feed.querySelectorAll("article");
+        expect(posts[0]).toHaveTextContent("The courtyard at noon");
+        expect(posts[0]).toHaveTextContent("Dec 11");
+        expect(posts[1]).toHaveTextContent("The garden gate");
     });
 
     it("still shows its platform's tab when the post goes to one platform only, with just the places chosen", async () => {

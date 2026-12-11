@@ -10,6 +10,7 @@ import { cx } from "@/shared/utils/cx";
 import {
     PLACEMENT_LABEL, STORY_SHAPE, captionOf, feedShape, hashtagsIn, mentionsIn, whereOf, type Draft, type DraftPicture, type DraftTarget,
 } from "./postRules";
+import type { SocialCampaign } from "../campaigns/campaignsApi";
 import type { Placement, Platform, SocialPost, SocialPostAccount, SocialPostLimits } from "./postsApi";
 
 type Props = {
@@ -19,6 +20,8 @@ type Props = {
     /** The post as last saved: the shapes its pictures go out in come from it. */
     saved: SocialPost | null;
     thumbnailOf: (picture: DraftPicture) => string | null;
+    /** The campaign's other posts: they fill the feed under this one, as the app would show them on scrolling. */
+    others?: SocialCampaign["posts"];
 };
 
 const keyOf = (t: DraftTarget) => `${t.accountId}:${t.placement}`;
@@ -31,7 +34,7 @@ const PLACEMENTS: Placement[] = ["feed", "story", "reel"];
  * opens it, with the picture or pictures in the shape the API says they will be sent in and the text the place carries,
  * then the counts against the platform's limits. The counts are a typing aid; the API's checks decide.
  */
-export default function PostPreview({ draft, accounts, limits, saved, thumbnailOf }: Props) {
+export default function PostPreview({ draft, accounts, limits, saved, thumbnailOf, others = [] }: Props) {
     const [chosenPlatform, setChosenPlatform] = useState<Platform | null>(null);
     const [chosen, setChosen] = useState<string | null>(null);
     const [index, setIndex] = useState(0);
@@ -82,6 +85,7 @@ export default function PostPreview({ draft, accounts, limits, saved, thumbnailO
     const view: View = {
         platform, name: platform === "instagram" ? accountName.replace(/^@/, "") : accountName, media, caption, count: shown.length, at, when,
         onMove: setIndex, tiles, viewing, onView: (i) => { if (i != null) setIndex(i); setViewing(i != null); },
+        below: nextInFeed(others, platform, out),
     };
 
     return (
@@ -113,8 +117,61 @@ function linked(text: string) {
 type Tile = { name: string; kind: DraftPicture["kind"]; src: string | null };
 type View = {
     platform: Platform; name: string; media: ReactNode; caption: ReactNode; count: number; at: number; when: string;
-    onMove: (i: number) => void; tiles: Tile[]; viewing: boolean; onView: (i: number | null) => void;
+    onMove: (i: number) => void; tiles: Tile[]; viewing: boolean; onView: (i: number | null) => void; below: Neighbour[];
 };
+
+/** A post shown under this one in the feed: a real one of the campaign, or a grey stand-in when there is none. */
+type Neighbour = { id: number; caption: string; picture: string | null; when: string; stand?: boolean };
+
+const timeOf = (p: SocialCampaign["posts"][number]) => p.publishedAt ?? p.scheduledAt ?? null;
+
+/**
+ * The posts the feed shows under this one: the campaign's posts going out on the same platform's feed, the ones before
+ * it first (a feed runs newest first, so they come next), then the ones after; two grey stand-ins when there are none.
+ */
+function nextInFeed(others: SocialCampaign["posts"], platform: Platform, out: string | null): Neighbour[] {
+    const onFeed = others.filter((p) => p.targets.some((t) => t.platform === platform && t.placement === "feed"));
+    const pool = onFeed.length > 0 ? onFeed : others;
+    const at = out ?? new Date().toISOString();
+    const dated = (p: SocialCampaign["posts"][number]) => timeOf(p) ?? p.updatedAt;
+    const before = pool.filter((p) => dated(p) <= at).sort((a, b) => dated(b).localeCompare(dated(a)));
+    const after = pool.filter((p) => dated(p) > at).sort((a, b) => dated(a).localeCompare(dated(b)));
+    const picked = [...before, ...after].slice(0, 3).map((p) => {
+        const time = timeOf(p);
+        return { id: p.id, caption: p.caption, picture: p.thumbnailUrl, when: time ? fmtDate(time) : "Draft" };
+    });
+    return picked.length > 0 ? picked : [{ id: -1, caption: "", picture: null, when: "", stand: true }, { id: -2, caption: "", picture: null, when: "", stand: true }];
+}
+
+/** The posts under this one, in the platform's own look, cut off by the bottom of the screen as a feed is. */
+function Below({ platform, name, below }: Pick<View, "platform" | "name" | "below">) {
+    return (
+        <div className="phone-more" aria-label="Other posts in the feed">
+            {below.map((n) => (
+                <article key={n.id} className={cx("phone-more-post", n.stand && "stand")} aria-hidden={n.stand || undefined}>
+                    <div className={cx("phone-post-head", platform === "facebook" && "fb")}>
+                        <Avatar size={platform === "facebook" ? 40 : 32} ring={platform === "instagram"} />
+                        {platform === "facebook"
+                            ? <span className="phone-who"><strong>{name}</strong><small>{n.stand ? <i className="phone-bone short" /> : <>{n.when} · <Glyph name="globe" size={11} /></>}</small></span>
+                            : <strong>{name}</strong>}
+                        <Icon name="dots" />
+                    </div>
+                    {platform === "facebook" && <p className="phone-caption fb clamp-fb">{n.stand ? <><i className="phone-bone" /><i className="phone-bone mid" /></> : linked(n.caption)}</p>}
+                    <div className="phone-more-pic">{n.picture && <img src={n.picture} alt="" />}</div>
+                    {platform === "facebook" ? (
+                        <div className="phone-fb-actions"><span><Glyph name="like" size={19} />Like</span><span><Glyph name="comment" size={19} />Comment</span><span><Glyph name="share" size={19} />Share</span></div>
+                    ) : (
+                        <>
+                            <div className="phone-actions"><Glyph name="heart" /><Glyph name="comment" /><Glyph name="send" /><span className="phone-push"><Glyph name="save" /></span></div>
+                            <p className="phone-caption clamp-ig">{n.stand ? <><i className="phone-bone" /><i className="phone-bone mid" /></> : <><strong>{name}</strong> {linked(n.caption)}</>}</p>
+                            {!n.stand && <p className="phone-when">{n.when}</p>}
+                        </>
+                    )}
+                </article>
+            ))}
+        </div>
+    );
+}
 
 /** The account's round picture: the company's logo, as its Page and profile use it. */
 function Avatar({ size, ring }: { size: number; ring?: boolean }) {
@@ -122,7 +179,7 @@ function Avatar({ size, ring }: { size: number; ring?: boolean }) {
 }
 
 /** A post opened from the account's profile on Instagram: the post, its buttons, then its caption under the account's name. */
-function InstagramPost({ name, media, caption, count, at, when, onMove }: View) {
+function InstagramPost({ name, media, caption, count, at, when, onMove, below }: View) {
     return (
         <>
             <div className="phone-bar">
@@ -146,6 +203,7 @@ function InstagramPost({ name, media, caption, count, at, when, onMove }: View) 
                 </div>
                 <p className="phone-caption"><strong>{name}</strong> {caption}</p>
                 <p className="phone-when">{when}</p>
+                <Below platform="instagram" name={name} below={below} />
             </div>
             <nav className="phone-tabs" aria-hidden="true">
                 <Icon name="home" /><Icon name="search" /><Glyph name="newPost" /><Glyph name="reels" /><Avatar size={24} />
@@ -158,7 +216,7 @@ function InstagramPost({ name, media, caption, count, at, when, onMove }: View) 
  * A Page's post opened on Facebook: the text above the pictures, then Like, Comment and Share. Several pictures show as
  * Facebook lays them out, and one tapped opens on black with arrows, as its photo viewer does.
  */
-function FacebookPost({ name, media, caption, when, count, tiles, viewing, onView }: View) {
+function FacebookPost({ name, media, caption, when, count, tiles, viewing, onView, below }: View) {
     if (viewing) {
         return (
             <div className="phone-vertical phone-viewer">
@@ -185,6 +243,7 @@ function FacebookPost({ name, media, caption, when, count, tiles, viewing, onVie
                 <div className="phone-fb-actions">
                     <span><Glyph name="like" size={19} />Like</span><span><Glyph name="comment" size={19} />Comment</span><span><Glyph name="share" size={19} />Share</span>
                 </div>
+                <Below platform="facebook" name={name} below={below} />
             </div>
             <nav className="phone-tabs" aria-hidden="true">
                 <Icon name="home" /><Icon name="video" /><Glyph name="people" /><Glyph name="store" /><Icon name="bell" /><Icon name="menu" />

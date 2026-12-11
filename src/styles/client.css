@@ -1606,6 +1606,15 @@ a.post-row:hover { background: var(--surface-2); }
 .phone-tile-play { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; }
 .phone-tile-play .ic { width: 30px; height: 30px; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .5)); }
 .phone-viewer .post-frame { border-radius: 0; }
+.phone-more-post { border-top: 1px solid #efefef; }
+.phone[data-platform="facebook"] .phone-more-post { border-top: 6px solid #e4e6eb; }
+.phone-more-pic { aspect-ratio: 1 / 1; background: #efefef; overflow: hidden; }
+.phone-more-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.phone-caption.clamp-ig, .phone-caption.clamp-fb { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.phone-bone { display: block; height: 9px; margin: 5px 0; border-radius: 99px; background: #e4e6eb; }
+.phone-bone.mid { width: 60%; }
+.phone-bone.short { display: inline-block; width: 70px; margin: 3px 0 0; }
+.phone-more-post.stand .phone-more-pic { background: linear-gradient(135deg, #eceef1, #e2e4e8); }
 .phone-close { position: absolute; top: 8px; left: 10px; z-index: 2; display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%;
   background: rgba(255, 255, 255, .15); color: #fff; cursor: pointer; }
 .phone-caption { margin: 0; padding: 2px 11px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
