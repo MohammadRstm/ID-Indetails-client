@@ -1797,18 +1797,23 @@ a.post-row:hover { background: var(--surface-2); }
 .campaign-brief > :not(.campaign-banner) { flex: 1 1 auto; min-width: 0; margin: 0; }
 /* The Leads page: each lead as a card that says who, what they want and how to reach them. A lead left new for over
    a day is edged amber. */
-.lead-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 12px; }
+.lead-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .lead-grid > li { min-width: 0; }
-.lead-card { display: flex; flex-direction: column; gap: 10px; height: 100%; min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: var(--r2);
+.lead-card { display: flex; flex-direction: column; gap: 14px; height: 100%; min-width: 0; padding: 20px; border: 1px solid var(--line); border-radius: var(--r2);
   background: var(--surface); cursor: pointer; transition: border-color .12s ease, box-shadow .12s ease; }
 .lead-card:hover { border-color: var(--line-2); box-shadow: var(--shadow-2); }
 .lead-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .lead-card.waiting { border-left: 3px solid var(--hold, #d79a2b); }
 .lead-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.lead-avatar { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--accent-soft);
-  color: var(--accent-ink); font-weight: 700; font-size: 13px; }
-.lead-who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 12px; }
-.lead-who strong { font-size: 14px; }
+.lead-head { gap: 12px; }
+.lead-avatar { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--accent-soft);
+  color: var(--accent-ink); font-weight: 700; font-size: 15px; }
+.lead-who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; font-size: 13px; }
+.lead-who strong { font-size: 16px; }
+.lead-card .chips { gap: 8px; }
+.lead-card .lead-answer { height: 32px; padding: 0 12px; font-size: 13px; }
+.lead-card .lead-flags { font-size: 12.5px; }
+.lead-card .lead-contact .btn { height: 38px; font-size: 13px; }
 .lead-answer { cursor: default; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .lead-flags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 12px; }
 .lead-flags > span { display: inline-flex; align-items: center; gap: 4px; }
@@ -1826,22 +1831,36 @@ a.post-row:hover { background: var(--surface-2); }
 .lead-answers > div { min-width: 0; padding: 10px 12px; border-radius: var(--r1); background: var(--surface-2); }
 .lead-answers dt { font-size: 11.5px; color: var(--ink-3); margin-bottom: 3px; }
 .lead-answers dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+@media (max-width: 1100px) { .lead-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) {
   .lead-grid { grid-template-columns: minmax(0, 1fr); }
   .lead-answers { grid-template-columns: 1fr; }
 }
 
 /* The Accounts page: a card per account, its platform's logo the main thing, and a Connected mark when it works. */
-.account-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 320px)); gap: 14px; }
-.account-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 30px 18px 18px; text-align: center;
+.account-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 16px; }
+.account-card { display: flex; align-items: center; gap: 22px; min-width: 0; padding: 24px 26px;
   border: 1px solid var(--line); border-radius: var(--r2); background: var(--surface); }
-.account-card .platform-logo { margin-bottom: 10px; }
-.account-flag { position: absolute; top: 10px; right: 10px; }
+.account-card .platform-logo { flex: none; }
+.account-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.account-flag { flex: none; align-self: flex-start; }
 .account-flag .ic { width: 12px; height: 12px; }
-.account-name { font-size: 15px; overflow-wrap: anywhere; }
+.account-name { font-size: 18px; overflow-wrap: anywhere; }
 .account-note { font-size: 12px; color: var(--ink-2); }
 .account-checked { margin-top: 4px; font-size: 11.5px; }
-@media (max-width: 640px) { .account-cards { grid-template-columns: 1fr; } }
+@media (max-width: 640px) {
+  .account-card { flex-wrap: wrap; gap: 14px; padding: 18px; }
+}
+
+/* An ad's page: its day-by-day figures beside two cards as tall as it, between them, each fact's label in a column of
+   its own so the two cards' text lines up. */
+.ad-layout { align-items: stretch; }
+.ad-layout > .sa, .ad-layout > .sa > .panel { height: 100%; }
+.ad-layout > .post-side > .panel { flex: 1 1 0; }
+.ad-facts { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px 16px; margin: 0; }
+.ad-facts > div { display: contents; }
+.ad-facts dt { color: var(--ink-3); }
+.ad-facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 
 /* The Posts page: each post as a card shaped like the post itself, its first picture square on top. Two to a row on
    phones, one on the narrowest. */

@@ -94,13 +94,15 @@ function AccountCard({ account: a }: { account: SocialAccount }) {
     const status = STATUS[a.status];
     return (
         <li className={cx("account-card", a.status === "disconnected" && "social-off")}>
+            <PlatformLogo platform={a.platform} size={84} />
+            <span className="account-body">
+                <strong className="account-name">{a.name}</strong>
+                {/* Instagram is already named by its handle */}
+                <span className="muted">{PLATFORM[a.platform]}{a.username && a.name !== `@${a.username}` && <> · @{a.username}</>}</span>
+                {a.statusNote && <span className="account-note">{a.statusNote}</span>}
+                <span className="muted account-checked">Checked {relTime(a.lastCheckedAt)}</span>
+            </span>
             <span className={cx("account-flag", status.badge)}>{a.status === "ok" && <Icon name="checkCircle" />}{status.label}</span>
-            <PlatformLogo platform={a.platform} size={72} />
-            <strong className="account-name">{a.name}</strong>
-            {/* Instagram is already named by its handle */}
-            <span className="muted">{PLATFORM[a.platform]}{a.username && a.name !== `@${a.username}` && <> · @{a.username}</>}</span>
-            {a.statusNote && <span className="account-note">{a.statusNote}</span>}
-            <span className="muted account-checked">Checked {relTime(a.lastCheckedAt)}</span>
         </li>
     );
 }
