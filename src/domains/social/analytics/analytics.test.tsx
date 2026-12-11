@@ -5,7 +5,7 @@ import { P } from "@/app/permissions/codes";
 import { personas, withPermissions } from "@/test/personas";
 import { renderApp } from "@/test/renderApp";
 import { livePost, postOf, servedOptions, targetOf } from "../posts/postsTestKit";
-import { liveAnalytics, reportOf } from "./analyticsTestKit";
+import { cardOf, contentOf, liveAnalytics, overviewOf } from "./analyticsTestKit";
 import { fmtChange, fmtFigure, presetRange } from "./figures";
 
 const maya = personas.socialAdmin;
@@ -35,78 +35,82 @@ describe("the figures' formatting", () => {
     });
 });
 
-describe("the Analytics page", () => {
-    it("shows each account, the platforms' totals, the top posts and every post as the API gives them", async () => {
+describe("the Analytics workspace's Overview", () => {
+    it("shows each account's figures beside the span before, as the API gives them, and never adds the platforms together", async () => {
         const live = liveAnalytics();
         renderApp("/social/analytics", maya, ...live.handlers);
         expect(await screen.findByRole("heading", { name: "Analytics" })).toBeInTheDocument();
-        expect(screen.getByText(/Facebook's and Instagram's own, read once a day/)).toBeInTheDocument();
 
-        // the last 30 days, ending today
-        const asked = presetRange(30);
-        await waitFor(() => expect(live.box.asked[0]).toEqual(asked));
-        expect(asked).toEqual({ from: "2026-11-11", to: "2026-12-10" });
-        expect(await screen.findByText(/Figures read 3 minutes ago/)).toBeInTheDocument();
+        // the last 28 days, ending today, for both platforms
+        const asked = presetRange(28);
+        await waitFor(() => expect(live.box.asked[0]).toEqual({ tab: "overview", ...asked, platform: null }));
+        expect(asked).toEqual({ from: "2026-11-13", to: "2026-12-10" });
+        expect(await screen.findByText(/Figures read 3 minutes ago · the platforms' own can be 48 hours behind/)).toBeInTheDocument();
 
         const instagram = await screen.findByRole("group", { name: "Instagram idindetails" });
-        expect(within(instagram).getByText("5,400")).toBeInTheDocument();
-        expect(within(instagram).getByText("+12")).toBeInTheDocument();
-        expect(within(instagram).getByText("20,000")).toBeInTheDocument();
-        expect(within(instagram).getByText("41,000")).toBeInTheDocument();
+        expect(instagram.querySelector('svg[data-platform="instagram"]')).not.toBeNull();
+        const kpis = [...instagram.querySelectorAll(".kpi")].map((k) => k.textContent);
+        expect(kpis[0]).toContain("Followers5,400+12 vs the 28 days before");
+        // no count of people for the span, so the average day is shown and named
+        expect(kpis[1]).toContain("Average daily reach");
+        expect(kpis[1]).toContain("1,900+25% vs the 28 days before");
+        expect(kpis[2]).toContain("41,000−8.9% vs the 28 days before");
+        expect(kpis[3]).toContain("Interactions");
+        expect(kpis[4]).toContain("8.33%");
+        expect(kpis[4]).toContain("From 6 posts · Early signal");
+        expect(kpis[5]).toContain("Posts out5+1 vs the 28 days before");
+        // followers by day, from the days they were read
         expect(within(instagram).getByRole("img", { name: "Followers of idindetails by day" })).toBeInTheDocument();
-        // a fall is signed, a figure the platform didn't give is a dash, and one reading draws no chart
+
+        // Facebook: its own count of people is plain Reach; what wasn't given is a dash, never 0; one reading draws no chart
         const facebook = screen.getByRole("group", { name: "Facebook ID InDetails" });
-        expect(within(facebook).getByText("−3")).toBeInTheDocument();
-        expect(within(facebook).getAllByText("–")).toHaveLength(2);
+        const fb = [...facebook.querySelectorAll(".kpi")].map((k) => k.textContent);
+        expect(fb[0]).toContain("800−3 vs the 28 days before");
+        expect(fb[1]).toContain("Reach");
+        expect(fb[1]).not.toContain("Average daily reach");
+        expect(fb[1]).toContain("3,100Nothing to compare with yet");
+        expect(fb[2]).toContain("Views–");
+        expect(fb[4]).toContain("Interaction rate–");
+        expect(fb[4]).not.toContain("From");
         expect(within(facebook).queryByRole("img")).toBeNull();
-
-        const totals = screen.getByText("By platform").closest(".panel") as HTMLElement;
-        const instagramTotals = within(totals).getByRole("row", { name: /Instagram/ });
-        expect(within(instagramTotals).getAllByRole("cell").map((c) => c.textContent)).toEqual(["Instagram", "5", "4,200", "9,000", "310"]);
-
-        const top = screen.getByRole("list", { name: "Top posts" });
-        const best = within(top).getByRole("link");
-        expect(best).toHaveAttribute("href", "/social/posts/1");
-        expect(best).toHaveTextContent("Post number 1");
-        expect(best).toHaveTextContent("Instagram post");
-        expect(best).toHaveTextContent("100 interactions");
-        expect(best).toHaveTextContent("1,200 reach · 3,400 views");
-        expect(best.querySelector("img")).toHaveAttribute("src", "/api/content-store/thumbnails/1");
+        expect(within(facebook).getByText(/The chart draws once followers have been read on two days/)).toBeInTheDocument();
     });
 
-    it("lists every post with its figures, a dash for one the platform didn't give, and Not read yet for a place with no reading", async () => {
+    it("shows the best and the weakest post against their usual, each opening its post", async () => {
         renderApp("/social/analytics", maya, ...liveAnalytics().handlers);
-        const all = (await screen.findByText("All posts")).closest(".panel") as HTMLElement;
-        const rows = within(all).getAllByRole("row").slice(1);
-        expect(rows).toHaveLength(3);
-
-        const [first, second, third] = rows;
-        expect(within(first).getAllByRole("cell").map((c) => c.textContent)).toEqual(["Dec 1", "Instagram post", "Post number 1", "1,200", "3,400", "80", "6", "4", "10", "100", ""]);
-        expect(within(first).getByRole("link", { name: "Post number 1" })).toHaveAttribute("href", "/social/posts/1");
-        const outside = within(first).getByRole("link", { name: /Open the Instagram post on Instagram/ });
-        expect(outside).toHaveAttribute("href", "https://www.instagram.com/p/post1/");
-        expect(outside).toHaveAttribute("target", "_blank");
-        expect(outside).toHaveAttribute("rel", "noopener noreferrer");
-
-        expect(within(second).getByText("Not read yet")).toBeInTheDocument();
-        expect(within(second).queryByText("0")).toBeNull();
-
-        // Facebook gave no views and no saves: dashes, and with no link to the platform there is no icon
-        expect(within(third).getAllByRole("cell").map((c) => c.textContent)).toEqual(["Dec 1", "Facebook story", "Post number 3", "1,200", "–", "80", "6", "4", "–", "100", ""]);
-        expect(within(third).queryByRole("link", { name: /Open the/ })).toBeNull();
-        // the table scrolls sideways on a phone, as the app's other wide tables do
-        expect(all.querySelector(".tbl-wrap > table.tbl-min")).not.toBeNull();
+        const section = await screen.findByRole("region", { name: "Best and weakest post" });
+        const best = within(section).getByRole("link", { name: "Best: Post number 1" });
+        expect(best).toHaveAttribute("href", "/social/posts/1");
+        expect(best).toHaveTextContent("Instagram post");
+        expect(best).toHaveTextContent("1,200 reach");
+        expect(best).toHaveTextContent("8.33% interaction rate");
+        expect(best).toHaveTextContent("×1.8Above its usual");
+        expect(best.querySelector("img")).toHaveAttribute("src", "/api/content-store/thumbnails/1");
+        expect(within(section).getByRole("link", { name: "Weakest: A quiet one" })).toHaveTextContent("×0.5Below its usual");
     });
 
-    it("asks the API for the span that was chosen", async () => {
+    it("leaves the section out while no post can be compared", async () => {
+        renderApp("/social/analytics", maya, ...liveAnalytics({ overview: overviewOf({ best: null, weakest: null }) }).handlers);
+        await screen.findByRole("group", { name: "Instagram idindetails" });
+        expect(screen.queryByRole("region", { name: "Best and weakest post" })).toBeNull();
+    });
+
+    it("says when the figures are old", async () => {
+        renderApp("/social/analytics", maya, ...liveAnalytics({ overview: overviewOf({ stale: true }) }).handlers);
+        expect(await screen.findByText(/last read more than two days ago/)).toBeInTheDocument();
+    });
+
+    it("asks the API for the span and the platform that were chosen", async () => {
         const live = liveAnalytics();
         renderApp("/social/analytics", maya, ...live.handlers);
-        await waitFor(() => expect(live.box.asked).toHaveLength(1));
+        await screen.findByRole("group", { name: "Instagram idindetails" });
 
         await userEvent.click(screen.getByRole("tab", { name: "7 days" }));
-        await waitFor(() => expect(live.box.asked.at(-1)).toEqual({ from: "2026-12-04", to: "2026-12-10" }));
+        await waitFor(() => expect(live.box.asked.at(-1)).toMatchObject({ from: "2026-12-04", to: "2026-12-10" }));
         await userEvent.click(screen.getByRole("tab", { name: "90 days" }));
-        await waitFor(() => expect(live.box.asked.at(-1)).toEqual({ from: "2026-09-12", to: "2026-12-10" }));
+        await waitFor(() => expect(live.box.asked.at(-1)).toMatchObject({ from: "2026-09-12", to: "2026-12-10" }));
+        await userEvent.click(screen.getByRole("button", { name: "Instagram" }));
+        await waitFor(() => expect(live.box.asked.at(-1)).toMatchObject({ from: "2026-09-12", platform: "instagram" }));
 
         // a custom span starts from the one being looked at, and a day typed moves its start
         await userEvent.click(screen.getByRole("tab", { name: "Custom" }));
@@ -114,27 +118,26 @@ describe("the Analytics page", () => {
         await userEvent.clear(from);
         await userEvent.type(from, "Nov 1, 2026");
         await userEvent.tab();
-        await waitFor(() => expect(live.box.asked.at(-1)).toEqual({ from: "2026-11-01", to: "2026-12-10" }));
+        await waitFor(() => expect(live.box.asked.at(-1)).toEqual({ tab: "overview", from: "2026-11-01", to: "2026-12-10", platform: "instagram" }));
     });
 
     it("says the connection isn't set up, with a link to Accounts and no figures", async () => {
-        renderApp("/social/analytics", maya, ...liveAnalytics(reportOf({ configured: false, lastReadAt: null, accounts: [], totals: [], posts: [], top: [] })).handlers);
+        renderApp("/social/analytics", maya, ...liveAnalytics({ overview: overviewOf({ configured: false, lastReadAt: null, platforms: [], best: null, weakest: null }) }).handlers);
         expect(await screen.findByText("Facebook and Instagram aren't connected yet")).toBeInTheDocument();
         expect(screen.getByRole("link", { name: "Open Accounts" })).toHaveAttribute("href", "/social/accounts");
         expect(screen.queryByRole("button", { name: "Refresh" })).toBeNull();
-        expect(screen.queryByRole("heading", { name: "Accounts" })).toBeNull();
+        expect(screen.queryByRole("group", { name: /Instagram/ })).toBeNull();
     });
 
     it("says no figures have been read yet, with Refresh to read them", async () => {
-        const live = liveAnalytics(reportOf({ lastReadAt: null, accounts: [], totals: [], posts: [], top: [] }));
+        const live = liveAnalytics({ overview: overviewOf({ lastReadAt: null, platforms: [], best: null, weakest: null }) });
         renderApp("/social/analytics", maya, ...live.handlers);
         expect(await screen.findByText("No figures have been read yet")).toBeInTheDocument();
         expect(screen.getAllByRole("button", { name: "Refresh" })).toHaveLength(1);
-        expect(screen.queryByText("By platform")).toBeNull();
 
-        live.box.report = reportOf();
+        live.box.overview = overviewOf();
         await userEvent.click(screen.getByRole("button", { name: "Refresh" }));
-        expect(await screen.findByText("By platform")).toBeInTheDocument();
+        expect(await screen.findByRole("group", { name: "Instagram idindetails" })).toBeInTheDocument();
         expect(live.box.refreshed).toBe(1);
     });
 
@@ -162,7 +165,7 @@ describe("the Analytics page", () => {
     it("asks for fresh thumbnail links once when a picture fails to load", async () => {
         const live = liveAnalytics();
         renderApp("/social/analytics", maya, ...live.handlers);
-        const image = (await screen.findByRole("list", { name: "Top posts" })).querySelector("img") as HTMLImageElement;
+        const image = (await screen.findByRole("region", { name: "Best and weakest post" })).querySelector("img") as HTMLImageElement;
         expect(live.box.asked).toHaveLength(1);
         fireEvent.error(image);
         await waitFor(() => expect(live.box.asked).toHaveLength(2));
@@ -175,9 +178,88 @@ describe("the Analytics page", () => {
 
     it("is refused to someone who may see social media but not how it does, and asks for nothing", async () => {
         const live = liveAnalytics();
-        renderApp("/social/analytics", viewer, ...live.handlers);
+        renderApp("/social/analytics/content", viewer, ...live.handlers);
         expect(await screen.findByText("You don't have access to this page")).toBeInTheDocument();
         expect(live.box.asked).toHaveLength(0);
+    });
+});
+
+describe("the Analytics workspace's Content", () => {
+    it("opens from its tab and asks only for what it shows", async () => {
+        const live = liveAnalytics();
+        renderApp("/social/analytics", maya, ...live.handlers);
+        await screen.findByRole("group", { name: "Instagram idindetails" });
+        await userEvent.click(screen.getByRole("tab", { name: "Content" }));
+        expect(await screen.findByText("By format")).toBeInTheDocument();
+        expect(live.box.asked.map((a) => a.tab)).toEqual(["overview", "content"]);
+    });
+
+    it("compares formats and pillars platform by platform, with the posts behind each, and names what has too few", async () => {
+        renderApp("/social/analytics/content", maya, ...liveAnalytics().handlers);
+        const instagram = await screen.findByRole("group", { name: "By format, Instagram" });
+        // the strongest first, by the API's own median
+        const bars = [...instagram.querySelectorAll(".rb")].map((b) => b.textContent);
+        expect(bars).toHaveLength(2);
+        expect(bars[0]).toContain("Reel · 15 posts · Reliable");
+        expect(bars[0]).toContain("4,100");
+        expect(bars[1]).toContain("Picture · 6 posts · Early signal");
+        expect(bars[1]).toContain("1,200");
+
+        // two posts are not a finding: no bar, and what it still needs
+        const facebook = screen.getByRole("group", { name: "By format, Facebook" });
+        expect(facebook.querySelector(".rb")).toBeNull();
+        expect(facebook).toHaveTextContent("Picture: 3 posts out, 2 that can be compared. Needs 3 more.");
+        const pillars = screen.getByRole("group", { name: "By pillar, Instagram" });
+        expect(pillars.querySelectorAll(".rb")).toHaveLength(1);
+        expect(pillars).toHaveTextContent("Projects · 8 posts · Early signal");
+        expect(pillars).toHaveTextContent("No pillar: 2 posts out, 2 that can be compared. Needs 3 more.");
+
+        // the other measure, as the API gives it
+        await userEvent.click(screen.getByRole("tab", { name: "Interaction rate" }));
+        const rates = [...instagram.querySelectorAll(".rb")].map((b) => b.textContent);
+        expect(rates[0]).toContain("Picture");
+        expect(rates[0]).toContain("8.33%");
+        expect(rates[1]).toContain("5.20%");
+    });
+
+    it("shows each post as a card against its usual, strongest first, and orders and filters them", async () => {
+        renderApp("/social/analytics/content", maya, ...liveAnalytics().handlers);
+        const list = await screen.findByRole("list", { name: "Posts" });
+        const names = () => within(list).getAllByRole("link").map((l) => l.getAttribute("aria-label"));
+        // those with nothing to compare go last, in the API's order
+        expect(names()).toEqual(["Post number 1", "A quiet one", "Fresh off the press", "Post number 3"]);
+
+        const fresh = within(list).getByRole("link", { name: "Fresh off the press" });
+        expect(fresh).toHaveTextContent("Not read yet");
+        expect(fresh).toHaveTextContent("Still settling");
+        // Facebook gave no reach: a dash and no rate, never 0
+        const story = within(list).getByRole("link", { name: "Post number 3" });
+        expect(story).toHaveTextContent("– reach");
+        expect(story).toHaveTextContent("– interaction rate");
+        expect(story).toHaveTextContent("No comparison yet");
+        expect(story).toHaveTextContent("Facebook story");
+
+        await userEvent.click(screen.getByRole("tab", { name: "Weakest" }));
+        expect(names().slice(0, 2)).toEqual(["A quiet one", "Post number 1"]);
+        await userEvent.click(screen.getByRole("tab", { name: "Newest" }));
+        expect(names()).toEqual(["Post number 1", "Fresh off the press", "Post number 3", "A quiet one"]);
+
+        await userEvent.click(screen.getByRole("button", { name: "Reel" }));
+        expect(names()).toEqual(["A quiet one"]);
+        await userEvent.click(screen.getByRole("button", { name: "Studio" }));
+        expect(screen.getByText("No post matches.")).toBeInTheDocument();
+    });
+
+    it("marks a boosted post instead of judging it", async () => {
+        renderApp("/social/analytics/content", maya, ...liveAnalytics({ content: contentOf({ posts: [cardOf(1, { boosted: true, standing: "unknown", againstUsual: null })] }) }).handlers);
+        const card = await screen.findByRole("link", { name: "Post number 1" });
+        expect(card).toHaveTextContent("Boosted");
+        expect(card).not.toHaveTextContent("No comparison yet");
+    });
+
+    it("says when nothing went out", async () => {
+        renderApp("/social/analytics/content", maya, ...liveAnalytics({ content: contentOf({ formats: [], pillars: [], posts: [] }) }).handlers);
+        expect(await screen.findByText("Nothing went out in this period.")).toBeInTheDocument();
     });
 });
 
@@ -196,6 +278,16 @@ describe("a post's own figures", () => {
         expect(instagram).toHaveTextContent("Interactions100");
         expect(instagram).toHaveTextContent("Saves–");
         expect(within(instagram).getByRole("img", { name: "Interactions of the Instagram post by day" })).toBeInTheDocument();
+        // what its kind adds, only where the platform gave it, and how it stands against its usual
+        expect(instagram).toHaveTextContent("Interaction rate8.33%");
+        expect(instagram).toHaveTextContent("Reposts3");
+        expect(instagram).toHaveTextContent("Profile visits21");
+        expect(instagram).toHaveTextContent("Average watch time6.4 s");
+        expect(instagram).not.toHaveTextContent("Follows");
+        expect(instagram).toHaveTextContent("×1.8Above its usual");
+        const curve = within(instagram).getByRole("table", { name: "Reach of the Instagram post by age, beside the usual" });
+        expect(within(curve).getAllByRole("row").slice(1).map((r) => r.textContent)).toEqual(
+            ["Day 1400300 (9 posts)", "Day 3900520 (9 posts)", "Day 71,200667 (8 posts)", "Day 28––"]);
         expect(within(within(section).getByRole("group", { name: "Figures of the Facebook post" })).getByText("Not read yet")).toBeInTheDocument();
         expect(section).toHaveTextContent("Read 1 hour ago");
         expect(analytics.box.postAsked).toBe(1);
@@ -225,32 +317,52 @@ describe("a post's own figures", () => {
     });
 });
 
-describe("finding a post in All posts", () => {
-    it("filters the table by the words in the text and by platform, and says when none match", async () => {
-        renderApp("/social/analytics", maya, ...liveAnalytics().handlers);
-        const all = (await screen.findByText("All posts")).closest(".panel") as HTMLElement;
-        const rowsOf = () => within(all).getAllByRole("row").slice(1);
-        expect(rowsOf()).toHaveLength(3);
+describe("the Content tab's table", () => {
+    const openTable = async () => {
+        renderApp("/social/analytics/content", maya, ...liveAnalytics().handlers);
+        const panel = (await screen.findByRole("list", { name: "Posts" })).closest(".panel") as HTMLElement;
+        await userEvent.click(within(panel).getByRole("tab", { name: "Table" }));
+        return panel;
+    };
 
-        await userEvent.click(within(all).getByRole("button", { name: "Facebook" }));
+    it("lists every post with every column, a dash for a figure the platform didn't give, and Not read yet for a place with no reading", async () => {
+        const all = await openTable();
+        const rows = within(all).getAllByRole("row").slice(1);
+        expect(rows).toHaveLength(4);
+
+        const [first, second, third] = rows;
+        expect(within(first).getAllByRole("cell").map((c) => c.textContent)).toEqual(
+            ["Dec 1", "Instagram post", "Picture", "Post number 1", "1,200", "3,400", "80", "6", "4", "10", "100", "8.33%", "×1.8Above its usual", ""]);
+        expect(within(first).getByRole("link", { name: "Post number 1" })).toHaveAttribute("href", "/social/posts/1");
+        const outside = within(first).getByRole("link", { name: /Open the Instagram post on Instagram/ });
+        expect(outside).toHaveAttribute("href", "https://www.instagram.com/p/post1/");
+        expect(outside).toHaveAttribute("target", "_blank");
+        expect(outside).toHaveAttribute("rel", "noopener noreferrer");
+
+        expect(within(second).getByText("Not read yet")).toBeInTheDocument();
+        expect(within(second).queryByText("0")).toBeNull();
+
+        // Facebook gave no reach, views or saves: dashes, and with no link to the platform there is no icon
+        expect(within(third).getAllByRole("cell").map((c) => c.textContent)).toEqual(
+            ["Dec 1", "Facebook story", "Story", "Post number 3", "–", "–", "80", "6", "4", "–", "100", "–", "No comparison yet", ""]);
+        expect(within(third).queryByRole("link", { name: /Open the/ })).toBeNull();
+        // the table scrolls sideways on a phone, as the app's other wide tables do
+        expect(all.querySelector(".tbl-wrap > table.tbl-min")).not.toBeNull();
+    });
+
+    it("filters by the words in the text and by platform, and says when none match", async () => {
+        const all = await openTable();
+        const rowsOf = () => within(all).getAllByRole("row").slice(1);
+        const platforms = within(all).getByRole("group", { name: "Platform" });
+
+        await userEvent.click(within(platforms).getByRole("button", { name: "Facebook" }));
         expect(rowsOf()).toHaveLength(1);
         expect(rowsOf()[0]).toHaveTextContent("Post number 3");
-        await userEvent.click(within(all).getByRole("button", { name: "All" }));
+        await userEvent.click(within(platforms).getByRole("button", { name: "All" }));
         await userEvent.type(within(all).getByRole("textbox", { name: "Search the text of the posts" }), "number 1");
         expect(rowsOf()).toHaveLength(1);
         expect(rowsOf()[0]).toHaveTextContent("Post number 1");
-        await userEvent.click(within(all).getByRole("button", { name: "Facebook" }));
+        await userEvent.click(within(platforms).getByRole("button", { name: "Facebook" }));
         expect(within(all).getByText("No post matches.")).toBeInTheDocument();
-    });
-
-    it("shows the platforms' logos beside their names in the account cards, the totals and the table", async () => {
-        renderApp("/social/analytics", maya, ...liveAnalytics().handlers);
-        const card = await screen.findByRole("group", { name: "Instagram idindetails" });
-        expect(card.querySelector('svg[data-platform="instagram"]')).not.toBeNull();
-        const totals = screen.getByText("By platform").closest(".panel") as HTMLElement;
-        expect(totals.querySelector('svg[data-platform="instagram"]')).not.toBeNull();
-        const all = screen.getByText("All posts").closest(".panel") as HTMLElement;
-        expect(all.querySelector('td svg[data-platform="facebook"]')).not.toBeNull();
-        expect(screen.getByRole("list", { name: "Top posts" }).querySelector('svg[data-platform="instagram"]')).not.toBeNull();
     });
 });

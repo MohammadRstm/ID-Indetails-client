@@ -1,39 +1,53 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate, useParams } from "react-router";
 import { loadFailed } from "@/api/queryState";
 import { P } from "@/app/permissions/codes";
 import { usePermissions } from "@/app/permissions/usePermissions";
 import { Banner } from "@/shared/components/Data/Bits";
 import Panel, { PageHead } from "@/shared/components/Data/Panel";
+import Tabs, { type TabItem } from "@/shared/components/Data/Tabs";
 import Empty from "@/shared/components/Feedback/Empty";
 import { ErrorMessage } from "@/shared/components/Feedback/ErrorText";
 import LoadError from "@/shared/components/Feedback/LoadError";
 import Skeleton from "@/shared/components/Feedback/Skeleton";
 import DateInput from "@/shared/components/Forms/DateInput";
 import { Segmented } from "@/shared/components/Forms/Filters";
-import { companyToday, relTime } from "@/shared/format/time";
+import { companyToday, daysBetween, relTime } from "@/shared/format/time";
 import { customRange, FIRST_DAY, rangeLabel } from "@/domains/website/analytics/analyticsRange";
+import type { PlatformFilter } from "../posts/postRules";
+import PlatformChips from "../PlatformChips";
 import { useLinksExpire } from "../useLinksExpire";
-import AccountsPanel from "./AccountsPanel";
-import { useSocialAnalytics } from "./analyticsApi";
-import { PRESETS, presetRange, type RangeKey } from "./figures";
-import PlatformTotals from "./PlatformTotals";
-import PostsTable from "./PostsTable";
+import { useSocialContent, useSocialOverview } from "./analyticsApi";
+import ContentTab from "./ContentTab";
+import { presetRange, WORKSPACE_PRESETS as PRESETS, type WorkspaceRangeKey as RangeKey } from "./figures";
+import OverviewTab from "./OverviewTab";
 import RefreshButton from "./RefreshButton";
-import TopPosts from "./TopPosts";
+
+type Tab = "overview" | "content";
+
+const TABS: TabItem<Tab>[] = [
+    { key: "overview", label: "Overview", icon: "overview" },
+    { key: "content", label: "Content", icon: "edit" },
+];
 
 /**
- * The Social media area's Analytics page (social_analytics:view): how the company's accounts and posts do on Facebook
- * and Instagram, from the figures Hourline reads once a day. Every number is the platform's, as the API adds it up.
+ * The Social media area's Analytics workspace (social_analytics:view): how the company's accounts and posts do on
+ * Facebook and Instagram, from the figures Hourline reads once a day. One header (period, platform, freshness,
+ * Refresh) serves every tab, and every figure is the API's: the page orders, filters and shows.
  */
 export default function SocialAnalyticsPage() {
     const today = companyToday();
-    const [rangeKey, setRangeKey] = useState<RangeKey>("30d");
-    const [custom, setCustom] = useState(() => presetRange(30, today));
+    const navigate = useNavigate();
+    const tab: Tab = useParams().tab === "content" ? "content" : "overview";
+    const [rangeKey, setRangeKey] = useState<RangeKey>("28d");
+    const [custom, setCustom] = useState(() => presetRange(28, today));
+    const [platform, setPlatform] = useState<PlatformFilter>("all");
     const preset = PRESETS.find((p) => p.value === rangeKey);
     const range = preset ? presetRange(preset.days, today) : custom;
 
-    const query = useSocialAnalytics(range);
+    const overview = useSocialOverview(range, platform, tab === "overview");
+    const content = useSocialContent(range, platform, tab === "content");
+    const query = tab === "overview" ? overview : content;
     const data = query.data;
     const imageFailed = useLinksExpire(data?.linksExpireAt, query.refetch);
     const neverRead = data?.configured === true && data.lastReadAt == null;
@@ -70,10 +84,15 @@ export default function SocialAnalyticsPage() {
             <PageHead title="Analytics" actions={actions}
                 sub="How the company's posts and accounts do. The figures are Facebook's and Instagram's own, read once a day." />
 
+            <Tabs items={TABS} value={tab} onChange={(next) => navigate(next === "overview" ? "/social/analytics" : `/social/analytics/${next}`)} />
+
             {data?.configured && data.lastReadAt && (
-                <div className="muted analytics-status" aria-live="polite">
-                    {rangeLabel(range)} · Figures read {relTime(data.lastReadAt)}
-                    {query.isFetching && " · refreshing"}
+                <div className="sa-bar">
+                    <PlatformChips value={platform} onChange={setPlatform} />
+                    <div className="muted analytics-status" aria-live="polite">
+                        {rangeLabel(range)} · Figures read {relTime(data.lastReadAt)} · the platforms' own can be 48 hours behind
+                        {query.isFetching && " · refreshing"}
+                    </div>
                 </div>
             )}
 
@@ -87,16 +106,19 @@ export default function SocialAnalyticsPage() {
                                     action={<RefreshButton />} />
                             </Panel>
                         ) : (
-                            <div className="sa" style={{ opacity: query.isPlaceholderData ? 0.6 : 1 }}>
+                            <div style={{ opacity: query.isPlaceholderData ? 0.6 : 1 }}>
                                 {query.isError && (
                                     <Banner tone="attn" icon="alert" action={<button type="button" className="btn btn-sm" onClick={() => query.refetch()}>Try again</button>}>
                                         <ErrorMessage error={query.error} />
                                     </Banner>
                                 )}
-                                <AccountsPanel accounts={data.accounts} />
-                                <PlatformTotals totals={data.totals} />
-                                <TopPosts rows={data.top} onImageFailed={imageFailed} />
-                                <PostsTable key={`${data.from}-${data.to}`} rows={data.posts} />
+                                {data.stale && (
+                                    <Banner tone="hold" icon="clock">
+                                        These figures were last read more than two days ago. Press Refresh to read them now.
+                                    </Banner>
+                                )}
+                                {tab === "overview" && overview.data && <OverviewTab data={overview.data} days={daysBetween(range.from, range.to) + 1} onImageFailed={imageFailed} />}
+                                {tab === "content" && content.data && <ContentTab data={content.data} onImageFailed={imageFailed} />}
                             </div>
                         )}
         </div>

@@ -3,11 +3,18 @@ import { toApiError } from "@/api/errors";
 import { http } from "@/api/http";
 import { keys } from "@/api/keys";
 import type { Schemas } from "@/api/types";
+import type { PlatformFilter } from "../posts/postRules";
 
-export type SocialAnalytics = Schemas["SocialAnalyticsResponse"];
-export type AccountAnalytics = Schemas["SocialAccountAnalyticsResponse"];
-export type PlatformTotals = Schemas["SocialPlatformTotalsResponse"];
-export type PostFiguresRow = Schemas["SocialPostAnalyticsRowResponse"];
+export type Overview = Schemas["SocialOverviewResponse"];
+export type PlatformOverview = Schemas["SocialPlatformOverviewResponse"];
+export type Kpi = Schemas["SocialKpiResponse"];
+export type Content = Schemas["SocialContentResponse"];
+export type FormatPerformance = Schemas["SocialFormatPerformanceResponse"];
+export type PillarPerformance = Schemas["SocialPillarPerformanceResponse"];
+export type PostCard = Schemas["SocialPostCardResponse"];
+export type Standing = Schemas["SocialStanding"];
+export type Confidence = Schemas["SocialConfidence"];
+export type ItemFormat = Schemas["SocialItemFormat"];
 export type Figures = Schemas["SocialFiguresResponse"];
 export type PostAnalytics = Schemas["SocialPostAnalyticsResponse"];
 export type TargetAnalytics = Schemas["SocialTargetAnalyticsResponse"];
@@ -17,12 +24,28 @@ export type MetricCheck = Schemas["SocialMetricCheckResponse"];
 
 const ANALYTICS = "/social/analytics";
 
-/** How the posts and accounts did over a span of company days, from the figures Hourline read (social_analytics:view). */
-export function useSocialAnalytics(range: { from: string; to: string }) {
+export type Span = { from: string; to: string };
+
+/** The platform asked for: left out for both, which the API sets side by side and never adds together. */
+const paramsOf = (range: Span, platform: PlatformFilter) => (platform === "all" ? range : { ...range, platform });
+
+/** The Overview: each account over a span beside the span before it, and the best and weakest post (social_analytics:view). */
+export function useSocialOverview(range: Span, platform: PlatformFilter, enabled = true) {
     return useQuery({
-        queryKey: keys.social.analytics.span(range.from, range.to),
-        queryFn: async () => (await http.get<SocialAnalytics>(ANALYTICS, { params: range })).data,
+        queryKey: keys.social.analytics.overview(range.from, range.to, platform),
+        queryFn: async () => (await http.get<Overview>(`${ANALYTICS}/overview`, { params: paramsOf(range, platform) })).data,
         placeholderData: keepPreviousData,
+        enabled,
+    });
+}
+
+/** The Content tab: formats and pillars compared, and each post against its usual (social_analytics:view). */
+export function useSocialContent(range: Span, platform: PlatformFilter, enabled = true) {
+    return useQuery({
+        queryKey: keys.social.analytics.content(range.from, range.to, platform),
+        queryFn: async () => (await http.get<Content>(`${ANALYTICS}/content`, { params: paramsOf(range, platform) })).data,
+        placeholderData: keepPreviousData,
+        enabled,
     });
 }
 

@@ -367,6 +367,7 @@ export const socialRoutes: CompanyRoute[] = [
     { path: "campaigns/:id", element: <SocialCampaignPage />, access: social },
     // how the posts and accounts do: its own permission
     { path: "analytics", nav: { label: "Analytics", icon: "chartTile" }, element: <SocialAnalyticsPage />, access: (p) => p.has(P.SOCIAL_ANALYTICS_VIEW) },
+    { path: "analytics/:tab", element: <SocialAnalyticsPage />, access: (p) => p.has(P.SOCIAL_ANALYTICS_VIEW) },
     // the company's Meta ads and what they spend, and boosting: super admins only by default (it spends money)
     { path: "ads", nav: { label: "Ads", icon: "trendUp" }, element: <SocialAdsPage />, access: (p) => p.has(P.SOCIAL_ADS_MANAGE) },
     { path: "ads/:id", element: <SocialAdPage />, access: (p) => p.has(P.SOCIAL_ADS_MANAGE) },

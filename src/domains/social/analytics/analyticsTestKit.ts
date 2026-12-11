@@ -1,5 +1,5 @@
 import { http, HttpResponse, type RequestHandler } from "msw";
-import type { AccountAnalytics, Figures, PostAnalytics, PostFiguresRow, SocialAnalytics } from "./analyticsApi";
+import type { Content, Figures, Kpi, Overview, PlatformOverview, PostAnalytics, PostCard, TargetAnalytics } from "./analyticsApi";
 
 /** What the analytics tests share: the API's shapes as small builders, and an API that answers what a test puts in it. */
 
@@ -10,64 +10,115 @@ export const figuresOf = (change: Partial<Figures> = {}): Figures => ({
     reach: 1200, views: 3400, likes: 80, comments: 6, shares: 4, saves: 10, interactions: 100, ...change,
 });
 
-/** An Instagram feed post that went out on 1 December 2026, with its figures read, unless a test says otherwise. */
-export const rowOf = (postId: number, change: Partial<PostFiguresRow> = {}): PostFiguresRow => ({
-    postId, targetId: 500 + postId, platform: "instagram", placement: "feed", publishedAt: "2026-12-01T07:00:00Z", day: "2026-12-01",
-    caption: `Post number ${postId}`, pillar: null, thumbnailUrl: `/api/content-store/thumbnails/${postId}`,
-    permalink: `https://www.instagram.com/p/post${postId}/`, figures: figuresOf(), ...change,
+/** An Instagram picture that went out on 1 December 2026, read, and 1.8 times its usual, unless a test says otherwise. */
+export const cardOf = (postId: number, change: Partial<PostCard> = {}): PostCard => ({
+    postId, targetId: 500 + postId, platform: "instagram", placement: "feed", format: "picture", publishedAt: "2026-12-01T07:00:00Z", day: "2026-12-01",
+    ageDays: 9, caption: `Post number ${postId}`, pillar: "Projects", campaignId: null, campaignName: null,
+    thumbnailUrl: `/api/content-store/thumbnails/${postId}`, permalink: `https://www.instagram.com/p/post${postId}/`, boosted: false,
+    figures: figuresOf(), interactionRate: 8.33, standing: "above", againstUsual: 1.8, usualReach: 667, usualSample: 9, ...change,
 });
 
-export const accountOf = (accountId: number, change: Partial<AccountAnalytics> = {}): AccountAnalytics => ({
+export const kpiOf = (value: number | null, previous: number | null = null, changePercent: number | null = null): Kpi => ({
+    value, previous, change: value != null && previous != null ? value - previous : null, changePercent,
+});
+
+export const platformOf = (accountId: number, change: Partial<PlatformOverview> = {}): PlatformOverview => ({
     accountId, platform: accountId === 1 ? "facebook" : "instagram", name: accountId === 1 ? "ID InDetails" : "idindetails",
-    followers: 5400, followersChange: 12, reach: 20000, views: 41000,
-    series: [{ day: "2026-12-01", followers: 5388 }, { day: "2026-12-02", followers: 5400 }],
+    followers: kpiOf(5400, 5388, 0.2), reach: kpiOf(1900, 1520, 25), reachKind: "daily_average", views: kpiOf(41000, 45000, -8.9),
+    interactions: kpiOf(310, 250, 24), interactionRate: kpiOf(8.33, 7.1, 17.3), rateSample: 6, rateConfidence: "early_signal", posts: kpiOf(5, 4, 25),
+    days: [
+        { day: "2026-12-08", followers: 5388, netFollowers: null, reach: 1800, views: 20000, posts: 0 },
+        { day: "2026-12-09", followers: null, netFollowers: null, reach: null, views: null, posts: 1 },
+        { day: "2026-12-10", followers: 5400, netFollowers: 12, reach: 2000, views: 21000, posts: 2 },
+    ],
     ...change,
 });
 
-/** A report of the span asked for with two accounts, two platforms, two posts and a top post, read a few minutes ago. */
-export const reportOf = (change: Partial<SocialAnalytics> = {}): SocialAnalytics => ({
-    from: "2026-11-11", to: "2026-12-10", configured: true, lastReadAt: new Date(Date.now() - 3 * 60_000).toISOString(),
-    accounts: [accountOf(1, { followers: 800, followersChange: -3, reach: null, views: null, series: [{ day: "2026-12-02", followers: 800 }] }), accountOf(2)],
-    totals: [
-        { platform: "facebook", posts: 3, reach: 900, views: 1500, interactions: 40 },
-        { platform: "instagram", posts: 5, reach: 4200, views: 9000, interactions: 310 },
+/** The Overview of the span asked for: Facebook with little to show, Instagram with everything, read a few minutes ago. */
+export const overviewOf = (change: Partial<Overview> = {}): Overview => ({
+    from: "2026-11-13", to: "2026-12-10", previousFrom: "2026-10-16", previousTo: "2026-11-12", configured: true,
+    lastReadAt: new Date(Date.now() - 3 * 60_000).toISOString(), stale: false,
+    platforms: [
+        platformOf(1, {
+            followers: kpiOf(800, 803, -0.4), reach: kpiOf(3100), reachKind: "period", views: kpiOf(null), interactions: kpiOf(40), interactionRate: kpiOf(null),
+            rateSample: 0, rateConfidence: "not_enough", posts: kpiOf(3, 3, 0), days: [{ day: "2026-12-10", followers: 800, netFollowers: null, reach: null, views: null, posts: 0 }],
+        }),
+        platformOf(2),
     ],
-    posts: [rowOf(1), rowOf(2, { figures: null, caption: "Fresh off the press" }), rowOf(3, { figures: figuresOf({ views: null, saves: null }), platform: "facebook", placement: "story", permalink: null })],
-    top: [rowOf(1)],
+    best: cardOf(1), weakest: cardOf(4, { caption: "A quiet one", standing: "below", againstUsual: 0.5 }),
     linksExpireAt: "2099-01-01T00:00:00Z",
     ...change,
+});
+
+/** The Content tab of the span asked for: two formats and two pillars on Instagram, one format on Facebook, four posts. */
+export const contentOf = (change: Partial<Content> = {}): Content => ({
+    from: "2026-11-13", to: "2026-12-10", configured: true, lastReadAt: new Date(Date.now() - 3 * 60_000).toISOString(), stale: false,
+    formats: [
+        { platform: "facebook", format: "picture", posts: 3, medianReach: null, medianViews: 500, interactionRate: null, sample: 2, confidence: "not_enough" },
+        { platform: "instagram", format: "picture", posts: 6, medianReach: 1200, medianViews: 3400, interactionRate: 8.33, sample: 6, confidence: "early_signal" },
+        { platform: "instagram", format: "reel", posts: 16, medianReach: 4100, medianViews: 9000, interactionRate: 5.2, sample: 15, confidence: "reliable" },
+    ],
+    pillars: [
+        { platform: "instagram", pillar: "Projects", posts: 8, medianReach: 2100, medianViews: 5000, interactionRate: 7.4, sample: 8, confidence: "early_signal" },
+        { platform: "instagram", pillar: null, posts: 2, medianReach: 300, medianViews: 700, interactionRate: 2, sample: 2, confidence: "not_enough" },
+    ],
+    posts: [
+        cardOf(1),
+        cardOf(2, { figures: null, interactionRate: null, caption: "Fresh off the press", standing: "settling", againstUsual: null, ageDays: 0, pillar: "Studio" }),
+        cardOf(3, { figures: figuresOf({ reach: null, views: null, saves: null }), interactionRate: null, platform: "facebook", placement: "story", format: "story", permalink: null, standing: "unknown", againstUsual: null }),
+        cardOf(4, { caption: "A quiet one", standing: "below", againstUsual: 0.5, format: "reel", placement: "reel", boosted: false }),
+    ],
+    linksExpireAt: "2099-01-01T00:00:00Z",
+    ...change,
+});
+
+const targetOf = (change: Partial<TargetAnalytics>): TargetAnalytics => ({
+    targetId: 70, platform: "instagram", placement: "feed", permalink: null, publishedAt: "2026-12-01T07:00:00Z", latest: null, history: [],
+    format: "picture", boosted: false, ageDays: 9, interactionRate: null, standing: "unknown", againstUsual: null, detail: null, curve: null, ...change,
 });
 
 export const postReportOf = (change: Partial<PostAnalytics> = {}): PostAnalytics => ({
     postId: 7, lastReadAt: new Date(Date.now() - 60 * 60_000).toISOString(),
     targets: [
-        { targetId: 70, platform: "instagram", placement: "feed", permalink: "https://www.instagram.com/p/x/", publishedAt: "2026-12-01T07:00:00Z", latest: figuresOf({ saves: null }),
-            history: [{ day: "2026-12-01", figures: figuresOf({ interactions: 20 }) }, { day: "2026-12-02", figures: figuresOf({ interactions: 100 }) }] },
-        { targetId: 71, platform: "facebook", placement: "feed", permalink: null, publishedAt: "2026-12-01T07:00:00Z", latest: null, history: [] },
+        targetOf({
+            permalink: "https://www.instagram.com/p/x/", latest: figuresOf({ saves: null }), interactionRate: 8.33, standing: "above", againstUsual: 1.8,
+            history: [{ day: "2026-12-01", figures: figuresOf({ interactions: 20 }) }, { day: "2026-12-02", figures: figuresOf({ interactions: 100 }) }],
+            detail: {
+                reposts: 3, profileVisits: 21, follows: null, linkClicks: null, clicks: null, replies: null, navForward: null, navBack: null, navExit: null,
+                navNext: null, watchMsAvg: 6400, watchMsTotal: null, skipRate: null, plays: null,
+            },
+            curve: [
+                { ageDays: 1, reach: 400, interactions: 20, usualReach: 300, usualSample: 9 }, { ageDays: 3, reach: 900, interactions: 60, usualReach: 520, usualSample: 9 },
+                { ageDays: 7, reach: 1200, interactions: 100, usualReach: 667, usualSample: 8 }, { ageDays: 28, reach: null, interactions: null, usualReach: null, usualSample: 0 },
+            ],
+        }),
+        targetOf({ targetId: 71, platform: "facebook" }),
     ],
     ...change,
 });
 
 /**
- * The analytics answering `box.report` for whatever span is asked (keeping each `from` and `to`), one post's figures
- * answering `box.post`, and a refresh that answers `box.refresh` or the refusal `box.refuse` (a post's read count is kept in `box.refreshed`).
+ * The analytics answering `box.overview` and `box.content` for whatever span is asked (keeping each ask), one post's
+ * figures answering `box.post`, and a refresh that answers `box.refresh` or the refusal `box.refuse`.
  */
-export function liveAnalytics(initial: SocialAnalytics = reportOf()) {
+export function liveAnalytics(initial: { overview?: Overview; content?: Content } = {}) {
     const box = {
-        report: initial,
+        overview: initial.overview ?? overviewOf(),
+        content: initial.content ?? contentOf(),
         post: postReportOf(),
-        asked: [] as { from: string; to: string }[],
+        asked: [] as { tab: string; from: string; to: string; platform: string | null }[],
         postAsked: 0,
         refreshed: 0,
         refresh: { read: 4, lastReadAt: "2026-12-10T08:00:00Z" },
         refuse: null as { status: number; body: object } | null,
     };
+    const ask = (tab: string, request: Request) => {
+        const url = new URL(request.url);
+        box.asked.push({ tab, from: url.searchParams.get("from")!, to: url.searchParams.get("to")!, platform: url.searchParams.get("platform") });
+    };
     const handlers: RequestHandler[] = [
-        http.get(analyticsPath, ({ request }) => {
-            const url = new URL(request.url);
-            box.asked.push({ from: url.searchParams.get("from")!, to: url.searchParams.get("to")! });
-            return HttpResponse.json(box.report);
-        }),
+        http.get(`${analyticsPath}/overview`, ({ request }) => { ask("overview", request); return HttpResponse.json(box.overview); }),
+        http.get(`${analyticsPath}/content`, ({ request }) => { ask("content", request); return HttpResponse.json(box.content); }),
         http.get(`${analyticsPath}/posts/:id`, () => { box.postAsked += 1; return HttpResponse.json(box.post); }),
         http.post(`${analyticsPath}/refresh`, () => {
             box.refreshed += 1;

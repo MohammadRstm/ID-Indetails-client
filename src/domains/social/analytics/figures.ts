@@ -1,19 +1,72 @@
-import { addDays, companyToday, fmtNumber } from "@/shared/format/time";
+import { addDays, companyToday, fmtNumber, MINUS } from "@/shared/format/time";
+import type { Confidence, ItemFormat, Standing } from "./analyticsApi";
 
 /** A figure the platform gave, or a dash when it didn't: never 0 for a figure nobody reported. */
 export const fmtFigure = (value: number | null | undefined) => (value == null ? "–" : fmtNumber(value));
 
-/** A change in followers with its sign ("+12", "−3"), or nothing when the API has none. */
+/** A change with its sign ("+12", "−3"), or nothing when the API has none. */
 export function fmtChange(change: number | null | undefined): string {
     if (change == null) return "";
-    return change > 0 ? `+${fmtNumber(change)}` : change < 0 ? `−${fmtNumber(-change)}` : "0";
+    return change > 0 ? `+${fmtNumber(change)}` : change < 0 ? `${MINUS}${fmtNumber(-change)}` : "0";
 }
+
+/** The API's interaction rate (interactions for every hundred reached), or a dash when it has none. */
+export const fmtRate = (rate: number | null | undefined) => (rate == null ? "–" : `${rate.toFixed(rate >= 10 ? 1 : 2)}%`);
+
+/** How a figure moved against the span before, as the API worked it out ("+25%", "−3.5%"). */
+export function fmtPercent(change: number | null | undefined): string {
+    if (change == null) return "";
+    const size = Math.abs(change).toFixed(Math.abs(change) >= 10 ? 0 : 1);
+    return change > 0 ? `+${size}%` : change < 0 ? `${MINUS}${size}%` : "0%";
+}
+
+/** A post's reach as a multiple of its usual ("×1.8"). */
+export const fmtTimes = (ratio: number) => `×${ratio.toFixed(ratio >= 10 ? 0 : 1)}`;
+
+/** Milliseconds of watching as seconds or minutes ("6.4 s", "2 min 5 s"). */
+export function fmtWatch(ms: number | null | undefined): string {
+    if (ms == null) return "–";
+    const seconds = ms / 1000;
+    if (seconds < 60) return `${seconds.toFixed(seconds < 10 ? 1 : 0)} s`;
+    if (seconds < 3600) return `${Math.floor(seconds / 60)} min ${Math.round(seconds % 60)} s`;
+    return `${fmtNumber(Math.round(seconds / 3600))} h`;
+}
+
+export const FORMAT_NAME: Record<ItemFormat, string> = {
+    picture: "Picture", carousel: "Carousel", video: "Video", reel: "Reel", story: "Story", text: "Text", link: "Link",
+};
+
+/** How far a comparison can be trusted, in the page's words. */
+export const CONFIDENCE: Record<Confidence, { label: string; hint: string }> = {
+    not_enough: { label: "Not enough yet", hint: "Fewer than 5 posts stand behind this, so it isn't a finding yet." },
+    early_signal: { label: "Early signal", hint: "5 to 14 posts stand behind this: a first sign, not a fact." },
+    reliable: { label: "Reliable", hint: "15 or more posts stand behind this." },
+};
+
+export const STANDING: Record<Standing, { label: string; hint: string }> = {
+    settling: { label: "Still settling", hint: "Out less than 2 days: its figures are still moving, so it isn't compared yet." },
+    unknown: { label: "No comparison yet", hint: "Too few posts like it (or no reach) to say what is usual." },
+    below: { label: "Below its usual", hint: "Reached 0.8 times, or less, of what posts of its format usually reach at its age." },
+    usual: { label: "About usual", hint: "Reached about what posts of its format usually reach at its age." },
+    above: { label: "Above its usual", hint: "Reached 1.25 times, or more, of what posts of its format usually reach at its age." },
+};
+
+export const posts = (count: number) => (count === 1 ? "1 post" : `${fmtNumber(count)} posts`);
 
 export type RangeKey = "7d" | "30d" | "90d" | "custom";
 
 export const PRESETS: { value: Exclude<RangeKey, "custom">; label: string; days: number }[] = [
     { value: "7d", label: "7 days", days: 7 },
     { value: "30d", label: "30 days", days: 30 },
+    { value: "90d", label: "90 days", days: 90 },
+];
+
+export type WorkspaceRangeKey = "7d" | "28d" | "90d" | "custom";
+
+/** The Analytics workspace's periods. 7 and 28 days are the spans Facebook counts people over itself, so its reach there is exact. */
+export const WORKSPACE_PRESETS: { value: Exclude<WorkspaceRangeKey, "custom">; label: string; days: number }[] = [
+    { value: "7d", label: "7 days", days: 7 },
+    { value: "28d", label: "28 days", days: 28 },
     { value: "90d", label: "90 days", days: 90 },
 ];
 

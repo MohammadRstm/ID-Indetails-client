@@ -183,7 +183,8 @@ export const keys = {
         /** How the posts and accounts do: a span's report, and one post's figures. */
         analytics: {
             all: ["social", "analytics"] as const,
-            span: (from: string, to: string) => ["social", "analytics", "span", from, to] as const,
+            overview: (from: string, to: string, platform: string) => ["social", "analytics", "overview", from, to, platform] as const,
+            content: (from: string, to: string, platform: string) => ["social", "analytics", "content", from, to, platform] as const,
             post: (postId: number) => ["social", "analytics", "post", postId] as const,
             /** Not under `all`: reading the figures again doesn't change which ones the platforms give. */
             metricChecks: ["social", "metric-checks"] as const,
