@@ -242,6 +242,13 @@ describe("writing a post", () => {
         // the carousel's dots move to a picture too
         await userEvent.click(within(panel).getByRole("button", { name: "Picture 3" }));
         expect(within(panel).getByText("3 / 3")).toBeInTheDocument();
+        // and a drag sideways on the picture pulls the one before it in, as a finger does
+        const picture = panel.querySelector(".post-frame .phone-slide img") as HTMLElement;
+        const drag = { pointerId: 1, button: 0, pointerType: "mouse", clientY: 100 };
+        fireEvent.pointerDown(picture, { ...drag, clientX: 200 });
+        fireEvent.pointerMove(picture, { ...drag, clientX: 300 });
+        fireEvent.pointerUp(picture, { ...drag, clientX: 300 });
+        expect(within(panel).getByText("2 / 3")).toBeInTheDocument();
 
         const counts = screen.getByRole("list", { name: "Counts" });
         expect(within(counts).getByText("Characters: 38 / 2,200")).toBeInTheDocument();
