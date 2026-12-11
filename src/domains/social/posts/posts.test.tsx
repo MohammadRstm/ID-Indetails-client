@@ -238,6 +238,9 @@ describe("writing a post", () => {
         await userEvent.click(within(panel).getByRole("button", { name: "Next picture" }));
         expect(within(panel).getByText("2 / 3")).toBeInTheDocument();
         expect(within(panel).getByRole("button", { name: "Previous picture" })).toBeEnabled();
+        // the carousel's dots move to a picture too
+        await userEvent.click(within(panel).getByRole("button", { name: "Picture 3" }));
+        expect(within(panel).getByText("3 / 3")).toBeInTheDocument();
 
         const counts = screen.getByRole("list", { name: "Counts" });
         expect(within(counts).getByText("Characters: 38 / 2,200")).toBeInTheDocument();
@@ -601,6 +604,25 @@ describe("the preview's two levels of tabs", () => {
         expect(await screen.findByRole("tabpanel", { name: "Preview of the Instagram reel" })).toBeInTheDocument();
         // the phone shows the platform's app
         expect(screen.getByRole("tabpanel")).toHaveAttribute("data-platform", "instagram");
+    });
+
+    it("lays several pictures out as Facebook does, opens one full screen to move through them, and shows when it goes out", async () => {
+        const fb = postOf(8, {
+            scheduledAt: "2026-12-18T16:30:00Z",
+            media: [mediaOf(1, "Lobby"), mediaOf(2, "Facade at dusk"), mediaOf(3, "Rooftop")],
+            targets: [targetOf(11, "facebook", "feed")],
+        });
+        ask("/social/posts/8", maya, servedOptions(), pictures, ...livePost(fb).handlers);
+        const panel = await screen.findByRole("tabpanel", { name: "Preview of the Facebook post" });
+        expect(within(panel).getByText(/^Dec 18 at /)).toBeInTheDocument();
+        expect(within(panel).getAllByRole("button", { name: /^Open picture/ })).toHaveLength(3);
+
+        await userEvent.click(within(panel).getByRole("button", { name: "Open picture 2: Facade at dusk" }));
+        expect(within(panel).getByText("2 / 3")).toBeInTheDocument();
+        await userEvent.click(within(panel).getByRole("button", { name: "Next picture" }));
+        expect(within(panel).getByText("3 / 3")).toBeInTheDocument();
+        await userEvent.click(within(panel).getByRole("button", { name: "Close the picture" }));
+        expect(within(panel).getAllByRole("button", { name: /^Open picture/ })).toHaveLength(3);
     });
 
     it("still shows its platform's tab when the post goes to one platform only, with just the places chosen", async () => {

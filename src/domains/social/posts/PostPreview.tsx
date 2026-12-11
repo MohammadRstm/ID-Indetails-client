@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
+import { fmtDate, fmtTime } from "@/shared/format/time";
 import Logo from "@/shared/components/Identity/Logo";
 import { Segmented } from "@/shared/components/Forms/Filters";
 import Icon from "@/shared/icons/Icon";
@@ -34,6 +35,8 @@ export default function PostPreview({ draft, accounts, limits, saved, thumbnailO
     const [chosenPlatform, setChosenPlatform] = useState<Platform | null>(null);
     const [chosen, setChosen] = useState<string | null>(null);
     const [index, setIndex] = useState(0);
+    // Facebook opens a picture of a post with several full screen, as its photo viewer
+    const [viewing, setViewing] = useState(false);
     const targets = draft.targets;
     if (targets.length === 0) return <p className="muted">Tick where the post goes to see how it will look.</p>;
 
@@ -66,21 +69,29 @@ export default function PostPreview({ draft, accounts, limits, saved, thumbnailO
     const unsaved = draft.pictures.some((p) => !saved?.media.some((m) => m.assetId === p.assetId));
 
     const media = picture ? (
-        <Media picture={picture} story={story} ratio={ratio} edited={edited?.url ?? null} working={fresh?.workingUrl ?? null} video={video}
+        <Media key={at} picture={picture} story={story} ratio={ratio} edited={edited?.url ?? null} working={fresh?.workingUrl ?? null} video={video}
             thumbnail={thumbnailOf(picture)} at={at} count={shown.length} onMove={setIndex} />
     ) : <div className={cx("post-frame post-frame-empty", story && "story")}>No pictures</div>;
     const caption = text ? <span className="phone-text">{linked(text)}</span> : <span className="phone-none">No text</span>;
     // Instagram writes a username without its @
-    const view = { platform, name: platform === "instagram" ? accountName.replace(/^@/, "") : accountName, media, caption, count: shown.length, at };
+    // when it goes out, as the apps write a post's time; a draft reads as just posted
+    const out = saved?.publishedAt ?? saved?.scheduledAt ?? null;
+    const when = out ? (platform === "facebook" && !story ? `${fmtDate(out)} at ${fmtTime(out)}` : fmtDate(out)) : "Just now";
+    // each picture's working copy, for Facebook's collage of a post with several
+    const tiles = shown.map((p) => ({ name: p.name, kind: p.kind, src: saved?.media.find((m) => m.assetId === p.assetId)?.workingUrl || thumbnailOf(p) }));
+    const view: View = {
+        platform, name: platform === "instagram" ? accountName.replace(/^@/, "") : accountName, media, caption, count: shown.length, at, when,
+        onMove: setIndex, tiles, viewing, onView: (i) => { if (i != null) setIndex(i); setViewing(i != null); },
+    };
 
     return (
         <div className="post-preview">
-            <Segmented aria-label="Preview of" value={platform} onChange={(v) => { setChosenPlatform(v); setChosen(null); setIndex(0); }}
+            <Segmented aria-label="Preview of" value={platform} onChange={(v) => { setChosenPlatform(v); setChosen(null); setIndex(0); setViewing(false); }}
                 options={platforms.map((p) => ({ value: p, label: <PlatformName platform={p} size={14} /> }))} />
-            <Segmented aria-label="Place" value={keyOf(target)} onChange={(v) => { setChosen(v); setIndex(0); }}
+            <Segmented aria-label="Place" value={keyOf(target)} onChange={(v) => { setChosen(v); setIndex(0); setViewing(false); }}
                 options={places.map((t) => ({ value: keyOf(t), label: PLACEMENT_LABEL[t.placement] }))} />
             <div className="phone" data-platform={platform} role="tabpanel" aria-label={`Preview of the ${where}`}>
-                <div className={cx("phone-screen", story && "dark")}>
+                <div className={cx("phone-screen", (story || (viewing && platform === "facebook")) && "dark")}>
                     <span className="phone-island" aria-hidden="true" />
                     <StatusBar />
                     {story ? <Vertical {...view} reel={target.placement === "reel"} />
@@ -99,7 +110,11 @@ function linked(text: string) {
     return text.split(/([#@][\p{L}\p{N}_.]*[\p{L}\p{N}_])/u).map((part, i) => (i % 2 ? <span key={i} className="phone-tag">{part}</span> : part));
 }
 
-type View = { platform: Platform; name: string; media: ReactNode; caption: ReactNode; count: number; at: number };
+type Tile = { name: string; kind: DraftPicture["kind"]; src: string | null };
+type View = {
+    platform: Platform; name: string; media: ReactNode; caption: ReactNode; count: number; at: number; when: string;
+    onMove: (i: number) => void; tiles: Tile[]; viewing: boolean; onView: (i: number | null) => void;
+};
 
 /** The account's round picture: the company's logo, as its Page and profile use it. */
 function Avatar({ size, ring }: { size: number; ring?: boolean }) {
@@ -107,7 +122,7 @@ function Avatar({ size, ring }: { size: number; ring?: boolean }) {
 }
 
 /** A post opened from the account's profile on Instagram: the post, its buttons, then its caption under the account's name. */
-function InstagramPost({ name, media, caption, count, at }: View) {
+function InstagramPost({ name, media, caption, count, at, when, onMove }: View) {
     return (
         <>
             <div className="phone-bar">
@@ -120,11 +135,17 @@ function InstagramPost({ name, media, caption, count, at }: View) {
                 {media}
                 <div className="phone-actions">
                     <Glyph name="heart" /><Glyph name="comment" /><Glyph name="send" />
-                    {count > 1 && <span className="phone-dots" aria-hidden="true">{Array.from({ length: count }, (_, i) => <i key={i} className={cx(i === at && "on")} />)}</span>}
+                    {count > 1 && (
+                        <span className="phone-dots">
+                            {Array.from({ length: count }, (_, i) => (
+                                <button key={i} type="button" className={cx(i === at && "on")} aria-label={`Picture ${i + 1}`} aria-current={i === at || undefined} onClick={() => onMove(i)} />
+                            ))}
+                        </span>
+                    )}
                     <span className="phone-push"><Glyph name="save" /></span>
                 </div>
                 <p className="phone-caption"><strong>{name}</strong> {caption}</p>
-                <p className="phone-when">Just now</p>
+                <p className="phone-when">{when}</p>
             </div>
             <nav className="phone-tabs" aria-hidden="true">
                 <Icon name="home" /><Icon name="search" /><Glyph name="newPost" /><Glyph name="reels" /><Avatar size={24} />
@@ -133,8 +154,19 @@ function InstagramPost({ name, media, caption, count, at }: View) {
     );
 }
 
-/** A Page's post opened on Facebook: the text above the pictures, then Like, Comment and Share. */
-function FacebookPost({ name, media, caption }: View) {
+/**
+ * A Page's post opened on Facebook: the text above the pictures, then Like, Comment and Share. Several pictures show as
+ * Facebook lays them out, and one tapped opens on black with arrows, as its photo viewer does.
+ */
+function FacebookPost({ name, media, caption, when, count, tiles, viewing, onView }: View) {
+    if (viewing) {
+        return (
+            <div className="phone-vertical phone-viewer">
+                {media}
+                <button type="button" className="phone-close" aria-label="Close the picture" onClick={() => onView(null)}><Icon name="x" /></button>
+            </div>
+        );
+    }
     return (
         <>
             <div className="phone-bar">
@@ -145,11 +177,11 @@ function FacebookPost({ name, media, caption }: View) {
             <div className="phone-body">
                 <div className="phone-post-head fb">
                     <Avatar size={40} />
-                    <span className="phone-who"><strong>{name}</strong><small>Just now · <Glyph name="globe" size={11} /></small></span>
+                    <span className="phone-who"><strong>{name}</strong><small>{when} · <Glyph name="globe" size={11} /></small></span>
                     <Icon name="dots" /><Icon name="x" />
                 </div>
                 <p className="phone-caption fb">{caption}</p>
-                {media}
+                {count > 1 ? <Collage tiles={tiles} onOpen={(i) => onView(i)} /> : media}
                 <div className="phone-fb-actions">
                     <span><Glyph name="like" size={19} />Like</span><span><Glyph name="comment" size={19} />Comment</span><span><Glyph name="share" size={19} />Share</span>
                 </div>
@@ -161,8 +193,25 @@ function FacebookPost({ name, media, caption }: View) {
     );
 }
 
+/** Facebook's layout of a post's pictures: two side by side, three or four under a big first one, five or more with the rest counted. */
+function Collage({ tiles, onOpen }: { tiles: Tile[]; onOpen: (i: number) => void }) {
+    const shown = tiles.slice(0, 5);
+    const more = tiles.length - shown.length;
+    return (
+        <div className={`phone-collage n${shown.length}`}>
+            {shown.map((t, i) => (
+                <button key={i} type="button" className="phone-tile" aria-label={`Open picture ${i + 1}: ${t.name}`} onClick={() => onOpen(i)}>
+                    {t.src && <img src={t.src} alt="" />}
+                    {t.kind === "video" && <span className="phone-tile-play" aria-hidden="true"><Icon name="play" /></span>}
+                    {i === shown.length - 1 && more > 0 && <span className="phone-tile-more">+{more}</span>}
+                </button>
+            ))}
+        </div>
+    );
+}
+
 /** A story or a reel: the picture or video on black, with the app's buttons over it. */
-function Vertical({ platform, name, media, caption, reel }: View & { reel: boolean }) {
+function Vertical({ platform, name, media, caption, reel, when }: View & { reel: boolean }) {
     return (
         <div className="phone-vertical">
             {media}
@@ -184,7 +233,7 @@ function Vertical({ platform, name, media, caption, reel }: View & { reel: boole
                 <>
                     <div className="phone-over phone-over-top">
                         <span className="phone-progress"><i /></span>
-                        <div className="phone-post-head"><Avatar size={30} /><strong>{name}</strong><small>Just now</small><span className="phone-push"><Icon name="dots" /><Icon name="x" /></span></div>
+                        <div className="phone-post-head"><Avatar size={30} /><strong>{name}</strong><small>{when}</small><span className="phone-push"><Icon name="dots" /><Icon name="x" /></span></div>
                     </div>
                     <div className="phone-over phone-over-bottom">
                         <span className="phone-reply">{platform === "instagram" ? "Send message" : "Reply…"}</span>
@@ -204,6 +253,8 @@ type MediaProps = {
 
 /** The picture or video in the shape it goes out in, with arrows and a count when there are several. */
 function Media({ picture, story, ratio, edited, working, video, thumbnail, at, count, onMove }: MediaProps) {
+    const swipe = useRef<number | null>(null);
+    const [showAlt, setShowAlt] = useState(false);
     if (picture.kind === "video") {
         const src = (video?.state === "ready" && video.url) || working;
         return (
@@ -218,9 +269,24 @@ function Media({ picture, story, ratio, edited, working, video, thumbnail, at, c
             </div>
         );
     }
+    const go = (i: number) => { if (i >= 0 && i < count) onMove(i); };
+    const alt = picture.altText.trim();
     return (
-        <div className={cx("post-frame", story && "story")} style={{ aspectRatio: String(ratio) }}>
-            {thumbnail && <img src={edited ?? (working || thumbnail)} alt={picture.altText || ""} />}
+        <div className={cx("post-frame", story && "story", count > 1 && "swipe")} style={{ aspectRatio: String(ratio) }}
+            // with several pictures it moves as on a phone: a swipe, or the arrow keys once it has focus
+            tabIndex={count > 1 ? 0 : undefined} aria-label={count > 1 ? `Picture ${at + 1} of ${count}` : undefined}
+            onKeyDown={(e) => { if (e.key === "ArrowLeft") go(at - 1); else if (e.key === "ArrowRight") go(at + 1); }}
+            onPointerDown={(e) => { swipe.current = e.clientX; }}
+            onPointerUp={(e) => {
+                const from = swipe.current;
+                swipe.current = null;
+                if (from != null && Math.abs(e.clientX - from) > 30) go(e.clientX < from ? at + 1 : at - 1);
+            }}>
+            {thumbnail && <img src={edited ?? (working || thumbnail)} alt={alt} draggable={false} />}
+            {alt && (
+                <button type="button" className={cx("phone-alt", showAlt && "open")} aria-expanded={showAlt} onClick={() => setShowAlt(!showAlt)}
+                    title="What people who can't see the picture hear">{showAlt ? alt : "ALT"}</button>
+            )}
             {count > 1 && (
                 <>
                     <span className="post-frame-count" aria-live="polite">{at + 1} / {count}</span>
