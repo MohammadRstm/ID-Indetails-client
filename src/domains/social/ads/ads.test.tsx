@@ -6,6 +6,7 @@ import { permissionsOf } from "@/app/permissions/permissions";
 import { socialNav } from "@/app/routing/routeTable";
 import { personas, withPermissions } from "@/test/personas";
 import { renderApp } from "@/test/renderApp";
+import { leadRowOf, liveLeads } from "../leads/leadsTestKit";
 import { adDetailOf, adOf, adsOf, liveAds } from "./adsTestKit";
 import { fmtAdMoney, resultOf, spendsUpTo } from "./adsApi";
 
@@ -49,7 +50,7 @@ describe("the Ads page", () => {
         expect(kpi("Spend")).toHaveTextContent("$1,234.50");
         expect(kpi("Messages")).toHaveTextContent("37");
         expect(kpi("Leads")).toHaveTextContent("12");
-        expect(kpi("Reach")).toHaveTextContent("45,000");
+        expect(kpi("Daily reach, added up")).toHaveTextContent("45,000");
         expect(kpi("Cost per message")).toHaveTextContent("$4.25");
         expect(kpi("Cost per lead")).toHaveTextContent("$18.50");
 
@@ -60,7 +61,11 @@ describe("the Ads page", () => {
         expect(boost.querySelector('svg[data-platform="instagram"]')).not.toBeNull();
         expect(boost).toHaveTextContent("Active");
         expect(boost).toHaveTextContent("$42.50");
-        expect(boost).toHaveTextContent("3,200 reach");
+        // a Seen campaign's result is its reach: shown once, in the reach column, which says it adds up each day's
+        const cells = within(boost).getAllByRole("cell");
+        expect(cells[5]).toHaveTextContent(/^–$/);
+        expect(cells[6]).toHaveTextContent("3,200");
+        expect(within(table).getByRole("columnheader", { name: "Daily reach, added up" })).toBeInTheDocument();
         expect(within(boost).queryByText("Made in Ads Manager")).toBeNull();
         // a campaign made in Ads Manager says so, and shows on both platforms
         expect(within(chats).getByText("Made in Ads Manager")).toBeInTheDocument();
@@ -149,6 +154,31 @@ describe("a campaign's page", () => {
         await waitFor(() => expect(live.box.actions).toEqual(["pause"]));
         expect(await screen.findByRole("button", { name: "Start again" })).toBeInTheDocument();
         expect(screen.queryByRole("button", { name: "Pause" })).toBeNull();
+    });
+
+    it("shows the leads a Leads ad brought, as the Leads page's cards, to whoever may see leads", async () => {
+        const live = liveAds();
+        live.box.detail = adDetailOf(adOf(1, { goal: "leads", leads: 2 }), { leadFormName: "Villa enquiry" });
+        const leads = liveLeads([leadRowOf(1, { fullName: "Rana Saad", campaignId: 1 }), leadRowOf(2, { fullName: "Karim Aoun", status: "contacted", campaignId: 1 })]);
+        renderApp("/social/ads/1", boss, ...live.handlers, ...leads.handlers);
+        const grid = await screen.findByRole("list", { name: "Its leads" });
+        expect(within(grid).getAllByRole("listitem")).toHaveLength(2);
+        expect(within(grid).getByText("Rana Saad")).toBeInTheDocument();
+        // only this ad's leads are asked for, and the ad they came from goes without saying
+        expect(leads.box.asked[0]).toMatchObject({ campaignId: "1" });
+        expect(within(grid).queryByText(/Villa leads/)).toBeNull();
+        await userEvent.click(within(grid).getByRole("button", { name: "Open Rana Saad" }));
+        expect(await screen.findByRole("dialog")).toBeInTheDocument();
+    });
+
+    it("leaves the leads out for someone who may not see them", async () => {
+        const live = liveAds();
+        live.box.detail = adDetailOf(adOf(1, { goal: "leads", leads: 2 }));
+        const leads = liveLeads();
+        renderApp("/social/ads/1", withPermissions(boss, { revoke: [P.SOCIAL_LEADS_VIEW] }), ...live.handlers, ...leads.handlers);
+        expect(await screen.findByRole("heading", { name: "Boost 1" })).toBeInTheDocument();
+        expect(screen.queryByRole("list", { name: "Its leads" })).toBeNull();
+        expect(leads.box.asked).toEqual([]);
     });
 
     it("asks before stopping, since it can't be undone", async () => {

@@ -35,6 +35,10 @@ export type Permissions = {
     isSocialStaff: boolean;
     /** They may enter Lead Search: super admins, or anyone given a lead search permission. It has no staff. */
     hasLeadsArea: boolean;
+    /** They may enter the Talent area: its staff, super admins, or anyone given a talent permission. */
+    hasTalentArea: boolean;
+    /** Talent staff: the area is their home, and they belong to no business. */
+    isTalentStaff: boolean;
     has(code: PermissionCode): boolean;
     hasAny(...codes: PermissionCode[]): boolean;
     hasAll(...codes: PermissionCode[]): boolean;
@@ -65,6 +69,8 @@ export function permissionsOf(user: Pick<CurrentUser, "role" | "domain" | "visib
         hasSocialArea: user.visibleDomains.includes("social"),
         isSocialStaff: user.domain === "social",
         hasLeadsArea: user.visibleDomains.includes("leads"),
+        hasTalentArea: user.visibleDomains.includes("talent"),
+        isTalentStaff: user.domain === "talent",
         isAdmin: role !== "employee",
         isSuperAdmin: role === "super_admin",
         hasCompanyArea: COMPANY_CODES.some(has),
@@ -76,6 +82,7 @@ export function accessLabel(permissions: Permissions, position: string | null | 
     if (permissions.isSuperAdmin) return "Super admin";
     if (permissions.isWebsiteStaff) return "Website admin";
     if (permissions.isSocialStaff) return "Social media admin";
+    if (permissions.isTalentStaff) return "Talent admin";
     if (permissions.isAdmin) return "Admin";
     return position || "Employee";
 }

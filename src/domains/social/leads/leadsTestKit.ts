@@ -8,6 +8,7 @@ export const leadsPath = "/api/social/leads";
 export const leadRowOf = (id: number, change: Partial<LeadRow> = {}): LeadRow => ({
     id, fullName: `Lead ${id}`, phone: "+96170111222", email: `lead${id}@mail.test`, formName: "Villa enquiry",
     campaignId: 3, campaignName: "Villa leads", sentAt: "2026-12-09T08:30:00Z", status: "new", clientId: null, hasNote: false,
+    answers: [{ question: "When do you want to build?", answer: "Next spring" }],
     ...change,
 });
 
