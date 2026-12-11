@@ -1,5 +1,5 @@
 import { addDays, companyToday, fmtNumber, MINUS } from "@/shared/format/time";
-import type { Confidence, ItemFormat, Standing } from "./analyticsApi";
+import type { AdDimension, AudienceKind, Confidence, FindingKind, ItemFormat, PaidResult, Standing, Weekday } from "./analyticsApi";
 
 /** A figure the platform gave, or a dash when it didn't: never 0 for a figure nobody reported. */
 export const fmtFigure = (value: number | null | undefined) => (value == null ? "–" : fmtNumber(value));
@@ -49,6 +49,68 @@ export const STANDING: Record<Standing, { label: string; hint: string }> = {
     below: { label: "Below its usual", hint: "Reached 0.8 times, or less, of what posts of its format usually reach at its age." },
     usual: { label: "About usual", hint: "Reached about what posts of its format usually reach at its age." },
     above: { label: "Above its usual", hint: "Reached 1.25 times, or more, of what posts of its format usually reach at its age." },
+};
+
+/** A share the API worked out, in hundredths ("63.2%"). */
+export const fmtShare = (share: number) => `${share.toFixed(share >= 10 || share === 0 ? 0 : 1)}%`;
+
+/** A block of hours in company time ("18:00–21:00"). */
+export const fmtHours = (from: number, hours: number) => `${String(from).padStart(2, "0")}:00–${String(from + hours).padStart(2, "0")}:00`;
+
+const regions = typeof Intl.DisplayNames === "function" ? new Intl.DisplayNames(["en"], { type: "region" }) : null;
+
+/** A country's name from the two-letter code the platforms give; the code itself when it isn't one. */
+export function countryName(code: string): string {
+    try {
+        return (/^[A-Za-z]{2}$/.test(code) && regions?.of(code.toUpperCase())) || code;
+    } catch {
+        return code;
+    }
+}
+
+const CONTENT_TYPE: Record<string, string> = { POST: "Posts", REEL: "Reels", STORY: "Stories", AD: "Ads", CAROUSEL_CONTAINER: "Carousels", IGTV: "Videos", LIVE: "Live", DEFAULT_DO_NOT_USE: "Other" };
+
+/** Instagram's own name for a kind of content, in the page's words. */
+export const contentTypeName = (key: string) => CONTENT_TYPE[key.toUpperCase()] ?? key;
+
+export const AUDIENCE: Record<AudienceKind, { label: string; hint: string }> = {
+    followers: { label: "Followers", hint: "The people who follow the account." },
+    reached: { label: "Reached", hint: "The people the account reached in the last 30 days, followers or not." },
+    engaged: { label: "Engaged", hint: "The people who interacted with the account in the last 30 days." },
+};
+
+export const WEEKDAYS: Weekday[] = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+
+export const WEEKDAY_NAME: Record<Weekday, string> = {
+    monday: "Monday", tuesday: "Tuesday", wednesday: "Wednesday", thursday: "Thursday", friday: "Friday", saturday: "Saturday", sunday: "Sunday",
+};
+
+/** What a goal's result is called, and what its cost is the cost of. */
+export const PAID_RESULT: Record<PaidResult, { label: string; cost: string }> = {
+    impressions: { label: "Impressions", cost: "Cost per 1,000 impressions" },
+    messages: { label: "Chats started", cost: "Cost per chat" },
+    leads: { label: "Leads", cost: "Cost per lead" },
+};
+
+export const AD_DIMENSION: Record<AdDimension, string> = {
+    platform: "Platform", position: "Position", age_gender: "Age and gender", country: "Country",
+};
+
+const titled = (word: string) => word.split("_").map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
+
+/** A part of a split in words: "instagram.feed" is Instagram · Feed, "25-34.female" is 25-34 · Women, "LB" is Lebanon. */
+export function adPartName(dimension: AdDimension, key: string): string {
+    if (dimension === "country") return countryName(key);
+    const parts = key.split(".");
+    if (dimension === "age_gender") {
+        const gender = { female: "Women", male: "Men" }[parts[1]?.toLowerCase() ?? ""] ?? "Unknown";
+        return `${parts[0]} · ${gender}`;
+    }
+    return parts.map(titled).join(" · ");
+}
+
+export const FINDING_KIND: Record<FindingKind, string> = {
+    trend: "Trend", strategy: "What works", underperformance: "Fell short", boost: "Worth boosting", schedule: "Timing",
 };
 
 export const posts = (count: number) => (count === 1 ? "1 post" : `${fmtNumber(count)} posts`);

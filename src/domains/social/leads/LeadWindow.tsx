@@ -10,16 +10,20 @@ import LoadError from "@/shared/components/Feedback/LoadError";
 import { SkeletonLines } from "@/shared/components/Feedback/Skeleton";
 import { toast } from "@/shared/components/Feedback/toast";
 import AutoGrowTextarea from "@/shared/components/Forms/AutoGrowTextarea";
-import Select from "@/shared/components/Forms/Select";
+import { ChipGroup } from "@/shared/components/Forms/Filters";
 import Modal from "@/shared/components/Overlays/Modal";
+import Popover from "@/shared/components/Overlays/Popover";
 import { DOMAIN_LABEL } from "@/shared/format/labels";
-import { fmtDateY, fmtTime } from "@/shared/format/time";
+import { fmtDateY, fmtTime, relTime } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
+import { cx } from "@/shared/utils/cx";
+import LeadContact from "./LeadContact";
+import { questionLabel } from "./leadRules";
 import { LEAD_STATUS, useLead, useUpdateLead, type Lead, type LeadStatus } from "./leadsApi";
 
 const MAX_NOTE = 1000;
 
-/** One lead: what they answered, and how it was handled. Make a client opens the usual client form, filled in. */
+/** One lead: how to reach them, what they want, and how it was handled. Make a client opens the usual client form, filled in. */
 export default function LeadWindow({ id, onClose }: { id: number; onClose: () => void }) {
     const query = useLead(id);
     if (!query.data) {
@@ -62,41 +66,68 @@ function LeadDetail({ lead, onClose }: { lead: Lead; onClose: () => void }) {
     return (
         <>
             <Modal size="md" title={lead.fullName ?? "Lead"} onClose={onClose}
-                sub={`${lead.formName ?? "An instant form"}${lead.campaignName ? ` · ${lead.campaignName}` : ""} · Sent ${fmtDateY(lead.sentAt)}, ${fmtTime(lead.sentAt)}`}
+                sub={<span title={`${fmtDateY(lead.sentAt)}, ${fmtTime(lead.sentAt)}`}>
+                    <span className={LEAD_STATUS[lead.status].badge}>{LEAD_STATUS[lead.status].label}</span>
+                    {" "}Sent {relTime(lead.sentAt)} · {lead.formName ?? "An instant form"}{lead.campaignName && <> · {lead.campaignName}</>}
+                </span>}
                 foot={
                     <>
                         <div className="grow">{update.error ? <span className="err" role="alert"><Icon name="alert" /><ErrorMessage error={update.error} /></span> : null}</div>
                         {canMakeClient && (
                             businesses.length === 1
                                 ? <button type="button" className="btn" disabled={update.isPending} onClick={() => setMaking(businesses[0])}><Icon name="userPlus" />Make a client</button>
-                                : businesses.map((d) => (
-                                    <button key={d} type="button" className="btn" disabled={update.isPending} onClick={() => setMaking(d)}>
-                                        <Icon name="userPlus" />Make {/^[AEIOU]/.test(DOMAIN_LABEL[d]) ? "an" : "a"} {DOMAIN_LABEL[d]} client
-                                    </button>
-                                ))
+                                : (
+                                    <Popover align="right" trigger={(open, toggle) => (
+                                        <button type="button" className={cx("btn", open && "on")} disabled={update.isPending} onClick={toggle} aria-haspopup="menu" aria-expanded={open}>
+                                            <Icon name="userPlus" />Make a client<Icon name="chevronDown" />
+                                        </button>
+                                    )}>
+                                        {(close) => businesses.map((d) => (
+                                            <button key={d} type="button" className="pop-item" onClick={() => { close(); setMaking(d); }}>
+                                                {/^[AEIOU]/.test(DOMAIN_LABEL[d]) ? "An" : "A"} {DOMAIN_LABEL[d]} client
+                                            </button>
+                                        ))}
+                                    </Popover>
+                                )
                         )}
-                        <button type="button" className="btn" onClick={onClose}>Close</button>
-                        <button type="button" className="btn btn-primary" disabled={!changed || update.isPending} onClick={save}>Save</button>
+                        {changed
+                            ? <button type="button" className="btn btn-primary" disabled={update.isPending} onClick={save}>{update.isPending ? "Saving…" : "Save"}</button>
+                            : <button type="button" className="btn" onClick={onClose}>Close</button>}
                     </>
                 }>
-                <dl className="stack" style={{ gap: 8 }}>
-                    <div><dt className="muted">Phone</dt><dd>{lead.phone ? <a className="link" href={`tel:${lead.phone}`}>{lead.phone}</a> : "–"}</dd></div>
-                    <div><dt className="muted">Email</dt><dd>{lead.email ? <a className="link" href={`mailto:${lead.email}`}>{lead.email}</a> : "–"}</dd></div>
-                    {lead.answers.map((a, i) => <div key={i}><dt className="muted">{a.question}</dt><dd>{a.answer}</dd></div>)}
-                    {lead.clientId != null && <div><dt className="muted">Client</dt><dd><ClientLink id={lead.clientId} /></dd></div>}
-                    {lead.handledByName && <div><dt className="muted">Handled by</dt><dd>{lead.handledByName}{lead.handledAt && `, ${fmtDateY(lead.handledAt)}`}</dd></div>}
-                </dl>
-                <div className="grid g-2 mt">
-                    <div className="field">
-                        <label className="label" htmlFor="lead-status">Status</label>
-                        <Select id="lead-status" value={status} options={options} onChange={setStatus} aria-label="Status" disabled={lead.status === "became_client"} />
+                <section className="lead-section" aria-label="Reach them">
+                    <LeadContact phone={lead.phone} email={lead.email} name={lead.fullName} big />
+                    <div className="lead-details muted">
+                        {lead.phone && <span>{lead.phone}</span>}
+                        {lead.email && <span>{lead.email}</span>}
                     </div>
-                </div>
-                <div className="field mt-s">
-                    <label className="label" htmlFor="lead-note">Note</label>
-                    <AutoGrowTextarea id="lead-note" className="textarea" minRows={2} maxRows={8} value={note} maxLength={MAX_NOTE}
-                        placeholder="Optional - what was said, when to call back" onChange={(e) => setNote(e.target.value)} />
-                </div>
+                </section>
+
+                {lead.answers.length > 0 && (
+                    <section className="lead-section">
+                        <h3 className="lead-section-title">What they want</h3>
+                        <dl className="lead-answers">
+                            {lead.answers.map((a, i) => (
+                                <div key={i}><dt>{questionLabel(a.question)}</dt><dd>{a.answer}</dd></div>
+                            ))}
+                        </dl>
+                    </section>
+                )}
+
+                <section className="lead-section">
+                    <h3 className="lead-section-title">Follow-up</h3>
+                    {lead.status === "became_client" ? (
+                        <p>Became a client{lead.clientId != null && <>: <ClientLink id={lead.clientId} /></>}</p>
+                    ) : (
+                        <ChipGroup value={status} options={options} onChange={setStatus} aria-label="Status" />
+                    )}
+                    <div className="field mt-s">
+                        <label className="label" htmlFor="lead-note">Note</label>
+                        <AutoGrowTextarea id="lead-note" className="textarea" minRows={2} maxRows={8} value={note} maxLength={MAX_NOTE}
+                            placeholder="What was said, when to call back" onChange={(e) => setNote(e.target.value)} />
+                    </div>
+                    {lead.handledByName && <p className="hint mt-s">Last handled by {lead.handledByName}{lead.handledAt && `, ${fmtDateY(lead.handledAt)}`}</p>}
+                </section>
             </Modal>
             {making && (
                 <ClientModal domain={making} prefillName={lead.fullName ?? undefined} prefillContacts={{ email: lead.email, phone: lead.phone }} prefillSource="lead_ad"
