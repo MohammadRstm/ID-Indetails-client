@@ -5,9 +5,11 @@ import { STARTING_CATEGORIES, type CategoryDomain } from "@/domains/shared/finan
 /**
  * The mock API every test talks to. Tests add their own handlers with `server.use(...)`, which come first. The few here
  * answer what many pages ask in passing: no month is reopened for logging unless a test says so, each business has
- * the expense categories it started with, and the company's cash book has nothing in it (Settings › Finance).
+ * the expense categories it started with, the company's cash book has nothing in it (Settings › Finance), and this is
+ * not the demo server (its address doesn't exist, as in production).
  */
 export const server = setupServer(
+    http.get("/api/demo", () => HttpResponse.json({ type: "not_found", code: "not_found", message: "Not found." }, { status: 404 })),
     http.get("/api/reopened-months", () => HttpResponse.json([])),
     // the Accounts page asks which figures the platforms give: never asked, unless a test says otherwise
     http.get("/api/social/analytics/metric-checks", () => HttpResponse.json({ configured: true, checkedAt: null, metrics: [] })),
