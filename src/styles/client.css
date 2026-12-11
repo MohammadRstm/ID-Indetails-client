@@ -1855,9 +1855,24 @@ a.post-row:hover { background: var(--surface-2); }
    a day is edged amber. */
 .lead-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .lead-grid > li { min-width: 0; }
-.lead-card { display: flex; flex-direction: column; gap: 14px; height: 100%; min-width: 0; padding: 20px; border: 1px solid var(--line); border-radius: var(--r2);
-  background: var(--surface); cursor: pointer; transition: border-color .12s ease, box-shadow .12s ease; }
-.lead-card:hover { border-color: var(--line-2); box-shadow: var(--shadow-2); }
+/* The cards stand out from the page: a darker edge, chips and buttons in light mode, a lighter card in dark mode. */
+:root {
+  --lead-card-bg: var(--surface); --lead-card-edge: #B9C5C1; --lead-card-edge-hover: #8E9D98;
+  --lead-chip-bg: var(--surface-3); --lead-chip-edge: #C6D0CC; --lead-btn-edge: #AEBBB7;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --lead-card-bg: #1C2627; --lead-card-edge: #3B4A49; --lead-card-edge-hover: #56686A;
+    --lead-chip-bg: #263334; --lead-chip-edge: #3F4F4E; --lead-btn-edge: #4A5B5A;
+  }
+}
+:root[data-theme="dark"] {
+  --lead-card-bg: #1C2627; --lead-card-edge: #3B4A49; --lead-card-edge-hover: #56686A;
+  --lead-chip-bg: #263334; --lead-chip-edge: #3F4F4E; --lead-btn-edge: #4A5B5A;
+}
+.lead-card { display: flex; flex-direction: column; gap: 14px; height: 100%; min-width: 0; padding: 20px; border: 1px solid var(--lead-card-edge); border-radius: var(--r2);
+  background: var(--lead-card-bg); box-shadow: var(--shadow-1); cursor: pointer; transition: border-color .12s ease, box-shadow .12s ease; }
+.lead-card:hover { border-color: var(--lead-card-edge-hover); box-shadow: var(--shadow-2); }
 .lead-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .lead-card.waiting { border-left: 3px solid var(--hold, #d79a2b); }
 .lead-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -1867,9 +1882,9 @@ a.post-row:hover { background: var(--surface-2); }
 .lead-who { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; font-size: 13px; }
 .lead-who strong { font-size: 16px; }
 .lead-card .chips { gap: 8px; }
-.lead-card .lead-answer { height: 32px; padding: 0 12px; font-size: 13px; }
+.lead-card .lead-answer { height: 32px; padding: 0 12px; font-size: 13px; background: var(--lead-chip-bg); border-color: var(--lead-chip-edge); color: var(--ink); }
 .lead-card .lead-flags { font-size: 12.5px; }
-.lead-card .lead-contact .btn { height: 38px; font-size: 13px; }
+.lead-card .lead-contact .btn { height: 38px; font-size: 13px; border-color: var(--lead-btn-edge); }
 .lead-answer { cursor: default; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .lead-flags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 12px; }
 .lead-flags > span { display: inline-flex; align-items: center; gap: 4px; }
