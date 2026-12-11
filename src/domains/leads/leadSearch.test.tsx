@@ -5,7 +5,7 @@ import { P } from "@/app/permissions/codes";
 import { personas, withPermissions } from "@/test/personas";
 import { renderApp } from "@/test/renderApp";
 import { usd } from "./leadSearchApi";
-import { estimateOf, leadOf, liveLeadSearch, searchOf } from "./leadSearchTestKit";
+import { draftEstimateOf, estimateOf, leadOf, liveLeadSearch, objectiveOf, searchOf } from "./leadSearchTestKit";
 
 const boss = personas.superAdmin;
 // given only the view permission by hand: reads everything, changes nothing (the API sends canRun, canEdit and canLookDeeper false)
@@ -182,7 +182,7 @@ describe("Lead Search's Searches page", () => {
         renderApp("/leads/searches", boss, ...live.handlers);
         await userEvent.click(await screen.findByRole("button", { name: "Start a search" }));
         const dialog = await screen.findByRole("dialog", { name: "Start a search" });
-        expect(await within(dialog).findByText("A search or deeper look is already running. One runs at a time.")).toBeInTheDocument();
+        expect(await within(dialog).findByText("A search, deeper look or drafting is already running. One runs at a time.")).toBeInTheDocument();
         expect(within(dialog).getByRole("button", { name: /^Start, about/ })).toBeDisabled();
     });
 
@@ -193,6 +193,19 @@ describe("Lead Search's Searches page", () => {
         expect(await screen.findByText("A search is running")).toBeInTheDocument();
         await userEvent.click(screen.getByRole("button", { name: "Cancel it" }));
         await waitFor(() => expect(live.box.cancelled).toEqual([5]));
+    });
+
+    it("shows a drafting run with what it drafted for and how many drafts it added", async () => {
+        const live = liveLeadSearch();
+        live.box.searches = {
+            ...live.box.searches,
+            items: [searchOf(8, { kind: "objective_draft", market: "AE", language: "en", objectives: 3, results: 4, kept: 2, checked: 0, qualified: 0, spentUsd: 0.11 })],
+        };
+        renderApp("/leads/searches", boss, ...live.handlers);
+        const row = await screen.findByRole("row", { name: /Objective drafts/ });
+        expect(row).toHaveTextContent("Objective drafts · AE, English");
+        expect(row).toHaveTextContent("2 of 4 drafts added, at most 3");
+        expect(row).toHaveTextContent(usd(0.11));
     });
 
     it("lets someone who may only look see the searches without starting one", async () => {
@@ -210,7 +223,13 @@ describe("Lead Search's Setup page", () => {
         renderApp("/leads/setup", boss, ...live.handlers);
         expect(await screen.findByRole("heading", { name: "Setup" })).toBeInTheDocument();
         expect(await screen.findByText("Architecture and interior design for homes, schools and offices.")).toBeInTheDocument();
-        expect(screen.getByText(/Lebanon \(LB: Arabic, English\)/)).toBeInTheDocument();
+        const markets = within(screen.getByRole("region", { name: "Markets" })).getAllByRole("listitem");
+        expect(markets).toHaveLength(2);
+        expect(within(markets[0]).getByText("Lebanon")).toBeInTheDocument();
+        expect(within(markets[0]).getAllByText(/^(Arabic|English)$/).map((tag) => tag.textContent)).toEqual(["Arabic", "English"]);
+        const services = within(screen.getByRole("region", { name: "Services" })).getAllByRole("listitem");
+        expect(services.map((tag) => tag.textContent)).toEqual(["Architecture", "Interior design"]);
+        expect(within(screen.getByRole("region", { name: "Left out" })).getByRole("listitem")).toHaveTextContent("Jobs for staff");
 
         const codes = () => screen.getAllByRole("row").slice(1).map((r) => within(r).getAllByRole("cell")[0].textContent);
         await waitFor(() => expect(codes()).toEqual(["EN-01", "AR-01"]));
@@ -282,6 +301,112 @@ describe("Lead Search's Setup page", () => {
         });
     });
 
+    it("drafts objectives where they are thin, after saying what drafting costs", async () => {
+        const live = liveLeadSearch();
+        renderApp("/leads/setup", boss, ...live.handlers);
+        expect(await screen.findByLabelText("Thin markets and languages"))
+            .toHaveTextContent("Thin: United Arab Emirates, English (none active) · Lebanon, Arabic (1 active).");
+        await userEvent.click(screen.getByRole("button", { name: "Draft for them" }));
+        const dialog = await screen.findByRole("dialog", { name: "Suggest objectives" });
+        const thin = within(within(dialog).getByRole("list", { name: "Thin markets and languages" })).getAllByRole("listitem");
+        expect(thin.map((li) => li.textContent)).toEqual(["United Arab Emirates, English · none active", "Lebanon, Arabic · 1 active"]);
+        expect(await within(dialog).findByText(usd(0.13))).toBeInTheDocument();
+        expect(live.box.drafts).toEqual([]);
+        await userEvent.click(within(dialog).getByRole("button", { name: `Draft, about ${usd(0.13)}` }));
+        await waitFor(() => expect(live.box.drafts).toEqual([{}]));
+        await waitFor(() => expect(screen.queryByRole("dialog", { name: "Suggest objectives" })).not.toBeInTheDocument());
+    });
+
+    it("drafts for one market and language, up to the number chosen", async () => {
+        const live = liveLeadSearch();
+        renderApp("/leads/setup", boss, ...live.handlers);
+        await userEvent.click(await screen.findByRole("button", { name: "Suggest objectives" }));
+        const dialog = await screen.findByRole("dialog", { name: "Suggest objectives" });
+        await userEvent.click(within(dialog).getByRole("tab", { name: "One market and language" }));
+        await userEvent.click(within(dialog).getByLabelText("Market and language"));
+        await userEvent.click(screen.getByRole("option", { name: "Lebanon, English · 2 active" }));
+        await userEvent.click(within(dialog).getByLabelText("Drafts, at most"));
+        await userEvent.click(screen.getByRole("option", { name: "5" }));
+        await userEvent.click(await within(dialog).findByRole("button", { name: `Draft, about ${usd(0.13)}` }));
+        await waitFor(() => expect(live.box.drafts).toEqual([{ market: "LB", language: "en", count: 5 }]));
+    });
+
+    it("says why drafting can't start, and doesn't let it", async () => {
+        const live = liveLeadSearch();
+        live.box.draftEstimate = draftEstimateOf({ canStart: false, blocker: "lead_search_over_cap" });
+        renderApp("/leads/setup", boss, ...live.handlers);
+        await userEvent.click(await screen.findByRole("button", { name: "Suggest objectives" }));
+        const dialog = await screen.findByRole("dialog", { name: "Suggest objectives" });
+        expect(await within(dialog).findByText("What it could cost is more than is left of the month's cap.")).toBeInTheDocument();
+        expect(within(dialog).getByRole("button", { name: /^Draft, about/ })).toBeDisabled();
+    });
+
+    it("shows Claude drafting and cancels it", async () => {
+        const live = liveLeadSearch();
+        live.box.searches = {
+            ...live.box.searches,
+            items: [searchOf(7, { kind: "objective_draft", status: "running", market: "AE", language: "en", finishedAt: null, results: 0, kept: 0 })],
+        };
+        renderApp("/leads/setup", boss, ...live.handlers);
+        expect(await screen.findByRole("status", { name: "Drafting objectives" }))
+            .toHaveTextContent("Claude is drafting objectives for United Arab Emirates, English.");
+        expect(screen.getByRole("button", { name: "Suggest objectives" })).toBeDisabled();
+        await userEvent.click(screen.getByRole("button", { name: "Cancel it" }));
+        await waitFor(() => expect(live.box.cancelled).toEqual([7]));
+    });
+
+    it("lists the drafts, and discards one only after asking", async () => {
+        const live = liveLeadSearch();
+        live.box.objectives = {
+            ...live.box.objectives,
+            items: [...live.box.objectives.items, objectiveOf(4, { code: "EN-21", market: "AE", active: false, needsReview: true, draftedAt: "2026-12-10T09:00:00Z" })],
+        };
+        renderApp("/leads/setup", boss, ...live.handlers);
+        await userEvent.click(await screen.findByRole("button", { name: /^Drafts/ }));
+        const row = await screen.findByRole("row", { name: /EN-21/ });
+        expect(within(row).getByText("Draft")).toBeInTheDocument();
+        expect(within(row).queryByText("Off")).not.toBeInTheDocument();
+
+        await userEvent.click(row);
+        const dialog = await screen.findByRole("dialog", { name: "Objective EN-21" });
+        expect(within(dialog).getByText("A draft by Claude")).toBeInTheDocument();
+        await userEvent.click(within(dialog).getByRole("button", { name: "Discard draft" }));
+        const ask = within(dialog).getByRole("group", { name: "Discard this draft?" });
+        await userEvent.click(within(ask).getByRole("button", { name: "Keep it" }));
+        expect(live.box.discarded).toEqual([]);
+        await userEvent.click(within(dialog).getByRole("button", { name: "Discard draft" }));
+        await userEvent.click(within(within(dialog).getByRole("group", { name: "Discard this draft?" })).getByRole("button", { name: "Discard" }));
+        await waitFor(() => expect(live.box.discarded).toEqual([4]));
+        await waitFor(() => expect(screen.queryByRole("row", { name: /EN-21/ })).not.toBeInTheDocument());
+    });
+
+    it("offers no discard for an objective that isn't a draft", async () => {
+        const live = liveLeadSearch();
+        renderApp("/leads/setup", boss, ...live.handlers);
+        await userEvent.click(await screen.findByRole("row", { name: /EN-01/ }));
+        const dialog = await screen.findByRole("dialog", { name: "Objective EN-01" });
+        expect(within(dialog).queryByRole("button", { name: "Discard draft" })).not.toBeInTheDocument();
+    });
+
+    it("offers to draft for a language the profile gains, and drafts only when asked", async () => {
+        const live = liveLeadSearch();
+        renderApp("/leads/setup", boss, ...live.handlers);
+        await userEvent.click(await screen.findByRole("button", { name: "Edit" }));
+        const profile = await screen.findByRole("dialog", { name: "Company profile" });
+        await userEvent.click(within(profile).getByRole("checkbox", { name: "Market 2 in Arabic" }));
+        await userEvent.click(within(profile).getByRole("button", { name: "Save" }));
+        await waitFor(() => expect(live.box.savedProfiles).toHaveLength(1));
+
+        const offer = await screen.findByRole("status", { name: "New in the profile" });
+        expect(offer).toHaveTextContent("The profile now has United Arab Emirates, Arabic.");
+        expect(live.box.drafts).toEqual([]);
+        await userEvent.click(within(offer).getByRole("button", { name: "Draft for it" }));
+        const dialog = await screen.findByRole("dialog", { name: "Suggest objectives" });
+        await waitFor(() => expect(within(dialog).getByLabelText("Market and language")).toHaveTextContent("United Arab Emirates, Arabic · none active"));
+        await userEvent.click(await within(dialog).findByRole("button", { name: `Draft, about ${usd(0.13)}` }));
+        await waitFor(() => expect(live.box.drafts).toEqual([{ market: "AE", language: "ar", count: 3 }]));
+    });
+
     it("shows someone who may only look the objective without changing it", async () => {
         const live = liveLeadSearch();
         readOnly(live);
@@ -289,6 +414,10 @@ describe("Lead Search's Setup page", () => {
         expect(await screen.findByText("Architecture and interior design for homes, schools and offices.")).toBeInTheDocument();
         expect(screen.queryByRole("button", { name: "Edit" })).not.toBeInTheDocument();
         expect(screen.queryByRole("button", { name: "Add an objective" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Suggest objectives" })).not.toBeInTheDocument();
+        // the thin markets and languages are shown, without the offer to draft for them
+        expect(await screen.findByLabelText("Thin markets and languages")).toHaveTextContent("United Arab Emirates, English (none active)");
+        expect(screen.queryByRole("button", { name: "Draft for them" })).not.toBeInTheDocument();
         await userEvent.click(await screen.findByRole("row", { name: /EN-01/ }));
         const dialog = await screen.findByRole("dialog", { name: "Objective EN-01" });
         expect(within(dialog).getByText("school tender architect Lebanon")).toBeInTheDocument();

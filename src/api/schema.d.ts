@@ -6325,6 +6325,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/lead-search/objectives/drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["DraftLeadObjectivesRequest"];
+                    "application/json": components["schemas"]["DraftLeadObjectivesRequest"];
+                    "text/json": components["schemas"]["DraftLeadObjectivesRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LeadSearchRunResponse"];
+                        "text/json": components["schemas"]["LeadSearchRunResponse"];
+                        "text/plain": components["schemas"]["LeadSearchRunResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/lead-search/objectives/drafts/estimate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LeadObjectiveDraftEstimateResponse"];
+                        "text/json": components["schemas"]["LeadObjectiveDraftEstimateResponse"];
+                        "text/plain": components["schemas"]["LeadObjectiveDraftEstimateResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/lead-search/objectives/{id}": {
         parameters: {
             query?: never;
@@ -6364,7 +6444,26 @@ export interface paths {
             };
         };
         post?: never;
-        delete?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         options?: never;
         head?: never;
         patch?: never;
@@ -22708,6 +22807,12 @@ export interface components {
             updatedAt: null | string;
             weeklySummary: boolean;
         };
+        DraftLeadObjectivesRequest: {
+            /** Format: int32 */
+            count?: number;
+            language?: null | string;
+            market?: null | string;
+        };
         EditProjectFill: {
             /** @description 1 to 10 letters or digits, usually the name's initials. */
             buildingCode: null | string;
@@ -23636,6 +23741,29 @@ export interface components {
             languages: string[];
             name: string;
         };
+        LeadObjectiveDraftEstimateResponse: {
+            blocker: null | string;
+            canStart: boolean;
+            /** Format: double */
+            draftCapUsd: number;
+            /** Format: double */
+            estimateUsd: number;
+            /** Format: int32 */
+            maxForGaps: number;
+            /** Format: int32 */
+            maxForPair: number;
+            month: components["schemas"]["LeadSearchMonthResponse"];
+            /** Format: double */
+            mostItCanSpendUsd: number;
+        };
+        LeadObjectivePairResponse: {
+            /** Format: int32 */
+            active: number;
+            gap: boolean;
+            language: string;
+            market: string;
+            marketName: string;
+        };
         LeadObjectiveRequest: {
             active?: boolean;
             brief?: string;
@@ -23658,6 +23786,8 @@ export interface components {
             city: null | string;
             code: string;
             dialect: boolean;
+            /** Format: date-time */
+            draftedAt: null | string;
             highValue: boolean;
             /** Format: int64 */
             id: number;
@@ -23673,6 +23803,7 @@ export interface components {
         LeadObjectivesResponse: {
             canEdit: boolean;
             items: components["schemas"]["LeadObjectiveResponse"][];
+            pairs: components["schemas"]["LeadObjectivePairResponse"][];
         };
         /** @enum {unknown} */
         LeadObjectiveWindow: "signal" | "tender";
@@ -23758,7 +23889,7 @@ export interface components {
             run: components["schemas"]["LeadSearchRunResponse"];
         };
         /** @enum {unknown} */
-        LeadSearchRunKind: "search" | "deeper_look";
+        LeadSearchRunKind: "search" | "deeper_look" | "objective_draft";
         LeadSearchRunResponse: {
             /** Format: int32 */
             approachA: number;
@@ -23776,8 +23907,10 @@ export interface components {
             /** Format: int32 */
             kept: number;
             kind: components["schemas"]["LeadSearchRunKind"];
+            language: null | string;
             /** Format: int64 */
             leadId: null | number;
+            market: null | string;
             /** Format: int32 */
             objectives: number;
             /** Format: int32 */

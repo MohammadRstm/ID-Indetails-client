@@ -219,6 +219,7 @@ export const keys = {
         },
         settings: ["lead-search", "settings"] as const,
         objectives: ["lead-search", "objectives"] as const,
+        draftEstimate: ["lead-search", "draft-estimate"] as const,
     },
     /** The Talent area: the jobs, and the people who applied with their CVs. */
     talent: {
