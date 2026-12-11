@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Delta } from "@/shared/components/Charts/Bars";
 import Figure from "@/shared/components/Charts/Figure";
 import LineChart, { type LineSeries } from "@/shared/components/Charts/LineChart";
@@ -73,8 +73,23 @@ const METRICS: { value: Metric; label: string; previous: "previousVisitors" | "p
     { value: "views", label: "Page views", previous: "previousViews" },
 ];
 
+/** The height the chart has to fill: its box takes the row's height (set by the Live panel beside it), never its own. */
+function useBoxHeight() {
+    const ref = useRef<HTMLDivElement>(null);
+    const [height, setHeight] = useState(0);
+    useEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+        const observer = new ResizeObserver(([entry]) => setHeight(Math.round(entry.contentRect.height)));
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, []);
+    return { ref, height };
+}
+
 /** Each day of the period, with the previous period's day in the same position dashed behind it. */
 export function TrafficPanel({ data, compared }: { data: WebsiteAnalytics | undefined; compared: boolean }) {
+    const box = useBoxHeight();
     const [metric, setMetric] = useState<Metric>("visitors");
     const shown = METRICS.find((m) => m.value === metric)!;
     const days = data?.days ?? [];
@@ -92,6 +107,7 @@ export function TrafficPanel({ data, compared }: { data: WebsiteAnalytics | unde
 
     return (
         <Figure
+            className="analytics-traffic-panel"
             title="Traffic over time"
             sub={`${shown.label} per day`}
             tools={<Segmented value={metric} onChange={setMetric} aria-label="Figure" options={METRICS.map(({ value, label }) => ({ value, label }))} />}
@@ -100,11 +116,16 @@ export function TrafficPanel({ data, compared }: { data: WebsiteAnalytics | unde
                 rows: days.map((d) => [fmtDayDate(d.date), fmtNumber(d[metric]), ...(compared ? [fmtNumber(d[shown.previous] ?? 0)] : [])]),
             }}
         >
-            {data ? (
-                <LineChart series={series} tickEvery={Math.max(1, Math.ceil(days.length / 8))} title={`${shown.label} per day`} />
-            ) : (
-                <Skeleton height={190} />
-            )}
+            {/* the legend under the chart takes about 34px of the box */}
+            <div className="analytics-traffic-box" ref={box.ref}>
+                <div className="analytics-traffic-fill">
+                    {data ? (
+                        <LineChart series={series} height={Math.max(190, box.height - 34)} tickEvery={Math.max(1, Math.ceil(days.length / 8))} title={`${shown.label} per day`} />
+                    ) : (
+                        <Skeleton height={Math.max(190, box.height - 34)} />
+                    )}
+                </div>
+            </div>
         </Figure>
     );
 }
