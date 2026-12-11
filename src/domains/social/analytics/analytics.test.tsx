@@ -327,7 +327,7 @@ describe("the Analytics workspace's Publishing", () => {
         expect(facebook).toHaveTextContent("Not enough posts yet to recommend a time.");
         expect(facebook).toHaveTextContent("2 of this account's posts can be compared so far.");
         expect(within(facebook).queryByRole("link", { name: "Open the Calendar" })).toBeNull();
-        expect(screen.getByText(/stand on everything that went out from Dec 10 to Dec 10/)).toBeInTheDocument();
+        expect(screen.getByText(/stand on everything that went out from Dec 10, 2025 to Dec 10, 2026/)).toBeInTheDocument();
     });
 
     it("draws each block of hours as the API judged it, and a block with too few posts as its count, never a finding", async () => {
