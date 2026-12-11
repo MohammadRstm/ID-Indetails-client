@@ -97,6 +97,24 @@ describe("the Ads page", () => {
         await waitFor(() => expect(live.box.asked.at(-1)).toMatchObject({ search: "winter" }));
     });
 
+    it("shows the campaigns 20 to a page, and starts again on the first page when the goal changes", async () => {
+        const campaigns = Array.from({ length: 45 }, (_, i) => adOf(i + 1));
+        renderApp("/social/ads", boss, ...liveAds(adsOf({ campaigns })).handlers);
+        const table = (await screen.findByText("Campaigns", { selector: ".panel-title" })).closest(".panel") as HTMLElement;
+        const names = () => within(table).getAllByRole("link").map((l) => l.textContent);
+
+        await within(table).findByText("1–20 of 45");
+        expect(names()).toHaveLength(20);
+        expect(names()[0]).toBe("Boost 1");
+
+        await userEvent.click(within(table).getByRole("button", { name: "Next page" }));
+        expect(within(table).getByText("21–40 of 45")).toBeInTheDocument();
+        expect(names()[0]).toBe("Boost 21");
+
+        await userEvent.click(within(table).getByRole("button", { name: "Messages" }));
+        expect(await within(table).findByText("1–20 of 45")).toBeInTheDocument();
+    });
+
     it("says ads aren't connected yet, and still shows the figures already read, without Refresh", async () => {
         renderApp("/social/ads", boss, ...liveAds(adsOf({ connected: false })).handlers);
         expect(await screen.findByText(/Ads aren't connected yet: the company's Meta ad account isn't set. Figures already read still show./)).toBeInTheDocument();

@@ -122,7 +122,7 @@ describe("the permission matrix", () => {
     it("opens the social media area's pages to its permissions, its staff to whoever may see people, and its settings to everyone in it", () => {
         const social = (name: PersonaName) =>
             Object.fromEntries(socialRoutes.map((r) => [r.path, r.access(permissionsOf(personas[name])) ? "open" : "denied"]));
-        const pages = { calendar: "open", library: "open", posts: "open", "posts/new": "open", "posts/:id": "open", campaigns: "open", "campaigns/:id": "open", analytics: "open", accounts: "open", settings: "open", "assistant/:chatId?": "open", profile: "open", advances: "open", notifications: "open", messages: "open", help: "open" };
+        const pages = { calendar: "open", library: "open", posts: "open", "posts/new": "open", "posts/:id": "open", campaigns: "open", "campaigns/:id": "open", analytics: "open", "analytics/:tab": "open", enquiries: "open", accounts: "open", settings: "open", "assistant/:chatId?": "open", profile: "open", advances: "open", notifications: "open", messages: "open", help: "open" };
         // ads spend money and leads are people's details: super admins only by default
         expect(social("superAdmin")).toEqual({ ...pages, staff: "open", ads: "open", "ads/:id": "open", leads: "open" });
         // its staff ask Proton by default, so its page is theirs too
@@ -149,6 +149,9 @@ describe("the permission matrix", () => {
         expect(socialRoutes.find((r) => r.path === "ads")!.access(permissionsOf(adBuyer))).toBe(true);
         expect(socialRoutes.find((r) => r.path === "leads")!.access(permissionsOf(adBuyer))).toBe(false);
         expect(permissionsOf(adBuyer).hasSocialArea).toBe(true);
+        // the website's enquiries are people's details too: their own permission, which seeing the posts doesn't give
+        const postsOnly = withPermissions(personas.socialAdmin, { revoke: [P.SOCIAL_ENQUIRIES_VIEW] });
+        expect(socialRoutes.find((r) => r.path === "enquiries")!.access(permissionsOf(postsOnly))).toBe(false);
         const leadHandler = withPermissions(personas.designAdmin, { grant: [P.SOCIAL_LEADS_VIEW] });
         expect(socialRoutes.find((r) => r.path === "leads")!.access(permissionsOf(leadHandler))).toBe(true);
         expect(socialRoutes.find((r) => r.path === "ads/:id")!.access(permissionsOf(leadHandler))).toBe(false);
