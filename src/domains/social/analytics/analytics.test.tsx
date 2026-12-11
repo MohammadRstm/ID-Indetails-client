@@ -95,9 +95,10 @@ describe("the Analytics workspace's Overview", () => {
         expect(screen.queryByRole("region", { name: "Best and weakest post" })).toBeNull();
     });
 
-    it("says when the figures are old", async () => {
-        renderApp("/social/analytics", maya, ...liveAnalytics({ overview: overviewOf({ stale: true }) }).handlers);
-        expect(await screen.findByText(/last read more than two days ago/)).toBeInTheDocument();
+    it("says how old the figures are in the line under the tabs, with no warning across the page", async () => {
+        renderApp("/social/analytics", maya, ...liveAnalytics({ overview: overviewOf({ stale: true, lastReadAt: new Date(Date.now() - 4 * 86_400_000).toISOString() }) }).handlers);
+        expect(await screen.findByText(/Figures read 4 days ago/)).toBeInTheDocument();
+        expect(screen.queryByText(/last read more than two days ago/)).toBeNull();
     });
 
     it("asks the API for the span and the platform that were chosen", async () => {

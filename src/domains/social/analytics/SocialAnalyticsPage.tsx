@@ -135,11 +135,6 @@ export default function SocialAnalyticsPage() {
                                         <ErrorMessage error={query.error} />
                                     </Banner>
                                 )}
-                                {data.stale && (
-                                    <Banner tone="hold" icon="clock">
-                                        These figures were last read more than two days ago. Press Refresh to read them now.
-                                    </Banner>
-                                )}
                                 {tab === "overview" && overview.data && <OverviewTab data={overview.data} findings={findings.data?.findings} days={daysBetween(range.from, range.to) + 1} onImageFailed={imageFailed} />}
                                 {tab === "content" && content.data && <ContentTab data={content.data} onImageFailed={imageFailed} />}
                                 {tab === "audience" && audience.data && <AudienceTab data={audience.data} />}
