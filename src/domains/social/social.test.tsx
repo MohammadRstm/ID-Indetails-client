@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { personas, withPermissions } from "@/test/personas";
 import { P } from "@/app/permissions/codes";
 import { renderApp } from "@/test/renderApp";
+import type { MetricCheck, MetricChecks } from "./analytics/analyticsApi";
 import type { SocialAccount, SocialConnection, SocialSettings } from "./socialApi";
 
 const rana = personas.superAdmin;
@@ -44,6 +45,79 @@ const settings = (change: Partial<SocialSettings> = {}): SocialSettings => ({
 
 const connectionHandler = (c: SocialConnection) => http.get("/api/social/connection", () => HttpResponse.json(c));
 const settingsHandler = (s: SocialSettings) => http.get("/api/social/settings", () => HttpResponse.json(s));
+
+const metric = (level: MetricCheck["level"], name: string, status: MetricCheck["status"] = "answers", note: string | null = null): MetricCheck =>
+    ({ level, platform: level.startsWith("instagram") ? "instagram" : "facebook", metric: name, status, note });
+
+const checked: MetricChecks = {
+    configured: true, checkedAt: minutesAgo(5),
+    metrics: [
+        metric("instagram_account", "reach"), metric("instagram_account", "views"),
+        metric("instagram_account", "follower_demographics", "empty"),
+        metric("instagram_reel", "reels_skip_rate", "not_asked", "Nothing of this kind went out lately."),
+        metric("facebook_page", "page_media_view"),
+        metric("facebook_page", "page_follows_city", "refused", "(#100) The value must be a valid insights metric"),
+    ],
+};
+const checksHandler = (c: MetricChecks) => http.get("/api/social/analytics/metric-checks", () => HttpResponse.json(c));
+
+describe("what the platforms give, on the accounts page", () => {
+    const table = () => screen.findByRole("table", { name: "What the platforms give" });
+
+    it("lists each kind with how many figures it is given, and the ones it isn't with the platform's reason", async () => {
+        renderApp("/social/accounts", maya, connectionHandler(connection({ accounts: [page] })), checksHandler(checked));
+        const rows = within(await table()).getAllByRole("row").slice(1);
+        expect(rows).toHaveLength(3);
+        expect(rows[0]).toHaveTextContent("Instagram account");
+        expect(rows[0]).toHaveTextContent("2 of 3");
+        expect(within(rows[0]).getByText("follower_demographics")).toBeInTheDocument();
+        expect(within(rows[0]).getByText("Nothing yet")).toBeInTheDocument();
+        // nothing of the kind went out, so nothing was asked: said once, not figure by figure
+        expect(rows[1]).toHaveTextContent("Instagram reels");
+        expect(rows[1]).toHaveTextContent("Nothing of this kind went out lately.");
+        expect(within(rows[1]).queryByText("reels_skip_rate")).not.toBeInTheDocument();
+        expect(rows[2]).toHaveTextContent("1 of 2");
+        expect(within(rows[2]).getByText("Refused")).toBeInTheDocument();
+        expect(rows[2]).toHaveTextContent("(#100) The value must be a valid insights metric");
+        expect(screen.getByText("Asked 5 minutes ago")).toBeInTheDocument();
+        // asking the platforms is for those who publish
+        expect(screen.queryByRole("button", { name: "Check figures" })).not.toBeInTheDocument();
+    });
+
+    it("asks the platforms for a publisher, shows what they did and says so", async () => {
+        let posted = 0;
+        renderApp("/social/accounts", rana, connectionHandler(connection({ accounts: [page] })),
+            http.post("/api/social/analytics/metric-checks/run", () => {
+                posted += 1;
+                return HttpResponse.json(checked);
+            }));
+        expect(await screen.findByText("The platforms haven't been asked yet")).toBeInTheDocument();
+        await userEvent.click(screen.getByRole("button", { name: "Check figures" }));
+        expect(await table()).toBeInTheDocument();
+        expect(posted).toBe(1);
+        expect(await screen.findByText("Figures checked")).toBeInTheDocument();
+    });
+
+    it("shows why a check was refused beside the button", async () => {
+        renderApp("/social/accounts", rana, connectionHandler(connection({ accounts: [page] })),
+            http.post("/api/social/analytics/metric-checks/run", () =>
+                HttpResponse.json({ code: "social_figures_just_read", message: "The platforms were asked a few minutes ago. Try again shortly." }, { status: 422 })));
+        await userEvent.click(await screen.findByRole("button", { name: "Check figures" }));
+        expect(await screen.findByText("The platforms were asked a few minutes ago. Try again shortly.")).toBeInTheDocument();
+    });
+
+    it("is left out for someone without the figures, and never asks for them", async () => {
+        let asked = 0;
+        renderApp("/social/accounts", withPermissions(maya, { revoke: [P.SOCIAL_ANALYTICS_VIEW] }), connectionHandler(connection({ accounts: [page] })),
+            http.get("/api/social/analytics/metric-checks", () => {
+                asked += 1;
+                return HttpResponse.json(checked);
+            }));
+        expect(await screen.findByText("Connected")).toBeInTheDocument();
+        expect(screen.queryByText("What the platforms give")).not.toBeInTheDocument();
+        expect(asked).toBe(0);
+    });
+});
 
 describe("the Social media accounts page", () => {
     it("shows each account as a card with its status, note and when it was checked, the disconnected one last", async () => {
