@@ -1,8 +1,8 @@
 import { P } from "@/app/permissions/codes";
 import { DOMAINS, type Domain, type Permissions } from "@/app/permissions/permissions";
 import { hasSeveralAreas } from "@/app/routing/areas";
-import { domainHome, leadsHome, socialHome, websiteHome } from "@/app/routing/home";
-import { canOpen, companyRoutes, leadsRoutes, socialRoutes, websiteRoutes } from "@/app/routing/routeTable";
+import { domainHome, leadsHome, socialHome, talentHome, websiteHome } from "@/app/routing/home";
+import { canOpen, companyRoutes, leadsRoutes, socialRoutes, talentRoutes, websiteRoutes } from "@/app/routing/routeTable";
 import { seesSettingsSection, type SettingsSection } from "@/domains/shared/settings/settingsSections";
 import { DOMAIN_LABEL } from "@/shared/format/labels";
 import type { IconName } from "@/shared/icons/icons";
@@ -41,7 +41,7 @@ export type Place = {
     words: string[];
     targets: (ctx: PlaceContext) => Target[];
     /** Offered before anything is typed, for these people. */
-    starter?: "admin" | "employee" | "company" | "website" | "social" | "leads";
+    starter?: "admin" | "employee" | "company" | "website" | "social" | "leads" | "talent";
 };
 
 /** A matched place, ready to list. */
@@ -82,12 +82,19 @@ export function leads(ctx: Where, path: string): Target[] {
     return ctx.p.hasLeadsArea && route?.access(ctx.p) ? [{ path: `/leads/${path}` }] : [];
 }
 
+/** A Talent area page, when this person may open it. */
+export function talent(ctx: Where, path: string): Target[] {
+    const route = talentRoutes.find((r) => r.path === path.split("?")[0]);
+    return ctx.p.hasTalentArea && route?.access(ctx.p) ? [{ path: `/talent/${path}` }] : [];
+}
+
 /** A page every area has (messages, notifications): the one of the area being looked at. */
 function inThisArea(ctx: Where, path: string): Target[] {
     if (ctx.area.kind === "company") return company(ctx, path);
     if (ctx.area.kind === "website") return website(ctx, path);
     if (ctx.area.kind === "social") return social(ctx, path);
     if (ctx.area.kind === "leads") return leads(ctx, path);
+    if (ctx.area.kind === "talent") return talent(ctx, path);
     return inBusinesses(ctx, path);
 }
 
@@ -585,6 +592,29 @@ export const PLACES: Place[] = [
         words: ["lead search area", "go to lead search", "lead search", "find leads", "services area"],
         targets: (ctx) => when(ctx.p.hasLeadsArea && ctx.area.kind !== "leads", () => [{ path: leadsHome(ctx.p) }]),
     },
+    // ---- the talent area ----
+    {
+        key: "talent-jobs", icon: "briefcase", label: "Open the job openings", starter: "talent",
+        words: ["jobs", "job openings", "openings", "vacancies", "positions", "job positions", "careers", "careers page", "hiring", "recruiting",
+            "new job", "post a job", "write a job", "open a job", "close a job"],
+        targets: (ctx) => talent(ctx, "jobs"),
+    },
+    {
+        key: "talent-applicants", icon: "userPlus", label: "Open the people who applied", starter: "talent",
+        words: ["applicants", "applications", "candidates", "cvs", "cv", "resumes", "who applied", "general applications", "general pool",
+            "add a cv", "add a candidate"],
+        targets: (ctx) => talent(ctx, "applicants"),
+    },
+    {
+        key: "talent-staff", icon: "people", label: "Open talent's staff",
+        words: ["talent staff", "talent team", "talent admins", "recruiters", "add talent staff", "invite talent staff"],
+        targets: (ctx) => talent(ctx, "staff"),
+    },
+    {
+        key: "go-talent", icon: "briefcase", label: "Go to Talent",
+        words: ["talent area", "go to talent", "talent", "services area"],
+        targets: (ctx) => when(ctx.p.hasTalentArea && ctx.area.kind !== "talent", () => [{ path: talentHome(ctx.p) }]),
+    },
     {
         key: "areas", icon: "home", label: "Home",
         words: ["all areas", "areas", "launcher", "switch business", "switch area", "choose business", "home", "start"],
@@ -662,7 +692,7 @@ export const STRONG = 75;
 /** The places this person may open that fit what they typed, best first; the starters of their area when nothing is typed. */
 export function findPlaces(ctx: PlaceContext, query: string): Found[] {
     const typed = words(query);
-    const starter = ctx.area.kind === "company" ? "company" : ctx.area.kind === "website" ? "website" : ctx.area.kind === "social" ? "social" : ctx.area.kind === "leads" ? "leads" : ctx.p.isAdmin ? "admin" : "employee";
+    const starter = ctx.area.kind === "company" ? "company" : ctx.area.kind === "website" ? "website" : ctx.area.kind === "social" ? "social" : ctx.area.kind === "leads" ? "leads" : ctx.area.kind === "talent" ? "talent" : ctx.p.isAdmin ? "admin" : "employee";
     const found: Found[] = [];
     PLACES.forEach((place, order) => {
         const label = typeof place.label === "function" ? place.label(ctx) : place.label;
