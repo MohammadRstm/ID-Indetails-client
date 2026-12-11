@@ -1,4 +1,6 @@
+import { useRef, useState } from "react";
 import { Link } from "react-router";
+import Pager from "@/shared/components/Data-Tables/Pager";
 import Panel from "@/shared/components/Data/Panel";
 import { ChipGroup, SearchInput } from "@/shared/components/Forms/Filters";
 import Select from "@/shared/components/Forms/Select";
@@ -22,12 +24,26 @@ const STATUS_OPTIONS = [
     ...(Object.keys(AD_STATUS) as AdStatus[]).map((s) => ({ value: s, label: AD_STATUS[s].label })),
 ];
 
+/** Campaigns shown on one page of the table. */
+export const ADS_PAGE_SIZE = 20;
+
 /** Every campaign with what it spent and brought in the period. The API filters them; a click opens one. */
 export default function AdsTable({ rows, goal, status, search, onGoal, onStatus, onSearch }: Props) {
     const filtered = goal !== "all" || status !== "all" || search.trim() !== "";
+    const top = useRef<HTMLDivElement>(null);
+    const [page, setPage] = useState(1);
+    // a new choice of filters starts again on the first page
+    const filters = `${goal}|${status}|${search}`;
+    const [seenFilters, setSeenFilters] = useState(filters);
+    if (filters !== seenFilters) {
+        setSeenFilters(filters);
+        setPage(1);
+    }
+    // never past the last page when the list gets shorter
+    const shown = Math.min(page, Math.max(1, Math.ceil(rows.length / ADS_PAGE_SIZE)));
     return (
         <Panel title="Campaigns" sub="Every boost made here and every campaign made in Ads Manager, with what each spent and brought in this period. Reach adds up each day's, so someone shown an ad on two days counts twice.">
-            <div className="filters">
+            <div className="filters" ref={top}>
                 <SearchInput value={search} onChange={onSearch} placeholder="Search the names" width={220} aria-label="Search the campaigns' names" />
                 <ChipGroup value={goal} onChange={onGoal} aria-label="Goal"
                     options={[{ value: "all", label: "Every goal" }, ...(Object.keys(GOAL) as AdGoal[]).map((g) => ({ value: g, label: GOAL[g].label }))]} />
@@ -47,9 +63,10 @@ export default function AdsTable({ rows, goal, status, search, onGoal, onStatus,
                             </tr>
                         </thead>
                         <tbody>
-                            {rows.map((row) => <Row key={row.id} row={row} />)}
+                            {rows.slice((shown - 1) * ADS_PAGE_SIZE, shown * ADS_PAGE_SIZE).map((row) => <Row key={row.id} row={row} />)}
                         </tbody>
                     </table>
+                    <Pager page={shown} pageSize={ADS_PAGE_SIZE} total={rows.length} onPage={setPage} anchor={top} />
                 </div>
             )}
         </Panel>
