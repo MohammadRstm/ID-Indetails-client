@@ -226,8 +226,11 @@ describe("writing a post", () => {
         });
         ask("/social/posts/5", maya, servedOptions(), pictures, ...livePost(post).handlers);
         const panel = await screen.findByRole("tabpanel", { name: "Preview of the Instagram post" });
-        expect(within(panel).getByText("idindetails")).toBeInTheDocument();
-        expect(within(panel).getByText("Open house #villa #open @rami and more")).toBeInTheDocument();
+        // the phone shows the account as Instagram writes it, and the caption with its hashtags and mentions as links
+        expect(panel.querySelector(".phone-post-head strong")).toHaveTextContent("idindetails");
+        expect(panel.querySelector(".phone-text")).toHaveTextContent("Open house #villa #open @rami and more");
+        expect(within(panel).getByText("#villa")).toHaveClass("phone-tag");
+        expect(within(panel).getByText("@rami")).toHaveClass("phone-tag");
         // the shape the API says it goes out in, shown whole, centred: nothing is worked out here
         const frame = panel.querySelector(".post-frame") as HTMLElement;
         expect(parseFloat(frame.style.aspectRatio)).toBe(1000 / 800);
@@ -596,8 +599,8 @@ describe("the preview's two levels of tabs", () => {
         await userEvent.click(screen.getByRole("tab", { name: "Instagram" }));
         await userEvent.click(screen.getByRole("tab", { name: "Reel" }));
         expect(await screen.findByRole("tabpanel", { name: "Preview of the Instagram reel" })).toBeInTheDocument();
-        // the panel's header carries the platform's logo
-        expect(screen.getByRole("tabpanel").querySelector('.post-card-head svg[data-platform="instagram"]')).not.toBeNull();
+        // the phone shows the platform's app
+        expect(screen.getByRole("tabpanel")).toHaveAttribute("data-platform", "instagram");
     });
 
     it("still shows its platform's tab when the post goes to one platform only, with just the places chosen", async () => {

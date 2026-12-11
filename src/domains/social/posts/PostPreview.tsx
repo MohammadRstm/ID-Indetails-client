@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+import Logo from "@/shared/components/Identity/Logo";
 import { Segmented } from "@/shared/components/Forms/Filters";
 import Icon from "@/shared/icons/Icon";
-import { PlatformLogo, PlatformName } from "../PlatformLogo";
+import { PlatformName } from "../PlatformLogo";
+import { Glyph, StatusBar } from "./PhoneGlyphs";
 import VideoMark from "../library/VideoMark";
 import { cx } from "@/shared/utils/cx";
 import {
@@ -24,9 +26,9 @@ const PLATFORMS: Platform[] = ["facebook", "instagram"];
 const PLACEMENTS: Placement[] = ["feed", "story", "reel"];
 
 /**
- * How each ticked place will look, by platform and then by place on it: the account, the picture or pictures in the shape the API says they will be sent in,
- * and the text the place carries, with the counts against the platform's limits. Neutral on purpose: it isn't a copy of
- * Facebook's or Instagram's own look. The counts are a typing aid; the API's checks decide.
+ * How each ticked place will look, by platform and then by place on it: a phone showing the post as Instagram or Facebook
+ * opens it, with the picture or pictures in the shape the API says they will be sent in and the text the place carries,
+ * then the counts against the platform's limits. The counts are a typing aid; the API's checks decide.
  */
 export default function PostPreview({ draft, accounts, limits, saved, thumbnailOf }: Props) {
     const [chosenPlatform, setChosenPlatform] = useState<Platform | null>(null);
@@ -63,43 +65,169 @@ export default function PostPreview({ draft, accounts, limits, saved, thumbnailO
     const video = picture && picture.kind === "video" ? fresh?.video ?? null : null;
     const unsaved = draft.pictures.some((p) => !saved?.media.some((m) => m.assetId === p.assetId));
 
+    const media = picture ? (
+        <Media picture={picture} story={story} ratio={ratio} edited={edited?.url ?? null} working={fresh?.workingUrl ?? null} video={video}
+            thumbnail={thumbnailOf(picture)} at={at} count={shown.length} onMove={setIndex} />
+    ) : <div className={cx("post-frame post-frame-empty", story && "story")}>No pictures</div>;
+    const caption = text ? <span className="phone-text">{linked(text)}</span> : <span className="phone-none">No text</span>;
+    // Instagram writes a username without its @
+    const view = { platform, name: platform === "instagram" ? accountName.replace(/^@/, "") : accountName, media, caption, count: shown.length, at };
+
     return (
         <div className="post-preview">
             <Segmented aria-label="Preview of" value={platform} onChange={(v) => { setChosenPlatform(v); setChosen(null); setIndex(0); }}
                 options={platforms.map((p) => ({ value: p, label: <PlatformName platform={p} size={14} /> }))} />
             <Segmented aria-label="Place" value={keyOf(target)} onChange={(v) => { setChosen(v); setIndex(0); }}
                 options={places.map((t) => ({ value: keyOf(t), label: PLACEMENT_LABEL[t.placement] }))} />
-            <div className="post-card" role="tabpanel" aria-label={`Preview of the ${where}`}>
-                <div className="post-card-head"><PlatformLogo platform={platform} size={20} /><strong>{accountName}</strong><span className="muted">{where}</span></div>
-                {picture && picture.kind === "video" ? (
-                    <div className="post-frame is-video" style={{ aspectRatio: String(STORY_SHAPE) }}>
-                        {(video?.state === "ready" && video.url) || fresh?.workingUrl ? (
-                            // while its file is being made it is shown as it will be framed: filling the frame when its cut says so, otherwise whole on black
-                            <video key={video?.url ?? fresh?.workingUrl} controls muted playsInline preload="metadata" aria-label={`Preview of ${picture.name}`}
-                                poster={thumbnailOf(picture) ?? undefined} src={(video?.state === "ready" && video.url) || fresh?.workingUrl || undefined}
-                                style={{ objectFit: video?.state !== "ready" && video?.cut?.fill ? "cover" : "contain" }} />
-                        ) : (
-                            <>{thumbnailOf(picture) && <img src={thumbnailOf(picture)!} alt="" />}<VideoMark seconds={picture.durationSeconds} /></>
-                        )}
-                    </div>
-                ) : picture ? (
-                    <div className={cx("post-frame", story && "story")} style={{ aspectRatio: String(ratio) }}>
-                        {thumbnailOf(picture) && <img src={edited?.url ?? ((fresh && fresh.workingUrl) || thumbnailOf(picture)!)} alt={picture.altText || ""} />}
-                        {shown.length > 1 && <span className="post-frame-count" aria-live="polite">{at + 1} / {shown.length}</span>}
-                    </div>
-                ) : (
-                    <div className="post-frame post-frame-empty muted">No pictures</div>
-                )}
-                {shown.length > 1 && (
-                    <div className="row post-frame-nav">
-                        <button type="button" className="btn btn-sm" disabled={at === 0} onClick={() => setIndex(at - 1)}><Icon name="chevronLeft" />Previous picture</button>
-                        <button type="button" className="btn btn-sm" disabled={at === shown.length - 1} onClick={() => setIndex(at + 1)}>Next picture<Icon name="chevronRight" /></button>
-                    </div>
-                )}
-                <p className="post-card-text">{text || <span className="muted">No text</span>}</p>
+            <div className="phone" data-platform={platform} role="tabpanel" aria-label={`Preview of the ${where}`}>
+                <div className={cx("phone-screen", story && "dark")}>
+                    <span className="phone-island" aria-hidden="true" />
+                    <StatusBar />
+                    {story ? <Vertical {...view} reel={target.placement === "reel"} />
+                        : platform === "instagram" ? <InstagramPost {...view} /> : <FacebookPost {...view} />}
+                    <span className="phone-home" aria-hidden="true" />
+                </div>
             </div>
             {unsaved && <p className="muted post-note">Save to see the checks.</p>}
             <Counts text={text} platform={platform} placement={target.placement} limits={limits} />
+        </div>
+    );
+}
+
+/** The text with its hashtags and mentions in the apps' link colour. */
+function linked(text: string) {
+    return text.split(/([#@][\p{L}\p{N}_.]*[\p{L}\p{N}_])/u).map((part, i) => (i % 2 ? <span key={i} className="phone-tag">{part}</span> : part));
+}
+
+type View = { platform: Platform; name: string; media: ReactNode; caption: ReactNode; count: number; at: number };
+
+/** The account's round picture: the company's logo, as its Page and profile use it. */
+function Avatar({ size, ring }: { size: number; ring?: boolean }) {
+    return <span className={cx("phone-avatar", ring && "ring")} style={{ width: size, height: size }}><Logo size={size} /></span>;
+}
+
+/** A post opened from the account's profile on Instagram: the post, its buttons, then its caption under the account's name. */
+function InstagramPost({ name, media, caption, count, at }: View) {
+    return (
+        <>
+            <div className="phone-bar">
+                <Glyph name="back" />
+                <span className="phone-bar-title"><small>{name.toUpperCase()}</small>Posts</span>
+                <span className="phone-bar-gap" />
+            </div>
+            <div className="phone-body">
+                <div className="phone-post-head"><Avatar size={32} ring /><strong>{name}</strong><Icon name="dots" /></div>
+                {media}
+                <div className="phone-actions">
+                    <Glyph name="heart" /><Glyph name="comment" /><Glyph name="send" />
+                    {count > 1 && <span className="phone-dots" aria-hidden="true">{Array.from({ length: count }, (_, i) => <i key={i} className={cx(i === at && "on")} />)}</span>}
+                    <span className="phone-push"><Glyph name="save" /></span>
+                </div>
+                <p className="phone-caption"><strong>{name}</strong> {caption}</p>
+                <p className="phone-when">Just now</p>
+            </div>
+            <nav className="phone-tabs" aria-hidden="true">
+                <Icon name="home" /><Icon name="search" /><Glyph name="newPost" /><Glyph name="reels" /><Avatar size={24} />
+            </nav>
+        </>
+    );
+}
+
+/** A Page's post opened on Facebook: the text above the pictures, then Like, Comment and Share. */
+function FacebookPost({ name, media, caption }: View) {
+    return (
+        <>
+            <div className="phone-bar">
+                <Glyph name="back" />
+                <span className="phone-bar-title">{name}'s post</span>
+                <Icon name="search" />
+            </div>
+            <div className="phone-body">
+                <div className="phone-post-head fb">
+                    <Avatar size={40} />
+                    <span className="phone-who"><strong>{name}</strong><small>Just now · <Glyph name="globe" size={11} /></small></span>
+                    <Icon name="dots" /><Icon name="x" />
+                </div>
+                <p className="phone-caption fb">{caption}</p>
+                {media}
+                <div className="phone-fb-actions">
+                    <span><Glyph name="like" size={19} />Like</span><span><Glyph name="comment" size={19} />Comment</span><span><Glyph name="share" size={19} />Share</span>
+                </div>
+            </div>
+            <nav className="phone-tabs" aria-hidden="true">
+                <Icon name="home" /><Icon name="video" /><Glyph name="people" /><Glyph name="store" /><Icon name="bell" /><Icon name="menu" />
+            </nav>
+        </>
+    );
+}
+
+/** A story or a reel: the picture or video on black, with the app's buttons over it. */
+function Vertical({ platform, name, media, caption, reel }: View & { reel: boolean }) {
+    return (
+        <div className="phone-vertical">
+            {media}
+            {reel ? (
+                <>
+                    <div className="phone-over phone-over-top"><strong className="phone-reels">Reels</strong></div>
+                    <div className="phone-over phone-over-side">
+                        {platform === "instagram"
+                            ? <><Glyph name="heart" size={26} /><Glyph name="comment" size={26} /><Glyph name="send" size={26} /></>
+                            : <><Glyph name="like" size={26} /><Glyph name="comment" size={26} /><Glyph name="share" size={26} /></>}
+                        <Icon name="dots" />
+                    </div>
+                    <div className="phone-over phone-over-bottom phone-over-reel">
+                        <div className="phone-post-head"><Avatar size={28} /><strong>{name}</strong><span className="phone-follow">Follow</span></div>
+                        <p className="phone-caption clamp">{caption}</p>
+                    </div>
+                </>
+            ) : (
+                <>
+                    <div className="phone-over phone-over-top">
+                        <span className="phone-progress"><i /></span>
+                        <div className="phone-post-head"><Avatar size={30} /><strong>{name}</strong><small>Just now</small><span className="phone-push"><Icon name="dots" /><Icon name="x" /></span></div>
+                    </div>
+                    <div className="phone-over phone-over-bottom">
+                        <span className="phone-reply">{platform === "instagram" ? "Send message" : "Reply…"}</span>
+                        {platform === "instagram" ? <><Glyph name="heart" size={24} /><Glyph name="send" size={24} /></> : <Glyph name="like" size={24} />}
+                    </div>
+                </>
+            )}
+        </div>
+    );
+}
+
+type MediaProps = {
+    picture: DraftPicture; story: boolean; ratio: number; edited: string | null; working: string | null;
+    video: { state: string; url?: string | null; cut?: { fill: boolean } | null } | null; thumbnail: string | null;
+    at: number; count: number; onMove: (i: number) => void;
+};
+
+/** The picture or video in the shape it goes out in, with arrows and a count when there are several. */
+function Media({ picture, story, ratio, edited, working, video, thumbnail, at, count, onMove }: MediaProps) {
+    if (picture.kind === "video") {
+        const src = (video?.state === "ready" && video.url) || working;
+        return (
+            <div className="post-frame story is-video" style={{ aspectRatio: String(STORY_SHAPE) }}>
+                {src ? (
+                    // while its file is being made it is shown as it will be framed: filling the frame when its cut says so, otherwise whole on black
+                    <video key={src} controls muted playsInline preload="metadata" aria-label={`Preview of ${picture.name}`} poster={thumbnail ?? undefined}
+                        src={src} style={{ objectFit: video?.state !== "ready" && video?.cut?.fill ? "cover" : "contain" }} />
+                ) : (
+                    <>{thumbnail && <img src={thumbnail} alt="" />}<VideoMark seconds={picture.durationSeconds} /></>
+                )}
+            </div>
+        );
+    }
+    return (
+        <div className={cx("post-frame", story && "story")} style={{ aspectRatio: String(ratio) }}>
+            {thumbnail && <img src={edited ?? (working || thumbnail)} alt={picture.altText || ""} />}
+            {count > 1 && (
+                <>
+                    <span className="post-frame-count" aria-live="polite">{at + 1} / {count}</span>
+                    {at > 0 && <button type="button" className="phone-arrow prev" aria-label="Previous picture" onClick={() => onMove(at - 1)}><Icon name="chevronLeft" /></button>}
+                    {at < count - 1 && <button type="button" className="phone-arrow next" aria-label="Next picture" onClick={() => onMove(at + 1)}><Icon name="chevronRight" /></button>}
+                </>
+            )}
         </div>
     );
 }

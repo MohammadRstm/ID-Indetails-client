@@ -1546,18 +1546,78 @@ a.post-row:hover { background: var(--surface-2); }
 
 .post-preview { display: grid; gap: 10px; }
 .post-preview > .seg { justify-self: start; max-width: 100%; }
-.post-card { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: var(--r2); background: var(--surface); }
-.post-card-head { display: flex; align-items: center; gap: 8px; font-size: 13px; }
-.post-card-head .ic { width: 16px; height: 16px; color: var(--ink-3); }
-.post-card-text { margin: 0; font-size: 13px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
-.post-frame { position: relative; width: 100%; background: var(--surface-3); border-radius: var(--r1); overflow: hidden; }
-.post-frame.story { max-width: 240px; margin: 0 auto; }
-.post-frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.post-frame video { display: block; width: 100%; height: 100%; background: #000; }
-.post-frame.is-video { max-width: 240px; margin: 0 auto; background: #000; }
-.post-frame-empty { display: grid; place-items: center; aspect-ratio: 16 / 9; font-size: 12.5px; }
-.post-frame-count { position: absolute; top: 8px; right: 8px; padding: 2px 8px; border-radius: 99px; background: rgba(0, 0, 0, .6); color: #fff; font-size: 11px; font-variant-numeric: tabular-nums; }
-.post-frame-nav { justify-content: space-between; }
+.post-preview > .phone { justify-self: center; }
+/* the preview: a phone showing the post as Instagram or Facebook opens it, in the apps' own light colours whatever the theme */
+.phone { width: min(100%, 320px); padding: 9px; border-radius: 50px; background: #1c1c1e; box-shadow: inset 0 0 0 2px #3a3a3c, 0 18px 40px rgba(0, 0, 0, .18); }
+.phone-screen { position: relative; display: flex; flex-direction: column; aspect-ratio: 9 / 19.5; border-radius: 41px; overflow: hidden;
+  background: #fff; color: #0c0c0c; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 12.5px; }
+.phone-screen.dark { background: #000; color: #fff; }
+.phone-island { position: absolute; top: 9px; left: 50%; z-index: 3; width: 31%; height: 24px; border-radius: 99px; background: #000; transform: translateX(-50%); }
+.phone-home { position: absolute; bottom: 6px; left: 50%; z-index: 3; width: 36%; height: 4px; border-radius: 99px; background: currentColor; opacity: .85; transform: translateX(-50%); }
+.phone-status { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; height: 42px; padding: 4px 26px 0 30px; font-size: 13px; font-weight: 600; }
+.phone-status-icons { display: inline-flex; align-items: center; gap: 5px; }
+.phone-status-icons svg { fill: currentColor; }
+.phone-glyph { flex-shrink: 0; }
+.phone .ic { width: 22px; height: 22px; }
+.phone-bar { display: flex; align-items: center; gap: 10px; flex-shrink: 0; padding: 6px 12px 8px; border-bottom: 1px solid #efefef; }
+.phone-bar-title { flex: 1; display: flex; flex-direction: column; align-items: center; min-width: 0; font-size: 15px; font-weight: 700; line-height: 1.15; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.phone-bar-title small { color: #737373; font-size: 10.5px; font-weight: 600; letter-spacing: .02em; }
+.phone-bar-gap { width: 22px; }
+.phone-body { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+.phone-body::-webkit-scrollbar { display: none; }
+.phone-avatar { display: inline-grid; flex-shrink: 0; border-radius: 50%; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08); }
+.phone-avatar .logo-mark { border-radius: 50% !important; }
+.phone-avatar.ring { box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px #d62976; }
+.phone-post-head { display: flex; align-items: center; gap: 9px; padding: 9px 11px; }
+.phone-post-head strong { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.phone-post-head > .ic:first-of-type { margin-left: auto; }
+.phone-post-head.fb { gap: 8px; padding: 11px 11px 6px; }
+.phone-post-head.fb .ic { width: 18px; height: 18px; color: #65676b; }
+.phone-who { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.phone-who small { display: inline-flex; align-items: center; gap: 3px; color: #65676b; font-size: 11.5px; }
+.phone .post-frame { position: relative; width: 100%; background: #efefef; overflow: hidden; }
+.phone .post-frame img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.phone .post-frame video { display: block; width: 100%; height: 100%; background: #000; }
+.phone .post-frame-empty { display: grid; place-items: center; aspect-ratio: 1 / 1; color: #737373; }
+.phone .post-frame-empty.story { aspect-ratio: 9 / 16; background: #1c1c1e; color: #aaa; }
+.post-frame-count { position: absolute; top: 9px; right: 9px; padding: 3px 8px; border-radius: 99px; background: rgba(0, 0, 0, .65); color: #fff; font-size: 11px; font-variant-numeric: tabular-nums; }
+.phone-arrow { position: absolute; top: 50%; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%;
+  background: rgba(255, 255, 255, .85); color: #262626; box-shadow: 0 1px 4px rgba(0, 0, 0, .25); cursor: pointer; transform: translateY(-50%); }
+.phone-arrow .ic { width: 16px; height: 16px; }
+.phone-arrow.prev { left: 8px; }
+.phone-arrow.next { right: 8px; }
+.phone-actions { position: relative; display: flex; align-items: center; gap: 14px; padding: 9px 11px 4px; }
+.phone-push { margin-left: auto; display: inline-flex; align-items: center; gap: 12px; }
+.phone-dots { position: absolute; left: 50%; display: inline-flex; gap: 4px; transform: translateX(-50%); }
+.phone-dots i { width: 6px; height: 6px; border-radius: 50%; background: #c7c7c7; }
+.phone-dots i.on { background: #0095f6; }
+.phone-caption { margin: 0; padding: 2px 11px; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
+.phone-caption.fb { padding: 2px 11px 10px; font-size: 13.5px; }
+.phone-caption.clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; padding: 4px 0 0; }
+.phone-tag { color: #00376b; }
+.phone[data-platform="facebook"] .phone-tag { color: #0064d1; }
+.phone-screen.dark .phone-tag { color: inherit; font-weight: 600; }
+.phone-none { color: #8e8e8e; font-style: italic; }
+.phone-when { margin: 4px 0 14px; padding: 0 11px; color: #737373; font-size: 11px; }
+.phone-fb-actions { display: flex; justify-content: space-around; margin: 0 11px; padding: 8px 0 12px; border-top: 1px solid #ced0d4; color: #65676b; font-size: 12.5px; font-weight: 600; }
+.phone-fb-actions span { display: inline-flex; align-items: center; gap: 5px; }
+.phone-tabs { display: flex; align-items: center; justify-content: space-around; flex-shrink: 0; padding: 9px 8px 20px; border-top: 1px solid #efefef; }
+.phone-vertical { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; background: #000; }
+.phone-vertical .post-frame { border-radius: 10px; }
+.phone-over { position: absolute; left: 0; right: 0; z-index: 1; display: flex; flex-direction: column; gap: 6px; padding: 8px 11px; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .45); pointer-events: none; }
+.phone-over-top { top: 0; }
+.phone-over-top .phone-post-head { padding: 0; gap: 8px; }
+.phone-over-top small { opacity: .8; font-size: 11.5px; }
+.phone-over .ic { width: 20px; height: 20px; }
+.phone-over-bottom { bottom: 14px; flex-direction: row; align-items: center; gap: 12px; }
+.phone-over-reel { flex-direction: column; align-items: stretch; gap: 0; padding-right: 54px; }
+.phone-over-reel .phone-post-head { padding: 0; gap: 8px; }
+.phone-over-side { top: auto; bottom: 96px; left: auto; width: 48px; align-items: center; gap: 18px; padding: 0; }
+.phone-progress { display: flex; height: 2.5px; border-radius: 99px; background: rgba(255, 255, 255, .4); overflow: hidden; }
+.phone-progress i { width: 35%; background: #fff; }
+.phone-reels { font-size: 18px; }
+.phone-follow { padding: 2px 9px; border: 1px solid rgba(255, 255, 255, .8); border-radius: 7px; font-size: 11.5px; font-weight: 600; }
+.phone-reply { flex: 1; padding: 9px 14px; border: 1px solid rgba(255, 255, 255, .75); border-radius: 99px; font-size: 12.5px; }
 .post-note { margin: 0; font-size: 12px; }
 .post-counts { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .post-counts .over { color: var(--now); }
