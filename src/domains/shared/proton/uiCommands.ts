@@ -5,7 +5,7 @@ import type { Schemas } from "@/api/types";
 import { P } from "@/app/permissions/codes";
 import type { Domain, Permissions } from "@/app/permissions/permissions";
 import { usePermissions } from "@/app/permissions/usePermissions";
-import { canOpen, companyRoutes, leadsRoutes, socialRoutes, websiteRoutes } from "@/app/routing/routeTable";
+import { canOpen, companyRoutes, leadsRoutes, socialRoutes, talentRoutes, websiteRoutes } from "@/app/routing/routeTable";
 import { useArea } from "@/app/shell/useArea";
 import { openLogWork } from "@/domains/design/work/logWorkStore";
 import { setMessageSounds } from "@/domains/shared/messages/messageSounds";
@@ -63,7 +63,7 @@ const FILLS: Record<FormFill["form"], keyof FormFill> = {
  * Every page Proton may name, and where it lives here. The company ones are checked against the company routes, the
  * Website ones against the Website area's, the Social media ones and the Lead Search ones against those areas'.
  */
-const PAGES: Record<NonNullable<Schemas["ProtonPage"]>, { path: string; company?: true; website?: true; social?: true; leads?: true }> = {
+const PAGES: Record<NonNullable<Schemas["ProtonPage"]>, { path: string; company?: true; website?: true; social?: true; leads?: true; talent?: true }> = {
     dashboard: { path: "overview" },
     projects: { path: "projects" },
     clients: { path: "clients" },
@@ -112,10 +112,13 @@ const PAGES: Record<NonNullable<Schemas["ProtonPage"]>, { path: string; company?
     social_analytics: { path: "analytics", social: true },
     social_ads: { path: "ads", social: true },
     social_leads: { path: "leads", social: true },
+    social_enquiries: { path: "enquiries", social: true },
     // the Lead Search area: no business either; its leads page opens one lead when Proton gives its id
     lead_search_leads: { path: "leads", leads: true },
     lead_search_searches: { path: "searches", leads: true },
     lead_search_setup: { path: "setup", leads: true },
+    talent_jobs: { path: "jobs", talent: true },
+    talent_applicants: { path: "applicants", talent: true },
 };
 
 const isId = (v: unknown): v is number => typeof v === "number" && Number.isSafeInteger(v) && v > 0;
@@ -166,6 +169,9 @@ export function stepOf(command: unknown, p: Permissions, current: Domain | null)
             if (page.leads) {
                 const path = c.page === "lead_search_leads" && isId(c.id) ? `leads/${c.id}` : page.path;
                 return p.hasLeadsArea && leadsRoutes.find((r) => r.path === page.path)?.access(p) ? { kind: "go", path: `/leads/${path}`, label } : null;
+            }
+            if (page.talent) {
+                return p.hasTalentArea && talentRoutes.find((r) => r.path === page.path)?.access(p) ? { kind: "go", path: `/talent/${page.path}`, label } : null;
             }
             if (page.company) {
                 return companyRoutes.find((r) => r.path === page.path)?.access(p) ? { kind: "go", path: `/company/${page.path}`, label } : null;

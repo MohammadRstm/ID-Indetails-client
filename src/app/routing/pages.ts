@@ -58,6 +58,7 @@ export const SettingsPage = page(() => import("@/domains/shared/settings/Setting
 export const CompanySettingsPage = named(() => import("@/domains/shared/settings/SettingsPage"), "CompanySettingsPage");
 export const WebsiteSettingsPage = named(() => import("@/domains/shared/settings/SettingsPage"), "WebsiteSettingsPage");
 export const SocialSettingsPage = named(() => import("@/domains/shared/settings/SettingsPage"), "SocialSettingsPage");
+export const TalentSettingsPage = named(() => import("@/domains/shared/settings/SettingsPage"), "TalentSettingsPage");
 export const CompanyProfilePage = page(() => import("@/domains/company/profile/CompanyProfilePage"));
 export const MySalaryAdvancesPage = page(() => import("@/domains/company/salaries/MySalaryAdvancesPage"));
 export const CompanyExpensesPage = page(() => import("@/domains/company/CompanyExpensesPage"));
@@ -90,11 +91,16 @@ export const SocialAnalyticsPage = page(() => import("@/domains/social/analytics
 export const SocialCalendarPage = page(() => import("@/domains/social/calendar/CalendarPage"));
 export const SocialCampaignPage = page(() => import("@/domains/social/campaigns/CampaignPage"));
 export const SocialCampaignsPage = page(() => import("@/domains/social/campaigns/CampaignsPage"));
+export const SocialEnquiriesPage = page(() => import("@/domains/social/enquiries/EnquiriesPage"));
 export const SocialLeadsPage = page(() => import("@/domains/social/leads/LeadsPage"));
 export const SocialLibraryPage = page(() => import("@/domains/social/library/LibraryPage"));
 export const SocialPostPage = page(() => import("@/domains/social/posts/PostPage"));
 export const SocialPostsPage = page(() => import("@/domains/social/posts/PostsPage"));
 export const SocialStaffPage = page(() => import("@/domains/social/SocialStaffPage"));
+export const TalentApplicantsPage = page(() => import("@/domains/talent/applicants/ApplicantsPage"));
+export const TalentJobPage = page(() => import("@/domains/talent/jobs/JobPage"));
+export const TalentJobsPage = page(() => import("@/domains/talent/jobs/JobsPage"));
+export const TalentStaffPage = page(() => import("@/domains/talent/TalentStaffPage"));
 export const MessagesPage = page(() => import("@/domains/shared/messages/MessagesPage"));
 export const ProtonPage = page(() => import("@/domains/shared/proton/ProtonPage"));
 export const NotificationsPage = page(() => import("@/domains/shared/notifications/NotificationsPage"));

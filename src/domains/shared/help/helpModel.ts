@@ -30,6 +30,8 @@ export type LinkTo =
     | { website: string }
     /** A page of the Social media area ("accounts"). */
     | { social: string }
+    /** A page of the Talent area ("jobs"). */
+    | { talent: string }
     /** A Settings section, in the company area for those who reach it. */
     | { settings: SettingsSection }
     /** A fixed path ("/change-password"). */
@@ -62,6 +64,7 @@ export const CATEGORIES = {
     company: "The company",
     website: "The website",
     social: "Social media",
+    talent: "Hiring",
     settings: "Settings",
     pay: "Hours and pay, explained",
     money: "Money, explained",

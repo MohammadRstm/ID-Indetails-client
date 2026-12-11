@@ -141,6 +141,8 @@ export const keys = {
         all: ["social"] as const,
         settings: ["social", "settings"] as const,
         connection: ["social", "connection"] as const,
+        /** The tagged links to one page of the website, for a campaign or (0) the bio. */
+        links: (campaignId: number | null, path: string) => ["social", "links", campaignId ?? 0, path] as const,
         assets: {
             all: ["social", "assets"] as const,
             /** Every page of the library's list, whatever it was searched for. */
@@ -189,6 +191,7 @@ export const keys = {
             publishing: (from: string, to: string, platform: string) => ["social", "analytics", "publishing", from, to, platform] as const,
             campaigns: (from: string, to: string, platform: string) => ["social", "analytics", "campaigns", from, to, platform] as const,
             findings: (from: string, to: string, platform: string) => ["social", "analytics", "findings", from, to, platform] as const,
+            outcomes: (from: string, to: string, platform: string) => ["social", "analytics", "outcomes", from, to, platform] as const,
             post: (postId: number) => ["social", "analytics", "post", postId] as const,
             /** Not under `all`: reading the figures again doesn't change which ones the platforms give. */
             metricChecks: ["social", "metric-checks"] as const,
@@ -204,6 +207,12 @@ export const keys = {
             suggestions: ["social", "ads", "suggestions"] as const,
             /** The Analytics workspace's Paid media tab; under ads so reading the ad account asks for it again. */
             paid: (from: string, to: string, platform: string) => ["social", "ads", "paid", from, to, platform] as const,
+        },
+        /** Who wrote through the website's contact form: a page of them, and one with its whole message. */
+        enquiries: {
+            all: ["social", "enquiries"] as const,
+            list: (params: object) => ["social", "enquiries", "list", params] as const,
+            one: (id: number) => ["social", "enquiries", id] as const,
         },
         /** Who filled in the company's ad forms: a page of them, and one with its answers. */
         leads: {
@@ -228,6 +237,20 @@ export const keys = {
         },
         settings: ["lead-search", "settings"] as const,
         objectives: ["lead-search", "objectives"] as const,
+    },
+    /** The Talent area: the jobs, and the people who applied with their CVs. */
+    talent: {
+        all: ["talent"] as const,
+        /** Every job, and one job under it (so a change to the jobs refreshes both). */
+        jobs: ["talent", "jobs"] as const,
+        job: (id: number) => ["talent", "jobs", id] as const,
+        applications: {
+            all: ["talent", "applications"] as const,
+            list: (jobId: number | null) => ["talent", "applications", "list", jobId] as const,
+            one: (id: number) => ["talent", "applications", id] as const,
+        },
+        /** A CV's file, read once while its window is open: kept apart, so saving a status doesn't load it again. */
+        cv: (id: number) => ["talent", "cv", id] as const,
     },
     search: (q: string) => ["search", q] as const,
     /** Whether this browser gets the signed-in person's notifications (app/pwa/push.ts). */
