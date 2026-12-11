@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useNavigate } from "react-router";
 import { errorMessage } from "@/api/errors";
 import { anonymous } from "@/api/http";
@@ -8,10 +8,11 @@ import { useSession } from "@/app/session/useSession";
 import { FieldError } from "@/shared/components/Forms/Field";
 
 /*
- * Development only: signs in as any account that can sign in, without its password, through the API's development
- * sign-in (which exists only when the API runs in its Development environment). The sign-in page loads this file only
- * in the Vite dev server (see DevAccountPicker in app/routing/pages.ts), so a production build doesn't contain it.
- * Its endpoints are left out of the API's OpenAPI document, so their shapes are written here.
+ * Development and the demo server only: signs in as any account that can sign in, without its password, through the API's
+ * development sign-in (which exists only when the API runs in its Development environment or as the demo server, behind
+ * its access code). The sign-in page loads this file in the Vite dev server (DevAccountPicker in app/routing/pages.ts)
+ * and on the demo server (DemoAccountPicker); anywhere else it is never loaded. Its endpoints are left out of the API's
+ * OpenAPI document, so their shapes are written here.
  */
 
 type DevAccount = { kind: "staff" | "client"; id: number; name: string; email: string; detail: string | null };
@@ -38,7 +39,8 @@ function remember(key: string) {
     }
 }
 
-export default function DevAccountPicker() {
+/** On the demo server it says so, and holds the demo's own buttons (Reset demo) under the picker. */
+export default function DevAccountPicker({ demo = false, children }: { demo?: boolean; children?: ReactNode }) {
     const { adopt } = useSession();
     const navigate = useNavigate();
     const accounts = useQuery({
@@ -75,9 +77,9 @@ export default function DevAccountPicker() {
 
     return (
         <div className="stack" style={{ gap: 8, padding: 12, border: "1px dashed var(--line)", borderRadius: 10 }}>
-            <div className="label">Development only: sign in as</div>
+            <div className="label">{demo ? "Sign in as anyone in the demo" : "Development only: sign in as"}</div>
             {accounts.isError ? (
-                <p className="hint">The accounts didn't load. The API has to run in its Development environment.</p>
+                <p className="hint">{demo ? "The accounts didn't load. Try again in a moment." : "The accounts didn't load. The API has to run in its Development environment."}</p>
             ) : (
                 <div className="row" style={{ gap: 8 }}>
                     <select
@@ -102,6 +104,7 @@ export default function DevAccountPicker() {
                 </div>
             )}
             <FieldError message={error} />
+            {children}
         </div>
     );
 }

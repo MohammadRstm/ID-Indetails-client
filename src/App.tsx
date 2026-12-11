@@ -51,19 +51,23 @@ import Toasts from "@/shared/components/Feedback/Toasts";
 import TipHost from "@/shared/components/Overlays/TipHost";
 import { usePushLinks } from "@/app/pwa/push";
 import Presentation from "@/demo/presentation/Presentation";
+import DemoGate from "@/demo/DemoGate";
 
 export default function App() {
     const [queryClient] = useState(createQueryClient);
     return (
         <QueryClientProvider client={queryClient}>
             <BrowserRouter>
-                <SessionProvider>
-                    <AppRoutes />
-                    <Toasts />
-                    {/* the demo server only: the lead's self-playing presentation */}
-                    <Presentation />
-                    <TipHost />
-                </SessionProvider>
+                {/* the demo server only: its access code before anything else */}
+                <DemoGate>
+                    <SessionProvider>
+                        <AppRoutes />
+                        <Toasts />
+                        {/* the demo server only: the lead's self-playing presentation */}
+                        <Presentation />
+                        <TipHost />
+                    </SessionProvider>
+                </DemoGate>
             </BrowserRouter>
         </QueryClientProvider>
     );
