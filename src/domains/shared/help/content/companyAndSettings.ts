@@ -552,7 +552,7 @@ export const company: Article[] = [
         who: and(hasAny(P.SOCIAL_VIEW, P.SOCIAL_MANAGE, P.SOCIAL_PUBLISH), has(P.SOCIAL_ANALYTICS_VIEW)),
         summary: "Analytics shows how the company's Facebook and Instagram accounts and posts are doing: each account beside the period before, which formats and pillars work, and each post against its usual. The figures are the platforms' own, read once a day.",
         ask: ["analytics", "social media analytics", "figures", "reach", "views", "followers", "likes", "comments", "shares", "saves", "interactions", "insights",
-            "top posts", "best post", "weakest post", "interaction rate", "formats", "pillars", "boosted", "how posts do", "refresh figures", "figures read", "not read yet"],
+            "top posts", "best post", "weakest post", "interaction rate", "formats", "pillars", "boosted", "audience", "countries", "cities", "age", "gender", "non-followers", "best time to post", "when to post", "posting times", "windows", "consistency", "how posts do", "refresh figures", "figures read", "not read yet"],
         blocks: [
             list(
                 "Choose the period at the top: **7 days**, **28 days**, **90 days**, or **Custom** for any period up to 366 days. Narrow the page to Facebook or Instagram with the chips. The page says when the figures were last read, and warns when that was more than two days ago.",
@@ -562,6 +562,10 @@ export const company: Article[] = [
                 "**Best and weakest post** compare each post with what posts of the same format usually reach at the same age. Click one to open it.",
                 "**Content** compares formats (picture, carousel, reel, story and so on) and pillars by median reach or interaction rate, each platform on its own. Each bar says how many posts stand behind it: **Early signal** from 5 posts, **Reliable** from 15. With fewer than 5 there is no bar, only what it still needs.",
                 "Under them, every post is a card with a mark: **Above its usual**, **About usual**, **Below its usual**, **Still settling** (out less than 2 days) or **No comparison yet**. Order them strongest, weakest or newest, and filter by format or pillar. **Table** lists them with every figure; the arrow beside a row opens it on Facebook or Instagram, and a row that says **Not read yet** has had no reading so far.",
+                "**Audience** shows where each account's audience is (top countries and cities) and its ages by gender, for **Followers**, the people **Reached** and the people who **Engaged**. It is read once a week. Each share is of the places the platform listed, not of everyone, and a platform describes an audience only from 100 followers.",
+                "**Discovery**, on the Audience tab, sets followers against people who don't follow the account: the average day's reach, the period's views, and views by kind of content.",
+                "**Publishing** recommends up to three **windows** to post in: a weekday and a block of three hours where the last year's posts did at least as well as usual for their format. Each says how many posts stand behind it. With too few posts it recommends nothing.",
+                "The grid under the windows shows every block something went out in. A hatched cell has too few posts to say anything; its number is how many went out. **Consistency** shows this period's posts a week, the longest gap, and each week's posts.",
                 "A post that ran as an ad is marked **Boosted** and left out of every comparison: part of its reach was paid for.",
                 "A post that has gone out shows its own **Figures** on its page, for each place it went: what its kind adds (profile visits, watch time, taps on a story), and its reach by age beside the usual for its format.",
             ),

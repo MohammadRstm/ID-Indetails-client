@@ -24,6 +24,16 @@ export type MetricCheck = Schemas["SocialMetricCheckResponse"];
 
 const ANALYTICS = "/social/analytics";
 
+export type Audience = Schemas["SocialAudienceResponse"];
+export type AccountAudience = Schemas["SocialAccountAudienceResponse"];
+export type AudienceKind = Schemas["SocialAudience"];
+export type Share = Schemas["SocialShareResponse"];
+export type Discovery = Schemas["SocialDiscoveryResponse"];
+export type Publishing = Schemas["SocialPublishingResponse"];
+export type AccountPublishing = Schemas["SocialAccountPublishingResponse"];
+export type Slot = Schemas["SocialSlotResponse"];
+export type Weekday = Schemas["DayOfWeek"];
+
 export type Span = { from: string; to: string };
 
 /** The platform asked for: left out for both, which the API sets side by side and never adds together. */
@@ -44,6 +54,26 @@ export function useSocialContent(range: Span, platform: PlatformFilter, enabled 
     return useQuery({
         queryKey: keys.social.analytics.content(range.from, range.to, platform),
         queryFn: async () => (await http.get<Content>(`${ANALYTICS}/content`, { params: paramsOf(range, platform) })).data,
+        placeholderData: keepPreviousData,
+        enabled,
+    });
+}
+
+/** The Audience tab: who each account reaches, and followers against non-followers (social_analytics:view). */
+export function useSocialAudience(range: Span, platform: PlatformFilter, enabled = true) {
+    return useQuery({
+        queryKey: keys.social.analytics.audience(range.from, range.to, platform),
+        queryFn: async () => (await http.get<Audience>(`${ANALYTICS}/audience`, { params: paramsOf(range, platform) })).data,
+        placeholderData: keepPreviousData,
+        enabled,
+    });
+}
+
+/** The Publishing tab: when the company's posts did well and how steadily it posts (social_analytics:view). */
+export function useSocialPublishing(range: Span, platform: PlatformFilter, enabled = true) {
+    return useQuery({
+        queryKey: keys.social.analytics.publishing(range.from, range.to, platform),
+        queryFn: async () => (await http.get<Publishing>(`${ANALYTICS}/publishing`, { params: paramsOf(range, platform) })).data,
         placeholderData: keepPreviousData,
         enabled,
     });

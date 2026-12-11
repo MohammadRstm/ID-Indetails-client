@@ -1,5 +1,5 @@
 import { http, HttpResponse, type RequestHandler } from "msw";
-import type { Content, Figures, Kpi, Overview, PlatformOverview, PostAnalytics, PostCard, TargetAnalytics } from "./analyticsApi";
+import type { Audience, Content, Figures, Publishing, Kpi, Overview, PlatformOverview, PostAnalytics, PostCard, TargetAnalytics } from "./analyticsApi";
 
 /** What the analytics tests share: the API's shapes as small builders, and an API that answers what a test puts in it. */
 
@@ -72,6 +72,64 @@ export const contentOf = (change: Partial<Content> = {}): Content => ({
     ...change,
 });
 
+/** The Audience tab: Instagram with all three audiences and its discovery, Facebook too small to be described yet. */
+export const audienceOf = (change: Partial<Audience> = {}): Audience => ({
+    from: "2026-11-13", to: "2026-12-10", configured: true, lastReadAt: new Date(Date.now() - 3 * 60_000).toISOString(), stale: false,
+    accounts: [
+        { accountId: 1, platform: "facebook", name: "ID InDetails", followers: 64, followersNeeded: 100, snapshotDay: null, nextSnapshotDay: null, groups: [], discovery: null },
+        {
+            accountId: 2, platform: "instagram", name: "idindetails", followers: 5400, followersNeeded: 100, snapshotDay: "2026-12-07", nextSnapshotDay: "2026-12-14",
+            groups: [
+                {
+                    audience: "followers",
+                    countries: [{ key: "LB", value: 3600, share: 72 }, { key: "AE", value: 900, share: 18 }, { key: "Other", value: 500, share: 10 }],
+                    cities: [{ key: "Beirut, Lebanon", value: 2100, share: 63.2 }],
+                    ages: [{ band: "18-24", women: 300, men: 200, unknown: 0, share: 12.5 }, { band: "25-34", women: 2000, men: 1400, unknown: 100, share: 87.5 }],
+                },
+                { audience: "reached", countries: [{ key: "SA", value: 4000, share: 40 }, { key: "LB", value: 3500, share: 35 }], cities: [], ages: [] },
+            ],
+            discovery: {
+                daysRead: 2,
+                reach: { followers: 700, nonFollowers: 1200, nonFollowerShare: 63.2 },
+                views: { followers: null, nonFollowers: null, nonFollowerShare: null },
+                viewsByType: [{ key: "REEL", value: 3000, share: 57.7 }, { key: "POST", value: 2200, share: 42.3 }],
+                days: [
+                    { day: "2026-12-09", reachFollowers: 650, reachNonFollowers: 1100, viewsFollowers: null, viewsNonFollowers: null },
+                    { day: "2026-12-10", reachFollowers: 750, reachNonFollowers: 1300, viewsFollowers: null, viewsNonFollowers: null },
+                ],
+            },
+        },
+    ],
+    ...change,
+});
+
+/** The Publishing tab: Instagram with one window and a thin block, Facebook with nothing to recommend. */
+export const publishingOf = (change: Partial<Publishing> = {}): Publishing => ({
+    from: "2026-11-13", to: "2026-12-10", slotsFrom: "2025-12-10", slotHours: 3, configured: true,
+    lastReadAt: new Date(Date.now() - 3 * 60_000).toISOString(), stale: false,
+    accounts: [
+        {
+            accountId: 1, platform: "facebook", name: "ID InDetails", compared: 2,
+            slots: [{ weekday: "monday", hour: 9, posts: 3, sample: 2, medianAgainstUsual: 1.1, confidence: "not_enough" }], windows: [],
+            consistency: { posts: 0, postsPerWeek: 0, longestGapDays: null, weeks: [{ weekStart: "2026-12-07", posts: 0, netFollowers: null }] },
+        },
+        {
+            accountId: 2, platform: "instagram", name: "idindetails", compared: 31,
+            slots: [
+                { weekday: "thursday", hour: 18, posts: 17, sample: 15, medianAgainstUsual: 1.6, confidence: "reliable" },
+                { weekday: "tuesday", hour: 12, posts: 8, sample: 7, medianAgainstUsual: 0.7, confidence: "early_signal" },
+                { weekday: "sunday", hour: 9, posts: 2, sample: 2, medianAgainstUsual: 2.4, confidence: "not_enough" },
+            ],
+            windows: [{ weekday: "thursday", hour: 18, posts: 17, sample: 15, medianAgainstUsual: 1.6, confidence: "reliable" }],
+            consistency: {
+                posts: 9, postsPerWeek: 2.3, longestGapDays: 6,
+                weeks: [{ weekStart: "2026-11-30", posts: 4, netFollowers: 12 }, { weekStart: "2026-12-07", posts: 5, netFollowers: null }],
+            },
+        },
+    ],
+    ...change,
+});
+
 const targetOf = (change: Partial<TargetAnalytics>): TargetAnalytics => ({
     targetId: 70, platform: "instagram", placement: "feed", permalink: null, publishedAt: "2026-12-01T07:00:00Z", latest: null, history: [],
     format: "picture", boosted: false, ageDays: 9, interactionRate: null, standing: "unknown", againstUsual: null, detail: null, curve: null, ...change,
@@ -98,13 +156,15 @@ export const postReportOf = (change: Partial<PostAnalytics> = {}): PostAnalytics
 });
 
 /**
- * The analytics answering `box.overview` and `box.content` for whatever span is asked (keeping each ask), one post's
+ * The analytics answering each tab from `box` (`overview`, `content`, `audience`, `publishing`) for whatever span is asked (keeping each ask), one post's
  * figures answering `box.post`, and a refresh that answers `box.refresh` or the refusal `box.refuse`.
  */
-export function liveAnalytics(initial: { overview?: Overview; content?: Content } = {}) {
+export function liveAnalytics(initial: { overview?: Overview; content?: Content; audience?: Audience; publishing?: Publishing } = {}) {
     const box = {
         overview: initial.overview ?? overviewOf(),
         content: initial.content ?? contentOf(),
+        audience: initial.audience ?? audienceOf(),
+        publishing: initial.publishing ?? publishingOf(),
         post: postReportOf(),
         asked: [] as { tab: string; from: string; to: string; platform: string | null }[],
         postAsked: 0,
@@ -119,6 +179,8 @@ export function liveAnalytics(initial: { overview?: Overview; content?: Content 
     const handlers: RequestHandler[] = [
         http.get(`${analyticsPath}/overview`, ({ request }) => { ask("overview", request); return HttpResponse.json(box.overview); }),
         http.get(`${analyticsPath}/content`, ({ request }) => { ask("content", request); return HttpResponse.json(box.content); }),
+        http.get(`${analyticsPath}/audience`, ({ request }) => { ask("audience", request); return HttpResponse.json(box.audience); }),
+        http.get(`${analyticsPath}/publishing`, ({ request }) => { ask("publishing", request); return HttpResponse.json(box.publishing); }),
         http.get(`${analyticsPath}/posts/:id`, () => { box.postAsked += 1; return HttpResponse.json(box.post); }),
         http.post(`${analyticsPath}/refresh`, () => {
             box.refreshed += 1;

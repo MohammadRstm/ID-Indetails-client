@@ -185,6 +185,8 @@ export const keys = {
             all: ["social", "analytics"] as const,
             overview: (from: string, to: string, platform: string) => ["social", "analytics", "overview", from, to, platform] as const,
             content: (from: string, to: string, platform: string) => ["social", "analytics", "content", from, to, platform] as const,
+            audience: (from: string, to: string, platform: string) => ["social", "analytics", "audience", from, to, platform] as const,
+            publishing: (from: string, to: string, platform: string) => ["social", "analytics", "publishing", from, to, platform] as const,
             post: (postId: number) => ["social", "analytics", "post", postId] as const,
             /** Not under `all`: reading the figures again doesn't change which ones the platforms give. */
             metricChecks: ["social", "metric-checks"] as const,

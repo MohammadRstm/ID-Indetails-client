@@ -263,6 +263,105 @@ describe("the Analytics workspace's Content", () => {
     });
 });
 
+describe("the Analytics workspace's Audience", () => {
+    it("shows where an audience is and how old, with the API's shares, and switches between the audiences", async () => {
+        const live = liveAnalytics();
+        renderApp("/social/analytics/audience", maya, ...live.handlers);
+        const instagram = await screen.findByRole("group", { name: "Instagram idindetails" });
+        expect(live.box.asked.map((a) => a.tab)).toEqual(["audience"]);
+        expect(instagram).toHaveTextContent("As of Dec 7; read again from Dec 14.");
+
+        // a country's name from its code; a key that isn't a code stays as given
+        const countries = within(instagram).getByRole("group", { name: "Countries" });
+        const bars = [...countries.querySelectorAll(".rb")].map((b) => b.textContent);
+        expect(bars[0]).toContain("Lebanon · 72%");
+        expect(bars[0]).toContain("3,600");
+        expect(bars[1]).toContain("United Arab Emirates · 18%");
+        expect(bars[2]).toContain("Other · 10%");
+        expect(within(instagram).getByRole("group", { name: "Cities" })).toHaveTextContent("Beirut, Lebanon · 63%");
+        expect(within(instagram).getByRole("img", { name: "Ages of the followers of idindetails" })).toBeInTheDocument();
+
+        // the people reached are somewhere else; with no ages given the page says so
+        await userEvent.click(within(instagram).getByRole("tab", { name: "Reached" }));
+        expect(within(instagram).getByRole("group", { name: "Countries" })).toHaveTextContent("Saudi Arabia · 40%");
+        expect(within(instagram).queryByRole("group", { name: "Cities" })).toBeNull();
+        expect(within(instagram).getByText("Instagram gives no ages for this audience.")).toBeInTheDocument();
+    });
+
+    it("sets followers against non-followers, a dash for a side the platform didn't give", async () => {
+        renderApp("/social/analytics/audience", maya, ...liveAnalytics().handlers);
+        const instagram = await screen.findByRole("group", { name: "Instagram idindetails" });
+        const reach = within(instagram).getByRole("group", { name: "Average daily reach" });
+        expect(reach).toHaveTextContent("700 followers");
+        expect(reach).toHaveTextContent("1,200 non-followers");
+        expect(reach).toHaveTextContent("63% were not followers");
+        const views = within(instagram).getByRole("group", { name: "Views" });
+        expect(views).toHaveTextContent("– followers");
+        expect(views).not.toHaveTextContent("were not followers");
+        expect(within(instagram).getByRole("img", { name: "Reach of idindetails by day, followers and non-followers" })).toBeInTheDocument();
+        const kinds = within(instagram).getByRole("group", { name: "Views by kind of content" });
+        expect(kinds).toHaveTextContent("Reels · 58%");
+        expect(kinds).toHaveTextContent("Posts · 42%");
+    });
+
+    it("says what an account still needs before its audience can be described", async () => {
+        renderApp("/social/analytics/audience", maya, ...liveAnalytics().handlers);
+        const facebook = await screen.findByRole("group", { name: "Facebook ID InDetails" });
+        expect(facebook).toHaveTextContent("Facebook describes an audience only from 100 followers. This account has 64.");
+        expect(within(facebook).queryByText("Discovery")).toBeNull();
+    });
+});
+
+describe("the Analytics workspace's Publishing", () => {
+    it("shows the windows the API recommends, with the posts behind each, and says when there are none", async () => {
+        const live = liveAnalytics();
+        renderApp("/social/analytics/publishing", maya, ...live.handlers);
+        const instagram = await screen.findByRole("group", { name: "Instagram idindetails" });
+        expect(live.box.asked.map((a) => a.tab)).toEqual(["publishing"]);
+        const windows = within(instagram).getByRole("list", { name: "Recommended windows on Instagram" });
+        expect(within(windows).getAllByRole("listitem").map((l) => l.textContent)).toEqual(["Thursday, 18:00–21:00×1.6 the usual reach15 posts · Reliable"]);
+        expect(within(instagram).getByRole("link", { name: "Open the Calendar" })).toHaveAttribute("href", "/social/calendar");
+
+        const facebook = screen.getByRole("group", { name: "Facebook ID InDetails" });
+        expect(facebook).toHaveTextContent("Not enough posts yet to recommend a time.");
+        expect(facebook).toHaveTextContent("2 of this account's posts can be compared so far.");
+        expect(within(facebook).queryByRole("link", { name: "Open the Calendar" })).toBeNull();
+        expect(screen.getByText(/stand on everything that went out from Dec 10 to Dec 10/)).toBeInTheDocument();
+    });
+
+    it("draws each block of hours as the API judged it, and a block with too few posts as its count, never a finding", async () => {
+        renderApp("/social/analytics/publishing", maya, ...liveAnalytics().handlers);
+        const grid = await screen.findByRole("table", { name: "When posts on Instagram did well" });
+        const rows = within(grid).getAllByRole("row");
+        expect(rows).toHaveLength(8);
+        expect(within(rows[0]).getAllByRole("columnheader").map((c) => c.textContent)).toEqual(["", "00", "03", "06", "09", "12", "15", "18", "21"]);
+        const cells = (day: string) => within(within(grid).getByRole("row", { name: new RegExp(`^${day}`) })).getAllByRole("cell");
+        const thursday = cells("Thu")[6];
+        expect(thursday).toHaveTextContent("×1.6");
+        expect(thursday).toHaveClass("above");
+        expect(thursday).toHaveAttribute("title", "Thursday, 18:00–21:00: ×1.6 the usual reach · 15 posts · Reliable");
+        expect(cells("Tue")[4]).toHaveClass("below");
+        // two posts that did well are still two posts
+        const sunday = cells("Sun")[3];
+        expect(sunday).toHaveTextContent("2");
+        expect(sunday).toHaveClass("thin");
+        expect(sunday).not.toHaveTextContent("×");
+        expect(cells("Mon")[0]).toHaveTextContent("");
+    });
+
+    it("shows how steadily the account posted, a dash where there is no gap to measure", async () => {
+        renderApp("/social/analytics/publishing", maya, ...liveAnalytics().handlers);
+        const instagram = await screen.findByRole("group", { name: "Instagram idindetails" });
+        const kpis = [...instagram.querySelectorAll(".kpi")].map((k) => k.textContent);
+        expect(kpis[0]).toContain("Posts out9");
+        expect(kpis[1]).toContain("Posts a week2.3");
+        expect(kpis[2]).toContain("6 days");
+        expect(within(instagram).getByRole("img", { name: "Posts a week on Instagram" })).toBeInTheDocument();
+        const facebook = [...screen.getByRole("group", { name: "Facebook ID InDetails" }).querySelectorAll(".kpi")].map((k) => k.textContent);
+        expect(facebook[2]).toContain("Longest gap–");
+    });
+});
+
 describe("a post's own figures", () => {
     const out = (change = {}) => postOf(7, {
         status: "published", canEdit: false, canPublish: false, canDelete: false, canSubmit: false, canSchedule: false,

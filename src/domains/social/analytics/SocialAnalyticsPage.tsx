@@ -17,17 +17,21 @@ import { customRange, FIRST_DAY, rangeLabel } from "@/domains/website/analytics/
 import type { PlatformFilter } from "../posts/postRules";
 import PlatformChips from "../PlatformChips";
 import { useLinksExpire } from "../useLinksExpire";
-import { useSocialContent, useSocialOverview } from "./analyticsApi";
+import { useSocialAudience, useSocialContent, useSocialOverview, useSocialPublishing } from "./analyticsApi";
+import AudienceTab from "./AudienceTab";
 import ContentTab from "./ContentTab";
 import { presetRange, WORKSPACE_PRESETS as PRESETS, type WorkspaceRangeKey as RangeKey } from "./figures";
 import OverviewTab from "./OverviewTab";
+import PublishingTab from "./PublishingTab";
 import RefreshButton from "./RefreshButton";
 
-type Tab = "overview" | "content";
+type Tab = "overview" | "content" | "audience" | "publishing";
 
 const TABS: TabItem<Tab>[] = [
     { key: "overview", label: "Overview", icon: "overview" },
     { key: "content", label: "Content", icon: "edit" },
+    { key: "audience", label: "Audience", icon: "people" },
+    { key: "publishing", label: "Publishing", icon: "clock" },
 ];
 
 /**
@@ -38,7 +42,8 @@ const TABS: TabItem<Tab>[] = [
 export default function SocialAnalyticsPage() {
     const today = companyToday();
     const navigate = useNavigate();
-    const tab: Tab = useParams().tab === "content" ? "content" : "overview";
+    const asked = useParams().tab;
+    const tab: Tab = TABS.find((t) => t.key === asked)?.key ?? "overview";
     const [rangeKey, setRangeKey] = useState<RangeKey>("28d");
     const [custom, setCustom] = useState(() => presetRange(28, today));
     const [platform, setPlatform] = useState<PlatformFilter>("all");
@@ -47,9 +52,13 @@ export default function SocialAnalyticsPage() {
 
     const overview = useSocialOverview(range, platform, tab === "overview");
     const content = useSocialContent(range, platform, tab === "content");
-    const query = tab === "overview" ? overview : content;
+    const audience = useSocialAudience(range, platform, tab === "audience");
+    const publishing = useSocialPublishing(range, platform, tab === "publishing");
+    const query = { overview, content, audience, publishing }[tab];
     const data = query.data;
-    const imageFailed = useLinksExpire(data?.linksExpireAt, query.refetch);
+    // only the tabs with pictures carry links that expire
+    const pictures = tab === "overview" ? overview : content;
+    const imageFailed = useLinksExpire(tab === "overview" || tab === "content" ? pictures.data?.linksExpireAt : undefined, pictures.refetch);
     const neverRead = data?.configured === true && data.lastReadAt == null;
 
     const chooseRange = (key: RangeKey) => {
@@ -119,6 +128,8 @@ export default function SocialAnalyticsPage() {
                                 )}
                                 {tab === "overview" && overview.data && <OverviewTab data={overview.data} days={daysBetween(range.from, range.to) + 1} onImageFailed={imageFailed} />}
                                 {tab === "content" && content.data && <ContentTab data={content.data} onImageFailed={imageFailed} />}
+                                {tab === "audience" && audience.data && <AudienceTab data={audience.data} />}
+                                {tab === "publishing" && publishing.data && <PublishingTab data={publishing.data} />}
                             </div>
                         )}
         </div>
