@@ -4,6 +4,7 @@ import { http, HttpResponse } from "msw";
 import { afterEach, describe, expect, it } from "vitest";
 import { P } from "@/app/permissions/codes";
 import { liveAnalytics } from "../analytics/analyticsTestKit";
+import { campaignOf, campaignsOf, liveCampaigns } from "../campaigns/campaignsTestKit";
 import { assetOf, libraryOf, servedLibrary } from "../library/libraryTestKit";
 import { personas, withPermissions } from "@/test/personas";
 import { renderApp } from "@/test/renderApp";
@@ -226,8 +227,11 @@ describe("writing a post", () => {
         });
         ask("/social/posts/5", maya, servedOptions(), pictures, ...livePost(post).handlers);
         const panel = await screen.findByRole("tabpanel", { name: "Preview of the Instagram post" });
-        expect(within(panel).getByText("idindetails")).toBeInTheDocument();
-        expect(within(panel).getByText("Open house #villa #open @rami and more")).toBeInTheDocument();
+        // the phone shows the account as Instagram writes it, and the caption with its hashtags and mentions as links
+        expect(panel.querySelector(".phone-post-head strong")).toHaveTextContent("idindetails");
+        expect(panel.querySelector(".phone-text")).toHaveTextContent("Open house #villa #open @rami and more");
+        expect(within(panel).getByText("#villa")).toHaveClass("phone-tag");
+        expect(within(panel).getByText("@rami")).toHaveClass("phone-tag");
         // the shape the API says it goes out in, shown whole, centred: nothing is worked out here
         const frame = panel.querySelector(".post-frame") as HTMLElement;
         expect(parseFloat(frame.style.aspectRatio)).toBe(1000 / 800);
@@ -235,6 +239,16 @@ describe("writing a post", () => {
         await userEvent.click(within(panel).getByRole("button", { name: "Next picture" }));
         expect(within(panel).getByText("2 / 3")).toBeInTheDocument();
         expect(within(panel).getByRole("button", { name: "Previous picture" })).toBeEnabled();
+        // the carousel's dots move to a picture too
+        await userEvent.click(within(panel).getByRole("button", { name: "Picture 3" }));
+        expect(within(panel).getByText("3 / 3")).toBeInTheDocument();
+        // and a drag sideways on the picture pulls the one before it in, as a finger does
+        const picture = panel.querySelector(".post-frame .phone-slide img") as HTMLElement;
+        const drag = { pointerId: 1, button: 0, pointerType: "mouse", clientY: 100 };
+        fireEvent.pointerDown(picture, { ...drag, clientX: 200 });
+        fireEvent.pointerMove(picture, { ...drag, clientX: 300 });
+        fireEvent.pointerUp(picture, { ...drag, clientX: 300 });
+        expect(within(panel).getByText("2 / 3")).toBeInTheDocument();
 
         const counts = screen.getByRole("list", { name: "Counts" });
         expect(within(counts).getByText("Characters: 38 / 2,200")).toBeInTheDocument();
@@ -596,8 +610,53 @@ describe("the preview's two levels of tabs", () => {
         await userEvent.click(screen.getByRole("tab", { name: "Instagram" }));
         await userEvent.click(screen.getByRole("tab", { name: "Reel" }));
         expect(await screen.findByRole("tabpanel", { name: "Preview of the Instagram reel" })).toBeInTheDocument();
-        // the panel's header carries the platform's logo
-        expect(screen.getByRole("tabpanel").querySelector('.post-card-head svg[data-platform="instagram"]')).not.toBeNull();
+        // the phone shows the platform's app
+        expect(screen.getByRole("tabpanel")).toHaveAttribute("data-platform", "instagram");
+    });
+
+    it("lays several pictures out as Facebook does, opens one full screen to move through them, and shows when it goes out", async () => {
+        const fb = postOf(8, {
+            scheduledAt: "2026-12-18T16:30:00Z",
+            media: [mediaOf(1, "Lobby"), mediaOf(2, "Facade at dusk"), mediaOf(3, "Rooftop")],
+            targets: [targetOf(11, "facebook", "feed")],
+        });
+        ask("/social/posts/8", maya, servedOptions(), pictures, ...livePost(fb).handlers);
+        const panel = await screen.findByRole("tabpanel", { name: "Preview of the Facebook post" });
+        expect(within(panel).getByText(/^Dec 18 at /)).toBeInTheDocument();
+        expect(within(panel).getAllByRole("button", { name: /^Open picture/ })).toHaveLength(3);
+
+        await userEvent.click(within(panel).getByRole("button", { name: "Open picture 2: Facade at dusk" }));
+        expect(within(panel).getByText("2 / 3")).toBeInTheDocument();
+        await userEvent.click(within(panel).getByRole("button", { name: "Next picture" }));
+        expect(within(panel).getByText("3 / 3")).toBeInTheDocument();
+        await userEvent.click(within(panel).getByRole("button", { name: "Close the picture" }));
+        expect(within(panel).getAllByRole("button", { name: /^Open picture/ })).toHaveLength(3);
+        // with no campaign, grey stand-ins fill the feed under it
+        const feed = within(panel).getByLabelText("Other posts in the feed");
+        expect(feed.querySelectorAll("article.stand")).toHaveLength(2);
+    });
+
+    it("fills the feed under the post with its campaign's other posts, the ones before it first", async () => {
+        const inCampaign = postOf(8, {
+            scheduledAt: "2026-12-18T16:30:00Z", campaign: { id: 4, name: "Palmeraie Riad" },
+            media: [mediaOf(1, "Lobby")], targets: [targetOf(10, "instagram", "feed")],
+        });
+        const feedTarget = [{ platform: "instagram" as const, placement: "feed" as const, status: "pending" as const }];
+        const campaign = campaignOf(4, "Palmeraie Riad", {
+            posts: [
+                summaryOf(8, { caption: "This one", scheduledAt: "2026-12-18T16:30:00Z", targets: feedTarget }),
+                summaryOf(20, { caption: "The courtyard at noon", scheduledAt: "2026-12-11T16:30:00Z", targets: feedTarget }),
+                summaryOf(21, { caption: "The garden gate", scheduledAt: "2026-12-25T16:30:00Z", targets: feedTarget }),
+            ],
+        });
+        ask("/social/posts/8", maya, servedOptions(), pictures, ...livePost(inCampaign).handlers, ...liveCampaigns(campaignsOf([]), campaign).handlers);
+        const panel = await screen.findByRole("tabpanel", { name: "Preview of the Instagram post" });
+        const feed = within(panel).getByLabelText("Other posts in the feed");
+        await waitFor(() => expect(feed.querySelectorAll("article")).toHaveLength(2));
+        const posts = feed.querySelectorAll("article");
+        expect(posts[0]).toHaveTextContent("The courtyard at noon");
+        expect(posts[0]).toHaveTextContent("Dec 11");
+        expect(posts[1]).toHaveTextContent("The garden gate");
     });
 
     it("still shows its platform's tab when the post goes to one platform only, with just the places chosen", async () => {

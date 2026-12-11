@@ -28361,6 +28361,7 @@ export interface components {
             status: components["schemas"]["SocialLeadStatus"];
         };
         SocialLeadRowResponse: {
+            answers: components["schemas"]["SocialLeadAnswer"][];
             /** Format: int64 */
             campaignId: null | number;
             campaignName: null | string;
