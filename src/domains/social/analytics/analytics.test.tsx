@@ -5,7 +5,7 @@ import { P } from "@/app/permissions/codes";
 import { personas, withPermissions } from "@/test/personas";
 import { renderApp } from "@/test/renderApp";
 import { livePost, postOf, servedOptions, targetOf } from "../posts/postsTestKit";
-import { cardOf, campaignsOf, contentOf, liveAnalytics, overviewOf, paidOf } from "./analyticsTestKit";
+import { cardOf, campaignsOf, contentOf, findingsOf, liveAnalytics, overviewOf, paidOf } from "./analyticsTestKit";
 import { fmtChange, fmtFigure, presetRange } from "./figures";
 
 const maya = personas.socialAdmin;
@@ -359,6 +359,44 @@ describe("the Analytics workspace's Publishing", () => {
         expect(within(instagram).getByRole("img", { name: "Posts a week on Instagram" })).toBeInTheDocument();
         const facebook = [...screen.getByRole("group", { name: "Facebook ID InDetails" }).querySelectorAll(".kpi")].map((k) => k.textContent);
         expect(facebook[2]).toContain("Longest gap–");
+    });
+});
+
+describe("the Overview's findings", () => {
+    it("shows each finding in the API's own words, with its figures, the posts behind it and where to go", async () => {
+        renderApp("/social/analytics", maya, ...liveAnalytics().handlers);
+        const list = await screen.findByRole("list", { name: "Findings" });
+        const items = within(list).getAllByRole("listitem");
+        expect(items).toHaveLength(3);
+        expect(within(items[0]).getByRole("heading", { name: "Instagram's average daily reach is down 25% against the span before." })).toBeInTheDocument();
+        expect(items[0]).toHaveTextContent("Fewer people are seeing the company's posts than before.");
+        expect(items[0]).toHaveTextContent("Average daily reach1,500");
+        // it stands on the account's days, so it claims no posts behind it
+        expect(items[0]).not.toHaveTextContent("Early signal");
+        expect(within(items[0]).getByRole("link", { name: "Open Content" })).toHaveAttribute("href", "/social/analytics/content");
+        expect(items[1]).toHaveTextContent("What works");
+        expect(items[1]).toHaveTextContent("6 posts · Early signal");
+        expect(within(items[1]).getByRole("link", { name: "Open the Calendar" })).toHaveAttribute("href", "/social/calendar");
+        // boosting is for those who run the ads: anyone else is shown the post
+        expect(within(items[2]).getByRole("link", { name: "Open the post" })).toHaveAttribute("href", "/social/posts/9");
+    });
+
+    it("offers the boost to someone who runs the ads", async () => {
+        renderApp("/social/analytics", boss, ...liveAnalytics().handlers);
+        const list = await screen.findByRole("list", { name: "Findings" });
+        expect(within(list).getByRole("link", { name: "Open the post to boost it" })).toHaveAttribute("href", "/social/posts/9");
+    });
+
+    it("says when nothing stands out, and leaves the figures standing when the findings can't be read", async () => {
+        const { unmount } = renderApp("/social/analytics", maya, ...liveAnalytics({ findings: findingsOf({ findings: [] }) }).handlers);
+        expect(await screen.findByText(/Nothing stands out yet\./)).toBeInTheDocument();
+        unmount();
+        const live = liveAnalytics();
+        live.box.findingsFail = true;
+        renderApp("/social/analytics", maya, ...live.handlers);
+        expect(await screen.findByRole("group", { name: "Instagram idindetails" })).toBeInTheDocument();
+        expect(screen.queryByRole("list", { name: "Findings" })).toBeNull();
+        expect(screen.queryByText(/Nothing stands out yet/)).toBeNull();
     });
 });
 

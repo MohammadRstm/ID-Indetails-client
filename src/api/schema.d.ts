@@ -16264,6 +16264,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/social/analytics/findings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    From?: string;
+                    Platform?: components["schemas"]["SocialPlatform"];
+                    To?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialFindingsResponse"];
+                        "text/json": components["schemas"]["SocialFindingsResponse"];
+                        "text/plain": components["schemas"]["SocialFindingsResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/social/analytics/metric-checks": {
         parameters: {
             query?: never;
@@ -27952,6 +27993,42 @@ export interface components {
             shares: null | number;
             /** Format: int64 */
             views: null | number;
+        };
+        /** @enum {unknown} */
+        SocialFindingAction: "open_content" | "open_publishing" | "plan_posts" | "open_post" | "boost_post";
+        SocialFindingFigureResponse: {
+            label: string;
+            value: string;
+        };
+        /** @enum {unknown} */
+        SocialFindingKind: "trend" | "strategy" | "underperformance" | "boost" | "schedule";
+        SocialFindingResponse: {
+            action: components["schemas"]["SocialFindingAction"];
+            code: string;
+            confidence: null | components["schemas"]["SocialConfidence"];
+            do: string;
+            figures: components["schemas"]["SocialFindingFigureResponse"][];
+            kind: components["schemas"]["SocialFindingKind"];
+            platform: components["schemas"]["SocialPlatform"];
+            /** Format: int64 */
+            postId: null | number;
+            /** Format: int32 */
+            sample: null | number;
+            /** Format: int64 */
+            targetId: null | number;
+            what: string;
+            why: string;
+        };
+        SocialFindingsResponse: {
+            configured: boolean;
+            findings: components["schemas"]["SocialFindingResponse"][];
+            /** Format: date */
+            from: string;
+            /** Format: date-time */
+            lastReadAt: null | string;
+            stale: boolean;
+            /** Format: date */
+            to: string;
         };
         SocialFollowSplitResponse: {
             /** Format: int64 */

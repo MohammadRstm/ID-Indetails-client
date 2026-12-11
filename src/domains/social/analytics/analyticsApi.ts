@@ -44,6 +44,11 @@ export type PaidResult = Schemas["SocialPaidResult"];
 export type AdDimension = Schemas["SocialAdDimension"];
 export type BoostedPost = Schemas["SocialBoostedPostResponse"];
 
+export type Findings = Schemas["SocialFindingsResponse"];
+export type Finding = Schemas["SocialFindingResponse"];
+export type FindingKind = Schemas["SocialFindingKind"];
+export type FindingAction = Schemas["SocialFindingAction"];
+
 export type Span = { from: string; to: string };
 
 /** The platform asked for: left out for both, which the API sets side by side and never adds together. */
@@ -84,6 +89,16 @@ export function useSocialPublishing(range: Span, platform: PlatformFilter, enabl
     return useQuery({
         queryKey: keys.social.analytics.publishing(range.from, range.to, platform),
         queryFn: async () => (await http.get<Publishing>(`${ANALYTICS}/publishing`, { params: paramsOf(range, platform) })).data,
+        placeholderData: keepPreviousData,
+        enabled,
+    });
+}
+
+/** The Overview's findings: what the API's rules found worth acting on (social_analytics:view). */
+export function useSocialFindings(range: Span, platform: PlatformFilter, enabled = true) {
+    return useQuery({
+        queryKey: keys.social.analytics.findings(range.from, range.to, platform),
+        queryFn: async () => (await http.get<Findings>(`${ANALYTICS}/findings`, { params: paramsOf(range, platform) })).data,
         placeholderData: keepPreviousData,
         enabled,
     });

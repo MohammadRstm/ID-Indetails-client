@@ -1,5 +1,5 @@
 import { addDays, companyToday, fmtNumber, MINUS } from "@/shared/format/time";
-import type { AdDimension, AudienceKind, Confidence, ItemFormat, PaidResult, Standing, Weekday } from "./analyticsApi";
+import type { AdDimension, AudienceKind, Confidence, FindingKind, ItemFormat, PaidResult, Standing, Weekday } from "./analyticsApi";
 
 /** A figure the platform gave, or a dash when it didn't: never 0 for a figure nobody reported. */
 export const fmtFigure = (value: number | null | undefined) => (value == null ? "–" : fmtNumber(value));
@@ -108,6 +108,10 @@ export function adPartName(dimension: AdDimension, key: string): string {
     }
     return parts.map(titled).join(" · ");
 }
+
+export const FINDING_KIND: Record<FindingKind, string> = {
+    trend: "Trend", strategy: "What works", underperformance: "Fell short", boost: "Worth boosting", schedule: "Timing",
+};
 
 export const posts = (count: number) => (count === 1 ? "1 post" : `${fmtNumber(count)} posts`);
 

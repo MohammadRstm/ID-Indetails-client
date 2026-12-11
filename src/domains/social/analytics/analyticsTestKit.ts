@@ -1,5 +1,5 @@
 import { http, HttpResponse, type RequestHandler } from "msw";
-import type { Audience, CampaignAnalytics, Content, Figures, Paid, Publishing, Kpi, Overview, PlatformOverview, PostAnalytics, PostCard, TargetAnalytics } from "./analyticsApi";
+import type { Audience, CampaignAnalytics, Content, Figures, Findings, Paid, Publishing, Kpi, Overview, PlatformOverview, PostAnalytics, PostCard, TargetAnalytics } from "./analyticsApi";
 
 /** What the analytics tests share: the API's shapes as small builders, and an API that answers what a test puts in it. */
 
@@ -197,6 +197,30 @@ export const paidOf = (change: Partial<Paid> = {}): Paid => ({
     ...change,
 });
 
+/** Three findings: a trend with no posts behind it, a format that leads, and a post worth boosting. */
+export const findingsOf = (change: Partial<Findings> = {}): Findings => ({
+    from: "2026-11-13", to: "2026-12-10", configured: true, lastReadAt: new Date(Date.now() - 3 * 60_000).toISOString(), stale: false,
+    findings: [
+        {
+            kind: "trend", code: "reach_down", platform: "instagram", what: "Instagram's average daily reach is down 25% against the span before.",
+            why: "Fewer people are seeing the company's posts than before.", do: "See on the Content tab which formats still reach their usual.",
+            figures: [{ label: "Average daily reach", value: "1,500" }, { label: "The span before", value: "2,000" }], sample: null, confidence: null,
+            action: "open_content", postId: null, targetId: null,
+        },
+        {
+            kind: "strategy", code: "format_leads", platform: "instagram", what: "On Instagram, reels reach 3.4 times what pictures do.",
+            why: "The format decides how far a post travels.", do: "Plan more reels for what matters most.",
+            figures: [{ label: "Reels: median reach", value: "4,100 (16 posts)" }], sample: 6, confidence: "early_signal", action: "plan_posts", postId: null, targetId: null,
+        },
+        {
+            kind: "boost", code: "worth_boosting", platform: "facebook", what: "A picture from 1 December on Facebook reached 1.8 times its usual without being paid for.",
+            why: "A post people already respond to is the safest one to put money behind.", do: "Whoever runs the ads can boost it from its page.",
+            figures: [{ label: "Reach", value: "1,200" }], sample: 15, confidence: "reliable", action: "boost_post", postId: 9, targetId: 509,
+        },
+    ],
+    ...change,
+});
+
 export const postReportOf = (change: Partial<PostAnalytics> = {}): PostAnalytics => ({
     postId: 7, lastReadAt: new Date(Date.now() - 60 * 60_000).toISOString(),
     targets: [
@@ -221,7 +245,7 @@ export const postReportOf = (change: Partial<PostAnalytics> = {}): PostAnalytics
  * The analytics answering each tab from `box` (`overview`, `content`, `audience`, `publishing`) for whatever span is asked (keeping each ask), one post's
  * figures answering `box.post`, and a refresh that answers `box.refresh` or the refusal `box.refuse`.
  */
-export function liveAnalytics(initial: { overview?: Overview; content?: Content; audience?: Audience; publishing?: Publishing; campaigns?: CampaignAnalytics; paid?: Paid } = {}) {
+export function liveAnalytics(initial: { overview?: Overview; content?: Content; audience?: Audience; publishing?: Publishing; campaigns?: CampaignAnalytics; paid?: Paid; findings?: Findings } = {}) {
     const box = {
         overview: initial.overview ?? overviewOf(),
         content: initial.content ?? contentOf(),
@@ -229,6 +253,8 @@ export function liveAnalytics(initial: { overview?: Overview; content?: Content;
         publishing: initial.publishing ?? publishingOf(),
         campaigns: initial.campaigns ?? campaignsOf(),
         paid: initial.paid ?? paidOf(),
+        findings: initial.findings ?? findingsOf(),
+        findingsFail: false,
         post: postReportOf(),
         asked: [] as { tab: string; from: string; to: string; platform: string | null }[],
         postAsked: 0,
@@ -245,6 +271,7 @@ export function liveAnalytics(initial: { overview?: Overview; content?: Content;
         http.get(`${analyticsPath}/content`, ({ request }) => { ask("content", request); return HttpResponse.json(box.content); }),
         http.get(`${analyticsPath}/audience`, ({ request }) => { ask("audience", request); return HttpResponse.json(box.audience); }),
         http.get(`${analyticsPath}/publishing`, ({ request }) => { ask("publishing", request); return HttpResponse.json(box.publishing); }),
+        http.get(`${analyticsPath}/findings`, () => (box.findingsFail ? HttpResponse.json({ code: "internal_error", message: "Something went wrong." }, { status: 500 }) : HttpResponse.json(box.findings))),
         http.get(`${analyticsPath}/campaigns`, ({ request }) => { ask("campaigns", request); return HttpResponse.json(box.campaigns); }),
         http.get(`${analyticsPath}/paid`, ({ request }) => { ask("paid", request); return HttpResponse.json(box.paid); }),
         http.get(`${analyticsPath}/posts/:id`, () => { box.postAsked += 1; return HttpResponse.json(box.post); }),
