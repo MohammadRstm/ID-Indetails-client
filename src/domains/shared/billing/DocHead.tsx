@@ -11,7 +11,7 @@ export function DocLetterhead({ kind, number, children }: { kind: string; number
             <Logo size={34} />
             <div className="grow">
                 <div className="rep-title">{company?.name ?? ""}</div>
-                {contact && <div style={{ fontSize: "11.5px", color: "#46514F" }}>{contact}</div>}
+                {contact && <div style={{ fontSize: "11.5px", color: "var(--paper-ink-2, #46514F)" }}>{contact}</div>}
             </div>
             <div style={{ textAlign: "right" }}>
                 <div className="doc-kind">{kind}</div>

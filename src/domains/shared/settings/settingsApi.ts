@@ -91,6 +91,25 @@ export function useSetLogo() {
     });
 }
 
+/** The app's colours and Proton's orb, for everyone (company_settings:manage). */
+export function useSetBranding() {
+    const invalidate = useInvalidate();
+    return useMutation({
+        mutationFn: async (look: Schemas["CompanyBrandingRequest"]) => (await http.put<CompanySettings>("/company/branding", look)).data,
+        onSuccess: () => { void invalidate(["company"]); },
+    });
+}
+
+/** The company's sign-in picture or background mark from an uploaded file, or null to go without (company_settings:manage). */
+export function useSetBrandPicture(picture: "sign-in-picture" | "background-mark") {
+    const invalidate = useInvalidate();
+    return useMutation({
+        mutationFn: async (fileId: number | null) =>
+            (fileId == null ? await http.delete<CompanySettings>(`/company/${picture}`) : await http.put<CompanySettings>(`/company/${picture}`, { fileId })).data,
+        onSuccess: () => { void invalidate(["company"]); },
+    });
+}
+
 const workingTimeKey = ["company", "working-time"] as const;
 
 /** The company week, break and overtime rate in force, and every version of them. */

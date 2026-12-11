@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { openContact } from "@/app/contact/contact";
+import { DEFAULT_APP_NAME } from "@/shared/brand";
 import Logo from "@/shared/components/Identity/Logo";
 import { useBranding } from "@/shared/components/Identity/useBranding";
 import Icon from "@/shared/icons/Icon";
@@ -18,7 +19,7 @@ export default function PortalTopBar() {
             <Link className="row portal-home" to="/portal" aria-label="Your projects" title="Your projects" style={{ gap: 10, minWidth: 0 }}>
                 <Logo size={30} />
                 <div style={{ minWidth: 0 }}>
-                    <div className="logo-name trunc">{branding.data?.name || "ID InDetails"}</div>
+                    <div className="logo-name trunc">{branding.data?.name || DEFAULT_APP_NAME}</div>
                     <div className="logo-sub">Client portal</div>
                 </div>
             </Link>

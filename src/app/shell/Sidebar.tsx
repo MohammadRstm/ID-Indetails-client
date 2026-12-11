@@ -20,6 +20,7 @@ import InstallMenuItem from "@/app/pwa/InstallMenuItem";
 import PushMenuItem from "@/app/pwa/PushMenuItem";
 import { useCompanySettings, useNavCounts } from "./shellQueries";
 import { areaBase, type ShellArea } from "./useArea";
+import { useAppName } from "@/shared/brand";
 
 /**
  * A tab's name beside its icon while the sidebar shows icons only (a laptop-sized window): on hover or keyboard focus,
@@ -38,6 +39,7 @@ function nameTip(name: string) {
 }
 
 export default function Sidebar({ area }: { area: ShellArea }) {
+    const appName = useAppName();
     const navigate = useNavigate();
     const permissions = usePermissions();
     const user = useCurrentUser();
@@ -89,7 +91,7 @@ export default function Sidebar({ area }: { area: ShellArea }) {
             <Link className="side-head" to={homePath(permissions)} aria-label="Home" title="Home" onClick={() => tip.hide()}>
                 <Logo />
                 <div className="logo-text">
-                    <div className="logo-name">ID InDetails</div>
+                    <div className="logo-name">{appName}</div>
                     <div className="logo-sub">{company.data?.name ?? ""}</div>
                 </div>
             </Link>

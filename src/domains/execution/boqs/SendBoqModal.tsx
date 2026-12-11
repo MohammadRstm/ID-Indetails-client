@@ -16,6 +16,7 @@ import { channelsOf, waLink } from "../../shared/billing/channels";
 import { useClient } from "../../shared/clients/clientsApi";
 import { boqErrorMessage, boqTotal } from "./boqRules";
 import { BOQ_NOTE_MAX, downloadBoqPdf, useEmailBoq, useRecordBoqDelivery, type Boq, type BoqSite } from "./boqsApi";
+import { useAppName } from "@/shared/brand";
 
 type Way = "email" | "whatsapp" | "download";
 
@@ -25,6 +26,7 @@ type Way = "email" | "whatsapp" | "download";
  * sent as often as needed, and a send that fails records nothing.
  */
 export default function SendBoqModal({ project, boq, onClose }: { project: BoqSite; boq: Boq; onClose: () => void }) {
+    const appName = useAppName();
     const company = useCompanySettings().data;
     const client = useClient(project.client?.id).data;
     const email = useEmailBoq(project.id);
@@ -114,7 +116,7 @@ export default function SendBoqModal({ project, boq, onClose }: { project: BoqSi
                             ))}
                         </div>
                     )}
-                    <div className="hint">The PDF goes out from ID InDetails, attached to the email.</div>
+                    <div className="hint">The PDF goes out from {appName}, attached to the email.</div>
                     <FieldError message={errors.show("to", addressError) ?? fields.to} />
                 </div>
             )}

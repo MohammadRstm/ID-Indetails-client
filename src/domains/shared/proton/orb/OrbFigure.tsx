@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useBrand } from "@/shared/brand";
 import BlobFigure from "../blob/BlobFigure";
 import type { ProtonMood } from "../blob/protonMood";
 import { easeFactor, easeLook, follow, frameGapMs, lookOf, syllableBands, type OrbSignal } from "./orbLook";
@@ -33,14 +34,16 @@ const onLightPage = (element: Element) => getComputedStyle(element).getPropertyV
 export default function OrbFigure({ mood, signalAt, voiceAt, still }: OrbFigureProps) {
     const canvas = useRef<HTMLCanvasElement>(null);
     const [failed, setFailed] = useState(() => !canDrawOrb());
+    // the company's choice of a colour or greyscale orb (Settings → Branding)
+    const style = useBrand().orbStyle;
     // what the drawing loop reads each frame, so a mood change eases the orb over instead of rebuilding it
-    const input = useRef({ mood, still, signalAt });
+    const input = useRef({ mood, still, signalAt, style });
     const wake = useRef<(() => void) | null>(null);
 
     useEffect(() => {
-        input.current = { mood, still, signalAt };
+        input.current = { mood, still, signalAt, style };
         wake.current?.();
-    }, [mood, still, signalAt]);
+    }, [mood, still, signalAt, style]);
 
     useEffect(() => {
         const element = canvas.current;
@@ -53,7 +56,7 @@ export default function OrbFigure({ mood, signalAt, voiceAt, still }: OrbFigureP
         }
 
         const started = performance.now();
-        let look = lookOf(input.current.mood);
+        let look = lookOf(input.current.mood, input.current.style);
         let frame = 0;
         let last = 0;
         let phase = 0;
@@ -67,8 +70,8 @@ export default function OrbFigure({ mood, signalAt, voiceAt, still }: OrbFigureP
         let bands: [number, number, number] = [0, 0, 0];
 
         const render = (now: number, dt: number) => {
-            const { mood: current, still: calm, signalAt: signal } = input.current;
-            const target = lookOf(current);
+            const { mood: current, still: calm, signalAt: signal, style: orbStyle } = input.current;
+            const target = lookOf(current, orbStyle);
             look = calm ? target : easeLook(look, target, easeFactor(dt, 3.2));
             const t = ((now - started) / 1000) % WRAP;
             phase = (phase + dt * look.flow) % WRAP;

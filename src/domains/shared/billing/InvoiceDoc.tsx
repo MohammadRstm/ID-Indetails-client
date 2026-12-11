@@ -107,7 +107,7 @@ export default function InvoiceDoc({ invoice: inv, settings, preview = false, fl
                         </div>
 
                         {last && inv.notes && (
-                            <div className={cx("rep-sec", fl("notes"))}><h3>Notes</h3><p style={{ fontSize: 12, color: "#46514F" }}>{inv.notes}</p></div>
+                            <div className={cx("rep-sec", fl("notes"))}><h3>Notes</h3><p style={{ fontSize: 12, color: "var(--paper-ink-2, #46514F)" }}>{inv.notes}</p></div>
                         )}
 
                         {last && (
@@ -118,7 +118,7 @@ export default function InvoiceDoc({ invoice: inv, settings, preview = false, fl
                                         {bank.map(([k, v]) => <div key={k}><span>{k}</span><b className={k === "IBAN" || k === "SWIFT" ? "mono" : undefined} style={{ fontSize: k === "IBAN" ? 12 : "12.5px" }}>{v}</b></div>)}
                                     </div>
                                 )}
-                                <p style={{ marginTop: 10, fontSize: "11.5px", color: "#46514F" }}>
+                                <p style={{ marginTop: 10, fontSize: "11.5px", color: "var(--paper-ink-2, #46514F)" }}>
                                     <span className={fl("terms")}>{terms}</span> Please quote the invoice number with your transfer.{settings?.termsText ? ` ${settings.termsText}` : ""}
                                 </p>
                             </div>
