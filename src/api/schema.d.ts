@@ -17651,6 +17651,46 @@ export interface paths {
         };
         trace?: never;
     };
+    "/api/social/links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    CampaignId?: number;
+                    Path?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialTaggedLinksResponse"];
+                        "text/json": components["schemas"]["SocialTaggedLinksResponse"];
+                        "text/plain": components["schemas"]["SocialTaggedLinksResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/social/permission-letter/pdf": {
         parameters: {
             query?: never;
@@ -28760,6 +28800,19 @@ export interface components {
         };
         /** @enum {unknown} */
         SocialStanding: "settling" | "unknown" | "below" | "usual" | "above";
+        SocialTaggedLinkResponse: {
+            paid: boolean;
+            platform: components["schemas"]["SocialPlatform"];
+            url: string;
+        };
+        SocialTaggedLinksResponse: {
+            /** Format: int64 */
+            campaignId: null | number;
+            campaignName: null | string;
+            links: components["schemas"]["SocialTaggedLinkResponse"][];
+            path: string;
+            tag: string;
+        };
         SocialTargetAnalyticsResponse: {
             /** Format: double */
             againstUsual: null | number;

@@ -141,6 +141,8 @@ export const keys = {
         all: ["social"] as const,
         settings: ["social", "settings"] as const,
         connection: ["social", "connection"] as const,
+        /** The tagged links to one page of the website, for a campaign or (0) the bio. */
+        links: (campaignId: number | null, path: string) => ["social", "links", campaignId ?? 0, path] as const,
         assets: {
             all: ["social", "assets"] as const,
             /** Every page of the library's list, whatever it was searched for. */

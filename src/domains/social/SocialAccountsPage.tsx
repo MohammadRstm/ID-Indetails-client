@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { P } from "@/app/permissions/codes";
 import { usePermissions } from "@/app/permissions/usePermissions";
 import { Banner } from "@/shared/components/Data/Bits";
@@ -13,6 +13,7 @@ import Icon from "@/shared/icons/Icon";
 import { cx } from "@/shared/utils/cx";
 import { loadFailed } from "@/api/queryState";
 import MetricChecksPanel from "./analytics/MetricChecksPanel";
+import TaggedLinksWindow from "./links/TaggedLinksWindow";
 import { PlatformLogo } from "./PlatformLogo";
 import { useCheckSocialConnection, useSocialConnection, type SocialAccount, type SocialConnection } from "./socialApi";
 
@@ -30,9 +31,12 @@ const STATUS: Record<SocialAccount["status"], { label: string; badge: string }> 
 export default function SocialAccountsPage() {
     const query = useSocialConnection();
     const connection = query.data;
+    const [linking, setLinking] = useState(false);
     return (
         <div className="page">
-            <PageHead title="Accounts" sub="The Facebook Page and Instagram account the company posts to." />
+            <PageHead title="Accounts" sub="The Facebook Page and Instagram account the company posts to."
+                actions={<button type="button" className="btn" onClick={() => setLinking(true)}><Icon name="external" />Link for the bio</button>} />
+            {linking && <TaggedLinksWindow campaignId={null} onClose={() => setLinking(false)} />}
             {loadFailed(query) ? <LoadError error={query.error} retry={() => query.refetch()} what="the connection" />
                 : !connection ? <div className="panel"><div className="panel-body"><SkeletonLines lines={5} /></div></div>
                     : !connection.configured ? <NotConnected />
