@@ -26,7 +26,7 @@ const STATUS_OPTIONS = [
 export default function AdsTable({ rows, goal, status, search, onGoal, onStatus, onSearch }: Props) {
     const filtered = goal !== "all" || status !== "all" || search.trim() !== "";
     return (
-        <Panel title="Campaigns" sub="Every boost made here and every campaign made in Ads Manager, with what each spent and brought in this period.">
+        <Panel title="Campaigns" sub="Every boost made here and every campaign made in Ads Manager, with what each spent and brought in this period. Reach adds up each day's, so someone shown an ad on two days counts twice.">
             <div className="filters">
                 <SearchInput value={search} onChange={onSearch} placeholder="Search the names" width={220} aria-label="Search the campaigns' names" />
                 <ChipGroup value={goal} onChange={onGoal} aria-label="Goal"
@@ -43,7 +43,7 @@ export default function AdsTable({ rows, goal, status, search, onGoal, onStatus,
                         <thead>
                             <tr>
                                 <th>Campaign</th><th>Where</th><th>Goal</th><th>Status</th>
-                                <th className="r">Spend</th><th className="r">Results</th><th className="r">Reach</th>
+                                <th className="r">Spend</th><th className="r">Results</th><th className="r" title="Each day's reach added up, so someone shown an ad on two days counts twice.">Daily reach, added up</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -68,7 +68,9 @@ function Row({ row }: { row: AdRow }) {
             <td className="nowrap">{GOAL[row.goal].label}</td>
             <td className="nowrap"><span className={status.badge}><Icon name={status.icon} />{status.label}</span></td>
             <td className="r nowrap">{fmtAdMoney(row.spend, row.currency)}</td>
-            <td className="r nowrap">{fmtNumber(resultOf(row))} <span className="muted">{GOAL[row.goal].result.toLowerCase()}</span></td>
+            {/* a Seen campaign's result is its reach, which has a column of its own */}
+            <td className="r nowrap">{row.goal === "seen" ? <span className="muted" title="Its result is its reach">–</span>
+                : <>{fmtNumber(resultOf(row))} <span className="muted">{GOAL[row.goal].result.toLowerCase()}</span></>}</td>
             <td className="r">{fmtNumber(row.reach)}</td>
         </tr>
     );

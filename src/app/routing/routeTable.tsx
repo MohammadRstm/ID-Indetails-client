@@ -56,12 +56,18 @@ import {
     SocialCalendarPage,
     SocialCampaignPage,
     SocialCampaignsPage,
+    SocialEnquiriesPage,
     SocialLeadsPage,
     SocialLibraryPage,
     SocialPostPage,
     SocialPostsPage,
     SocialSettingsPage,
     SocialStaffPage,
+    TalentApplicantsPage,
+    TalentJobPage,
+    TalentJobsPage,
+    TalentSettingsPage,
+    TalentStaffPage,
     WebsiteAnalyticsPage,
     WebsiteContactPage,
     WebsiteLocationsPage,
@@ -373,6 +379,8 @@ export const socialRoutes: CompanyRoute[] = [
     { path: "ads/:id", element: <SocialAdPage />, access: (p) => p.has(P.SOCIAL_ADS_MANAGE) },
     // who filled in the company's ad forms: people's details, super admins only by default
     { path: "leads", nav: { label: "Leads", icon: "userPlus" }, element: <SocialLeadsPage />, access: (p) => p.has(P.SOCIAL_LEADS_VIEW) },
+    // who wrote through the website's contact form: people's details, its own permission (the area's staff hold it)
+    { path: "enquiries", nav: { label: "Enquiries", icon: "mail" }, element: <SocialEnquiriesPage />, access: (p) => p.has(P.SOCIAL_ENQUIRIES_VIEW) },
     // the connected accounts: seeing them is any of the three permissions, checking the connection is social:publish
     { path: "accounts", nav: { label: "Accounts", icon: "megaphone" }, element: <SocialAccountsPage />, access: social },
     // the area's own staff, for whoever may see people
@@ -402,6 +410,32 @@ export const leadsRoutes: CompanyRoute[] = [
     { path: "leads/:id", element: <LeadSearchLeadPage />, access: leadSearch },
     { path: "searches", nav: { label: "Searches", icon: "search" }, element: <LeadSearchSearchesPage />, access: leadSearch },
     { path: "setup", nav: { label: "Setup", icon: "flag" }, element: <LeadSearchSetupPage />, access: leadSearch },
+    { path: "profile", element: <CompanyProfilePage />, access: () => true },
+    { path: "advances", element: <MySalaryAdvancesPage />, access: () => true },
+    { path: "notifications", element: <NotificationsPage />, access: () => true },
+    { path: "messages", element: <MessagesPage />, access: () => true },
+    { path: "help", element: <HelpPage />, access: () => true },
+];
+
+const talent = (p: Permissions) => p.hasAny(P.TALENT_VIEW, P.TALENT_MANAGE);
+
+/**
+ * The Talent area: the company's job openings, written here and shown on the website's careers page, and the people
+ * who apply to them or to work with the company in general. It is open to its own staff, super admins and anyone given
+ * a talent permission. Seeing it is either permission; writing jobs and moving people on is talent:manage, which each
+ * page takes from the API's canManage. Only a person moves someone on: nothing here ranks, rejects or emails anyone.
+ */
+export const talentRoutes: CompanyRoute[] = [
+    // the jobs, the area's home: drafts, open ones and closed ones, with how many applied
+    { path: "jobs", nav: { label: "Jobs", icon: "briefcase" }, element: <TalentJobsPage />, access: talent },
+    // one job: what the careers page shows, and the people who applied to it
+    { path: "jobs/:id", element: <TalentJobPage />, access: talent },
+    // the people who applied: the general pool, or any job's
+    { path: "applicants", nav: { label: "Applicants", icon: "userPlus" }, element: <TalentApplicantsPage />, access: talent },
+    // the area's own staff, for whoever may see people
+    { path: "staff", nav: { label: "Staff", icon: "people", section: "workspace" }, element: <TalentStaffPage />, access: (p) => p.has(P.EMPLOYEE_VIEW) },
+    // the theme and Contact the developer
+    { path: "settings", nav: { label: "Settings", icon: "settings", section: "workspace" }, element: <TalentSettingsPage />, access: () => true },
     { path: "profile", element: <CompanyProfilePage />, access: () => true },
     { path: "advances", element: <MySalaryAdvancesPage />, access: () => true },
     { path: "notifications", element: <NotificationsPage />, access: () => true },
@@ -452,6 +486,10 @@ export function socialNav(p: Permissions): NavItem[] {
 
 export function leadsNav(p: Permissions): NavItem[] {
     return p.hasLeadsArea ? areaNav(leadsRoutes, p) : [];
+}
+
+export function talentNav(p: Permissions): NavItem[] {
+    return p.hasTalentArea ? areaNav(talentRoutes, p) : [];
 }
 
 function areaNav(routes: CompanyRoute[], p: Permissions): NavItem[] {

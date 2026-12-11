@@ -11,6 +11,8 @@ type PlaceFieldsProps = {
     disabled?: boolean;
     /** A project may sit in a country alone; an office needs its city. */
     cityOptional: boolean;
+    /** What an optional city means here, when it isn't the website's. */
+    optionalCityHint?: string;
     countryError?: string;
     cityError?: string;
     /** A new country clears the city, which belonged to the old one. */
@@ -23,7 +25,7 @@ type PlaceFieldsProps = {
  * then the city from that country's, found as it is typed. A city the country doesn't have, but another does, says
  * where it is and switches to it in one click, so a place isn't saved under the wrong country.
  */
-export default function PlaceFields({ idPrefix, country, city, disabled, cityOptional, countryError, cityError, onChange, onBlur }: PlaceFieldsProps) {
+export default function PlaceFields({ idPrefix, country, city, disabled, cityOptional, optionalCityHint, countryError, cityError, onChange, onBlur }: PlaceFieldsProps) {
     const countries = useCountries();
     const code = countries.data?.find((c) => c.name === country)?.code;
     return (
@@ -37,7 +39,7 @@ export default function PlaceFields({ idPrefix, country, city, disabled, cityOpt
                     ]} />
             </Field>
             <Field id={`${idPrefix}-city`} label="City" error={cityError}
-                hint={!country ? "Choose the country first." : cityOptional ? "Optional: without one, the website shows only the country." : undefined}>
+                hint={!country ? "Choose the country first." : cityOptional ? optionalCityHint ?? "Optional: without one, the website shows only the country." : undefined}>
                 <CityPicker id={`${idPrefix}-city`} countryCode={code} value={city} disabled={disabled || !code} onChange={(next) => onChange(country, next)} onBlur={onBlur}
                     onElsewhere={(otherCountry, otherCity) => { onChange(otherCountry, otherCity); onBlur?.(); }} />
             </Field>

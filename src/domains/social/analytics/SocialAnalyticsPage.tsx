@@ -17,21 +17,26 @@ import { customRange, FIRST_DAY, rangeLabel } from "@/domains/website/analytics/
 import type { PlatformFilter } from "../posts/postRules";
 import PlatformChips from "../PlatformChips";
 import { useLinksExpire } from "../useLinksExpire";
-import { useSocialAudience, useSocialContent, useSocialOverview, useSocialPublishing } from "./analyticsApi";
+import { useSocialAudience, useSocialCampaignResults, useSocialContent, useSocialFindings, useSocialOverview, useSocialPaid, useSocialPublishing } from "./analyticsApi";
 import AudienceTab from "./AudienceTab";
+import CampaignsTab from "./CampaignsTab";
+import OutcomesPanel from "./OutcomesPanel";
 import ContentTab from "./ContentTab";
 import { presetRange, WORKSPACE_PRESETS as PRESETS, type WorkspaceRangeKey as RangeKey } from "./figures";
 import OverviewTab from "./OverviewTab";
+import PaidTab from "./PaidTab";
 import PublishingTab from "./PublishingTab";
 import RefreshButton from "./RefreshButton";
 
-type Tab = "overview" | "content" | "audience" | "publishing";
+type Tab = "overview" | "content" | "audience" | "publishing" | "campaigns" | "paid";
 
 const TABS: TabItem<Tab>[] = [
     { key: "overview", label: "Overview", icon: "overview" },
     { key: "content", label: "Content", icon: "edit" },
     { key: "audience", label: "Audience", icon: "people" },
     { key: "publishing", label: "Publishing", icon: "clock" },
+    { key: "campaigns", label: "Campaigns", icon: "flag" },
+    { key: "paid", label: "Paid media", icon: "megaphone" },
 ];
 
 /**
@@ -43,7 +48,9 @@ export default function SocialAnalyticsPage() {
     const today = companyToday();
     const navigate = useNavigate();
     const asked = useParams().tab;
-    const tab: Tab = TABS.find((t) => t.key === asked)?.key ?? "overview";
+    // the money is for those who run the ads: nobody else is shown the tab, and its address opens the Overview
+    const tabs = usePermissions().has(P.SOCIAL_ADS_MANAGE) ? TABS : TABS.filter((t) => t.key !== "paid");
+    const tab: Tab = tabs.find((t) => t.key === asked)?.key ?? "overview";
     const [rangeKey, setRangeKey] = useState<RangeKey>("28d");
     const [custom, setCustom] = useState(() => presetRange(28, today));
     const [platform, setPlatform] = useState<PlatformFilter>("all");
@@ -51,14 +58,19 @@ export default function SocialAnalyticsPage() {
     const range = preset ? presetRange(preset.days, today) : custom;
 
     const overview = useSocialOverview(range, platform, tab === "overview");
+    // asked beside the Overview, never before it: a slow or failed finding doesn't hold the figures back
+    const findings = useSocialFindings(range, platform, tab === "overview");
     const content = useSocialContent(range, platform, tab === "content");
     const audience = useSocialAudience(range, platform, tab === "audience");
     const publishing = useSocialPublishing(range, platform, tab === "publishing");
-    const query = { overview, content, audience, publishing }[tab];
+    const campaigns = useSocialCampaignResults(range, platform, tab === "campaigns");
+    const paid = useSocialPaid(range, platform, tab === "paid");
+    // Paid media answers from the ad account and keeps its own states; while it shows, the posts' figures aren't asked for
+    const query = { overview, content, audience, publishing, campaigns, paid: overview }[tab];
     const data = query.data;
     // only the tabs with pictures carry links that expire
-    const pictures = tab === "overview" ? overview : content;
-    const imageFailed = useLinksExpire(tab === "overview" || tab === "content" ? pictures.data?.linksExpireAt : undefined, pictures.refetch);
+    const pictures = tab === "overview" ? overview : tab === "campaigns" ? campaigns : content;
+    const imageFailed = useLinksExpire(tab === "overview" || tab === "content" || tab === "campaigns" ? pictures.data?.linksExpireAt : undefined, pictures.refetch);
     const neverRead = data?.configured === true && data.lastReadAt == null;
 
     const chooseRange = (key: RangeKey) => {
@@ -84,7 +96,7 @@ export default function SocialAnalyticsPage() {
                     </div>
                 </div>
             )}
-            {data?.configured && !neverRead && <RefreshButton />}
+            {tab !== "paid" && data?.configured && !neverRead && <RefreshButton />}
         </>
     );
 
@@ -93,9 +105,11 @@ export default function SocialAnalyticsPage() {
             <PageHead title="Analytics" actions={actions}
                 sub="How the company's posts and accounts do. The figures are Facebook's and Instagram's own, read once a day." />
 
-            <Tabs items={TABS} value={tab} onChange={(next) => navigate(next === "overview" ? "/social/analytics" : `/social/analytics/${next}`)} />
+            <Tabs items={tabs} value={tab} onChange={(next) => navigate(next === "overview" ? "/social/analytics" : `/social/analytics/${next}`)} />
 
-            {data?.configured && data.lastReadAt && (
+            {tab === "paid" && <PaidTab query={paid} />}
+
+            {tab !== "paid" && data?.configured && data.lastReadAt && (
                 <div className="sa-bar">
                     <PlatformChips value={platform} onChange={setPlatform} />
                     <div className="muted analytics-status" aria-live="polite">
@@ -105,7 +119,7 @@ export default function SocialAnalyticsPage() {
                 </div>
             )}
 
-            {loadFailed(query) ? <Panel><LoadError error={query.error} retry={() => query.refetch()} what="the figures" /></Panel>
+            {tab === "paid" ? null : loadFailed(query) ? <Panel><LoadError error={query.error} retry={() => query.refetch()} what="the figures" /></Panel>
                 : !data ? <Loading />
                     : !data.configured ? <NotConnected />
                         : neverRead ? (
@@ -121,15 +135,12 @@ export default function SocialAnalyticsPage() {
                                         <ErrorMessage error={query.error} />
                                     </Banner>
                                 )}
-                                {data.stale && (
-                                    <Banner tone="hold" icon="clock">
-                                        These figures were last read more than two days ago. Press Refresh to read them now.
-                                    </Banner>
-                                )}
-                                {tab === "overview" && overview.data && <OverviewTab data={overview.data} days={daysBetween(range.from, range.to) + 1} onImageFailed={imageFailed} />}
+                                {tab === "overview" && overview.data && <OverviewTab data={overview.data} findings={findings.data?.findings} days={daysBetween(range.from, range.to) + 1} onImageFailed={imageFailed} />}
                                 {tab === "content" && content.data && <ContentTab data={content.data} onImageFailed={imageFailed} />}
                                 {tab === "audience" && audience.data && <AudienceTab data={audience.data} />}
                                 {tab === "publishing" && publishing.data && <PublishingTab data={publishing.data} />}
+                                {tab === "campaigns" && campaigns.data && <CampaignsTab data={campaigns.data} onImageFailed={imageFailed} />}
+                                {tab === "campaigns" && campaigns.data && <OutcomesPanel range={range} platform={platform} />}
                             </div>
                         )}
         </div>

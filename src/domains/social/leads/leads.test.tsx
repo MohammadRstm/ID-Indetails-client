@@ -19,14 +19,18 @@ describe("the Leads page", () => {
         expect(await screen.findByText(/1 new lead\./)).toBeInTheDocument();
         await waitFor(() => expect(live.box.asked[0]).toEqual({ page: "1", pageSize: "30" }));
 
-        const rows = screen.getAllByRole("row").slice(1);
-        expect(rows).toHaveLength(2);
-        expect(rows[0]).toHaveTextContent("Rana Saad");
-        expect(rows[0]).toHaveTextContent("+96170111222");
-        expect(rows[0]).toHaveTextContent("Villa leads");
-        expect(rows[0]).toHaveTextContent("New");
-        expect(rows[1]).toHaveTextContent("Contacted");
-        expect(within(rows[1]).getByLabelText("Has a note")).toBeInTheDocument();
+        const cards = within(screen.getByRole("list", { name: "Leads" })).getAllByRole("listitem");
+        expect(cards).toHaveLength(2);
+        expect(cards[0]).toHaveTextContent("Rana Saad");
+        expect(cards[0]).toHaveTextContent("Villa leads");
+        expect(cards[0]).toHaveTextContent("New");
+        // what they want, and one tap to reach them
+        expect(within(cards[0]).getByText("Next spring")).toHaveAttribute("title", "When do you want to build?");
+        expect(within(cards[0]).getByRole("link", { name: "Call Rana Saad" })).toHaveAttribute("href", "tel:+96170111222");
+        expect(within(cards[0]).getByRole("link", { name: "WhatsApp Rana Saad" })).toHaveAttribute("href", "https://wa.me/96170111222");
+        expect(within(cards[0]).getByRole("link", { name: "Email Rana Saad" })).toHaveAttribute("href", "mailto:lead1@mail.test");
+        expect(cards[1]).toHaveTextContent("Contacted");
+        expect(within(cards[1]).getByText("Has a note")).toBeInTheDocument();
 
         await userEvent.click(screen.getByRole("button", { name: /^Contacted/ }));
         await waitFor(() => expect(live.box.asked.at(-1)).toMatchObject({ status: "contacted", page: "1" }));
@@ -37,16 +41,18 @@ describe("the Leads page", () => {
     it("opens a lead with its answers, and marks it contacted with a note", async () => {
         const live = liveLeads();
         renderApp("/social/leads", boss, ...live.handlers);
-        await userEvent.click(await screen.findByRole("row", { name: /Rana Saad/ }));
+        await userEvent.click(await screen.findByRole("button", { name: "Open Rana Saad" }));
         const dialog = await screen.findByRole("dialog", { name: /Rana Saad/ });
         expect(within(dialog).getByText("When do you want to build?")).toBeInTheDocument();
         expect(within(dialog).getByText("Next spring")).toBeInTheDocument();
-        expect(within(dialog).getByRole("link", { name: "rana@mail.test" })).toHaveAttribute("href", "mailto:rana@mail.test");
+        expect(within(dialog).getByRole("link", { name: "Email Rana Saad" })).toHaveAttribute("href", "mailto:rana@mail.test");
+        // nothing changed yet, so the window only closes
+        expect(within(dialog).queryByRole("button", { name: "Save" })).toBeNull();
 
-        await userEvent.click(within(dialog).getByRole("button", { name: "Status" }));
+        const status = within(dialog).getByRole("group", { name: "Status" });
         // becoming a client is Make a client's to set, never picked by hand
-        expect(screen.queryByRole("option", { name: "Became a client" })).toBeNull();
-        await userEvent.click(await screen.findByRole("option", { name: "Contacted" }));
+        expect(within(status).queryByRole("button", { name: "Became a client" })).toBeNull();
+        await userEvent.click(within(status).getByRole("button", { name: "Contacted" }));
         await userEvent.type(within(dialog).getByLabelText("Note"), "Called her, wants a visit");
         await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
         await waitFor(() => expect(live.box.patches).toEqual([{ status: "contacted", note: "Called her, wants a visit", clientId: null }]));
@@ -59,11 +65,12 @@ describe("the Leads page", () => {
             http.post("/api/clients/check", () => HttpResponse.json({ nameTaken: false, contactTakenBy: null })),
             http.post("/api/clients", async ({ request }) => { created.push((await request.json()) as Record<string, unknown>); return HttpResponse.json({ ...fixtures.client, id: 77, name: "Rana Saad", displayName: "Rana Saad" }, { status: 201 }); }),
             http.get("/api/clients/77", () => HttpResponse.json({ ...fixtures.client, id: 77, name: "Rana Saad", displayName: "Rana Saad" })));
-        await userEvent.click(await screen.findByRole("row", { name: /Rana Saad/ }));
+        await userEvent.click(await screen.findByRole("button", { name: "Open Rana Saad" }));
         const lead = await screen.findByRole("dialog", { name: /Rana Saad/ });
         // a super admin sees both businesses, so picks which one the client is for
-        expect(within(lead).getByRole("button", { name: "Make an Execution client" })).toBeInTheDocument();
-        await userEvent.click(within(lead).getByRole("button", { name: "Make a Design client" }));
+        await userEvent.click(within(lead).getByRole("button", { name: "Make a client" }));
+        expect(screen.getByRole("button", { name: "An Execution client" })).toBeInTheDocument();
+        await userEvent.click(screen.getByRole("button", { name: "A Design client" }));
 
         const form = await screen.findByRole("dialog", { name: "Add client" });
         expect(within(form).getByLabelText("Full name")).toHaveValue("Rana Saad");
@@ -84,7 +91,7 @@ describe("the Leads page", () => {
         live.box.lead = leadOf(1, { status: "became_client", clientId: 77 });
         const noClients = withPermissions(boss, { revoke: [P.CLIENT_VIEW] });
         renderApp("/social/leads", noClients, ...live.handlers);
-        await userEvent.click(await screen.findByRole("row", { name: /Rana Saad/ }));
+        await userEvent.click(await screen.findByRole("button", { name: "Open Rana Saad" }));
         const dialog = await screen.findByRole("dialog", { name: /Rana Saad/ });
         expect(within(dialog).queryByRole("button", { name: /Make/ })).toBeNull();
         // without client:view the client isn't asked for, nor linked
