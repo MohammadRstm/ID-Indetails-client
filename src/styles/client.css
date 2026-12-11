@@ -1010,7 +1010,14 @@ button.pc-comments { border: 0; cursor: pointer; }
    beside the live panel (one under the other on narrow screens), and the page addresses small under their titles */
 .analytics-status { margin: -6px 0 12px; font-size: 12px; }
 .analytics .analytics-headline .kpi-val { font-size: 26px; }
-.analytics-traffic { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.analytics-traffic { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 14px; align-items: stretch; }
+/* the traffic chart fills its card, which is as tall as the Live card beside it */
+.analytics-traffic-panel { display: flex; flex-direction: column; }
+.analytics-traffic-panel > .panel-body { flex: 1; display: flex; flex-direction: column; }
+.analytics-traffic-box { position: relative; flex: 1; min-height: 240px; }
+.analytics-traffic-fill { position: absolute; inset: 0; }
+.analytics-live-more { margin-top: 6px; }
+.analytics-live-list .analytics-live-row { font-size: 13px; padding: 8px 0; }
 .analytics-path { font-size: 11.5px; }
 .analytics-live .panel-title { display: flex; align-items: center; gap: 8px; }
 .boost-suggestions .panel-title { font-size: 18px; font-weight: 700; }
@@ -2016,3 +2023,12 @@ img.talent-cv { height: auto; max-height: 68vh; object-fit: contain; }
 .cc-day-from { display: block; font-size: 11px; color: var(--now); margin-top: 2px; }
 .hol-starts { display: grid; gap: 6px; }
 .hol-start { gap: 10px; align-items: center; }
+
+/* The Analytics page's projects by region (the demo server fills it in) */
+.pr-leaders { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--line); border-bottom: 1px solid var(--line); }
+.pr-leader { padding: 10px 14px; background: var(--surface); min-width: 0; }
+.pr-leader-region { font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em; }
+.pr-leader-project { font-weight: 650; margin-top: 2px; }
+.pr-table th.num, .pr-table td.num { text-align: right; }
+.pr-table .pr-cell { transition: background-color .2s ease; }
+.pr-title { font-weight: 550; max-width: 240px; }

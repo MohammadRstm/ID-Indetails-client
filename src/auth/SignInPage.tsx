@@ -2,7 +2,10 @@ import { Suspense, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate, type Location } from "react-router";
 import { z } from "zod";
 import { toApiError } from "@/api/errors";
-import { DevAccountPicker } from "@/app/routing/pages";
+import { DemoAccountPicker, DevAccountPicker } from "@/app/routing/pages";
+import DemoReset from "@/demo/DemoReset";
+import { startPresentation } from "@/demo/presentation/presentationStore";
+import { useDemo } from "@/demo/useDemo";
 import { useSession } from "@/app/session/useSession";
 import Field, { FieldError } from "@/shared/components/Forms/Field";
 import { useForm } from "@/shared/components/Forms/useForm";
@@ -19,6 +22,7 @@ export default function SignInPage() {
     const location = useLocation();
     const form = useForm({ email: "", password: "" }, schema);
     const [busy, setBusy] = useState(false);
+    const demo = useDemo();
 
     async function submit(e: FormEvent) {
         e.preventDefault();
@@ -75,10 +79,22 @@ export default function SignInPage() {
                     <Link className="link" style={{ fontSize: "11.5px" }} to="/forgot-password">Forgot password?</Link>
                 </div>
             </form>
-            {DevAccountPicker && (
+            {demo ? (
+                <Suspense fallback={null}>
+                    <DemoAccountPicker demo>
+                        <DemoReset />
+                    </DemoAccountPicker>
+                </Suspense>
+            ) : DevAccountPicker && (
                 <Suspense fallback={null}>
                     <DevAccountPicker />
                 </Suspense>
+            )}
+            {/* the demo server only: plays the whole system on its own (Alt+Shift+P anywhere) */}
+            {demo && (
+                <button className="btn btn-block" type="button" onClick={startPresentation} style={{ marginTop: 10 }}>
+                    Play the presentation
+                </button>
             )}
         </AuthLayout>
     );
