@@ -35,6 +35,8 @@ export type Slot = Schemas["SocialSlotResponse"];
 export type Weekday = Schemas["DayOfWeek"];
 
 export type CampaignAnalytics = Schemas["SocialCampaignAnalyticsResponse"];
+export type Outcomes = Schemas["SocialOutcomesResponse"];
+export type OutcomeLine = Schemas["SocialOutcomeLineResponse"];
 export type CampaignPerformance = Schemas["SocialCampaignPerformanceResponse"];
 export type Paid = Schemas["SocialPaidResponse"];
 export type PaidGoal = Schemas["SocialPaidGoalResponse"];
@@ -43,6 +45,11 @@ export type PaidSplit = Schemas["SocialPaidSplitResponse"];
 export type PaidResult = Schemas["SocialPaidResult"];
 export type AdDimension = Schemas["SocialAdDimension"];
 export type BoostedPost = Schemas["SocialBoostedPostResponse"];
+
+export type Findings = Schemas["SocialFindingsResponse"];
+export type Finding = Schemas["SocialFindingResponse"];
+export type FindingKind = Schemas["SocialFindingKind"];
+export type FindingAction = Schemas["SocialFindingAction"];
 
 export type Span = { from: string; to: string };
 
@@ -89,6 +96,16 @@ export function useSocialPublishing(range: Span, platform: PlatformFilter, enabl
     });
 }
 
+/** The Overview's findings: what the API's rules found worth acting on (social_analytics:view). */
+export function useSocialFindings(range: Span, platform: PlatformFilter, enabled = true) {
+    return useQuery({
+        queryKey: keys.social.analytics.findings(range.from, range.to, platform),
+        queryFn: async () => (await http.get<Findings>(`${ANALYTICS}/findings`, { params: paramsOf(range, platform) })).data,
+        placeholderData: keepPreviousData,
+        enabled,
+    });
+}
+
 /** The Campaigns tab: each content campaign's posts of the span against their usual (social_analytics:view). */
 export function useSocialCampaignResults(range: Span, platform: PlatformFilter, enabled = true) {
     return useQuery({
@@ -96,6 +113,15 @@ export function useSocialCampaignResults(range: Span, platform: PlatformFilter, 
         queryFn: async () => (await http.get<CampaignAnalytics>(`${ANALYTICS}/campaigns`, { params: paramsOf(range, platform) })).data,
         placeholderData: keepPreviousData,
         enabled,
+    });
+}
+
+/** What the campaigns led to outside the platforms: visits, enquiries, clients, and revenue when the API gives it. */
+export function useSocialOutcomes(range: Span, platform: PlatformFilter) {
+    return useQuery({
+        queryKey: keys.social.analytics.outcomes(range.from, range.to, platform),
+        queryFn: async () => (await http.get<Outcomes>(`${ANALYTICS}/outcomes`, { params: paramsOf(range, platform) })).data,
+        placeholderData: keepPreviousData,
     });
 }
 

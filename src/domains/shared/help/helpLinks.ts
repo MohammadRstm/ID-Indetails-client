@@ -1,7 +1,7 @@
 import { DOMAINS, type Domain } from "@/app/permissions/permissions";
 import { canOpen } from "@/app/routing/routeTable";
 import { myProfilePath } from "@/app/shell/profilePath";
-import { company, settings, social, website } from "@/app/shell/searchPlaces";
+import { company, settings, social, talent, website } from "@/app/shell/searchPlaces";
 import { areaBase } from "@/app/shell/useArea";
 import { DOMAIN_LABEL } from "@/shared/format/labels";
 import type { HelpContext, HelpLink } from "./helpModel";
@@ -18,10 +18,11 @@ export function resolveLink(link: HelpLink, ctx: HelpContext, userId: number): R
     const targets: { path: string; sub?: string }[] =
         "business" in to ? businessPages(ctx, to.business, to.only)
         : "here" in to ? (ctx.area.kind === "domain" ? businessPages(ctx, to.here)
-            : (ctx.area.kind === "website" ? website(ctx, to.here) : ctx.area.kind === "social" ? social(ctx, to.here) : company(ctx, to.here)).flatMap((t) => ("path" in t ? [t] : [])))
+            : (ctx.area.kind === "website" ? website(ctx, to.here) : ctx.area.kind === "social" ? social(ctx, to.here) : ctx.area.kind === "talent" ? talent(ctx, to.here) : company(ctx, to.here)).flatMap((t) => ("path" in t ? [t] : [])))
         : "company" in to ? company(ctx, to.company).flatMap((t) => ("path" in t ? [t] : []))
         : "website" in to ? website(ctx, to.website).flatMap((t) => ("path" in t ? [t] : []))
         : "social" in to ? social(ctx, to.social).flatMap((t) => ("path" in t ? [t] : []))
+        : "talent" in to ? talent(ctx, to.talent).flatMap((t) => ("path" in t ? [t] : []))
         : "settings" in to ? settings(ctx, to.settings).flatMap((t) => ("path" in t ? [t] : []))
         : "path" in to ? [{ path: to.path }]
         : profile(ctx, userId);

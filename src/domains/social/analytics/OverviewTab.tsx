@@ -6,7 +6,8 @@ import { fmtDate } from "@/shared/format/time";
 import { cx } from "@/shared/utils/cx";
 import { PLATFORM_NAME } from "../posts/postRules";
 import { PlatformName } from "../PlatformLogo";
-import type { Kpi, Overview, PlatformOverview } from "./analyticsApi";
+import type { Finding, Kpi, Overview, PlatformOverview } from "./analyticsApi";
+import FindingsPanel from "./FindingsPanel";
 import { CONFIDENCE, fmtChange, fmtFigure, fmtPercent, fmtRate, posts } from "./figures";
 import PostCardView from "./PostCardView";
 
@@ -14,12 +15,13 @@ import PostCardView from "./PostCardView";
  * How are we doing: each account's six figures beside the span before, its followers by day, and the best and weakest
  * post. Facebook and Instagram stand side by side and are never added together: their people overlap.
  */
-export default function OverviewTab({ data, days, onImageFailed }: { data: Overview; days: number; onImageFailed: () => void }) {
+export default function OverviewTab({ data, findings, days, onImageFailed }: { data: Overview; findings?: Finding[]; days: number; onImageFailed: () => void }) {
     const before = `the ${days} days before`;
     return (
         <div className="sa">
             {data.platforms.length === 0 && <Panel><p className="muted">No account is connected for this choice.</p></Panel>}
             {data.platforms.map((p) => <PlatformBlock key={p.accountId} platform={p} before={before} />)}
+            {findings && data.platforms.length > 0 && <FindingsPanel findings={findings} />}
             {(data.best || data.weakest) && (
                 <section aria-label="Best and weakest post">
                     <h2 className="sa-title">Best and weakest post</h2>

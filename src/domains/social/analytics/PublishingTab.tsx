@@ -2,7 +2,7 @@ import { Link } from "react-router";
 import StackedColumns from "@/shared/components/Charts/StackedColumns";
 import { KpiStrip } from "@/shared/components/Data/Kpi";
 import Panel from "@/shared/components/Data/Panel";
-import { fmtDate, fmtNumber } from "@/shared/format/time";
+import { fmtDate, fmtDateY, fmtNumber } from "@/shared/format/time";
 import { cx } from "@/shared/utils/cx";
 import { PLATFORM_NAME } from "../posts/postRules";
 import { PlatformName } from "../PlatformLogo";
@@ -17,7 +17,7 @@ export default function PublishingTab({ data }: { data: Publishing }) {
     return (
         <div className="sa">
             <p className="muted sa-note">
-                The windows and the grid stand on everything that went out from {fmtDate(data.slotsFrom)} to {fmtDate(data.to)}, in company time.
+                The windows and the grid stand on everything that went out from {fmtDateY(data.slotsFrom)} to {fmtDateY(data.to)}, in company time.
                 When followers are online isn't read from Instagram yet, so they rest on the company's own posts alone.
             </p>
             {data.accounts.length === 0 && <Panel><p className="muted">No account is connected for this choice.</p></Panel>}
