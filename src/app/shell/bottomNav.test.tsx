@@ -60,6 +60,8 @@ describe("what each kind of person has in the bottom bar", () => {
         expect(tabs("websiteAdmin")[0].path).toBe("/website/projects");
         expect(labels("socialAdmin", { kind: "social", section: null })).toEqual(["Home", "Search", "Accounts", "Alerts", "Chat"]);
         expect(tabs("socialAdmin")[0].path).toBe("/social/calendar");
+        expect(labels("talentAdmin", { kind: "talent", section: null })).toEqual(["Home", "Search", "Applicants", "Alerts", "Chat"]);
+        expect(tabs("talentAdmin")[0].path).toBe("/talent/jobs");
     });
 
     it("sends Alerts and Chat to the area being read", () => {
@@ -107,6 +109,7 @@ describe("the bottom bar on a phone", () => {
         ["executionAdmin", "/execution/notifications", ["Home", "Search", "Projects", "Alerts", "Chat"]],
         ["websiteAdmin", "/website/notifications", ["Home", "Search", "Analytics", "Alerts", "Chat"]],
         ["socialAdmin", "/social/notifications", ["Home", "Search", "Accounts", "Alerts", "Chat"]],
+        ["talentAdmin", "/talent/notifications", ["Home", "Search", "Applicants", "Alerts", "Chat"]],
         ["superAdmin", "/company/notifications", ["Home", "Search", "Alerts", "Chat"]],
     ])("shows %s their tabs inside the app, with Alerts as the page they are on", async (name, path, expected) => {
         renderApp(path, personas[name], ...quiet);

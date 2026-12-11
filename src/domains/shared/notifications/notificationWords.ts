@@ -99,7 +99,11 @@ export function describe(note: Notification, reader: Reader): NotificationView {
         const month = (s(p.firstDay) || days[0] || "").slice(0, 7);
         const route = reader.isSuperAdmin ? `/company/calendar${month ? `?month=${month}` : ""}`
             : !reader.isAdmin && reader.domain ? `/${reader.domain}/calendar${month ? `?month=${month}` : ""}` : undefined;
-        return { text, sub: [holidayDaysText(days), by].filter(Boolean).join(" · ") || undefined, icon: "sun", route };
+        // days that start at an hour say so: "from 1:00 PM on Thu, Dec 24"
+        const starts = Array.isArray(p.starts) ? (p.starts as { day?: unknown; minute?: unknown }[])
+            .filter((x) => typeof x?.day === "string" && typeof x?.minute === "number")
+            .map((x) => `from ${fmtMinutes(x.minute as number)} on ${fmtDate(x.day as string)}`) : [];
+        return { text, sub: [holidayDaysText(days), starts.join(", "), by].filter(Boolean).join(" · ") || undefined, icon: "sun", route };
     };
 
     switch (note.kind) {
@@ -526,6 +530,14 @@ export function describe(note: Notification, reader: Reader): NotificationView {
             const count = n(p.count);
             return { text: count > 1 ? `${count} new leads` : "A new lead", sub: s(p.campaign) ? `From ${s(p.campaign)}` : undefined, icon: "userPlus", route: "/social/leads" };
         }
+        case "talent_applications":
+            // a job's, or the general pool's; never anything about the people who applied
+            return {
+                text: note.count > 1 ? `${note.count} people applied` : "Someone applied",
+                sub: s(p.job) ? `To ${s(p.job)}` : "To work with the company, with no job in mind",
+                icon: "userPlus",
+                route: note.subjectType === "job_position" && note.subjectId ? `/talent/jobs/${note.subjectId}` : "/talent/applicants",
+            };
         case "social_connection_problem":
             return { text: "The connection to Facebook and Instagram needs attention", sub: n(p.problems) > 0 ? plural(n(p.problems), "problem") : undefined, icon: "alert", route: "/social/accounts" };
         // Lead Search: a search or deeper look the reader started has ended; never a lead's own words

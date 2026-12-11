@@ -10,7 +10,7 @@ import { addMonths, companyToday, DAYS, fmtDayDateY, fmtH, MONTHS_LONG, partsOf 
 import Icon from "@/shared/icons/Icon";
 import { cx } from "@/shared/utils/cx";
 import { holidayMonths, linkedMonth, monthGrid } from "../../shared/holidays/holidayCalendar";
-import { holidayDays, useHolidays, type Holiday } from "../../shared/holidays/holidaysApi";
+import { holidayDays, holidayFromLabel, useHolidays, type Holiday } from "../../shared/holidays/holidaysApi";
 import HolidayModal from "../holidays/HolidayModal";
 import { CALENDAR_FIRST_YEAR, shadeOf, useCalendarYear } from "./companyCalendarApi";
 import DayModal from "./DayModal";
@@ -147,7 +147,8 @@ function Legend() {
 function dayLabel(key: string, total: DayTotal | undefined, holiday: Holiday | undefined) {
     const hours = total?.minutes ? `${fmtH(total.minutes)} by ${plural(total.people, "person", "people")}` : "no hours";
     const off = total?.off ? `, ${total.off} on time off` : "";
-    return `${fmtDayDateY(key)}, ${holiday ? `${holiday.name}, ` : ""}${hours}${off}`;
+    const from = holidayFromLabel(holiday, key);
+    return `${fmtDayDateY(key)}, ${holiday ? `${holiday.name}${from ? ` ${from}` : ""}, ` : ""}${hours}${off}`;
 }
 
 type GridProps = { month: string; totals: Map<string, DayTotal>; busiest: number; holidays: Map<string, Holiday>; onDay: (key: string) => void };
@@ -170,7 +171,7 @@ function SmallMonth({ month, totals, busiest, holidays, onDay, onMonth }: GridPr
                     const total = totals.get(k), holiday = holidays.get(k);
                     const shade = holiday ? 0 : shadeOf(total?.minutes ?? 0, busiest);
                     return (
-                        <button key={k} type="button" className={cx("cc-cell", shade > 0 && `lv${shade}`, !holiday && (total?.off ?? 0) > 0 && "off", holiday && "holiday", k === today && "today")}
+                        <button key={k} type="button" className={cx("cc-cell", shade > 0 && `lv${shade}`, !holiday && (total?.off ?? 0) > 0 && "off", holiday && "holiday", holidayFromLabel(holiday, k) && "part", k === today && "today")}
                             aria-label={dayLabel(k, total, holiday)} title={dayLabel(k, total, holiday)} onClick={() => onDay(k)}>
                             {partsOf(k).day}
                         </button>
@@ -194,7 +195,7 @@ function MonthView({ month, totals, busiest, holidays, onDay, onHoliday }: GridP
                     const total = totals.get(k), holiday = holidays.get(k);
                     const shade = holiday ? 0 : shadeOf(total?.minutes ?? 0, busiest);
                     return (
-                        <div key={k} className={cx("cc-day", shade > 0 && `lv${shade}`, !holiday && (total?.off ?? 0) > 0 && "off", holiday && "holiday", k === today && "today")}>
+                        <div key={k} className={cx("cc-day", shade > 0 && `lv${shade}`, !holiday && (total?.off ?? 0) > 0 && "off", holiday && "holiday", holidayFromLabel(holiday, k) && "part", k === today && "today")}>
                             <button type="button" className="cc-day-open" aria-label={dayLabel(k, total, holiday)} onClick={() => onDay(k)}>
                                 <span className="cc-day-num">{partsOf(k).day}{k === today && <span className="cc-today">Today</span>}</span>
                                 {total && total.minutes > 0 && <span className="cc-day-hours mono">{fmtH(total.minutes)}</span>}
@@ -204,6 +205,7 @@ function MonthView({ month, totals, busiest, holidays, onDay, onHoliday }: GridP
                             {holiday && (onHoliday
                                 ? <button type="button" className="mcal-hol" title="Change or remove this holiday" onClick={() => onHoliday(holiday)}>{holiday.name}</button>
                                 : <span className="mcal-hol">{holiday.name}</span>)}
+                            {holiday && holidayFromLabel(holiday, k) && <span className="cc-day-from">{holidayFromLabel(holiday, k)}</span>}
                         </div>
                     );
                 })}

@@ -122,7 +122,7 @@ jobs:
           headers=$(curl -fsSI http://localhost:8080/design/projects) || fail "a deep link isn't served"
           echo "$headers" | grep -qi '^content-type: text/html' || fail "a deep link doesn't get index.html"
           echo "$headers" | grep -qi '^cache-control: no-cache' || fail "index.html is cached"
-          for h in content-security-policy x-content-type-options referrer-policy x-frame-options; do
+          for h in content-security-policy x-content-type-options referrer-policy x-frame-options x-robots-tag; do
             echo "$headers" | grep -qi "^$h:" || fail "missing header $h"
           done
           # the service worker and the install manifest: checked again on every visit, each with its own type

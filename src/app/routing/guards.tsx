@@ -5,7 +5,7 @@ import { useSession } from "@/app/session/useSession";
 import NotAuthorized from "@/app/pages/NotAuthorized";
 import BootScreen from "@/app/pages/BootScreen";
 import { DomainContext, useDomain } from "./domainContext";
-import { homePath, leadsHome, socialHome, websiteHome } from "./home";
+import { homePath, leadsHome, socialHome, talentHome, websiteHome } from "./home";
 import { pageFor, type CompanyRoute, type DomainRoute } from "./routeTable";
 
 /** Signed in, or off to the sign-in page (coming back here afterwards). */
@@ -83,6 +83,18 @@ export function LeadsGuard() {
 /** /leads on its own: the area's first page. */
 export function LeadsHome() {
     return <Navigate to={leadsHome(usePermissions())} replace />;
+}
+
+/** The Talent area, for whoever may enter it (its staff, super admins, anyone given a talent permission). */
+export function TalentGuard() {
+    const permissions = usePermissions();
+    if (!permissions.hasTalentArea) return <HomeRedirect />;
+    return <Outlet />;
+}
+
+/** /talent on its own: the area's first page. */
+export function TalentHome() {
+    return <Navigate to={talentHome(usePermissions())} replace />;
 }
 
 /**

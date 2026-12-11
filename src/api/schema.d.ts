@@ -15011,6 +15011,140 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/public/website/careers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PublicCareers"];
+                        "text/json": components["schemas"]["PublicCareers"];
+                        "text/plain": components["schemas"]["PublicCareers"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/website/careers/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PublicJob"];
+                        "text/json": components["schemas"]["PublicJob"];
+                        "text/plain": components["schemas"]["PublicJob"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public/website/careers/applications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "multipart/form-data": {
+                        City?: string;
+                        Consent?: boolean;
+                        Country?: string;
+                        Cv?: components["schemas"]["IFormFile"];
+                        /** Format: date */
+                        EarliestStart?: string;
+                        Email?: string;
+                        /** Format: double */
+                        ExpectedPay?: number;
+                        ExpectedPayCurrency?: string;
+                        HeardFrom?: string;
+                        Job?: string;
+                        KeepForFuture?: boolean;
+                        Name?: string;
+                        Phone?: string;
+                        PortfolioUrl?: string;
+                        PrivacyNoticeVersion?: string;
+                        RightToWork?: components["schemas"]["RightToWork"];
+                        Source?: string;
+                        Website?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/public/website/contact": {
         parameters: {
             query?: never;
@@ -18261,6 +18395,558 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/talent/applicants/{applicantId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    applicantId: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/talent/applications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    JobId?: number;
+                    Status?: components["schemas"]["JobApplicationStatus"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["JobApplicationsResponse"];
+                        "text/json": components["schemas"]["JobApplicationsResponse"];
+                        "text/plain": components["schemas"]["JobApplicationsResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "multipart/form-data": {
+                        City?: string;
+                        Country?: string;
+                        Cv?: components["schemas"]["IFormFile"];
+                        Email?: string;
+                        HeardFrom?: string;
+                        /** Format: int64 */
+                        JobId?: number;
+                        Name?: string;
+                        Phone?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["JobApplicationResponse"];
+                        "text/json": components["schemas"]["JobApplicationResponse"];
+                        "text/plain": components["schemas"]["JobApplicationResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/talent/applications/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["JobApplicationResponse"];
+                        "text/json": components["schemas"]["JobApplicationResponse"];
+                        "text/plain": components["schemas"]["JobApplicationResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/talent/applications/{id}/consider": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["ConsiderApplicationRequest"];
+                    "application/json": components["schemas"]["ConsiderApplicationRequest"];
+                    "text/json": components["schemas"]["ConsiderApplicationRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["JobApplicationResponse"];
+                        "text/json": components["schemas"]["JobApplicationResponse"];
+                        "text/plain": components["schemas"]["JobApplicationResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/talent/applications/{id}/cv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CvLinkResponse"];
+                        "text/json": components["schemas"]["CvLinkResponse"];
+                        "text/plain": components["schemas"]["CvLinkResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/talent/applications/{id}/note": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["ApplicationNoteRequest"];
+                    "application/json": components["schemas"]["ApplicationNoteRequest"];
+                    "text/json": components["schemas"]["ApplicationNoteRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["JobApplicationResponse"];
+                        "text/json": components["schemas"]["JobApplicationResponse"];
+                        "text/plain": components["schemas"]["JobApplicationResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/talent/applications/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["ApplicationStatusRequest"];
+                    "application/json": components["schemas"]["ApplicationStatusRequest"];
+                    "text/json": components["schemas"]["ApplicationStatusRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["JobApplicationResponse"];
+                        "text/json": components["schemas"]["JobApplicationResponse"];
+                        "text/plain": components["schemas"]["JobApplicationResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/talent/jobs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["JobPositionsResponse"];
+                        "text/json": components["schemas"]["JobPositionsResponse"];
+                        "text/plain": components["schemas"]["JobPositionsResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["JobPositionRequest"];
+                    "application/json": components["schemas"]["JobPositionRequest"];
+                    "text/json": components["schemas"]["JobPositionRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["JobPositionResponse"];
+                        "text/json": components["schemas"]["JobPositionResponse"];
+                        "text/plain": components["schemas"]["JobPositionResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/talent/jobs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["JobPositionResponse"];
+                        "text/json": components["schemas"]["JobPositionResponse"];
+                        "text/plain": components["schemas"]["JobPositionResponse"];
+                    };
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["JobPositionRequest"];
+                    "application/json": components["schemas"]["JobPositionRequest"];
+                    "text/json": components["schemas"]["JobPositionRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["JobPositionResponse"];
+                        "text/json": components["schemas"]["JobPositionResponse"];
+                        "text/plain": components["schemas"]["JobPositionResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/talent/jobs/{id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["JobPositionResponse"];
+                        "text/json": components["schemas"]["JobPositionResponse"];
+                        "text/plain": components["schemas"]["JobPositionResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/talent/jobs/{id}/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["JobPositionResponse"];
+                        "text/json": components["schemas"]["JobPositionResponse"];
+                        "text/plain": components["schemas"]["JobPositionResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/teams": {
         parameters: {
             query?: never;
@@ -20547,6 +21233,13 @@ export interface components {
             /** Format: int32 */
             toDays: null | number;
         };
+        ApplicationNoteRequest: {
+            note?: null | string;
+        };
+        ApplicationStatusRequest: {
+            status?: components["schemas"]["JobApplicationStatus"];
+            tellApplicant?: boolean;
+        };
         ApplyPaymentRequest: {
             /** Format: int64 */
             invoiceId?: number;
@@ -21540,6 +22233,10 @@ export interface components {
             keepPaidAhead?: boolean;
             settleOwed?: null | components["schemas"]["OwedSettlement"];
         };
+        ConsiderApplicationRequest: {
+            /** Format: int64 */
+            jobId?: number;
+        };
         ContactErrorRequest: {
             /** Format: date-time */
             at?: string;
@@ -21730,6 +22427,11 @@ export interface components {
             role: string;
             team: null | components["schemas"]["TeamSummaryResponse"];
             visibleDomains: string[];
+        };
+        CvLinkResponse: {
+            /** Format: date-time */
+            expiresAt: string;
+            url: string;
         };
         DashboardResponse: {
             /** Format: int32 */
@@ -22381,6 +23083,8 @@ export interface components {
             /** Format: date */
             day: string;
             name: string;
+            /** Format: int32 */
+            startMinute?: null | number;
         };
         HolidayHoursResponse: {
             /** Format: int32 */
@@ -22391,6 +23095,13 @@ export interface components {
             /** Format: int64 */
             id: number;
             name: string;
+            starts: components["schemas"]["HolidayStartResponse"][];
+        };
+        HolidayStartResponse: {
+            /** Format: date */
+            day: string;
+            /** Format: int32 */
+            minute: number;
         };
         HourExcuseResponse: {
             /** Format: date-time */
@@ -22595,6 +23306,141 @@ export interface components {
             /** Format: date */
             issuedOn?: null | string;
         };
+        JobApplicationResponse: {
+            /** Format: int64 */
+            applicantId: number;
+            city: null | string;
+            country: null | string;
+            cvName: string;
+            /** Format: int64 */
+            cvSize: number;
+            cvType: string;
+            /** Format: date */
+            deleteAfter: null | string;
+            /** Format: date */
+            earliestStart: null | string;
+            email: string;
+            /** Format: double */
+            expectedPay: null | number;
+            expectedPayCurrency: null | string;
+            heardFrom: null | string;
+            /** Format: int64 */
+            id: number;
+            /** Format: int64 */
+            jobId: null | number;
+            jobTitle: null | string;
+            keepForFuture: boolean;
+            name: string;
+            note: null | string;
+            /** Format: date-time */
+            notSelectedEmailedAt: null | string;
+            otherApplications: components["schemas"]["OtherApplicationResponse"][];
+            phone: null | string;
+            portfolioUrl: null | string;
+            rightToWork: null | components["schemas"]["RightToWork"];
+            source: null | string;
+            staffAdded: boolean;
+            status: components["schemas"]["JobApplicationStatus"];
+            /** Format: date-time */
+            statusChangedAt: null | string;
+            /** Format: date-time */
+            submittedAt: string;
+        };
+        JobApplicationsResponse: {
+            applications: components["schemas"]["JobApplicationResponse"][];
+            canManage: boolean;
+        };
+        /** @enum {unknown} */
+        JobApplicationStatus: "new" | "shortlisted" | "interview" | "offer" | "hired" | "not_selected" | "withdrew";
+        /** @enum {unknown} */
+        JobContractType: "full_time" | "part_time" | "contract" | "internship";
+        /** @enum {unknown} */
+        JobPortfolioRule: "not_asked" | "optional" | "required";
+        JobPositionRequest: {
+            city?: string;
+            /** Format: date */
+            closesOn?: null | string;
+            contractType?: components["schemas"]["JobContractType"];
+            country?: string;
+            description?: string;
+            /** Format: int64 */
+            ownerId?: null | number;
+            payCurrency?: null | string;
+            /** Format: double */
+            payMax?: null | number;
+            /** Format: double */
+            payMin?: null | number;
+            payShown?: boolean;
+            portfolio?: components["schemas"]["JobPortfolioRule"];
+            requirements?: components["schemas"]["JobRequirementRequest"][];
+            title?: string;
+            workplace?: components["schemas"]["JobWorkplace"];
+        };
+        JobPositionResponse: {
+            /** Format: date-time */
+            createdAt: string;
+            description: string;
+            payCurrency: null | string;
+            /** Format: double */
+            payMax: null | number;
+            /** Format: double */
+            payMin: null | number;
+            payShown: boolean;
+            portfolio: components["schemas"]["JobPortfolioRule"];
+            requirements: components["schemas"]["JobRequirementResponse"][];
+            /** Format: int32 */
+            revision: number;
+            summary: components["schemas"]["JobPositionSummaryResponse"];
+            /** Format: date-time */
+            updatedAt: null | string;
+        };
+        JobPositionsResponse: {
+            canManage: boolean;
+            /** Format: int32 */
+            generalApplications: number;
+            jobs: components["schemas"]["JobPositionSummaryResponse"][];
+            /** Format: int32 */
+            newGeneralApplications: number;
+        };
+        /** @enum {unknown} */
+        JobPositionStatus: "draft" | "open" | "closed";
+        JobPositionSummaryResponse: {
+            /** Format: int32 */
+            applications: number;
+            city: string;
+            /** Format: date-time */
+            closedAt: null | string;
+            /** Format: date */
+            closesOn: null | string;
+            contractType: components["schemas"]["JobContractType"];
+            country: string;
+            /** Format: int64 */
+            id: number;
+            /** Format: int32 */
+            newApplications: number;
+            /** Format: date-time */
+            openedAt: null | string;
+            /** Format: int64 */
+            ownerId: null | number;
+            ownerName: null | string;
+            slug: string;
+            status: components["schemas"]["JobPositionStatus"];
+            takingApplications: boolean;
+            title: string;
+            workplace: components["schemas"]["JobWorkplace"];
+        };
+        JobRequirementRequest: {
+            mustHave?: boolean;
+            text?: string;
+        };
+        JobRequirementResponse: {
+            /** Format: int64 */
+            id: number;
+            mustHave: boolean;
+            text: string;
+        };
+        /** @enum {unknown} */
+        JobWorkplace: "on_site" | "hybrid" | "remote";
         JsonElement: unknown;
         /** @enum {unknown} */
         Kind: "material" | "labour_week";
@@ -23490,6 +24336,8 @@ export interface components {
             /** Format: int32 */
             expectedMinutes: number;
             holiday: null | string;
+            /** Format: int32 */
+            holidayStartMinute?: null | number;
             /** Format: int32 */
             insideMinutes: number;
             isWorkingDay: boolean;
@@ -25568,7 +26416,7 @@ export interface components {
         /** @enum {unknown} */
         ProtonMessageRole: "user" | "proton";
         /** @enum {unknown} */
-        ProtonPage: "dashboard" | "projects" | "clients" | "people" | "financials" | "meetings" | "activity" | "reports" | "company_overview" | "company_expenses" | "settings" | "notifications" | "messages" | "help" | "schedules" | "salaries" | "project_pay" | "proton_budget" | "company_settings" | "company_profile" | "launcher" | "my_work" | "my_profile" | "pocket" | "site_logs" | "daily_log" | "my_sites" | "website_projects" | "website_analytics" | "website_services" | "website_locations" | "website_contact" | "website_site" | "website_staff" | "social_calendar" | "social_posts" | "social_library" | "social_campaigns" | "social_accounts" | "social_analytics" | "social_ads" | "social_leads" | "lead_search_leads" | "lead_search_searches" | "lead_search_setup" | "calendar" | null;
+        ProtonPage: "dashboard" | "projects" | "clients" | "people" | "financials" | "meetings" | "activity" | "reports" | "company_overview" | "company_expenses" | "settings" | "notifications" | "messages" | "help" | "schedules" | "salaries" | "project_pay" | "proton_budget" | "company_settings" | "company_profile" | "launcher" | "my_work" | "my_profile" | "pocket" | "site_logs" | "daily_log" | "my_sites" | "website_projects" | "website_analytics" | "website_services" | "website_locations" | "website_contact" | "website_site" | "website_staff" | "social_calendar" | "social_posts" | "social_library" | "social_campaigns" | "social_accounts" | "social_analytics" | "social_ads" | "social_leads" | "lead_search_leads" | "lead_search_searches" | "lead_search_setup" | "talent_jobs" | "talent_applicants" | "calendar" | null;
         ProtonPageContext: {
             area: string;
             /** Format: int64 */
@@ -25795,9 +26643,40 @@ export interface components {
             /** Format: int32 */
             sessions: number;
         };
+        PublicCareers: {
+            jobs: components["schemas"]["PublicJobSummary"][];
+        };
         PublicImage: {
             alt: string;
             src: string;
+        };
+        PublicJob: {
+            description: string;
+            mustHave: string[];
+            niceToHave: string[];
+            portfolio: components["schemas"]["JobPortfolioRule"];
+            summary: components["schemas"]["PublicJobSummary"];
+        };
+        PublicJobPay: {
+            currency: string;
+            /** Format: double */
+            max: null | number;
+            /** Format: double */
+            min: null | number;
+        };
+        PublicJobSummary: {
+            city: string;
+            /** Format: date */
+            closesOn: null | string;
+            contractType: components["schemas"]["JobContractType"];
+            country: string;
+            countryCode: string;
+            /** Format: date-time */
+            openedAt: string;
+            pay: null | components["schemas"]["PublicJobPay"];
+            slug: string;
+            title: string;
+            workplace: components["schemas"]["JobWorkplace"];
         };
         PublicPlace: {
             approximate: boolean;
@@ -26084,6 +26963,8 @@ export interface components {
         ReturnSocialPostRequest: {
             note?: null | string;
         };
+        /** @enum {unknown} */
+        RightToWork: "yes" | "needs_visa" | null;
         RiskCountResponse: {
             kind: components["schemas"]["ProjectRiskKind"];
             /** Format: int32 */
@@ -26755,6 +27636,14 @@ export interface components {
         OrderExpenseCategoriesRequest: {
             domain: string;
             ids: number[];
+        };
+        OtherApplicationResponse: {
+            /** Format: int64 */
+            id: number;
+            /** Format: int64 */
+            jobId: null | number;
+            jobTitle: null | string;
+            status: components["schemas"]["JobApplicationStatus"];
         };
         SiteExpenseEntryRequest: {
             /** Format: int64 */

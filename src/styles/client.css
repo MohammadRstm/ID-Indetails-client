@@ -1824,3 +1824,22 @@ a.post-row:hover { background: var(--surface-2); }
     .cash-row { flex-wrap: wrap; }
     .cash-day, .cash-amount { width: auto; }
 }
+/* Talent: an applicant's CV beside what they answered; one above the other on a phone. */
+.talent-applicant { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 18px; align-items: start; }
+.talent-cv { display: block; width: 100%; height: 68vh; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+img.talent-cv { height: auto; max-height: 68vh; object-fit: contain; }
+.talent-list { margin: 4px 0 0; padding-left: 18px; display: grid; gap: 4px; }
+.talent-facts { margin: 0; }
+.talent-facts dt { font-size: 12px; }
+.talent-facts dd { margin: 0; overflow-wrap: anywhere; }
+.talent-cv-empty { display: grid; place-items: center; gap: 8px; height: 220px; text-align: center; }
+@media (max-width: 760px) {
+    .talent-applicant { grid-template-columns: minmax(0, 1fr); }
+    .talent-cv { height: 60vh; }
+}
+
+/* A holiday that starts at an hour: half red, with its time */
+.cc-cell.holiday.part, .cc-day.holiday.part { background: linear-gradient(135deg, var(--surface) 50%, var(--now-soft) 50%); }
+.cc-day-from { display: block; font-size: 11px; color: var(--now); margin-top: 2px; }
+.hol-starts { display: grid; gap: 6px; }
+.hol-start { gap: 10px; align-items: center; }

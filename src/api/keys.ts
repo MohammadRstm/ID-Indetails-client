@@ -220,6 +220,20 @@ export const keys = {
         settings: ["lead-search", "settings"] as const,
         objectives: ["lead-search", "objectives"] as const,
     },
+    /** The Talent area: the jobs, and the people who applied with their CVs. */
+    talent: {
+        all: ["talent"] as const,
+        /** Every job, and one job under it (so a change to the jobs refreshes both). */
+        jobs: ["talent", "jobs"] as const,
+        job: (id: number) => ["talent", "jobs", id] as const,
+        applications: {
+            all: ["talent", "applications"] as const,
+            list: (jobId: number | null) => ["talent", "applications", "list", jobId] as const,
+            one: (id: number) => ["talent", "applications", id] as const,
+        },
+        /** A CV's file, read once while its window is open: kept apart, so saving a status doesn't load it again. */
+        cv: (id: number) => ["talent", "cv", id] as const,
+    },
     search: (q: string) => ["search", q] as const,
     /** Whether this browser gets the signed-in person's notifications (app/pwa/push.ts). */
     webPush: {
