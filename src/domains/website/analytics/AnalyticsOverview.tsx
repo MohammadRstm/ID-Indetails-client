@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Delta } from "@/shared/components/Charts/Bars";
 import Figure from "@/shared/components/Charts/Figure";
 import LineChart, { type LineSeries } from "@/shared/components/Charts/LineChart";
@@ -75,21 +75,20 @@ const METRICS: { value: Metric; label: string; previous: "previousVisitors" | "p
 
 /** The height the chart has to fill: its box takes the row's height (set by the Live panel beside it), never its own. */
 function useBoxHeight() {
-    const ref = useRef<HTMLDivElement>(null);
+    const [box, setBox] = useState<HTMLDivElement | null>(null);
     const [height, setHeight] = useState(0);
     useEffect(() => {
-        const el = ref.current;
-        if (!el) return;
+        if (!box) return;
         const observer = new ResizeObserver(([entry]) => setHeight(Math.round(entry.contentRect.height)));
-        observer.observe(el);
+        observer.observe(box);
         return () => observer.disconnect();
-    }, []);
-    return { ref, height };
+    }, [box]);
+    return [setBox, height] as const;
 }
 
 /** Each day of the period, with the previous period's day in the same position dashed behind it. */
 export function TrafficPanel({ data, compared }: { data: WebsiteAnalytics | undefined; compared: boolean }) {
-    const box = useBoxHeight();
+    const [boxRef, boxHeight] = useBoxHeight();
     const [metric, setMetric] = useState<Metric>("visitors");
     const shown = METRICS.find((m) => m.value === metric)!;
     const days = data?.days ?? [];
@@ -117,12 +116,12 @@ export function TrafficPanel({ data, compared }: { data: WebsiteAnalytics | unde
             }}
         >
             {/* the legend under the chart takes about 34px of the box */}
-            <div className="analytics-traffic-box" ref={box.ref}>
+            <div className="analytics-traffic-box" ref={boxRef}>
                 <div className="analytics-traffic-fill">
                     {data ? (
-                        <LineChart series={series} height={Math.max(190, box.height - 34)} tickEvery={Math.max(1, Math.ceil(days.length / 8))} title={`${shown.label} per day`} />
+                        <LineChart series={series} height={Math.max(190, boxHeight - 34)} tickEvery={Math.max(1, Math.ceil(days.length / 8))} title={`${shown.label} per day`} />
                     ) : (
-                        <Skeleton height={Math.max(190, box.height - 34)} />
+                        <Skeleton height={Math.max(190, boxHeight - 34)} />
                     )}
                 </div>
             </div>

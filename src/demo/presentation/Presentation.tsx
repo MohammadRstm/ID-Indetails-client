@@ -99,8 +99,9 @@ export default function Presentation() {
 
 function Player({ steps }: { steps: Step[] }) {
     const [saved, setSaved] = useState<Saved | null>(load);
-    const [rect, setRect] = useState<DOMRect | null>(null);
-    const [ready, setReady] = useState(false);
+    // the highlight and the step's readiness, each for the step it belongs to: a new step starts with neither
+    const [spot, setSpot] = useState<{ index: number; rect: DOMRect } | null>(null);
+    const [readyFor, setReadyFor] = useState<number | null>(null);
     const targetRef = useRef<HTMLElement | null>(null);
     const timer = useRef<{ id: number; endsAt: number; remaining: number } | null>(null);
     const runId = useRef(0);
@@ -111,6 +112,8 @@ function Player({ steps }: { steps: Step[] }) {
     const { adopt } = useSession();
 
     const step: Step | undefined = saved ? steps[saved.index] : undefined;
+    const rect = saved && spot?.index === saved.index ? spot.rect : null;
+    const ready = saved !== null && readyFor === saved.index;
 
     const update = useCallback((next: Saved | null) => {
         save(next);
@@ -123,7 +126,7 @@ function Player({ steps }: { steps: Step[] }) {
         if (timer.current) window.clearTimeout(timer.current.id);
         timer.current = null;
         update(null);
-        setRect(null);
+        setSpot(null);
     }, [update]);
 
     const go = useCallback((index: number) => {
@@ -176,8 +179,6 @@ function Player({ steps }: { steps: Step[] }) {
         const id = ++runId.current;
         leaving.current?.();
         leaving.current = null;
-        setReady(false);
-        setRect(null);
         targetRef.current = null;
         targetSpec.current = null;
         (async () => {
@@ -215,11 +216,11 @@ function Player({ steps }: { steps: Step[] }) {
                 await sleep(500);
                 targetRef.current = el;
                 targetSpec.current = step.target ?? null;
-                setRect(el.getBoundingClientRect());
+                setSpot({ index: saved.index, rect: el.getBoundingClientRect() });
             }
             if (id !== runId.current) return;
-            setReady(true);
-        })().catch(() => setReady(true));
+            setReadyFor(saved.index);
+        })().catch(() => setReadyFor(saved.index));
         // eslint-disable-next-line react-hooks/exhaustive-deps -- a step runs once, when it becomes the current one (or once the script has loaded)
     }, [saved?.index, saved?.persona === null, steps.length]);
 
@@ -248,7 +249,8 @@ function Player({ steps }: { steps: Step[] }) {
             }
             if (el && el.isConnected) {
                 const r = el.getBoundingClientRect();
-                setRect((old) => (old && Math.abs(old.top - r.top) < 1 && Math.abs(old.left - r.left) < 1 && Math.abs(old.width - r.width) < 1 && Math.abs(old.height - r.height) < 1 ? old : r));
+                setSpot((old) => (old && old.index === saved.index && Math.abs(old.rect.top - r.top) < 1 && Math.abs(old.rect.left - r.left) < 1
+                    && Math.abs(old.rect.width - r.width) < 1 && Math.abs(old.rect.height - r.height) < 1 ? old : { index: saved.index, rect: r }));
             }
             frame = requestAnimationFrame(follow);
         };
