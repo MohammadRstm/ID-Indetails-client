@@ -35,6 +35,8 @@ export type Slot = Schemas["SocialSlotResponse"];
 export type Weekday = Schemas["DayOfWeek"];
 
 export type CampaignAnalytics = Schemas["SocialCampaignAnalyticsResponse"];
+export type Outcomes = Schemas["SocialOutcomesResponse"];
+export type OutcomeLine = Schemas["SocialOutcomeLineResponse"];
 export type CampaignPerformance = Schemas["SocialCampaignPerformanceResponse"];
 export type Paid = Schemas["SocialPaidResponse"];
 export type PaidGoal = Schemas["SocialPaidGoalResponse"];
@@ -111,6 +113,15 @@ export function useSocialCampaignResults(range: Span, platform: PlatformFilter, 
         queryFn: async () => (await http.get<CampaignAnalytics>(`${ANALYTICS}/campaigns`, { params: paramsOf(range, platform) })).data,
         placeholderData: keepPreviousData,
         enabled,
+    });
+}
+
+/** What the campaigns led to outside the platforms: visits, enquiries, clients, and revenue when the API gives it. */
+export function useSocialOutcomes(range: Span, platform: PlatformFilter) {
+    return useQuery({
+        queryKey: keys.social.analytics.outcomes(range.from, range.to, platform),
+        queryFn: async () => (await http.get<Outcomes>(`${ANALYTICS}/outcomes`, { params: paramsOf(range, platform) })).data,
+        placeholderData: keepPreviousData,
     });
 }
 

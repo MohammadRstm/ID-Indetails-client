@@ -20,6 +20,7 @@ import { useLinksExpire } from "../useLinksExpire";
 import { useSocialAudience, useSocialCampaignResults, useSocialContent, useSocialFindings, useSocialOverview, useSocialPaid, useSocialPublishing } from "./analyticsApi";
 import AudienceTab from "./AudienceTab";
 import CampaignsTab from "./CampaignsTab";
+import OutcomesPanel from "./OutcomesPanel";
 import ContentTab from "./ContentTab";
 import { presetRange, WORKSPACE_PRESETS as PRESETS, type WorkspaceRangeKey as RangeKey } from "./figures";
 import OverviewTab from "./OverviewTab";
@@ -144,6 +145,7 @@ export default function SocialAnalyticsPage() {
                                 {tab === "audience" && audience.data && <AudienceTab data={audience.data} />}
                                 {tab === "publishing" && publishing.data && <PublishingTab data={publishing.data} />}
                                 {tab === "campaigns" && campaigns.data && <CampaignsTab data={campaigns.data} onImageFailed={imageFailed} />}
+                                {tab === "campaigns" && campaigns.data && <OutcomesPanel range={range} platform={platform} />}
                             </div>
                         )}
         </div>

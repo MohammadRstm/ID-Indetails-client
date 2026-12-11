@@ -16379,6 +16379,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/social/analytics/outcomes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    From?: string;
+                    Platform?: components["schemas"]["SocialPlatform"];
+                    To?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialOutcomesResponse"];
+                        "text/json": components["schemas"]["SocialOutcomesResponse"];
+                        "text/plain": components["schemas"]["SocialOutcomesResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/social/analytics/overview": {
         parameters: {
             query?: never;
@@ -28428,6 +28469,43 @@ export interface components {
             /** Format: int64 */
             postId: number;
             reason: string;
+        };
+        SocialOutcomeLineResponse: {
+            /** Format: double */
+            agreedRevenue: null | number;
+            bioLink: boolean;
+            /** Format: int64 */
+            campaignId: null | number;
+            /** Format: int32 */
+            clients: number;
+            /** Format: int32 */
+            contactSends: null | number;
+            /** Format: int32 */
+            enquiries: number;
+            name: null | string;
+            /** Format: int64 */
+            postReach: null | number;
+            /** Format: int32 */
+            postsOut: number;
+            /** Format: int32 */
+            sessions: null | number;
+            /** Format: int32 */
+            visitors: null | number;
+        };
+        SocialOutcomesResponse: {
+            /** Format: date */
+            from: string;
+            lines: components["schemas"]["SocialOutcomeLineResponse"][];
+            seesRevenue: boolean;
+            /** Format: date */
+            to: string;
+            total: components["schemas"]["SocialOutcomeLineResponse"];
+            /** Format: int32 */
+            untracedClients: number;
+            /** Format: int32 */
+            untracedEnquiries: number;
+            /** Format: date-time */
+            visitsReadAt: null | string;
         };
         SocialOverviewDayResponse: {
             /** Format: date */

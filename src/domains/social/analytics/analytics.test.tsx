@@ -5,7 +5,7 @@ import { P } from "@/app/permissions/codes";
 import { personas, withPermissions } from "@/test/personas";
 import { renderApp } from "@/test/renderApp";
 import { livePost, postOf, servedOptions, targetOf } from "../posts/postsTestKit";
-import { cardOf, campaignsOf, contentOf, findingsOf, liveAnalytics, overviewOf, paidOf } from "./analyticsTestKit";
+import { cardOf, campaignsOf, contentOf, findingsOf, liveAnalytics, outcomesOf, overviewOf, paidOf } from "./analyticsTestKit";
 import { fmtChange, fmtFigure, presetRange } from "./figures";
 
 const maya = personas.socialAdmin;
@@ -434,6 +434,54 @@ describe("the Analytics workspace's Campaigns", () => {
     it("says when nothing went out", async () => {
         renderApp("/social/analytics/campaigns", maya, ...liveAnalytics({ campaigns: campaignsOf({ campaigns: [] }) }).handlers);
         expect(await screen.findByText("Nothing went out in this period.")).toBeInTheDocument();
+    });
+});
+
+describe("what the campaigns led to", () => {
+    const cells = (table: HTMLElement, name: string) => within(within(table).getByRole("row", { name: new RegExp(`^${name}`) })).getAllByRole("cell").map((c) => c.textContent);
+
+    it("sets each tagged link's steps side by side for the span asked, with no money for someone who may not see it", async () => {
+        const live = liveAnalytics();
+        renderApp("/social/analytics/campaigns", maya, ...live.handlers);
+        const table = await screen.findByRole("table", { name: "What the campaigns led to" });
+        expect(live.box.outcomesAsked).toHaveLength(1);
+        expect(live.box.outcomesAsked[0]).toMatchObject({ from: live.box.asked[0].from, to: live.box.asked[0].to, platform: null });
+
+        expect(within(table).getAllByRole("columnheader").map((h) => h.textContent)).toEqual(["Link", "Posts out", "Reach of its posts", "Website visits", "Form sends seen", "Enquiries", "Clients"]);
+        expect(cells(table, "Villa in Batroun")).toEqual(["Villa in Batroun", "6", "9,200", "140", "5", "4", "1"]);
+        expect(within(table).getByRole("link", { name: "Villa in Batroun" })).toHaveAttribute("href", "/social/campaigns/7");
+        // the bio link has no posts of its own: a dash for their reach, never a zero
+        expect(cells(table, "The bio link")).toEqual(["The bio link", "0", "–", "60", "1", "1", "0"]);
+        expect(cells(table, "Total")).toEqual(["6", "9,200", "200", "6", "5", "1"]);
+        // no step is shown as a share of another
+        expect(table).not.toHaveTextContent("%");
+
+        expect(screen.getByText(/They are a floor: only visitors who accepted analytics are counted\./)).toBeInTheDocument();
+        expect(screen.getByText(/2 more enquiries arrived by a link with no tag \(1 became a client\)\./)).toHaveTextContent("they may still have come from social media");
+    });
+
+    it("shows those clients' agreed revenue only when the API gives it", async () => {
+        const base = outcomesOf();
+        const outcomes = outcomesOf({ seesRevenue: true, lines: [{ ...base.lines[0], agreedRevenue: 48000 }, { ...base.lines[1], agreedRevenue: 0 }], total: { ...base.total, agreedRevenue: 48000 } });
+        renderApp("/social/analytics/campaigns", boss, ...liveAnalytics({ outcomes }).handlers);
+        const table = await screen.findByRole("table", { name: "What the campaigns led to" });
+        expect(within(table).getByRole("columnheader", { name: "Their agreed revenue" })).toBeInTheDocument();
+        expect(cells(table, "Villa in Batroun").at(-1)).toMatch(/48,000/);
+        expect(screen.getByText("The revenue is the agreed amount of all of those clients' projects, whenever agreed.")).toBeInTheDocument();
+    });
+
+    it("shows unread visits as a dash and says why, and what to do when no link was used", async () => {
+        const base = outcomesOf();
+        const unread = outcomesOf({ visitsReadAt: null, lines: [{ ...base.lines[0], sessions: null, visitors: null, contactSends: null }], untracedEnquiries: 0, untracedClients: 0 });
+        const { unmount } = renderApp("/social/analytics/campaigns", maya, ...liveAnalytics({ outcomes: unread }).handlers);
+        const table = await screen.findByRole("table", { name: "What the campaigns led to" });
+        expect(cells(table, "Villa in Batroun")).toEqual(["Villa in Batroun", "6", "9,200", "–", "–", "4", "1"]);
+        expect(screen.getByText(/haven't been read from Google Analytics yet, so they show as a dash, not as zero\./)).toBeInTheDocument();
+        expect(screen.queryByText(/arrived by a link with no tag/)).toBeNull();
+        unmount();
+
+        renderApp("/social/analytics/campaigns", maya, ...liveAnalytics({ outcomes: outcomesOf({ lines: [] }) }).handlers);
+        expect(await screen.findByText(/No tagged link had a post, a visit or an enquiry in this period\./)).toBeInTheDocument();
     });
 });
 
