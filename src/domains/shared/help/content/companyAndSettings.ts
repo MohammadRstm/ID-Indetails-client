@@ -313,7 +313,7 @@ export const company: Article[] = [
             list(
                 "The website's staff are admins who look after the website and nothing else: they sign in straight to it, and see no projects, clients or money.",
                 "Someone in Design or Execution given “View the company website's content”, “Edit the company website” or the website's visitor statistics keeps their business and also gets the **Website** card on Home.",
-                "Social media is a service of its own, the same way: it has its own staff and its own card on Home.",
+                "Social media and Talent are services of their own, the same way: each has its own staff and its own card on Home.",
             ),
             only(has(P.EMPLOYEE_INVITE), steps(
                 step("Open **Staff** in the Website area and choose **Add staff**.", "Website", "Staff"),
@@ -569,6 +569,7 @@ export const company: Article[] = [
                 "**Publishing** recommends up to three **windows** to post in: a weekday and a block of three hours where the last year's posts did at least as well as usual for their format. Each says how many posts stand behind it. With too few posts it recommends nothing.",
                 "The grid under the windows shows every block something went out in. A hatched cell has too few posts to say anything; its number is how many went out. **Consistency** shows this period's posts a week, the longest gap, and each week's posts.",
                 "**Campaigns** lists each campaign's posts of the period: how many went out, the middle post's reach, the interactions, and how the middle post did against its usual, with the posts behind that. Click a campaign to see its posts by day and its best post.",
+                "**What it led to**, under the campaigns, follows each campaign's tagged links outside the platforms: posts out, website visits, contact form sends, enquiries and the clients they became (and those clients' agreed revenue, for whoever may see money). Each step is counted by a different system, so read them side by side: one is not a share of the one before. Website visits are a floor, and enquiries by a link with no tag are listed apart as not known.",
                 "**Paid media** shows what the ad money bought, to those who run the ads: spend, impressions and clicks beside the days before; each goal's results and what one result cost; each campaign; where the money went by platform, position, age and gender, and country; and each boosted post's own reach before its boost and now. A dash for a cost means no result yet.",
                 "A post that ran as an ad is marked **Boosted** and left out of every comparison: part of its reach was paid for.",
                 "A post that has gone out shows its own **Figures** on its page, for each place it went: what its kind adds (profile visits, watch time, taps on a story), and its reach by age beside the usual for its format.",
@@ -612,6 +613,25 @@ export const company: Article[] = [
         related: ["social-media-leads", "social-media-posts", "company-figures"],
     },
     {
+        id: "social-media-enquiries",
+        title: "Handling enquiries from the website",
+        category: "social",
+        who: has(P.SOCIAL_ENQUIRIES_VIEW),
+        summary: "Enquiries lists everyone who wrote through the website's contact form, newest first, with the link they arrived by when it can be traced. Mark each as contacted or not interested, add a note, or make them a client.",
+        ask: ["enquiries", "enquiry", "contact form", "website message", "who wrote to us", "where did they come from", "arrived by", "make a client", "enquiry to client"],
+        blocks: [
+            list(
+                "Each message the website's contact form sends is still emailed to the company, and is also kept here.",
+                "**Arrived by** names the platform and the campaign when the visitor came by one of Hourline's tagged links (**Link to the website** on a campaign, **Link for the bio** on Accounts). **Not known** means the link carried no tag: the visitor may still have come from social media.",
+                "Click an enquiry to read the whole message. Choose a **Status**, write a **Note** and press **Save**.",
+                "**Make a client** opens the usual client form filled in with their name, email and phone. Once it's saved, the enquiry is marked **Became a client** and links to the client.",
+                "Enquiries are people's details: only those given enquiries see them. One that no client came of is deleted 12 months after it arrived; its window says the day.",
+            ),
+            links(link("Open the website's enquiries", { social: "enquiries" })),
+        ],
+        related: ["social-media-leads", "social-media-campaigns", "add-client"],
+    },
+    {
         id: "social-media-leads",
         title: "Handling leads from the company's ad forms",
         category: "social",
@@ -627,6 +647,35 @@ export const company: Article[] = [
             links(link("Open social media's leads", { social: "leads" })),
         ],
         related: ["social-media-ads", "add-client"],
+    },
+    {
+        id: "talent-area",
+        title: "Job openings and the people who apply",
+        category: "talent",
+        who: hasAny(P.TALENT_VIEW, P.TALENT_MANAGE),
+        summary: "The Talent area holds the company's job openings, which the website's careers page shows, and everyone who applied: to a job, or to work with the company in general.",
+        ask: ["jobs", "job openings", "vacancies", "careers page", "hiring", "recruiting", "applicants", "applications", "candidates", "cv", "cvs", "general pool",
+            "open a job", "close a job", "must-have", "nice to have", "not selected", "shortlist", "put forward", "add a cv", "delete an applicant"],
+        blocks: [
+            steps(
+                step("Open the **Talent** card on Home, or go straight there if hiring is all you look after.", "Home", "Talent"),
+                step("**Jobs** lists every job: drafts, open ones and closed ones, with how many applied and how many are new."),
+                step("Click a job to see what the careers page shows and the people who applied to it. **Applicants** lists the people who applied to work with the company with no job in mind, or any job's."),
+            ),
+            only(has(P.TALENT_MANAGE), list(
+                "**New job** starts a draft: its title, place, description, an optional pay, and its requirements in order, each a **must-have** or a nice-to-have. Nothing shows on the careers page until you press **Open**.",
+                "A job opens with at least one must-have and a closing day that hasn't passed. It closes by itself the day after its closing day, or when you press **Close**. A closed job can be opened again.",
+                "Requirements ask what someone can do, never who they are: one about age, gender, religion, nationality, looks or family is refused. Ask for the right to work in the country instead of a nationality.",
+                "Click someone to read their CV and answers, set their **Status** and keep a **Note**. Only a person moves someone on: nothing is rejected, ranked or emailed by itself.",
+                "Choosing **Not selected** can tell them, in a short, kind email, once. **Put forward** makes them an application for another job with the same CV.",
+                "**Add someone** keeps a CV that came another way, such as by email or a referral. They get no email.",
+                "**Delete person** removes them, every application and every CV, for good: when they ask, or by mistake.",
+            )),
+            only(not(has(P.TALENT_MANAGE)), para("Writing jobs and moving people on needs the permission to manage hiring. Ask a super admin if you need it.")),
+            para("People are kept six months after their job closes (from the day they applied, for the general pool), or a year when they agreed to be kept for other roles. Each person's window says the day they will be deleted."),
+            links(link("Open the jobs", { talent: "jobs" }), link("Open the people who applied", { talent: "applicants" })),
+        ],
+        related: ["website-staff"],
     },
 ];
 

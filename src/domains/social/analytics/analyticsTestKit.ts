@@ -1,5 +1,5 @@
 import { http, HttpResponse, type RequestHandler } from "msw";
-import type { Audience, CampaignAnalytics, Content, Figures, Findings, Paid, Publishing, Kpi, Overview, PlatformOverview, PostAnalytics, PostCard, TargetAnalytics } from "./analyticsApi";
+import type { Audience, CampaignAnalytics, Content, Figures, Findings, OutcomeLine, Outcomes, Paid, Publishing, Kpi, Overview, PlatformOverview, PostAnalytics, PostCard, TargetAnalytics } from "./analyticsApi";
 
 /** What the analytics tests share: the API's shapes as small builders, and an API that answers what a test puts in it. */
 
@@ -135,6 +135,23 @@ const targetOf = (change: Partial<TargetAnalytics>): TargetAnalytics => ({
     format: "picture", boosted: false, ageDays: 9, interactionRate: null, standing: "unknown", againstUsual: null, detail: null, curve: null, ...change,
 });
 
+const outcomeOf = (change: Partial<OutcomeLine>): OutcomeLine => ({
+    campaignId: null, name: null, bioLink: false, postsOut: 0, postReach: null, sessions: 0, visitors: 0, contactSends: 0, enquiries: 0, clients: 0, agreedRevenue: null,
+    ...change,
+});
+
+/** A campaign that brought visits, enquiries and a client, the bio link, and two enquiries by untagged links; no money shown. */
+export const outcomesOf = (change: Partial<Outcomes> = {}): Outcomes => ({
+    from: "2026-11-13", to: "2026-12-10", visitsReadAt: "2026-12-10T05:00:00Z", seesRevenue: false,
+    lines: [
+        outcomeOf({ campaignId: 7, name: "Villa in Batroun", postsOut: 6, postReach: 9200, sessions: 140, visitors: 118, contactSends: 5, enquiries: 4, clients: 1 }),
+        outcomeOf({ bioLink: true, sessions: 60, visitors: 52, contactSends: 1, enquiries: 1 }),
+    ],
+    total: outcomeOf({ postsOut: 6, postReach: 9200, sessions: 200, visitors: 170, contactSends: 6, enquiries: 5, clients: 1 }),
+    untracedEnquiries: 2, untracedClients: 1,
+    ...change,
+});
+
 /** Two campaigns and the posts in none: one with enough posts to say, one with a single post. */
 export const campaignsOf = (change: Partial<CampaignAnalytics> = {}): CampaignAnalytics => ({
     from: "2026-11-13", to: "2026-12-10", configured: true, lastReadAt: new Date(Date.now() - 3 * 60_000).toISOString(), stale: false,
@@ -245,13 +262,15 @@ export const postReportOf = (change: Partial<PostAnalytics> = {}): PostAnalytics
  * The analytics answering each tab from `box` (`overview`, `content`, `audience`, `publishing`) for whatever span is asked (keeping each ask), one post's
  * figures answering `box.post`, and a refresh that answers `box.refresh` or the refusal `box.refuse`.
  */
-export function liveAnalytics(initial: { overview?: Overview; content?: Content; audience?: Audience; publishing?: Publishing; campaigns?: CampaignAnalytics; paid?: Paid; findings?: Findings } = {}) {
+export function liveAnalytics(initial: { overview?: Overview; content?: Content; audience?: Audience; publishing?: Publishing; campaigns?: CampaignAnalytics; paid?: Paid; findings?: Findings; outcomes?: Outcomes } = {}) {
     const box = {
         overview: initial.overview ?? overviewOf(),
         content: initial.content ?? contentOf(),
         audience: initial.audience ?? audienceOf(),
         publishing: initial.publishing ?? publishingOf(),
         campaigns: initial.campaigns ?? campaignsOf(),
+        outcomes: initial.outcomes ?? outcomesOf(),
+        outcomesAsked: [] as { from: string; to: string; platform: string | null }[],
         paid: initial.paid ?? paidOf(),
         findings: initial.findings ?? findingsOf(),
         findingsFail: false,
@@ -273,6 +292,11 @@ export function liveAnalytics(initial: { overview?: Overview; content?: Content;
         http.get(`${analyticsPath}/publishing`, ({ request }) => { ask("publishing", request); return HttpResponse.json(box.publishing); }),
         http.get(`${analyticsPath}/findings`, () => (box.findingsFail ? HttpResponse.json({ code: "internal_error", message: "Something went wrong." }, { status: 500 }) : HttpResponse.json(box.findings))),
         http.get(`${analyticsPath}/campaigns`, ({ request }) => { ask("campaigns", request); return HttpResponse.json(box.campaigns); }),
+        http.get(`${analyticsPath}/outcomes`, ({ request }) => {
+            const url = new URL(request.url);
+            box.outcomesAsked.push({ from: url.searchParams.get("from")!, to: url.searchParams.get("to")!, platform: url.searchParams.get("platform") });
+            return HttpResponse.json(box.outcomes);
+        }),
         http.get(`${analyticsPath}/paid`, ({ request }) => { ask("paid", request); return HttpResponse.json(box.paid); }),
         http.get(`${analyticsPath}/posts/:id`, () => { box.postAsked += 1; return HttpResponse.json(box.post); }),
         http.post(`${analyticsPath}/refresh`, () => {

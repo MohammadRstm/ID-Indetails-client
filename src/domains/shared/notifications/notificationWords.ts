@@ -530,6 +530,14 @@ export function describe(note: Notification, reader: Reader): NotificationView {
             const count = n(p.count);
             return { text: count > 1 ? `${count} new leads` : "A new lead", sub: s(p.campaign) ? `From ${s(p.campaign)}` : undefined, icon: "userPlus", route: "/social/leads" };
         }
+        case "talent_applications":
+            // a job's, or the general pool's; never anything about the people who applied
+            return {
+                text: note.count > 1 ? `${note.count} people applied` : "Someone applied",
+                sub: s(p.job) ? `To ${s(p.job)}` : "To work with the company, with no job in mind",
+                icon: "userPlus",
+                route: note.subjectType === "job_position" && note.subjectId ? `/talent/jobs/${note.subjectId}` : "/talent/applicants",
+            };
         case "social_connection_problem":
             return { text: "The connection to Facebook and Instagram needs attention", sub: n(p.problems) > 0 ? plural(n(p.problems), "problem") : undefined, icon: "alert", route: "/social/accounts" };
         // Lead Search: a search or deeper look the reader started has ended; never a lead's own words
