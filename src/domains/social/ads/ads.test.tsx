@@ -50,7 +50,7 @@ describe("the Ads page", () => {
         expect(kpi("Spend")).toHaveTextContent("$1,234.50");
         expect(kpi("Messages")).toHaveTextContent("37");
         expect(kpi("Leads")).toHaveTextContent("12");
-        expect(kpi("Reach")).toHaveTextContent("45,000");
+        expect(kpi("Daily reach, added up")).toHaveTextContent("45,000");
         expect(kpi("Cost per message")).toHaveTextContent("$4.25");
         expect(kpi("Cost per lead")).toHaveTextContent("$18.50");
 
@@ -61,7 +61,11 @@ describe("the Ads page", () => {
         expect(boost.querySelector('svg[data-platform="instagram"]')).not.toBeNull();
         expect(boost).toHaveTextContent("Active");
         expect(boost).toHaveTextContent("$42.50");
-        expect(boost).toHaveTextContent("3,200 reach");
+        // a Seen campaign's result is its reach: shown once, in the reach column, which says it adds up each day's
+        const cells = within(boost).getAllByRole("cell");
+        expect(cells[5]).toHaveTextContent(/^–$/);
+        expect(cells[6]).toHaveTextContent("3,200");
+        expect(within(table).getByRole("columnheader", { name: "Daily reach, added up" })).toBeInTheDocument();
         expect(within(boost).queryByText("Made in Ads Manager")).toBeNull();
         // a campaign made in Ads Manager says so, and shows on both platforms
         expect(within(chats).getByText("Made in Ads Manager")).toBeInTheDocument();

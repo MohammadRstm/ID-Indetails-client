@@ -63,7 +63,7 @@ function Campaign({ ad }: { ad: AdDetail }) {
                         <dl className="sa-facts" style={{ flexWrap: "wrap" }}>
                             <div><dt>Spend</dt><dd>{fmtAdMoney(c.spend, c.currency)}</dd></div>
                             <div><dt>{goal.result}</dt><dd>{fmtNumber(resultOf(c))}</dd></div>
-                            <div><dt>Reach</dt><dd>{fmtNumber(c.reach)}</dd></div>
+                            <div><dt title="Each day's reach added up, so someone shown an ad on two days counts twice.">Daily reach, added up</dt><dd>{fmtNumber(c.reach)}</dd></div>
                             <div><dt>Clicks</dt><dd>{fmtNumber(c.clicks)}</dd></div>
                         </dl>
                         {days.length < 2 ? <p className="muted">{days.length === 0 ? "Nothing read for it yet." : "One day read so far: the charts start from two."}</p> : (
