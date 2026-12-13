@@ -1,4 +1,5 @@
 import { useState } from "react";
+import ProjectRegionsPanel from "./ProjectRegionsPanel";
 import { ErrorMessage } from "@/shared/components/Feedback/ErrorText";
 import { Banner } from "@/shared/components/Data/Bits";
 import Panel, { PageHead } from "@/shared/components/Data/Panel";
@@ -114,6 +115,7 @@ export default function WebsiteAnalyticsPage() {
                     <>
                         <AcquisitionPanels data={data} />
                         <TopPagesPanel data={data} />
+                        <ProjectRegionsPanel data={data} />
                         <AudiencePanels data={data} />
                         <ActionsPanel data={data} compareLabel={compareLabel} />
                     </>

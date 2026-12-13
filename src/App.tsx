@@ -50,6 +50,7 @@ import CompanyLauncher from "@/app/shell/CompanyLauncher";
 import Toasts from "@/shared/components/Feedback/Toasts";
 import TipHost from "@/shared/components/Overlays/TipHost";
 import { usePushLinks } from "@/app/pwa/push";
+import Presentation from "@/demo/presentation/Presentation";
 
 export default function App() {
     const [queryClient] = useState(createQueryClient);
@@ -59,6 +60,8 @@ export default function App() {
                 <SessionProvider>
                     <AppRoutes />
                     <Toasts />
+                    {/* the demo server only: the lead's self-playing presentation */}
+                    <Presentation />
                     <TipHost />
                 </SessionProvider>
             </BrowserRouter>
