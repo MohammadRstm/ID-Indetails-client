@@ -112,6 +112,7 @@ const PAGES: Record<NonNullable<Schemas["ProtonPage"]>, { path: string; company?
     social_analytics: { path: "analytics", social: true },
     social_ads: { path: "ads", social: true },
     social_leads: { path: "leads", social: true },
+    social_enquiries: { path: "enquiries", social: true },
     // the Lead Search area: no business either; its leads page opens one lead when Proton gives its id
     lead_search_leads: { path: "leads", leads: true },
     lead_search_searches: { path: "searches", leads: true },

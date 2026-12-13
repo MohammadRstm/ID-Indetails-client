@@ -11,6 +11,8 @@ import { STARTING_CATEGORIES, type CategoryDomain } from "@/domains/shared/finan
 export const server = setupServer(
     http.get("/api/demo", () => HttpResponse.json({ type: "not_found", code: "not_found", message: "Not found." }, { status: 404 })),
     http.get("/api/reopened-months", () => HttpResponse.json([])),
+    // the Accounts page asks which figures the platforms give: never asked, unless a test says otherwise
+    http.get("/api/social/analytics/metric-checks", () => HttpResponse.json({ configured: true, checkedAt: null, metrics: [] })),
     http.get("/api/company/cash/:year", ({ params }) => HttpResponse.json({
         year: +String(params.year), firstYear: 2027, opening: null, openingSet: false, reason: null, setBy: null, setAt: null, lastClosing: null, adjustments: [],
     })),

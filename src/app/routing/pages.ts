@@ -91,6 +91,7 @@ export const SocialAnalyticsPage = page(() => import("@/domains/social/analytics
 export const SocialCalendarPage = page(() => import("@/domains/social/calendar/CalendarPage"));
 export const SocialCampaignPage = page(() => import("@/domains/social/campaigns/CampaignPage"));
 export const SocialCampaignsPage = page(() => import("@/domains/social/campaigns/CampaignsPage"));
+export const SocialEnquiriesPage = page(() => import("@/domains/social/enquiries/EnquiriesPage"));
 export const SocialLeadsPage = page(() => import("@/domains/social/leads/LeadsPage"));
 export const SocialLibraryPage = page(() => import("@/domains/social/library/LibraryPage"));
 export const SocialPostPage = page(() => import("@/domains/social/posts/PostPage"));

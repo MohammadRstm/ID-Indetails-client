@@ -16,6 +16,7 @@ import Icon from "@/shared/icons/Icon";
 import { PostRow } from "../posts/PostsPage";
 import { useLinksExpire } from "../useLinksExpire";
 import PermissionLetterWindow from "../letter/PermissionLetterWindow";
+import TaggedLinksWindow from "../links/TaggedLinksWindow";
 import CampaignPicture from "./CampaignPicture";
 import CampaignWindow from "./CampaignWindow";
 import { aboutOf } from "./campaignRules";
@@ -39,6 +40,7 @@ function Campaign({ campaign, onImageFailed }: { campaign: SocialCampaign; onIma
     const [deleting, setDeleting] = useState(false);
     const [letter, setLetter] = useState(false);
     const [movingBack, setMovingBack] = useState(false);
+    const [linking, setLinking] = useState(false);
     const canLetter = usePermissions().has(P.SOCIAL_MANAGE);
     const about = aboutOf(campaign);
     const scheduled = campaign.posts.filter((post) => post.status === "scheduled").length;
@@ -56,8 +58,9 @@ function Campaign({ campaign, onImageFailed }: { campaign: SocialCampaign; onIma
                         <span>Started {fmtDateY(campaign.createdAt)}</span>
                     </span>
                 }
-                actions={(canLetter || campaign.canManage) && (
+                actions={(
                     <>
+                        <button type="button" className="btn" onClick={() => setLinking(true)}><Icon name="external" />Link to the website</button>
                         {canLetter && scheduled > 0 && (
                             <button type="button" className="btn" onClick={() => setMovingBack(true)}>
                                 <Icon name="edit" />{`Move ${scheduled === 1 ? "1 scheduled post" : `${scheduled} scheduled posts`} back to drafts`}
@@ -89,6 +92,7 @@ function Campaign({ campaign, onImageFailed }: { campaign: SocialCampaign; onIma
                 )}
             </Panel>
             {letter && <PermissionLetterWindow project={campaign.websiteProject?.title ?? campaign.project?.title ?? ""} onClose={() => setLetter(false)} />}
+            {linking && <TaggedLinksWindow campaignId={campaign.id} campaignName={campaign.name} onClose={() => setLinking(false)} />}
             {movingBack && <MoveBackWindow campaign={campaign} count={scheduled} onClose={() => setMovingBack(false)} />}
             {editing && <CampaignWindow campaign={campaign} onClose={() => setEditing(false)} />}
             {deleting && <DeleteCampaignWindow campaign={campaign} onClose={() => setDeleting(false)} onDeleted={() => navigate("/social/campaigns", { replace: true })} />}
