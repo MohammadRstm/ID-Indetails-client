@@ -10,6 +10,7 @@ import { toast } from "@/shared/components/Feedback/toast";
 import { fmtDate, fmtTime } from "@/shared/format/time";
 import { useFormErrors } from "@/shared/hooks/useFormErrors";
 import type { ContactAbout } from "./contact";
+import { useAppName } from "@/shared/brand";
 
 export type ContactMessage = Schemas["ReportBugRequest"];
 
@@ -31,6 +32,7 @@ export function aboutLabel(about: ContactAbout): string {
  * about (which they may take off). The API adds who sent it; the page goes as its path only, so no link token travels.
  */
 export function useContactForm(about: ContactAbout | null, page: string, send: ContactSend) {
+    const appName = useAppName();
     const [description, setDescription] = useState("");
     const [details, setDetails] = useState("");
     const [error, setError] = useState(about);
@@ -59,7 +61,7 @@ export function useContactForm(about: ContactAbout | null, page: string, send: C
     const detailsError = details.length > MAX_TEXT && `At most ${MAX_TEXT} characters.`;
     const errorLine = error && (error.ref ? `Error ref ${refOf(error.ref)}, at ${error.at}` : `The page failed: ${error.message}, at ${error.at}`);
     // whatever has been typed so far goes with a WhatsApp message, with the error and the page
-    const whatsAppText = ["Contact the developer (ID InDetails)", description.trim(), details.trim(), errorLine, `Page: ${page}`]
+    const whatsAppText = [`Contact the developer (${appName})`, description.trim(), details.trim(), errorLine, `Page: ${page}`]
         .filter(Boolean).join("\n\n");
 
     function submit(onSent: () => void) {

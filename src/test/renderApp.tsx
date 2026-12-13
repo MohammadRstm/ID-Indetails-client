@@ -32,16 +32,20 @@ const nothingLogged = [
     http.get("/api/me/salary-advances", () => HttpResponse.json({ canAsk: true, cannotAskBecause: null, currency: "USD", items: [] })),
 ];
 
+/** The app's own look: no company has set its own. */
+export const DEFAULT_LOOK = { theme: "default", orbStyle: "colour", signInPictureFileId: null, backgroundMarkFileId: null } as const;
+
 /** The API calls every signed-in page makes (settings, branding, badges, counts), answered with calm defaults. */
 export const shellHandlers = [
     // the project form asks for its suggested code
     nextCodeHandler,
     // and for the types a project can be given
     projectTypesHandler,
-    http.get("/api/company/branding", () => HttpResponse.json({ name: "ID-Indetails", hasLogo: false, logoFileId: null, supportWhatsApp: "96171317958" })),
+    // the app goes by the company's name, as it does in production, with the app's own look
+    http.get("/api/company/branding", () => HttpResponse.json({ name: "ID InDetails", hasLogo: false, logoFileId: null, supportWhatsApp: "96171317958", look: DEFAULT_LOOK })),
     http.get("/api/company/settings", () => HttpResponse.json({
         isSetUp: true, name: "ID-Indetails", address: null, website: null, logoFileId: null,
-        timeZone: "Asia/Beirut", weekStart: 1, use24HourTime: false, defaultCurrency: "USD", updatedAt: null,
+        timeZone: "Asia/Beirut", weekStart: 1, use24HourTime: false, defaultCurrency: "USD", updatedAt: null, branding: DEFAULT_LOOK,
     })),
     http.get("/api/notifications/unread-count", () => HttpResponse.json({ unread: 0 })),
     http.get("/api/messages/badge", () => HttpResponse.json({ unread: 0, mention: false })),

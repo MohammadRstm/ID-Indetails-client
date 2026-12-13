@@ -22255,11 +22255,22 @@ export interface components {
         };
         BrandingResponse: {
             hasLogo: boolean;
+            look: components["schemas"]["BrandLookResponse"];
             /** Format: int64 */
             logoFileId: null | number;
             name: null | string;
             supportWhatsApp: string;
         };
+        BrandLookResponse: {
+            /** Format: int64 */
+            backgroundMarkFileId: null | number;
+            orbStyle: components["schemas"]["OrbStyle"];
+            /** Format: int64 */
+            signInPictureFileId: null | number;
+            theme: components["schemas"]["BrandTheme"];
+        };
+        /** @enum {unknown} */
+        BrandTheme: "default" | "monochrome";
         /** @enum {unknown} */
         BridgeStepKind: "base_price" | "variation_orders" | "settlement" | "paid_ahead" | "supervision" | "permits" | "labour" | "expenses" | "site_expenses" | "ground_labour" | "pocket";
         BridgeStepResponse: {
@@ -22748,8 +22759,13 @@ export interface components {
         CompanyProtonSwitchRequest: {
             enabled?: boolean;
         };
+        CompanyBrandingRequest: {
+            orbStyle?: components["schemas"]["OrbStyle"];
+            theme?: components["schemas"]["BrandTheme"];
+        };
         CompanySettingsResponse: {
             address: null | string;
+            branding: components["schemas"]["BrandLookResponse"];
             contactEmail: null | string;
             defaultCurrency: string;
             isSetUp: boolean;
@@ -28186,6 +28202,8 @@ export interface components {
         RenameExpenseCategoryRequest: {
             name: string;
         };
+        /** @enum {unknown} */
+        OrbStyle: "colour" | "greyscale";
         OrderExpenseCategoriesRequest: {
             domain: string;
             ids: number[];

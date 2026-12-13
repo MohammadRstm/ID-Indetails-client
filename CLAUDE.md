@@ -59,6 +59,7 @@ A feature usually needs the API and the client together: one `MR-<Topic>` branch
 - **New queries:**
   - put the query key in `src/api/keys.ts`;
   - make the mutations that change that data invalidate it, e.g. billing changes also invalidate `keys.box`.
+- **The app's name and look are the company's** (Settings → Company → Branding, `src/shared/brand.ts`): wherever the app names itself, use `useAppName()` (the company's name, "ID InDetails" until it is set), never a hard-coded name. A colour that should follow the monochrome theme goes through a CSS variable; `src/styles/brand.css` holds what the theme and the greyscale orb change.
 - **Forms** show each validation error live, next to its field (`useFormErrors`, `FieldError`). Money amounts use `AmountField`, which shows commas as you type.
 - **Errors on screen:** show a failed request's message with `<ErrorMessage error={…} />` (or `ErrorText` for a message you already have, from `shared/components/Feedback/ErrorText.tsx`), so an unexpected failure links to Contact the developer. `FieldError`, `LoadError` and toasts already do.
 

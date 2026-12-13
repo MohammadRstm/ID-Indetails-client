@@ -118,6 +118,39 @@ describe("Settings", () => {
         expect(await screen.findByText(/turned reply suggestions off for everyone/)).toBeInTheDocument();
     });
 
+    it("lets a super admin give the app a lead's colours, orb and pictures, saying at once when a file isn't a picture", async () => {
+        const look = recorder("put", "/api/company/branding", { ...settings.company, branding: { ...settings.company.branding, theme: "monochrome" } });
+        const picture = recorder("put", "/api/company/sign-in-picture", settings.company);
+        let uploads = 0;
+        const upload = http.post("/api/files", () => {
+            uploads++;
+            return HttpResponse.json({ id: 71, name: "studio.png", mimeType: "image/png", kind: "image", sizeBytes: 10, createdAt: "2026-09-30T08:59:00Z" }, { status: 201 });
+        });
+        renderApp("/design/settings", rana, look.handler, picture.handler, upload, ...settingsHandlers);
+
+        await userEvent.click(await screen.findByRole("tab", { name: "Black and white" }));
+        await waitFor(() => expect(look.bodies).toEqual([{ theme: "monochrome", orbStyle: "colour" }]));
+        expect(await screen.findByText("Branding updated")).toBeInTheDocument();
+
+        const file = screen.getByLabelText("Sign-in picture file");
+        await userEvent.upload(file, new File(["%PDF"], "brief.pdf", { type: "application/pdf" }), { applyAccept: false });
+        expect(await screen.findByText("brief.pdf isn't a picture: choose a PNG, JPEG or WebP.")).toBeInTheDocument();
+        expect(uploads).toBe(0);
+
+        await userEvent.upload(file, new File(["png"], "studio.png", { type: "image/png" }));
+        await waitFor(() => expect(picture.bodies).toEqual([{ fileId: 71 }]));
+        expect(uploads).toBe(1);
+        expect(screen.queryByText(/isn't a picture/)).not.toBeInTheDocument();
+        expect(await screen.findByText("Sign-in picture updated")).toBeInTheDocument();
+    });
+
+    it("doesn't offer the branding to an admin who can't change the company settings", async () => {
+        renderApp("/design/settings", personas.designAdmin, ...settingsHandlers);
+        await screen.findByRole("navigation", { name: "Settings" });
+        expect(screen.queryByText("Branding")).not.toBeInTheDocument();
+        expect(screen.queryByLabelText("Sign-in picture file")).not.toBeInTheDocument();
+    });
+
     it("doesn't show the Proton switch to an admin who can't change the company settings", async () => {
         renderApp("/design/settings", personas.designAdmin, ...settingsHandlers);
         await screen.findByRole("navigation", { name: "Settings" });

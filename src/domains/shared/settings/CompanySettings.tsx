@@ -17,6 +17,7 @@ import { useCurrentUser } from "@/app/session/useSession";
 import FilledNote from "@/domains/shared/proton/FilledNote";
 import { fillChange, useProtonForm } from "@/domains/shared/proton/formFill";
 import { useSaveCompanySettings, useSetLogo, useSetMyProtonSuggestions, useSetProtonFiles, useSetProtonSuggestions, useSetWorkingTime, useWorkingTime, type CompanySettings, type WorkingTime } from "./settingsApi";
+import CompanyLook from "./CompanyLook";
 import { daysText, nextChange } from "./workingTime";
 import { notSaved, saved } from "./settingsToasts";
 import { loadFailed } from "@/api/queryState";
@@ -66,7 +67,7 @@ export default function CompanySettingsSection() {
                 </div>
             </div>
             {permissions.has(P.PROTON_USE) && settings && <MyProtonSuggestions companyAllows={settings.protonReplySuggestions} />}
-            {!manages ? null : settings ? <><Company settings={settings} /><ProtonFiles settings={settings} /></>
+            {!manages ? null : settings ? <><Company settings={settings} /><CompanyLook look={settings.branding} /><ProtonFiles settings={settings} /></>
                 : <div className="panel"><div className="panel-body">
                     {loadFailed(query) ? <LoadError error={query.error} retry={() => query.refetch()} what="the company's settings" /> : <SkeletonLines lines={6} />}
                 </div></div>}

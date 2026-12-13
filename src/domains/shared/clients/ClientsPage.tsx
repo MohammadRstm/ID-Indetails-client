@@ -27,11 +27,13 @@ import ClientModal from "./ClientModal";
 import { secondaryLine, useClientOverview, useClients, type ClientFilter, type ClientSort, type ClientSummary } from "./clientsApi";
 import { clickable } from "@/shared/utils/clickable";
 import HelpHint from "@/domains/shared/help/HelpHint";
+import { useAppName } from "@/shared/brand";
 
 const PAGE_SIZE = 50;
 
 /** The domain's clients (the prototype's P.AdminClients). */
 export default function ClientsPage() {
+    const appName = useAppName();
     const domain = useDomain();
     const navigate = useNavigate();
     const permissions = usePermissions();
@@ -122,7 +124,7 @@ export default function ClientsPage() {
         <div className="page">
             <PageHead
                 title="Clients"
-                sub="Who the work is for. Clients are records only - they never sign in to ID InDetails."
+                sub={`Who the work is for. Clients are records only - they never sign in to ${appName}.`}
                 actions={permissions.has(P.CLIENT_CREATE) && <button className="btn btn-primary" onClick={() => setShowAdd(true)}><Icon name="plus" />Add client</button>}
             />
 

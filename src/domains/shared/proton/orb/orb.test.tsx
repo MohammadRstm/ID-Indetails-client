@@ -22,6 +22,17 @@ describe("the orb's looks", () => {
         expect(lookOf("error").colors[0][0]).toBeGreaterThan(lookOf("error").colors[0][2]);
     });
 
+    it("are greys for a company that picked a greyscale orb, moving as the coloured one does, and still red on an error", () => {
+        const grey = ([r, g, b]: readonly [number, number, number]) => r === g && g === b;
+        for (const mood of ["idle", "thinking", "working", "happy", "asleep"] as const) {
+            expect(lookOf(mood, "greyscale").colors.every(grey)).toBe(true);
+            expect(lookOf(mood, "greyscale").energy).toBe(lookOf(mood).energy);
+        }
+        expect(lookOf("idle", "colour")).toBe(lookOf("idle"));
+        expect(lookOf("idle").colors.every(grey)).toBe(false);
+        expect(lookOf("error", "greyscale")).toBe(lookOf("error"));
+    });
+
     it("ease from one mood to the next instead of jumping", () => {
         const halfway = easeLook(lookOf("idle"), lookOf("working"), 0.5);
         expect(halfway.flow).toBeCloseTo((lookOf("idle").flow + lookOf("working").flow) / 2);
