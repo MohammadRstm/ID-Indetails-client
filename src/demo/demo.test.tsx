@@ -1,14 +1,17 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import type { ReactNode } from "react";
 import { MemoryRouter } from "react-router";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { tokenStore } from "@/api/tokenStore";
 import { SessionProvider } from "@/app/session/SessionProvider";
 import { server } from "@/test/server";
 import ProjectRegionsPanel from "@/domains/website/analytics/ProjectRegionsPanel";
 import type { WebsiteAnalytics } from "@/domains/website/analytics/analyticsApi";
+import DemoGate from "./DemoGate";
+import DemoReset from "./DemoReset";
 import Presentation from "./presentation/Presentation";
 import { useDemo } from "./useDemo";
 
@@ -28,7 +31,7 @@ function Probe() {
     return <p>{useDemo() ? "on the demo" : "not the demo"}</p>;
 }
 
-const onTheDemo = () => server.use(http.get("/api/demo", () => HttpResponse.json({ enabled: true })));
+const onTheDemo = (access = true) => server.use(http.get("/api/demo", () => HttpResponse.json({ enabled: true, access })));
 
 describe("the demo server's parts", () => {
     beforeEach(() => {
@@ -99,4 +102,96 @@ describe("projects by region", () => {
         const { container } = render(<ProjectRegionsPanel data={report()} />);
         expect(container).toBeEmptyDOMElement();
     });
+});
+
+describe("the demo's access code", () => {
+    beforeEach(() => {
+        tokenStore.set(null);
+        server.use(
+            http.post("/api/auth/refresh", () =>
+                HttpResponse.json({ type: "authentication", code: "demo_access_required", message: "Enter the demo's access code first." }, { status: 401 })),
+            http.get("/api/company/branding", () => HttpResponse.json({ name: "Studio", hasLogo: false, logoFileId: null, supportWhatsApp: "" })),
+        );
+    });
+
+    it("stands in for the app until the right code is entered", async () => {
+        let access = false;
+        server.use(
+            http.get("/api/demo", () => HttpResponse.json({ enabled: true, access })),
+            http.post("/api/demo/access", async ({ request }) => {
+                const { code } = (await request.json()) as { code: string };
+                if (code !== "the-right-code") {
+                    return HttpResponse.json({ type: "authentication", code: "demo_access_code_wrong", message: "That isn't the access code." }, { status: 401 });
+                }
+                access = true;
+                return HttpResponse.json({ enabled: true, access: true });
+            }),
+        );
+        const user = userEvent.setup();
+        wrap(<DemoGate><p>The app</p></DemoGate>);
+
+        expect(await screen.findByRole("heading", { name: "Enter the access code" })).toBeInTheDocument();
+        expect(screen.queryByText("The app")).not.toBeInTheDocument();
+
+        // nothing typed: said next to the field
+        await user.click(screen.getByRole("button", { name: "Continue" }));
+        expect(await screen.findByText("Type the access code.")).toBeInTheDocument();
+
+        await user.type(screen.getByLabelText(/Access code/), "a-wrong-code");
+        await user.click(screen.getByRole("button", { name: "Continue" }));
+        expect(await screen.findByText("That isn't the access code.")).toBeInTheDocument();
+
+        await user.clear(screen.getByLabelText(/Access code/));
+        await user.type(screen.getByLabelText(/Access code/), "the-right-code");
+        await user.click(screen.getByRole("button", { name: "Continue" }));
+        expect(await screen.findByText("The app")).toBeInTheDocument();
+    });
+
+    it("emails the owner a new code when it is forgotten", async () => {
+        onTheDemo(false);
+        server.use(http.post("/api/demo/access/forgot", () => new HttpResponse(null, { status: 204 })));
+        const user = userEvent.setup();
+        wrap(<DemoGate><p>The app</p></DemoGate>);
+
+        await user.click(await screen.findByRole("button", { name: "Forgot the code?" }));
+        expect(await screen.findByText(/A new code was emailed to the demo's owner/)).toBeInTheDocument();
+    });
+
+    it("isn't there off the demo", async () => {
+        wrap(<><DemoGate><p>The app</p></DemoGate><Probe /></>);
+        expect(await screen.findByText("not the demo")).toBeInTheDocument();
+        expect(screen.getByText("The app")).toBeInTheDocument();
+    });
+});
+
+describe("Reset demo", () => {
+    it("says how the reset goes and starts afresh when it is done", async () => {
+        let polls = 0;
+        server.use(
+            http.post("/api/demo/reset", () => HttpResponse.json({ state: "queued", at: null })),
+            http.get("/api/demo/reset", () => HttpResponse.json(++polls < 2 ? { state: "running", at: "2026-12-11T01:00:02Z" } : { state: "done", at: "2026-12-11T01:00:40Z" })),
+        );
+        const onDone = vi.fn();
+        const user = userEvent.setup();
+        wrap(<DemoReset onDone={onDone} />);
+
+        await user.click(screen.getByRole("button", { name: "Reset demo" }));
+        expect(await screen.findByRole("button", { name: "Reset asked for…" })).toBeDisabled();
+        expect(screen.getByRole("status")).toHaveTextContent("Everyone is signed out when it's done.");
+        expect(await screen.findByRole("button", { name: /Resetting the demo…/ })).toBeDisabled();
+        await waitFor(() => expect(onDone).toHaveBeenCalled(), { timeout: 6000 });
+    }, 10_000);
+
+    it("says when the reset failed", async () => {
+        server.use(
+            http.post("/api/demo/reset", () => HttpResponse.json({ state: "queued", at: null })),
+            http.get("/api/demo/reset", () => HttpResponse.json({ state: "failed", at: "2026-12-11T01:00:40Z" })),
+        );
+        const user = userEvent.setup();
+        wrap(<DemoReset onDone={vi.fn()} />);
+
+        await user.click(screen.getByRole("button", { name: "Reset demo" }));
+        expect(await screen.findByText(/The reset failed/, undefined, { timeout: 4000 })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Reset demo" })).toBeEnabled();
+    }, 10_000);
 });

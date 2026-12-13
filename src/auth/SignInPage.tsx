@@ -2,7 +2,8 @@ import { Suspense, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate, type Location } from "react-router";
 import { z } from "zod";
 import { toApiError } from "@/api/errors";
-import { DevAccountPicker } from "@/app/routing/pages";
+import { DemoAccountPicker, DevAccountPicker } from "@/app/routing/pages";
+import DemoReset from "@/demo/DemoReset";
 import { startPresentation } from "@/demo/presentation/presentationStore";
 import { useDemo } from "@/demo/useDemo";
 import { useSession } from "@/app/session/useSession";
@@ -78,7 +79,13 @@ export default function SignInPage() {
                     <Link className="link" style={{ fontSize: "11.5px" }} to="/forgot-password">Forgot password?</Link>
                 </div>
             </form>
-            {DevAccountPicker && (
+            {demo ? (
+                <Suspense fallback={null}>
+                    <DemoAccountPicker demo>
+                        <DemoReset />
+                    </DemoAccountPicker>
+                </Suspense>
+            ) : DevAccountPicker && (
                 <Suspense fallback={null}>
                     <DevAccountPicker />
                 </Suspense>
