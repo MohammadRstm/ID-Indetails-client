@@ -141,6 +141,8 @@ export const keys = {
         all: ["social"] as const,
         settings: ["social", "settings"] as const,
         connection: ["social", "connection"] as const,
+        /** The tagged links to one page of the website, for a campaign or (0) the bio. */
+        links: (campaignId: number | null, path: string) => ["social", "links", campaignId ?? 0, path] as const,
         assets: {
             all: ["social", "assets"] as const,
             /** Every page of the library's list, whatever it was searched for. */
@@ -183,8 +185,16 @@ export const keys = {
         /** How the posts and accounts do: a span's report, and one post's figures. */
         analytics: {
             all: ["social", "analytics"] as const,
-            span: (from: string, to: string) => ["social", "analytics", "span", from, to] as const,
+            overview: (from: string, to: string, platform: string) => ["social", "analytics", "overview", from, to, platform] as const,
+            content: (from: string, to: string, platform: string) => ["social", "analytics", "content", from, to, platform] as const,
+            audience: (from: string, to: string, platform: string) => ["social", "analytics", "audience", from, to, platform] as const,
+            publishing: (from: string, to: string, platform: string) => ["social", "analytics", "publishing", from, to, platform] as const,
+            campaigns: (from: string, to: string, platform: string) => ["social", "analytics", "campaigns", from, to, platform] as const,
+            findings: (from: string, to: string, platform: string) => ["social", "analytics", "findings", from, to, platform] as const,
+            outcomes: (from: string, to: string, platform: string) => ["social", "analytics", "outcomes", from, to, platform] as const,
             post: (postId: number) => ["social", "analytics", "post", postId] as const,
+            /** Not under `all`: reading the figures again doesn't change which ones the platforms give. */
+            metricChecks: ["social", "metric-checks"] as const,
         },
         /** The company's Meta ads: a period's campaigns, one campaign, and what a boost can choose from. */
         ads: {
@@ -195,6 +205,14 @@ export const keys = {
             leadForms: ["social", "ads", "lead-forms"] as const,
             /** The posts most worth boosting, by the company's mark. */
             suggestions: ["social", "ads", "suggestions"] as const,
+            /** The Analytics workspace's Paid media tab; under ads so reading the ad account asks for it again. */
+            paid: (from: string, to: string, platform: string) => ["social", "ads", "paid", from, to, platform] as const,
+        },
+        /** Who wrote through the website's contact form: a page of them, and one with its whole message. */
+        enquiries: {
+            all: ["social", "enquiries"] as const,
+            list: (params: object) => ["social", "enquiries", "list", params] as const,
+            one: (id: number) => ["social", "enquiries", id] as const,
         },
         /** Who filled in the company's ad forms: a page of them, and one with its answers. */
         leads: {

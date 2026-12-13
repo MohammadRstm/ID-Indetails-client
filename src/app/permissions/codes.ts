@@ -78,6 +78,7 @@ export const P = {
     SOCIAL_ANALYTICS_VIEW: "social_analytics:view",
     SOCIAL_ADS_MANAGE: "social_ads:manage",
     SOCIAL_LEADS_VIEW: "social_leads:view",
+    SOCIAL_ENQUIRIES_VIEW: "social_enquiries:view",
     LEAD_SEARCH_VIEW: "lead_search:view",
     LEAD_SEARCH_RUN: "lead_search:run",
     TALENT_VIEW: "talent:view",

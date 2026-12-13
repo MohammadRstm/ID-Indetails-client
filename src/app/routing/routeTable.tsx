@@ -56,6 +56,7 @@ import {
     SocialCalendarPage,
     SocialCampaignPage,
     SocialCampaignsPage,
+    SocialEnquiriesPage,
     SocialLeadsPage,
     SocialLibraryPage,
     SocialPostPage,
@@ -372,11 +373,14 @@ export const socialRoutes: CompanyRoute[] = [
     { path: "campaigns/:id", element: <SocialCampaignPage />, access: social },
     // how the posts and accounts do: its own permission
     { path: "analytics", nav: { label: "Analytics", icon: "chartTile" }, element: <SocialAnalyticsPage />, access: (p) => p.has(P.SOCIAL_ANALYTICS_VIEW) },
+    { path: "analytics/:tab", element: <SocialAnalyticsPage />, access: (p) => p.has(P.SOCIAL_ANALYTICS_VIEW) },
     // the company's Meta ads and what they spend, and boosting: super admins only by default (it spends money)
     { path: "ads", nav: { label: "Ads", icon: "trendUp" }, element: <SocialAdsPage />, access: (p) => p.has(P.SOCIAL_ADS_MANAGE) },
     { path: "ads/:id", element: <SocialAdPage />, access: (p) => p.has(P.SOCIAL_ADS_MANAGE) },
     // who filled in the company's ad forms: people's details, super admins only by default
     { path: "leads", nav: { label: "Leads", icon: "userPlus" }, element: <SocialLeadsPage />, access: (p) => p.has(P.SOCIAL_LEADS_VIEW) },
+    // who wrote through the website's contact form: people's details, its own permission (the area's staff hold it)
+    { path: "enquiries", nav: { label: "Enquiries", icon: "mail" }, element: <SocialEnquiriesPage />, access: (p) => p.has(P.SOCIAL_ENQUIRIES_VIEW) },
     // the connected accounts: seeing them is any of the three permissions, checking the connection is social:publish
     { path: "accounts", nav: { label: "Accounts", icon: "megaphone" }, element: <SocialAccountsPage />, access: social },
     // the area's own staff, for whoever may see people

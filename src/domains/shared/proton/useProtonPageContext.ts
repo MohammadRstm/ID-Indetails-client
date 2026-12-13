@@ -28,7 +28,7 @@ const WEBSITE_PAGES: Record<string, Page> = {
 };
 const SOCIAL_PAGES: Record<string, Page> = {
     calendar: "social_calendar", posts: "social_posts", library: "social_library", campaigns: "social_campaigns", accounts: "social_accounts", analytics: "social_analytics",
-    ads: "social_ads", leads: "social_leads",
+    ads: "social_ads", leads: "social_leads", enquiries: "social_enquiries",
 };
 const LEADS_PAGES: Record<string, Page> = {
     leads: "lead_search_leads", searches: "lead_search_searches", setup: "lead_search_setup", profile: "company_profile",
