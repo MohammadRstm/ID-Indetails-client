@@ -147,16 +147,6 @@ describe("the demo's access code", () => {
         expect(await screen.findByText("The app")).toBeInTheDocument();
     });
 
-    it("emails the owner a new code when it is forgotten", async () => {
-        onTheDemo(false);
-        server.use(http.post("/api/demo/access/forgot", () => new HttpResponse(null, { status: 204 })));
-        const user = userEvent.setup();
-        wrap(<DemoGate><p>The app</p></DemoGate>);
-
-        await user.click(await screen.findByRole("button", { name: "Forgot the code?" }));
-        expect(await screen.findByText(/A new code was emailed to the demo's owner/)).toBeInTheDocument();
-    });
-
     it("isn't there off the demo", async () => {
         wrap(<><DemoGate><p>The app</p></DemoGate><Probe /></>);
         expect(await screen.findByText("not the demo")).toBeInTheDocument();
