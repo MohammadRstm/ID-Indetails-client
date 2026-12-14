@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { P } from "@/app/permissions/codes";
 import { usePermissions } from "@/app/permissions/usePermissions";
 import Panel from "@/shared/components/Data/Panel";
 import Modal from "@/shared/components/Overlays/Modal";
+import { cx } from "@/shared/utils/cx";
 import { PlatformName } from "../PlatformLogo";
 import type { Finding, FindingTone } from "./analyticsApi";
 import { CONFIDENCE, FINDING_KIND, FINDING_TONE, posts } from "./figures";
@@ -23,27 +24,58 @@ function linkOf(finding: Finding, canBoost: boolean): { to: string; label: strin
 
 const keyOf = (f: Finding) => `${f.code}-${f.platform}-${f.targetId ?? ""}`;
 
+/** How long each finding stays on the Overview, and how long it takes to fade, in milliseconds. */
+export const FINDING_SHOWN_MS = 5000;
+const FADE_MS = 400;
+
 /**
- * What the API's rules found worth acting on. The panel shows the first in the API's order; "Show all" opens the whole
- * list, grouped as the API marks them: good news, something to try, something to look at. Each finding is its headline
- * in the server's words, its figure drawn against what it is compared with, and one link; why it matters and what to do
+ * What the API's rules found worth acting on. The panel shows one finding at a time, going through Going well, Try this
+ * and Needs a look in turn and starting again, one every five seconds; it holds still while the pointer or the keyboard
+ * is on it, and the dots under it pick one. "Show all" opens the whole list, grouped. Each finding is its headline in
+ * the server's words, its figure drawn against what it is compared with, and one link; why it matters and what to do
  * wait behind "Why?". The page writes none of it and ranks none of it.
  */
 export default function FindingsPanel({ findings }: { findings: Finding[] }) {
     const canBoost = usePermissions().has(P.SOCIAL_ADS_MANAGE);
     const [all, setAll] = useState(false);
-    const first = findings[0];
-    const more = findings.length - 1;
+    const [at, setAt] = useState(0);
+    const [held, setHeld] = useState(false);
+    const [fading, setFading] = useState(false);
+    const ordered = TONES.flatMap((tone) => findings.filter((f) => f.tone === tone));
+    const count = ordered.length;
+    const shown = count > 0 ? ordered[at % count] : undefined;
+
+    useEffect(() => {
+        if (count < 2 || held || all) return;
+        const fade = setTimeout(() => setFading(true), FINDING_SHOWN_MS - FADE_MS);
+        const next = setTimeout(() => { setAt((i) => (i + 1) % count); setFading(false); }, FINDING_SHOWN_MS);
+        return () => { clearTimeout(fade); clearTimeout(next); setFading(false); };
+    }, [at, count, held, all]);
+
+    const foot = count > 1 ? (
+        <div className="sa-findings-foot">
+            <div className="sa-dots" role="group" aria-label="Pick a finding">
+                {ordered.map((f, i) => (
+                    <button key={keyOf(f)} type="button" className={cx("sa-dot", f.tone)} aria-label={`Finding ${i + 1} of ${count}`}
+                        aria-current={i === at % count || undefined} onClick={() => setAt(i)} />
+                ))}
+            </div>
+            <button type="button" className="sa-findings-more" onClick={() => setAll(true)}>Show all {count} findings</button>
+        </div>
+    ) : undefined;
+
     return (
-        <Panel title="What the figures say" sub="Worked out by fixed rules from the figures on these tabs."
-            foot={more > 0 ? <button type="button" className="sa-findings-more" onClick={() => setAll(true)}>Show all {findings.length} findings</button> : undefined}>
-            {!first ? (
+        <Panel title="What the figures say" sub="Worked out by fixed rules from the figures on these tabs." foot={foot}>
+            {!shown ? (
                 <p className="muted">Nothing stands out yet. A finding needs figures from this period and the one before, or enough posts to compare.</p>
             ) : (
-                <section className={`sa-tone ${first.tone}`} aria-label={FINDING_TONE[first.tone]}>
-                    <h3 className="sa-tone-title">{FINDING_TONE[first.tone]}</h3>
-                    <ul className="sa-findings" aria-label="Findings"><FindingItem finding={first} canBoost={canBoost} /></ul>
-                </section>
+                <div className="sa-finding-now" onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)}
+                    onFocus={() => setHeld(true)} onBlur={() => setHeld(false)}>
+                    <section key={keyOf(shown)} className={cx("sa-tone", shown.tone, fading && "fading")} aria-label={FINDING_TONE[shown.tone]}>
+                        <h3 className="sa-tone-title">{FINDING_TONE[shown.tone]}</h3>
+                        <ul className="sa-findings" aria-label="Findings"><FindingItem finding={shown} canBoost={canBoost} /></ul>
+                    </section>
+                </div>
             )}
             {all && (
                 <Modal size="lg" title="What the figures say" sub="Worked out by fixed rules from the figures on the Analytics tabs." onClose={() => setAll(false)}>

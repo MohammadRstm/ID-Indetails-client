@@ -1854,6 +1854,18 @@ a.post-row:hover { background: var(--surface-2); }
 .sa-findings-more { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--accent-ink, var(--accent)); cursor: pointer; }
 .sa-findings-more:hover { text-decoration: underline; }
 .modal .sa-tones { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+/* The Overview's one finding at a time: it fades in, stays five seconds and fades out for the next. */
+.sa-finding-now .sa-tone { animation: sa-fade-in .4s ease both; transition: opacity .4s ease; }
+.sa-finding-now .sa-tone.fading { opacity: 0; }
+.sa-finding-now .sa-bars { max-width: 560px; }
+@keyframes sa-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .sa-finding-now .sa-tone { animation: none; transition: none; } }
+.sa-findings-foot { display: flex; align-items: center; gap: 16px; }
+.sa-dots { display: flex; gap: 6px; }
+.sa-dot { --tone: var(--ok); width: 8px; height: 8px; padding: 0; border-radius: 50%; border: 1px solid var(--tone); background: transparent; cursor: pointer; opacity: .55; transition: width .2s ease, opacity .2s ease; }
+.sa-dot.try { --tone: var(--accent); } .sa-dot.look { --tone: var(--warn-mark); }
+.sa-dot[aria-current="true"] { width: 20px; border-radius: 4px; background: var(--tone); opacity: 1; }
+.sa-findings-foot .sa-findings-more { margin-left: auto; }
 .sa .tbl tr.selected > td { background: var(--accent-soft); }
 .sa-slots { width: 100%; min-width: 380px; border-collapse: separate; border-spacing: 3px; font-size: 11.5px; font-variant-numeric: tabular-nums; }
 .sa-slots th { font-weight: 550; color: var(--ink-3); text-align: center; padding: 0 4px; }

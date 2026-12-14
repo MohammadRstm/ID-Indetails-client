@@ -366,11 +366,13 @@ describe("the Analytics workspace's Publishing", () => {
 describe("the Overview's findings", () => {
     it("shows the first finding, and the rest grouped as the API marks them in a window behind \"Show all\"", async () => {
         renderApp("/social/analytics", maya, ...liveAnalytics().handlers);
-        // the panel holds the API's first finding alone
+        // the panel holds one finding at a time, good news first, and the dots pick another
         const shown = await screen.findByRole("list", { name: "Findings" });
         expect(within(shown).getAllByRole("listitem")).toHaveLength(1);
-        expect(shown).toHaveTextContent("Instagram's average daily reach is down 25%");
-        expect(screen.queryByRole("region", { name: "Going well" })).toBeNull();
+        expect(shown).toHaveTextContent("On Instagram, reels reach 3.4 times what pictures do.");
+        expect(screen.getByRole("button", { name: "Finding 1 of 3" })).toHaveAttribute("aria-current", "true");
+        await userEvent.click(screen.getByRole("button", { name: "Finding 3 of 3" }));
+        expect(await screen.findByRole("region", { name: "Needs a look" })).toHaveTextContent("Instagram's average daily reach is down 25%");
 
         await userEvent.click(screen.getByRole("button", { name: "Show all 3 findings" }));
         const dialog = await screen.findByRole("dialog");
