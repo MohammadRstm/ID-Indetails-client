@@ -14769,6 +14769,95 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/proton/memory-file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProtonMemoryFileResponse"];
+                        "text/json": components["schemas"]["ProtonMemoryFileResponse"];
+                        "text/plain": components["schemas"]["ProtonMemoryFileResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/proton/memory-file/notes/{noteId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    noteId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/proton/messages": {
         parameters: {
             query?: never;
@@ -26987,6 +27076,30 @@ export interface components {
         ProtonKpiBlock: {
             items: components["schemas"]["ProtonKpi"][];
         };
+        ProtonMemoryChange: {
+            kind: components["schemas"]["ProtonMemoryChangeKind"];
+            noteId: string;
+            replaced: string[];
+            text: string;
+        };
+        /** @enum {unknown} */
+        ProtonMemoryChangeKind: "saved" | "forgotten";
+        ProtonMemoryFileResponse: {
+            enabled: boolean;
+            /** Format: int32 */
+            maxChars: number;
+            /** Format: int32 */
+            maxNotes: number;
+            notes: components["schemas"]["ProtonMemoryNoteResponse"][];
+            /** Format: int32 */
+            usedChars: number;
+        };
+        ProtonMemoryNoteResponse: {
+            id: string;
+            /** Format: date-time */
+            savedAt: string;
+            text: string;
+        };
         ProtonMemoryResponse: {
             /** Format: date-time */
             createdAt: string;
@@ -27067,6 +27180,7 @@ export interface components {
             conversationId: string;
             decided: components["schemas"]["ProtonDecidedAction"][];
             limited: boolean;
+            memory: components["schemas"]["ProtonMemoryChange"][];
             pendingAction: null | components["schemas"]["ProtonPendingAction"];
             pendingActions: components["schemas"]["ProtonPendingAction"][];
             quickReplies: components["schemas"]["ProtonQuickReplyOption"][];
@@ -27108,6 +27222,7 @@ export interface components {
             cards: components["schemas"]["ProtonStoredCardResponse"][];
             /** Format: date-time */
             createdAt: string;
+            memory: components["schemas"]["ProtonMemoryChange"][];
             origin: null | components["schemas"]["ProtonMessageOrigin"];
             refs: components["schemas"]["ProtonRef"][];
             role: components["schemas"]["ProtonMessageRole"];

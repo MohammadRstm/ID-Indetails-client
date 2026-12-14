@@ -115,12 +115,18 @@ export function voiceUpdatesOf(answer: VoiceAnswer): { say: string[]; know: stri
     const shown = parseBlocks(reply.blocks).map((block) => `"${block.title}"`);
     // an API from before cards could be answered in words sends none
     const decided = (reply as Partial<typeof reply>).decided ?? [];
+    // nor does one from before Proton kept a memory file
+    const memory = (reply as Partial<typeof reply>).memory ?? [];
     return {
         say: chunksOf(plainText(reply.reply)),
         know: [
             ...decided.map((d) => d.status === "succeeded" ? `Done, and recorded: "${d.action.preview.title}". ${d.message}`
                 : d.status === "cancelled" ? `The card "${d.action.preview.title}" was cancelled. Nothing was changed.`
                 : `The change "${d.action.preview.title}" was not made: ${d.message}`),
+            // nothing is kept about the person unsaid: they hear what was saved for later, or removed
+            ...memory.map((m) => m.kind === "saved"
+                ? `Proton saved this to its memory of the person, for later chats: "${m.text}". Tell them in a few words that it was saved for later, unless what you just said already does.`
+                : `Proton removed this from its memory of the person: "${m.text}". Tell them so in a few words, unless what you just said already does.`),
             ...(cards.length === 0 ? [] : [
                 `Waiting for the person's answer: ${cards.join(", ")}. Nothing has been changed yet. They can say yes or no, or press Confirm `
                 + "on the screen. When they answer, hand it off at once, in their words: only Proton can confirm or cancel it, "

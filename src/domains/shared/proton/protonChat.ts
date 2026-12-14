@@ -1,5 +1,5 @@
 import { onSessionReset } from "@/app/session/sessionReset";
-import type { ProtonChoice, ProtonDecided, ProtonPendingAction, ProtonQuickReplyOption, ProtonRef, ProtonSavedChat, ProtonSource } from "./protonApi";
+import type { ProtonChoice, ProtonDecided, ProtonMemoryChange, ProtonPendingAction, ProtonQuickReplyOption, ProtonRef, ProtonSavedChat, ProtonSource } from "./protonApi";
 import { parseBlocks, type ProtonBlock } from "./protonFigures";
 
 /** Where a proposed change stands in the chat. Only "open" can still be confirmed. */
@@ -30,6 +30,8 @@ export type ProtonTurn =
         did: string | null;
         /** Charts, tables and headline figures shown under the answer. */
         blocks: ProtonBlock[];
+        /** What Proton saved to or removed from its memory of the person with this reply. A chat kept from before has none. */
+        memory?: ProtonMemoryChange[];
     }
     /** A quiet line from the app about the chat itself (a fresh start, a summary). */
     | { from: "note"; text: string }
@@ -78,6 +80,8 @@ export function chatOf(saved: ProtonSavedChat): ProtonChat {
         return {
             from: "proton", text: m.text, refs: m.refs, sources: m.sources, cards: m.cards.map((c) => c.card),
             choices: [], quickReplies: [], suggestions: [], did: null, blocks: parseBlocks(m.blocks),
+            // an API from before the memory file sends none
+            memory: (m as Partial<typeof m>).memory ?? [],
         };
     });
     const locked = saved.hidden ?? (saved.canContinue ? null : "Your access changed since this chat, so it can't be carried on. Start a new chat to ask more.");

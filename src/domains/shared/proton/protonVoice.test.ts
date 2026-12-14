@@ -288,4 +288,20 @@ describe("what the voice model is given", () => {
             'The change "Complete Villa Rami" was not made: It still has open requirements.',
         ]);
     });
+
+    it("has the voice model say what Proton saved to its memory of the person, or removed", () => {
+        const answer = {
+            ...reply("Noted."),
+            memory: [
+                { kind: "saved", noteId: "k7x2", text: "Works from the site office on Tuesdays.", replaced: [] },
+                { kind: "forgotten", noteId: "m3pq", text: "Wants Execution margins above 15%.", replaced: [] },
+            ],
+        } as ProtonReply;
+        const { say, know } = voiceUpdatesOf({ kind: "answer", reply: answer });
+        expect(say).toEqual(["Noted."]);
+        expect(know).toHaveLength(2);
+        expect(know[0]).toContain('saved this to its memory of the person, for later chats: "Works from the site office on Tuesdays."');
+        expect(know[0]).toContain("saved for later");
+        expect(know[1]).toContain('removed this from its memory of the person: "Wants Execution margins above 15%."');
+    });
 });
