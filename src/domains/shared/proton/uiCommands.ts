@@ -246,6 +246,7 @@ export function stepOf(command: unknown, p: Permissions, current: Domain | null)
                 section: typeof c.settingsSection === "string" ? c.settingsSection : null,
                 tab: typeof c.companyTab === "string" ? c.companyTab : null,
                 itemId: isId(c.itemId) ? c.itemId : null,
+                day: isDay(c.day) ? c.day : null,
             });
             if (!target) return null;
             return target.kind === "go" ? { kind: "go", path: target.path, label }

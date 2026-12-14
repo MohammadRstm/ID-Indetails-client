@@ -13,7 +13,11 @@ export type SurfaceTarget = { kind: "go"; path: string } | { kind: "opener"; id:
  * `itemId`: a project file, for its comments or its thread in the discussion. `current`: the business the person is
  * in, null outside one (the company area or a service's), undefined when not known.
  */
-export type Ask = { p: Permissions; domain: Domain | null; current?: Domain | null; id: number | null; section: string | null; tab: string | null; itemId?: number | null };
+export type Ask = {
+    p: Permissions; domain: Domain | null; current?: Domain | null; id: number | null; section: string | null; tab: string | null; itemId?: number | null;
+    /** A day (YYYY-MM-DD) a new social media post starts on. */
+    day?: string | null;
+};
 
 /** The settings sections and company tabs a link may name: the pages' own. */
 const SETTINGS: Record<NonNullable<Schemas["ProtonSettingsSection"]>, true> = {
@@ -68,7 +72,8 @@ export const SURFACES: Record<ProtonSurface, (a: Ask) => SurfaceTarget | null> =
     add_project_expense: (a) => onRecord(a, "projects", "money=expense", a.domain === "design" && a.p.hasAll(P.FINANCIAL_VIEW, P.EXPENSE_MANAGE)),
     site_pricing: (a) => onRecord(a, "projects", "money=pricing", a.domain === "execution" && a.p.hasAll(P.FINANCIAL_VIEW, P.PROJECT_PRICING_MANAGE)),
     new_invoice: (a) => onRecord(a, "projects", "invoice=new", a.p.hasAll(P.FINANCIAL_VIEW, P.INVOICE_CREATE)),
-    record_payment: (a) => onRecord(a, "projects", "pay=1", a.p.hasAll(P.FINANCIAL_VIEW, P.PAYMENT_RECORD)),
+    // ?pay=1, or ?pay=<invoice> to pay one invoice
+    record_payment: (a) => onRecord(a, "projects", `pay=${a.itemId ?? 1}`, a.p.hasAll(P.FINANCIAL_VIEW, P.PAYMENT_RECORD)),
     // admins set meetings from their Overview's Meetings tab, super admins from the company overview's
     new_meeting: (a) => (!a.p.isAdmin ? inArea(a, "meetings?new=1", a.p.hasAny(P.MEETING_CREATE, P.MEETING_MANAGE))
         : a.p.isSuperAdmin ? inCompany(a, "overview?tab=meetings&new=1", a.p.has(P.MEETING_MANAGE))
@@ -99,6 +104,25 @@ export const SURFACES: Record<ProtonSurface, (a: Ask) => SurfaceTarget | null> =
     ask_pocket: (a) => onRecord(a, "projects", "money=ask-pocket", a.domain === "execution" && a.p.has(P.FINANCIAL_VIEW)),
     // a Design client project's departments window: the page shows it while the project is open to whoever may edit it
     project_departments: (a) => onDesignProject(a, "departments=edit", a.p.has(P.PROJECT_EDIT)),
+    // a project's windows that have their own link: the page shows each to whoever it offers it to
+    project_progress: (a) => onRecord(a, "projects", "progress=1", a.p.has(P.PROJECT_EDIT)),
+    payment_history: (a) => onRecord(a, "projects", "money=history", a.p.has(P.FINANCIAL_VIEW)),
+    project_client: (a) => onRecord(a, "projects", "money=client", a.domain === "design" && a.p.hasAll(P.FINANCIAL_VIEW, P.PROJECT_EDIT)),
+    blocked_change: (a) => (a.itemId != null ? onRecord(a, "projects", `blocked=${a.itemId}`, a.p.has(P.FINANCIAL_VIEW)) : null),
+    project_about: (a) => onRecord(a, "projects", "about=1", true),
+    view_invoice: (a) => (a.itemId != null ? onRecord(a, "projects", `invoice=${a.itemId}`, a.p.has(P.FINANCIAL_VIEW)) : null),
+    send_invoice: (a) => (a.itemId != null ? onRecord(a, "projects", `send=${a.itemId}`, a.p.hasAll(P.FINANCIAL_VIEW, P.INVOICE_SEND)) : null),
+    auto_invoice: (a) => onRecord(a, "projects", "invoice=auto", a.p.hasAll(P.FINANCIAL_VIEW, P.INVOICE_CREATE, P.INVOICE_SEND)),
+    view_receipt: (a) => (a.itemId != null ? onRecord(a, "projects", `receipt=${a.itemId}`, a.p.hasAll(P.FINANCIAL_VIEW, P.PAYMENT_RECORD)) : null),
+    // the chats everyone has: a chat group the person is in, and the announcements
+    message_group: (a) => (a.itemId != null ? inArea(a, `messages?custom=${a.itemId}`) : null),
+    announcements: (a) => inArea(a, "messages?announcements=1"),
+    // the Social media area's new post form, on a day and in a campaign when named
+    new_social_post: (a) => {
+        const query = [a.day && /^\d{4}-\d{2}-\d{2}$/.test(a.day) ? `day=${a.day}` : null, a.itemId != null ? `campaign=${a.itemId}` : null].filter(Boolean).join("&");
+        return a.p.hasSocialArea && a.p.has(P.SOCIAL_MANAGE) && socialRoutes.find((r) => r.path === "posts/new")?.access(a.p)
+            ? { kind: "go", path: `/social/posts/new${query ? `?${query}` : ""}` } : null;
+    },
     // the preview has a page of its own, outside the app's shell
     portal_preview: (a) => (a.domain === "design" && a.id != null && a.p.canSeeDomain("design") && seesPortalFiles(a.p) ? { kind: "go", path: previewPath(a.id) } : null),
 };

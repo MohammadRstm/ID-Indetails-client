@@ -90,6 +90,28 @@ describe("Proton's UI commands", () => {
         expect(go({ type: "open_surface", surface: "settings_section", domain: "social", settingsSection: "media" }, designAdmin, "design")).toBeNull();
     });
 
+    it("open a project's windows on their own links, and the new post form in the Social media area", () => {
+        const go = (fields: Record<string, unknown>, who = superAdmin) => stepOf(command({ type: "open_surface", domain: "design", id: 4, ...fields }), who, "design");
+        expect(go({ surface: "view_invoice", itemId: 12 })).toMatchObject({ path: "/design/projects/4?invoice=12" });
+        expect(go({ surface: "send_invoice", itemId: 12 })).toMatchObject({ path: "/design/projects/4?send=12" });
+        expect(go({ surface: "record_payment", itemId: 12 })).toMatchObject({ path: "/design/projects/4?pay=12" });
+        expect(go({ surface: "record_payment" })).toMatchObject({ path: "/design/projects/4?pay=1" });
+        expect(go({ surface: "view_receipt", itemId: 31 })).toMatchObject({ path: "/design/projects/4?receipt=31" });
+        expect(go({ surface: "auto_invoice" })).toMatchObject({ path: "/design/projects/4?invoice=auto" });
+        expect(go({ surface: "blocked_change", itemId: 8 })).toMatchObject({ path: "/design/projects/4?blocked=8" });
+        expect(go({ surface: "project_progress" })).toMatchObject({ path: "/design/projects/4?progress=1" });
+        expect(go({ surface: "project_about" })).toMatchObject({ path: "/design/projects/4?about=1" });
+        expect(go({ surface: "payment_history" })).toMatchObject({ path: "/design/projects/4?money=history" });
+        expect(go({ surface: "project_client" })).toMatchObject({ path: "/design/projects/4?money=client" });
+        expect(go({ surface: "message_group", id: null, itemId: 5 })).toMatchObject({ path: "/design/messages?custom=5" });
+        expect(go({ surface: "announcements", id: null })).toMatchObject({ path: "/design/messages?announcements=1" });
+        expect(go({ surface: "new_social_post", domain: "social", id: null, day: "2026-12-20", itemId: 3 }))
+            .toMatchObject({ path: "/social/posts/new?day=2026-12-20&campaign=3" });
+        // a window that needs its record opens nothing without it; a Design admin has no social media
+        expect(go({ surface: "view_invoice" })).toBeNull();
+        expect(go({ surface: "new_social_post", domain: "social", id: null }, designAdmin)).toBeNull();
+    });
+
     it("reject what they don't know, can't parse, or the person may not open", () => {
         const refused = [
             command({ type: "navigate_to_url", url: "javascript:alert(1)" }),
