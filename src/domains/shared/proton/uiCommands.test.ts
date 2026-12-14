@@ -45,6 +45,31 @@ describe("Proton's UI commands", () => {
         expect(stepOf(command({ type: "refresh" }), designAdmin, "design")).toEqual({ kind: "refresh" });
     });
 
+    it("open the pages added for a super admin, each by its own route's access", () => {
+        const go = (fields: Record<string, unknown>, who = superAdmin, current: "design" | null = null) => stepOf(command({ type: "open_page", ...fields }), who, current);
+        expect(go({ page: "not_logging", domain: "design" }, superAdmin, "design")).toMatchObject({ path: "/design/overview/not-logging" });
+        expect(go({ page: "reports", domain: "design", tab: "money" }, superAdmin, "design")).toMatchObject({ path: "/design/reports?tab=money" });
+        expect(go({ page: "time_off" })).toMatchObject({ path: "/company/time-off" });
+        expect(go({ page: "my_advances", domain: "design" })).toMatchObject({ path: "/design/advances" });
+        expect(go({ page: "assistant", domain: "design" })).toMatchObject({ path: "/design/assistant" });
+        expect(go({ page: "change_password" })).toMatchObject({ path: "/change-password" });
+        expect(go({ page: "website_settings" })).toMatchObject({ path: "/website/settings" });
+        expect(go({ page: "talent_staff" })).toMatchObject({ path: "/talent/staff" });
+        expect(go({ page: "talent_settings" })).toMatchObject({ path: "/talent/settings" });
+        expect(go({ page: "talent_jobs", id: 7 })).toMatchObject({ path: "/talent/jobs/7" });
+        // the company's reports and calendar, on the period asked for
+        expect(go({ page: "company_reports", tab: "annual", year: 2025 })).toMatchObject({ path: "/company/reports?kind=annual&year=2025" });
+        expect(go({ page: "company_reports", year: 2026, month: 3 })).toMatchObject({ path: "/company/reports?year=2026&month=2026-03" });
+        expect(go({ page: "company_calendar", year: 2026, month: 11 })).toMatchObject({ path: "/company/calendar?month=2026-11" });
+        expect(go({ page: "company_calendar", day: "2026-11-04" })).toMatchObject({ path: "/company/calendar?month=2026-11&day=2026-11-04" });
+        expect(go({ page: "company_calendar", year: 2025 })).toMatchObject({ path: "/company/calendar?year=2025" });
+        // a period that isn't one is left out, never passed through
+        expect(go({ page: "company_calendar", day: "2026-11-04&x=1", year: "2026" })).toMatchObject({ path: "/company/calendar" });
+        // the company's own pages stay closed to a Design admin
+        expect(go({ page: "company_reports" }, designAdmin, "design")).toBeNull();
+        expect(go({ page: "time_off" }, designAdmin, "design")).toBeNull();
+    });
+
     it("reject what they don't know, can't parse, or the person may not open", () => {
         const refused = [
             command({ type: "navigate_to_url", url: "javascript:alert(1)" }),
