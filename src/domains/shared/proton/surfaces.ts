@@ -29,6 +29,8 @@ export const inArea = (a: Ask, path: string, allowed = true): SurfaceTarget | nu
     allowed && a.domain && canOpen(a.p, a.domain, path.split("?")[0]) ? { kind: "go", path: `/${a.domain}/${path}` } : null;
 export const inCompany = (a: Ask, path: string, allowed = true): SurfaceTarget | null =>
     allowed && companyRoutes.find((r) => r.path === path.split("?")[0])?.access(a.p) ? { kind: "go", path: `/company/${path}` } : null;
+/** A project's Financials tab, on a site's overview part, where its money panels are. */
+const moneyTab = (a: Ask) => (a.domain === "execution" ? "tab=financials&part=overview" : "tab=financials");
 export const onRecord = (a: Ask, page: "projects" | "clients", query: string, allowed: boolean) =>
     a.id != null ? inArea(a, `${page}/${a.id}?${query}`, allowed) : null;
 /** In the Website area, which isn't a business: for those who may enter it and open the page. */
@@ -114,6 +116,19 @@ export const SURFACES: Record<ProtonSurface, (a: Ask) => SurfaceTarget | null> =
     send_invoice: (a) => (a.itemId != null ? onRecord(a, "projects", `send=${a.itemId}`, a.p.hasAll(P.FINANCIAL_VIEW, P.INVOICE_SEND)) : null),
     auto_invoice: (a) => onRecord(a, "projects", "invoice=auto", a.p.hasAll(P.FINANCIAL_VIEW, P.INVOICE_CREATE, P.INVOICE_SEND)),
     view_receipt: (a) => (a.itemId != null ? onRecord(a, "projects", `receipt=${a.itemId}`, a.p.hasAll(P.FINANCIAL_VIEW, P.PAYMENT_RECORD)) : null),
+    // a project's cost budget (set or revise, and its versions) on its Financials, a site's on the overview part
+    project_budget: (a) => onRecord(a, "projects", `${moneyTab(a)}&budget=set`,
+        a.p.has(P.FINANCIAL_VIEW) && a.p.has(a.domain === "execution" ? P.PROJECT_PRICING_MANAGE : P.FINANCIAL_WRITE)),
+    budget_history: (a) => onRecord(a, "projects", `${moneyTab(a)}&budget=history`, a.p.has(P.FINANCIAL_VIEW)),
+    // a Design client project's variation orders: a new one, or sending one to the client
+    new_design_vo: (a) => onDesignProject(a, "tab=vos&vo=new", a.p.hasAll(P.FINANCIAL_VIEW, P.FINANCIAL_WRITE)),
+    send_design_vo: (a) => (a.itemId != null ? onDesignProject(a, `tab=vos&vo=${a.itemId}`, a.p.hasAll(P.FINANCIAL_VIEW, P.FINANCIAL_WRITE)) : null),
+    // what the company takes of a client site's supervision
+    supervision_taken: (a) => (a.domain === "execution"
+        ? onRecord(a, "projects", "tab=financials&part=supervision&supervision=record", a.p.hasAll(P.FINANCIAL_VIEW, P.PAYMENT_RECORD))
+        : null),
+    // one's own permissions: an employee's profile in their business, everyone else's in the company area
+    my_access: (a) => inArea(a, "profile?access=1") ?? inCompany(a, "profile?access=1"),
     // the chats everyone has: a chat group the person is in, and the announcements
     message_group: (a) => (a.itemId != null ? inArea(a, `messages?custom=${a.itemId}`) : null),
     announcements: (a) => inArea(a, "messages?announcements=1"),

@@ -114,6 +114,13 @@ describe("Proton's UI commands", () => {
         expect(go({ surface: "announcements", id: null })).toMatchObject({ path: "/design/messages?announcements=1" });
         expect(go({ surface: "new_social_post", domain: "social", id: null, day: "2026-12-20", itemId: 3 }))
             .toMatchObject({ path: "/social/posts/new?day=2026-12-20&campaign=3" });
+        expect(go({ surface: "project_budget" })).toMatchObject({ path: "/design/projects/4?tab=financials&budget=set" });
+        expect(go({ surface: "budget_history", domain: "execution" })).toMatchObject({ path: "/execution/projects/4?tab=financials&part=overview&budget=history" });
+        expect(go({ surface: "new_design_vo" })).toMatchObject({ path: "/design/projects/4?tab=vos&vo=new" });
+        expect(go({ surface: "send_design_vo", itemId: 6 })).toMatchObject({ path: "/design/projects/4?tab=vos&vo=6" });
+        expect(go({ surface: "supervision_taken", domain: "execution" })).toMatchObject({ path: "/execution/projects/4?tab=financials&part=supervision&supervision=record" });
+        expect(go({ surface: "supervision_taken" })).toBeNull();
+        expect(go({ surface: "my_access", id: null })).toMatchObject({ path: "/company/profile?access=1" });
         // a window that needs its record opens nothing without it; a Design admin has no social media
         expect(go({ surface: "view_invoice" })).toBeNull();
         expect(go({ surface: "new_social_post", domain: "social", id: null }, designAdmin)).toBeNull();
