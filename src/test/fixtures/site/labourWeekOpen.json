@@ -21,6 +21,7 @@
       "cost": 150
     }
   ],
+  "lumpSum": null,
   "total": 450,
   "currency": "USD",
   "note": null,

@@ -24110,6 +24110,11 @@ export interface components {
         LabourWeekFill: {
             days: null | components["schemas"]["LabourDayFill"][];
             /**
+             * Format: double
+             * @description The whole week as one sum, in USD, when the user gives no crew or day rate; then leave out days.
+             */
+            lumpSum: null | number;
+            /**
              * Format: date
              * @description Any day of the week: the form shows its whole week.
              */
@@ -24129,6 +24134,8 @@ export interface components {
             currency: string;
             days: components["schemas"]["LabourDayResponse"][];
             isReported: boolean;
+            /** Format: double */
+            lumpSum: null | number;
             note: null | string;
             /** Format: date-time */
             submittedAt: null | string;
@@ -30071,6 +30078,8 @@ export interface components {
         SubmitLabourWeekRequest: {
             days?: components["schemas"]["LabourDayRequest"][];
             expectedVersion?: null | string;
+            /** Format: double */
+            lumpSum?: null | number;
             note?: null | string;
         };
         SuggestReplyRequest: {

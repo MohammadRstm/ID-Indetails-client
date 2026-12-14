@@ -22,7 +22,7 @@ describe("where a form Proton fills lives", () => {
         // a site's expenses sheet and labour weeks are in its Financials tab's expenses part
         expect(placeOf(fill({ form: "materials" }), { id: 8, domain: "execution" }, executionAdmin, "execution"))
             .toEqual(go("/execution/projects/8?tab=financials&part=expenses&view=expenses&materials=add"));
-        expect(placeOf(fill({ form: "labour_week", labourWeek: { week: "2026-09-23", days: null } }), { id: 8, domain: "execution" }, executionAdmin, "execution"))
+        expect(placeOf(fill({ form: "labour_week", labourWeek: { week: "2026-09-23", days: null, lumpSum: null } }), { id: 8, domain: "execution" }, executionAdmin, "execution"))
             .toEqual(go("/execution/projects/8?tab=financials&part=expenses&view=labour&labour=2026-09-23"));
         expect(placeOf(fill({ form: "company_expense", id: 4 }), { id: null, domain: null }, superAdmin, null))
             .toEqual(go("/company/overhead?edit=4"));

@@ -317,6 +317,7 @@ export const explainedMoney: Article[] = [
         blocks: [
             formula("Expense cost = quantity × unit cost", "12 bags at $8.50: $102. With no quantity, the amount typed is the cost."),
             formula("Labour day = workers × pay per worker", "6 workers at $40: $240 that day; a labour week is Monday to Saturday."),
+            formula("Labour day = the week's sum ÷ 6", "A week given as one sum of $1,200 costs $200 each day, Monday to Saturday, so a week across a month end splits by its days."),
             list(
                 "Both are the site's costs, on the day the money was spent or the day worked. An expense in Lebanese pounds is converted at the rate of that day; with no rate for it, it is listed apart as unconverted.",
                 "Ground labour is never billed to the client.",
