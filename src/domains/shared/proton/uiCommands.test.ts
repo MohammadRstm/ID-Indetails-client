@@ -90,6 +90,13 @@ describe("Proton's UI commands", () => {
         expect(go({ type: "open_surface", surface: "settings_section", domain: "social", settingsSection: "media" }, designAdmin, "design")).toBeNull();
     });
 
+    it("open one notification through the notifications page's own link", () => {
+        expect(stepOf(command({ type: "open_page", page: "notifications", domain: "design", itemId: 275 }), superAdmin, "design"))
+            .toMatchObject({ kind: "go", path: "/design/notifications?open=275" });
+        expect(stepOf(command({ type: "open_page", page: "notifications", domain: "design", itemId: "275" }), superAdmin, "design"))
+            .toMatchObject({ kind: "go", path: "/design/notifications" });
+    });
+
     it("open a project's windows on their own links, and the new post form in the Social media area", () => {
         const go = (fields: Record<string, unknown>, who = superAdmin) => stepOf(command({ type: "open_surface", domain: "design", id: 4, ...fields }), who, "design");
         expect(go({ surface: "view_invoice", itemId: 12 })).toMatchObject({ path: "/design/projects/4?invoice=12" });

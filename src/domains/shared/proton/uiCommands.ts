@@ -231,6 +231,8 @@ export function stepOf(command: unknown, p: Permissions, current: Domain | null)
                 : c.page === "reports" && has(REPORT_TABS, c.tab) ? `?tab=${c.tab}`
                 : c.page === "pocket" && has(POCKET_TABS, c.tab) ? `?tab=${c.tab}`
                 : c.page === "help" && has(HELP_TOPICS, c.helpTopic) ? `?topic=${c.helpTopic}`
+                // one notification: the page opens what it is about, as clicking it would
+                : c.page === "notifications" && isId(c.itemId) ? `?open=${c.itemId}`
                 : "";
             return domainPath(c.domain, `${page.path}${query}`);
         }
