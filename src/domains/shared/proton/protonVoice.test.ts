@@ -288,4 +288,17 @@ describe("what the voice model is given", () => {
             'The change "Complete Villa Rami" was not made: It still has open requirements.',
         ]);
     });
+
+    it("tells the voice model which buttons are on screen, so the person can say one", () => {
+        const offered = {
+            ...reply("Which one?"),
+            choices: [{ type: "project", id: 1, label: "Villa Mounir", detail: null, domain: "design" }, { type: "project", id: 2, label: "Villa Rami", detail: null, domain: "design" }],
+            quickReplies: [{ reply: "this_month", label: "This month" }],
+            suggestions: ["Show last month too", "Open it", "Who worked on it?"],
+        } as unknown as ProtonReply;
+        expect(voiceUpdatesOf({ kind: "answer", reply: offered }).know).toEqual([
+            'Buttons on the person\'s screen now: "Villa Mounir", "Villa Rami", "This month", "Show last month too", "Open it". '
+            + "They can tap one or say it aloud; hand what they say to Proton.",
+        ]);
+    });
 });

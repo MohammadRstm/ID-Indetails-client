@@ -106,7 +106,10 @@ export function chunksOf(text: string, size = CHUNK_CHARS): string[] {
     return chunks.filter(Boolean);
 }
 
-/** What the voice model is told once Proton has answered: the answer to say, and any card, chart or table it put on the screen. */
+/** The most buttons under an answer the voice model is told of. */
+const MAX_BUTTONS_SAID = 5;
+
+/** What the voice model is told once Proton has answered: the answer to say, any card, chart or table, and the buttons it put on the screen. */
 export function voiceUpdatesOf(answer: VoiceAnswer): { say: string[]; know: string[] } {
     if (answer.kind === "replaced") return { say: [], know: [] };
     if (answer.kind === "failed") return { say: [`I couldn't get that: ${answer.message}`], know: [] };
@@ -115,6 +118,12 @@ export function voiceUpdatesOf(answer: VoiceAnswer): { say: string[]; know: stri
     const shown = parseBlocks(reply.blocks).map((block) => `"${block.title}"`);
     // an API from before cards could be answered in words sends none
     const decided = (reply as Partial<typeof reply>).decided ?? [];
+    // the buttons under the answer: a pick, a fixed answer to Proton's question, or a next thing to ask
+    const buttons = [
+        ...(reply.choices ?? []).map((c) => c.label),
+        ...(reply.quickReplies ?? []).map((q) => q.label),
+        ...(reply.suggestions ?? []),
+    ].slice(0, MAX_BUTTONS_SAID).map((label) => `"${label}"`);
     return {
         say: chunksOf(plainText(reply.reply)),
         know: [
@@ -128,6 +137,9 @@ export function voiceUpdatesOf(answer: VoiceAnswer): { say: string[]; know: stri
             ]),
             ...(shown.length === 0 ? [] : [
                 `On the person's screen now: ${shown.join(", ")}. Say it's on screen; don't read out every figure in it.`,
+            ]),
+            ...(buttons.length === 0 ? [] : [
+                `Buttons on the person's screen now: ${buttons.join(", ")}. They can tap one or say it aloud; hand what they say to Proton.`,
             ]),
         ],
     };
