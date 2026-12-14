@@ -2064,3 +2064,13 @@ img.talent-cv { height: auto; max-height: 68vh; object-fit: contain; }
 .pr-table th.num, .pr-table td.num { text-align: right; }
 .pr-table .pr-cell { transition: background-color .2s ease; }
 .pr-title { font-weight: 550; max-width: 240px; }
+
+/* The Overview's platforms side by side: Facebook beside Instagram, each with its six figures in two rows of three
+   and its growth chart under them. One platform, or a narrow screen, takes the whole width. */
+.sa-platforms { display: grid; gap: 16px; align-items: start; }
+.sa-platforms.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.sa-platforms.two .kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sa-platforms.two .kpi { border-left: 1px solid var(--line); }
+.sa-platforms.two .kpi:nth-child(3n+1) { border-left: 0; }
+.sa-platforms.two .kpi:nth-child(n+4) { border-top: 1px solid var(--line); }
+@media (max-width: 1100px) { .sa-platforms.two { grid-template-columns: 1fr; } }
