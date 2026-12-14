@@ -34,7 +34,7 @@ describe("weekly labour", () => {
     });
 
     it("opens the week Proton fills from the link it uses, though the expenses list is the part's first view", async () => {
-        const fill = { form: "labour_week", id: null, labourWeek: { week: "2026-09-23", days: null } } as FormFill;
+        const fill = { form: "labour_week", id: null, labourWeek: { week: "2026-09-23", days: null, lumpSum: null } } as FormFill;
         const place = placeOf(fill, { id: site.project.id, domain: "execution" }, permissionsOf(karim), "execution");
         renderApp(place?.kind === "go" ? place.path : "", karim, ...siteHandlers);
         const p = await panel();
@@ -95,6 +95,55 @@ describe("weekly labour", () => {
         expect(await within(p).findByText("Closed to changes.")).toBeInTheDocument();
         expect(within(p).queryByLabelText("Workers on Sep 21")).not.toBeInTheDocument();
         expect(within(p).queryByRole("button", { name: "Save changes" })).not.toBeInTheDocument();
+    });
+
+    it("reports a week that is over as one sum, saying live when the sum is missing", async () => {
+        const saved: unknown[] = [];
+        renderApp(path, karim,
+            http.put("/api/projects/:id/labour-weeks/:weekStart", async ({ request }) => {
+                saved.push(await request.json());
+                return HttpResponse.json({ ...site.labourWeek, days: [], lumpSum: 900, total: 900 });
+            }),
+            ...siteHandlers);
+        const p = await panel();
+        await within(p).findByLabelText("Workers on Sep 21");
+        await userEvent.click(within(p).getByRole("tab", { name: "One sum for the week" }));
+        expect(within(p).queryByLabelText("Workers on Sep 21")).not.toBeInTheDocument();
+
+        const sum = within(p).getByLabelText("Ground labour for the week");
+        await userEvent.type(sum, "5");
+        await userEvent.clear(sum);
+        expect(within(p).getByText("Enter what the week's ground labour cost.")).toBeInTheDocument();
+        expect(within(p).getByRole("button", { name: "Save changes" })).toBeDisabled();
+
+        await userEvent.type(sum, "900");
+        expect(within(p).queryByText("Enter what the week's ground labour cost.")).not.toBeInTheDocument();
+        await userEvent.click(within(p).getByRole("button", { name: "Save changes" }));
+        await waitFor(() => expect(saved).toHaveLength(1));
+        expect(saved[0]).toEqual({ lumpSum: 900, note: null });
+    });
+
+    it("shows a week reported as one sum, and switches it back to days from the defaults", async () => {
+        renderApp(path, karim,
+            http.get("/api/projects/:id/labour-weeks/:weekStart", () => HttpResponse.json({ ...site.labourWeek, days: [], lumpSum: 1200, total: 1200 })),
+            ...siteHandlers);
+        const p = await panel();
+        expect(await within(p).findByLabelText("Ground labour for the week")).toHaveValue("1,200");
+        expect(within(p).getByRole("tab", { name: "One sum for the week" })).toHaveAttribute("aria-selected", "true");
+
+        await userEvent.click(within(p).getByRole("tab", { name: "Day by day" }));
+        expect(within(p).getByLabelText("Workers on Sep 21")).toBeInTheDocument();
+        expect(within(p).getByLabelText("Workers on Sep 26")).toBeInTheDocument();
+    });
+
+    it("offers one sum only once the week's Saturday has come", async () => {
+        renderApp(path, karim, ...siteHandlers);
+        const p = await panel();
+        await userEvent.click(await within(p).findByLabelText("Week"));
+        await userEvent.click(screen.getByRole("option", { name: "Week of Sep 28, 2026 - no report yet" }));
+        expect(await within(p).findByLabelText("Workers on Sep 30")).toBeInTheDocument();
+        expect(within(p).queryByRole("tab", { name: "One sum for the week" })).not.toBeInTheDocument();
+        expect(within(p).getByText("Once Saturday comes, the week can also be given as one sum.")).toBeInTheDocument();
     });
 });
 

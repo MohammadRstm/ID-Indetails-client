@@ -311,7 +311,7 @@ export const work: Article[] = [
         category: "work",
         who: and(sees("execution"), hasAny(P.LABOUR_REPORT_CREATE, P.LABOUR_REPORT_MANAGE)),
         summary: "On the site's Weekly labour panel, fill in how many ground workers were on site each day, and what each was paid.",
-        ask: ["labour", "labor", "ground labour", "weekly labour", "workers", "site workers", "daily pay", "report week"],
+        ask: ["labour", "labor", "ground labour", "weekly labour", "workers", "site workers", "daily pay", "report week", "lump sum", "one sum", "week total"],
         blocks: [
             steps(
                 step("Open the site, go to **Weekly labour** and pick the week.", "Projects", "the site", "Weekly labour"),
@@ -322,6 +322,7 @@ export const work: Article[] = [
                 "A week you haven't reported starts from the site's defaults for each day.",
                 "Each day costs workers × pay per worker. Ground labour is a cost of the site; it is never billed to the client.",
                 "You can report weeks from the site's first week up to this one. Reporting a week again replaces its days.",
+                "Once a week's Saturday has come, you can choose **One sum for the week** and enter what the whole week cost, with no workers or pay. It is spread evenly over the six days, and you can switch the week back to days at any time.",
             ),
             only(and(has(P.LABOUR_REPORT_CREATE), (ctx) => !ctx.p.has(P.LABOUR_REPORT_MANAGE)), para("You can change the weeks you submitted; an admin can change anyone's.")),
             links(link("Open sites", { business: "projects", only: "execution" })),
