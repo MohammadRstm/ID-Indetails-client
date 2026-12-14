@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { Link } from "react-router";
 import { P } from "@/app/permissions/codes";
 import { usePermissions } from "@/app/permissions/usePermissions";
 import Panel from "@/shared/components/Data/Panel";
+import Modal from "@/shared/components/Overlays/Modal";
 import { PlatformName } from "../PlatformLogo";
 import type { Finding, FindingTone } from "./analyticsApi";
 import { CONFIDENCE, FINDING_KIND, FINDING_TONE, posts } from "./figures";
@@ -19,31 +21,52 @@ function linkOf(finding: Finding, canBoost: boolean): { to: string; label: strin
     }
 }
 
+const keyOf = (f: Finding) => `${f.code}-${f.platform}-${f.targetId ?? ""}`;
+
 /**
- * What the API's rules found worth acting on, grouped as the API marks them: good news, something to try, something to
- * look at. Each finding is its headline in the server's words, its figure drawn against what it is compared with, and
- * one link; why it matters and what to do wait behind "Why?". The page writes none of it and ranks none of it.
+ * What the API's rules found worth acting on. The panel shows the first in the API's order; "Show all" opens the whole
+ * list, grouped as the API marks them: good news, something to try, something to look at. Each finding is its headline
+ * in the server's words, its figure drawn against what it is compared with, and one link; why it matters and what to do
+ * wait behind "Why?". The page writes none of it and ranks none of it.
  */
 export default function FindingsPanel({ findings }: { findings: Finding[] }) {
     const canBoost = usePermissions().has(P.SOCIAL_ADS_MANAGE);
-    const groups = TONES.map((tone) => ({ tone, items: findings.filter((f) => f.tone === tone) })).filter((g) => g.items.length > 0);
+    const [all, setAll] = useState(false);
+    const first = findings[0];
+    const more = findings.length - 1;
     return (
-        <Panel title="What the figures say" sub="Worked out by fixed rules from the figures on these tabs.">
-            {findings.length === 0 ? (
+        <Panel title="What the figures say" sub="Worked out by fixed rules from the figures on these tabs."
+            foot={more > 0 ? <button type="button" className="sa-findings-more" onClick={() => setAll(true)}>Show all {findings.length} findings</button> : undefined}>
+            {!first ? (
                 <p className="muted">Nothing stands out yet. A finding needs figures from this period and the one before, or enough posts to compare.</p>
             ) : (
-                <div className="sa-tones">
-                    {groups.map(({ tone, items }) => (
-                        <section key={tone} className={`sa-tone ${tone}`} aria-label={FINDING_TONE[tone]}>
-                            <h3 className="sa-tone-title">{FINDING_TONE[tone]}<span>{items.length}</span></h3>
-                            <ul className="sa-findings" aria-label={`${FINDING_TONE[tone]}: findings`}>
-                                {items.map((f) => <FindingItem key={`${f.code}-${f.platform}-${f.targetId ?? ""}`} finding={f} canBoost={canBoost} />)}
-                            </ul>
-                        </section>
-                    ))}
-                </div>
+                <section className={`sa-tone ${first.tone}`} aria-label={FINDING_TONE[first.tone]}>
+                    <h3 className="sa-tone-title">{FINDING_TONE[first.tone]}</h3>
+                    <ul className="sa-findings" aria-label="Findings"><FindingItem finding={first} canBoost={canBoost} /></ul>
+                </section>
+            )}
+            {all && (
+                <Modal size="lg" title="What the figures say" sub="Worked out by fixed rules from the figures on the Analytics tabs." onClose={() => setAll(false)}>
+                    <FindingGroups findings={findings} canBoost={canBoost} />
+                </Modal>
             )}
         </Panel>
+    );
+}
+
+function FindingGroups({ findings, canBoost }: { findings: Finding[]; canBoost: boolean }) {
+    const groups = TONES.map((tone) => ({ tone, items: findings.filter((f) => f.tone === tone) })).filter((g) => g.items.length > 0);
+    return (
+        <div className="sa-tones">
+            {groups.map(({ tone, items }) => (
+                <section key={tone} className={`sa-tone ${tone}`} aria-label={FINDING_TONE[tone]}>
+                    <h3 className="sa-tone-title">{FINDING_TONE[tone]}<span>{items.length}</span></h3>
+                    <ul className="sa-findings" aria-label={`${FINDING_TONE[tone]}: findings`}>
+                        {items.map((f) => <FindingItem key={keyOf(f)} finding={f} canBoost={canBoost} />)}
+                    </ul>
+                </section>
+            ))}
+        </div>
     );
 }
 

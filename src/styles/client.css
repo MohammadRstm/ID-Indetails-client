@@ -1816,14 +1816,16 @@ a.post-row:hover { background: var(--surface-2); }
 .tagged-link code { display: block; font-size: 11.5px; overflow-wrap: anywhere; }
 /* Findings, grouped as the API marks them: good news, something to try, something to look at. Quiet by design: one
    coloured mark per group, hairlines between findings, the comparison drawn as two thin bars. */
-.sa-tones { display: grid; gap: 8px 36px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
-.sa-tone { --tone: var(--ok); min-width: 0; }
-.sa-tone.try { --tone: var(--accent); }
-.sa-tone.look { --tone: var(--warn-mark); }
+.sa-tones { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); align-items: start; }
+.sa-tone { --tone: var(--ok); --tone-soft: var(--ok-soft); min-width: 0; padding: 14px 18px 4px; background: var(--surface); border: 1px solid var(--line);
+  border-top: 3px solid var(--tone); border-radius: var(--r2); box-shadow: var(--shadow-1); }
+.sa-tone.try { --tone: var(--accent); --tone-soft: var(--accent-soft); }
+.sa-tone.look { --tone: var(--warn-mark); --tone-soft: var(--warn-soft); }
 .sa-tone-title { display: flex; align-items: center; gap: 8px; margin: 0 0 2px; padding-bottom: 10px; border-bottom: 1px solid var(--line);
   font-size: 11px; font-weight: 650; letter-spacing: .07em; text-transform: uppercase; color: var(--ink-2); }
 .sa-tone-title::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--tone); }
-.sa-tone-title span { margin-left: auto; color: var(--ink-3); font-weight: 500; letter-spacing: 0; }
+.sa-tone-title span { min-width: 20px; padding: 1px 7px; border-radius: 99px; background: var(--tone-soft); color: var(--ink-2); text-align: center; }
+.sa-tone-title span { margin-left: auto; font-weight: 600; letter-spacing: 0; }
 .sa-findings { margin: 0; padding: 0; list-style: none; }
 .sa-finding { display: flex; flex-direction: column; gap: 8px; padding: 16px 0; font-size: 12.5px; }
 .sa-finding + .sa-finding { border-top: 1px solid var(--line); }
@@ -1849,6 +1851,9 @@ a.post-row:hover { background: var(--surface-2); }
 .sa-finding summary:hover { color: var(--ink-2); }
 .sa-finding details[open] { flex-basis: 100%; }
 .sa-finding details p { margin: 6px 0 0; color: var(--ink-2); line-height: 1.5; }
+.sa-findings-more { background: none; border: 0; padding: 0; font: inherit; font-weight: 600; color: var(--accent-ink, var(--accent)); cursor: pointer; }
+.sa-findings-more:hover { text-decoration: underline; }
+.modal .sa-tones { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
 .sa .tbl tr.selected > td { background: var(--accent-soft); }
 .sa-slots { width: 100%; min-width: 380px; border-collapse: separate; border-spacing: 3px; font-size: 11.5px; font-variant-numeric: tabular-nums; }
 .sa-slots th { font-weight: 550; color: var(--ink-3); text-align: center; padding: 0 4px; }

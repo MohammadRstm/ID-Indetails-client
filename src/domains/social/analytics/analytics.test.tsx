@@ -364,11 +364,19 @@ describe("the Analytics workspace's Publishing", () => {
 });
 
 describe("the Overview's findings", () => {
-    it("groups the findings as the API marks them, each in its own words with its comparison and where to go", async () => {
+    it("shows the first finding, and the rest grouped as the API marks them in a window behind \"Show all\"", async () => {
         renderApp("/social/analytics", maya, ...liveAnalytics().handlers);
-        const good = await screen.findByRole("region", { name: "Going well" });
-        const tryThis = screen.getByRole("region", { name: "Try this" });
-        const look = screen.getByRole("region", { name: "Needs a look" });
+        // the panel holds the API's first finding alone
+        const shown = await screen.findByRole("list", { name: "Findings" });
+        expect(within(shown).getAllByRole("listitem")).toHaveLength(1);
+        expect(shown).toHaveTextContent("Instagram's average daily reach is down 25%");
+        expect(screen.queryByRole("region", { name: "Going well" })).toBeNull();
+
+        await userEvent.click(screen.getByRole("button", { name: "Show all 3 findings" }));
+        const dialog = await screen.findByRole("dialog");
+        const good = within(dialog).getByRole("region", { name: "Going well" });
+        const tryThis = within(dialog).getByRole("region", { name: "Try this" });
+        const look = within(dialog).getByRole("region", { name: "Needs a look" });
 
         const down = within(look).getByRole("listitem");
         expect(within(down).getByRole("heading", { name: "Instagram's average daily reach is down 25% against the span before." })).toBeInTheDocument();
@@ -390,19 +398,21 @@ describe("the Overview's findings", () => {
 
     it("offers the boost to someone who runs the ads", async () => {
         renderApp("/social/analytics", boss, ...liveAnalytics().handlers);
-        const list = await screen.findByRole("region", { name: "Try this" });
+        await userEvent.click(await screen.findByRole("button", { name: "Show all 3 findings" }));
+        const list = within(await screen.findByRole("dialog")).getByRole("region", { name: "Try this" });
         expect(within(list).getByRole("link", { name: /Boost it/ })).toHaveAttribute("href", "/social/posts/9");
     });
 
     it("says when nothing stands out, and leaves the figures standing when the findings can't be read", async () => {
         const { unmount } = renderApp("/social/analytics", maya, ...liveAnalytics({ findings: findingsOf({ findings: [] }) }).handlers);
         expect(await screen.findByText(/Nothing stands out yet\./)).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: /Show all/ })).toBeNull();
         unmount();
         const live = liveAnalytics();
         live.box.findingsFail = true;
         renderApp("/social/analytics", maya, ...live.handlers);
         expect(await screen.findByRole("group", { name: "Instagram idindetails" })).toBeInTheDocument();
-        expect(screen.queryByRole("region", { name: "Going well" })).toBeNull();
+        expect(screen.queryByRole("list", { name: "Findings" })).toBeNull();
         expect(screen.queryByText(/Nothing stands out yet/)).toBeNull();
     });
 });
