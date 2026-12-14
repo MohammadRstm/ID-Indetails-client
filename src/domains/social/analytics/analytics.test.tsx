@@ -364,28 +364,34 @@ describe("the Analytics workspace's Publishing", () => {
 });
 
 describe("the Overview's findings", () => {
-    it("shows each finding in the API's own words, with its figures, the posts behind it and where to go", async () => {
+    it("groups the findings as the API marks them, each in its own words with its comparison and where to go", async () => {
         renderApp("/social/analytics", maya, ...liveAnalytics().handlers);
-        const list = await screen.findByRole("list", { name: "Findings" });
-        const items = within(list).getAllByRole("listitem");
-        expect(items).toHaveLength(3);
-        expect(within(items[0]).getByRole("heading", { name: "Instagram's average daily reach is down 25% against the span before." })).toBeInTheDocument();
-        expect(items[0]).toHaveTextContent("Fewer people are seeing the company's posts than before.");
-        expect(items[0]).toHaveTextContent("Average daily reach1,500");
+        const good = await screen.findByRole("region", { name: "Going well" });
+        const tryThis = screen.getByRole("region", { name: "Try this" });
+        const look = screen.getByRole("region", { name: "Needs a look" });
+
+        const down = within(look).getByRole("listitem");
+        expect(within(down).getByRole("heading", { name: "Instagram's average daily reach is down 25% against the span before." })).toBeInTheDocument();
+        expect(down).toHaveTextContent("This span1,500 a day");
+        expect(down).toHaveTextContent("The span before2,000 a day");
+        // why it matters waits behind "Why?"
+        expect(down).toHaveTextContent("Fewer people are seeing the company's posts than before.");
         // it stands on the account's days, so it claims no posts behind it
-        expect(items[0]).not.toHaveTextContent("Early signal");
-        expect(within(items[0]).getByRole("link", { name: "Open Content" })).toHaveAttribute("href", "/social/analytics/content");
-        expect(items[1]).toHaveTextContent("What works");
-        expect(items[1]).toHaveTextContent("6 posts · Early signal");
-        expect(within(items[1]).getByRole("link", { name: "Open the Calendar" })).toHaveAttribute("href", "/social/calendar");
+        expect(down).not.toHaveTextContent("Early signal");
+        expect(within(down).getByRole("link", { name: /See the posts behind it/ })).toHaveAttribute("href", "/social/analytics/content");
+
+        const leads = within(good).getByRole("listitem");
+        expect(leads).toHaveTextContent("Formats");
+        expect(within(leads).getByTitle(/6 posts behind it/)).toHaveTextContent("Early signal");
+        expect(within(leads).getByRole("link", { name: /Plan on the Calendar/ })).toHaveAttribute("href", "/social/calendar");
         // boosting is for those who run the ads: anyone else is shown the post
-        expect(within(items[2]).getByRole("link", { name: "Open the post" })).toHaveAttribute("href", "/social/posts/9");
+        expect(within(tryThis).getByRole("link", { name: /Open the post/ })).toHaveAttribute("href", "/social/posts/9");
     });
 
     it("offers the boost to someone who runs the ads", async () => {
         renderApp("/social/analytics", boss, ...liveAnalytics().handlers);
-        const list = await screen.findByRole("list", { name: "Findings" });
-        expect(within(list).getByRole("link", { name: "Open the post to boost it" })).toHaveAttribute("href", "/social/posts/9");
+        const list = await screen.findByRole("region", { name: "Try this" });
+        expect(within(list).getByRole("link", { name: /Boost it/ })).toHaveAttribute("href", "/social/posts/9");
     });
 
     it("says when nothing stands out, and leaves the figures standing when the findings can't be read", async () => {
@@ -396,7 +402,7 @@ describe("the Overview's findings", () => {
         live.box.findingsFail = true;
         renderApp("/social/analytics", maya, ...live.handlers);
         expect(await screen.findByRole("group", { name: "Instagram idindetails" })).toBeInTheDocument();
-        expect(screen.queryByRole("list", { name: "Findings" })).toBeNull();
+        expect(screen.queryByRole("region", { name: "Going well" })).toBeNull();
         expect(screen.queryByText(/Nothing stands out yet/)).toBeNull();
     });
 });

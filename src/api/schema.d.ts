@@ -29146,6 +29146,12 @@ export interface components {
         };
         /** @enum {unknown} */
         SocialFindingAction: "open_content" | "open_publishing" | "plan_posts" | "open_post" | "boost_post";
+        SocialFindingBarResponse: {
+            label: string;
+            text: string;
+            /** Format: double */
+            value: number;
+        };
         SocialFindingFigureResponse: {
             label: string;
             value: string;
@@ -29154,6 +29160,7 @@ export interface components {
         SocialFindingKind: "trend" | "strategy" | "underperformance" | "boost" | "schedule";
         SocialFindingResponse: {
             action: components["schemas"]["SocialFindingAction"];
+            bars: components["schemas"]["SocialFindingBarResponse"][];
             code: string;
             confidence: null | components["schemas"]["SocialConfidence"];
             do: string;
@@ -29166,9 +29173,12 @@ export interface components {
             sample: null | number;
             /** Format: int64 */
             targetId: null | number;
+            tone: components["schemas"]["SocialFindingTone"];
             what: string;
             why: string;
         };
+        /** @enum {unknown} */
+        SocialFindingTone: "good" | "try" | "look";
         SocialFindingsResponse: {
             configured: boolean;
             findings: components["schemas"]["SocialFindingResponse"][];
