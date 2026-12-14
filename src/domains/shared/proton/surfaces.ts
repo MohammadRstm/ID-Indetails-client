@@ -1,7 +1,7 @@
 import type { Schemas } from "@/api/types";
 import { P } from "@/app/permissions/codes";
 import type { Domain, Permissions } from "@/app/permissions/permissions";
-import { canOpen, companyRoutes, websiteRoutes } from "@/app/routing/routeTable";
+import { canOpen, companyRoutes, socialRoutes, websiteRoutes } from "@/app/routing/routeTable";
 import { previewPath } from "@/domains/design/projects/portal/previewApi";
 
 export type ProtonSurface = NonNullable<Schemas["ProtonSurface"]>;
@@ -9,12 +9,17 @@ export type ProtonSurface = NonNullable<Schemas["ProtonSurface"]>;
 /** Where a surface opens: a route of this app (its own link opens it), or an opener a showing page registered. */
 export type SurfaceTarget = { kind: "go"; path: string } | { kind: "opener"; id: string } | { kind: "log_work" };
 
-/** `itemId`: a project file, for its comments or its thread in the discussion. */
-export type Ask = { p: Permissions; domain: Domain | null; id: number | null; section: string | null; tab: string | null; itemId?: number | null };
+/**
+ * `itemId`: a project file, for its comments or its thread in the discussion. `current`: the business the person is
+ * in, null outside one (the company area or a service's), undefined when not known.
+ */
+export type Ask = { p: Permissions; domain: Domain | null; current?: Domain | null; id: number | null; section: string | null; tab: string | null; itemId?: number | null };
 
 /** The settings sections and company tabs a link may name: the pages' own. */
-const SETTINGS = ["general", "time", "finance", "projects", "notifications", "teams", "admins", "data", "labels", "contact"] as const;
-const COMPANY_TABS = ["overview", "people", "teams"] as const;
+const SETTINGS: Record<NonNullable<Schemas["ProtonSettingsSection"]>, true> = {
+    general: true, time: true, finance: true, projects: true, notifications: true, teams: true, admins: true, data: true, labels: true, contact: true, types: true, media: true,
+};
+const COMPANY_TABS = ["overview", "people", "teams", "meetings"] as const;
 
 export const inArea = (a: Ask, path: string, allowed = true): SurfaceTarget | null =>
     allowed && a.domain && canOpen(a.p, a.domain, path.split("?")[0]) ? { kind: "go", path: `/${a.domain}/${path}` } : null;
@@ -28,6 +33,20 @@ export const inWebsite = (a: Ask, path: string, allowed = true): SurfaceTarget |
 /** A Design project's files and client portal tabs: the page itself works out who may see which part. */
 export const onDesignProject = (a: Ask, query: string, allowed = true) => (a.domain === "design" ? onRecord(a, "projects", query, allowed) : null);
 const seesPortalFiles = (p: Permissions) => p.hasAny(P.CLIENT_PORTAL_MANAGE, P.CLIENT_ACCESS_MANAGE);
+
+/**
+ * A settings section where the person is: media in the Social media area's Settings; outside a business, the company's
+ * Settings on the business asked for, for whoever has them; otherwise the business's own Settings.
+ */
+function settingsAt(a: Ask): SurfaceTarget | null {
+    if (a.section == null || !Object.hasOwn(SETTINGS, a.section)) return null;
+    const query = `settings?section=${a.section}`;
+    if (a.section === "media") {
+        return a.p.hasSocialArea && socialRoutes.find((r) => r.path === "settings")?.access(a.p) ? { kind: "go", path: `/social/${query}` } : null;
+    }
+    const company = a.current === null && a.domain ? inCompany(a, `${query}&domain=${a.domain}`) : null;
+    return company ?? inArea(a, query);
+}
 
 /**
  * Every surface the API can name, and where it is here: the same permissions the page itself checks before it shows
@@ -59,7 +78,7 @@ export const SURFACES: Record<ProtonSurface, (a: Ask) => SurfaceTarget | null> =
     message_team: (a) => (a.id != null ? inArea(a, `messages?group=${a.id}`) : null),
     log_work: (a) => (a.domain === "design" && a.p.canSeeDomain("design") && a.p.has(P.WORK_ENTRY_CREATE) ? { kind: "log_work" } : null),
     report_bug: () => ({ kind: "opener", id: "report_bug" }),
-    settings_section: (a) => (SETTINGS.includes(a.section as never) ? inArea(a, `settings?section=${a.section}`) : null),
+    settings_section: settingsAt,
     company_overview_tab: (a) => (COMPANY_TABS.includes(a.tab as never) ? inCompany(a, a.tab === "overview" ? "overview" : `overview?tab=${a.tab}`) : null),
     // the company calendar: a month's view offers adding a holiday to whoever sets the working time
     holidays: (a) => inCompany(a, "calendar"),

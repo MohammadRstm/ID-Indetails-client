@@ -41,7 +41,7 @@ const TALENT_PAGES: Record<string, Page> = {
     staff: "talent_staff", settings: "talent_settings", advances: "my_advances",
 };
 const RECORDS: Record<string, Schemas["ProtonRefType"]> = { projects: "project", clients: "client", people: "person" };
-const SECTIONS: readonly Section[] = ["financials", "payments", "vos", "insights", "overview", "analytics", "contributors", "requirements", "timeline", "meetings", "files", "portal"];
+const SECTIONS: readonly Section[] = ["financials", "payments", "vos", "insights", "overview", "analytics", "contributors", "requirements", "timeline", "meetings", "files", "portal", "boa"];
 const PARTS: Partial<Record<Section, readonly Part[]>> = {
     files: ["presentation", "model", "drawing"],
     portal: ["presentation", "model", "drawing", "access", "discussion"],

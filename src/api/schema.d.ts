@@ -26863,7 +26863,7 @@ export interface components {
         /** @enum {unknown} */
         ProtonColumnKind: "text" | "status" | "date" | "week" | "month" | "number";
         /** @enum {unknown} */
-        ProtonCompanyTab: "overview" | "people" | "teams" | null;
+        ProtonCompanyTab: "overview" | "people" | "teams" | "meetings" | null;
         /**
          * @default standard
          * @enum {unknown}
@@ -26934,7 +26934,9 @@ export interface components {
             questions: number;
         };
         /** @enum {unknown} */
-        ProtonPageTab: "overview" | "projects" | "clients" | "billing" | "costs" | "insights" | "utilization" | "people" | "money" | "entries" | "monthly" | "annual" | null;
+        ProtonPageTab: "overview" | "projects" | "clients" | "billing" | "costs" | "insights" | "utilization" | "people" | "money" | "entries" | "monthly" | "annual" | "content" | "audience" | "publishing" | "campaigns" | "paid" | "transactions" | null;
+        /** @enum {unknown} */
+        ProtonHelpTopic: "start" | "work" | "projects" | "clients" | "billing" | "people" | "company" | "website" | "social" | "talent" | "settings" | "pay" | "money" | null;
         /** @enum {unknown} */
         ProtonForm: "client" | "meeting" | "new_project" | "edit_project" | "report_bug" | "invite" | "message" | "log_work" | "requirement" | "work_entry_comment" | "report_options" | "team" | "profile" | "file_rename" | "file_comment" | "portal_intro" | "portal_message" | "website_project" | "website_service" | "website_location" | "website_social_link" | "company_details" | "company_expense" | "materials" | "invoice" | "payment" | "project_expense" | "labour_week" | "schedule" | "hour_excuse";
         ProtonFormFill: {
@@ -27044,7 +27046,7 @@ export interface components {
         /** @enum {unknown} */
         ProtonProjectPart: "presentation" | "model" | "drawing" | "access" | "discussion" | "overview" | "payments" | "accounts" | "boqs" | "supervision" | "expenses" | "labour" | "staff" | null;
         /** @enum {unknown} */
-        ProtonProjectSection: "financials" | "payments" | "vos" | "insights" | "overview" | "analytics" | "contributors" | "requirements" | "timeline" | "meetings" | "files" | "portal" | null;
+        ProtonProjectSection: "financials" | "payments" | "vos" | "insights" | "overview" | "analytics" | "contributors" | "requirements" | "timeline" | "meetings" | "files" | "portal" | "boa" | null;
         /** @enum {unknown} */
         ProtonQuickReply: "yes" | "no" | "design" | "execution" | "today" | "this_week" | "last_week" | "this_month" | "last_month" | "this_quarter" | "last_quarter" | "this_year" | "last_year";
         ProtonQuickReplyOption: {
@@ -27089,7 +27091,7 @@ export interface components {
             unit: components["schemas"]["ProtonUnit"];
         };
         /** @enum {unknown} */
-        ProtonSettingsSection: "general" | "time" | "finance" | "projects" | "notifications" | "teams" | "admins" | "data" | "labels" | "contact" | null;
+        ProtonSettingsSection: "general" | "time" | "finance" | "projects" | "notifications" | "teams" | "admins" | "data" | "labels" | "contact" | "types" | "media" | null;
         ProtonSourceResponse: {
             comparedWith: null | string;
             label: string;
@@ -27155,6 +27157,7 @@ export interface components {
             day: null | string;
             domain: null | string;
             fill: null | components["schemas"]["ProtonFormFill"];
+            helpTopic: null | components["schemas"]["ProtonHelpTopic"];
             /** Format: int64 */
             id: null | number;
             /** Format: int64 */

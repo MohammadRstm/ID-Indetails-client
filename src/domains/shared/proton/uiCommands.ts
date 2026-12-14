@@ -37,7 +37,7 @@ const DOMAINS: readonly Domain[] = ["design", "execution"];
 /** A project page's tabs Proton may name; the page itself falls back to the person's first tab for one they don't have. */
 const SECTIONS = {
     financials: "financials", payments: "payments", vos: "vos", insights: "insights", overview: "overview", analytics: "analytics", contributors: "contributors",
-    requirements: "requirements", timeline: "timeline", meetings: "meetings", files: "files", portal: "portal",
+    requirements: "requirements", timeline: "timeline", meetings: "meetings", files: "files", portal: "portal", boa: "boa",
 } as const;
 /** The parts of the files and client portal tabs: their sections, and on the portal the client's access and the discussion. */
 const FILE_PARTS = ["presentation", "model", "drawing"] as const;
@@ -48,6 +48,11 @@ const SITE_PARTS = ["overview", "payments", "accounts", "boqs", "supervision", "
 const TABS = ["overview", "projects", "clients", "billing", "costs", "insights"] as const;
 /** The Design Reports page's tabs; the page falls back to its overview for one the person doesn't have. */
 const REPORT_TABS = ["overview", "projects", "people", "utilization", "money", "entries"] as const;
+/** Social media analytics' tabs (each its own address) and the pocket money's; the pages fall back to their first. */
+const SOCIAL_ANALYTICS_TABS = ["overview", "content", "audience", "publishing", "campaigns", "paid"] as const;
+const POCKET_TABS = ["transactions"] as const;
+/** Help's topics, as its own list names them. */
+const HELP_TOPICS = ["start", "work", "projects", "clients", "billing", "people", "company", "website", "social", "talent", "settings", "pay", "money"] as const;
 /** The first year the company's reports and calendar go back to. */
 const FIRST_YEAR = 2000;
 
@@ -197,7 +202,9 @@ export function stepOf(command: unknown, p: Permissions, current: Domain | null)
                 return p.hasWebsiteArea && websiteRoutes.find((r) => r.path === page.path)?.access(p) ? { kind: "go", path: `/website/${page.path}`, label } : null;
             }
             if (page.social) {
-                return p.hasSocialArea && socialRoutes.find((r) => r.path === page.path)?.access(p) ? { kind: "go", path: `/social/${page.path}`, label } : null;
+                // an analytics tab is its own address, behind the page's own access
+                const path = c.page === "social_analytics" && has(SOCIAL_ANALYTICS_TABS, c.tab) && c.tab !== "overview" ? `analytics/${c.tab}` : page.path;
+                return p.hasSocialArea && socialRoutes.find((r) => r.path === page.path)?.access(p) ? { kind: "go", path: `/social/${path}`, label } : null;
             }
             if (page.leads) {
                 const path = c.page === "lead_search_leads" && isId(c.id) ? `leads/${c.id}` : page.path;
@@ -222,17 +229,20 @@ export function stepOf(command: unknown, p: Permissions, current: Domain | null)
             const query = c.page === "projects" && isId(c.clientId) ? `?client=${c.clientId}`
                 : c.page === "financials" && has(TABS, c.tab) ? `?tab=${c.tab}`
                 : c.page === "reports" && has(REPORT_TABS, c.tab) ? `?tab=${c.tab}`
+                : c.page === "pocket" && has(POCKET_TABS, c.tab) ? `?tab=${c.tab}`
+                : c.page === "help" && has(HELP_TOPICS, c.helpTopic) ? `?topic=${c.helpTopic}`
                 : "";
             return domainPath(c.domain, `${page.path}${query}`);
         }
         case "open_surface": {
             if (!has(SURFACES, c.surface)) return null;
-            // the Website area is no business: its surfaces check it themselves, and a business's never opens there
+            // the Website and Social media areas are no business: their surfaces check them themselves, and a business's never opens there
             const website = c.domain === "website";
-            const domain = c.domain == null || website ? null : visible(c.domain) ? c.domain : undefined;
-            if (domain === undefined || (website && !p.hasWebsiteArea)) return null;
+            const social = c.domain === "social";
+            const domain = c.domain == null || website || social ? null : visible(c.domain) ? c.domain : undefined;
+            if (domain === undefined || (website && !p.hasWebsiteArea) || (social && !p.hasSocialArea)) return null;
             const target = SURFACES[c.surface]({
-                p, domain: website ? null : domain ?? current, id: isId(c.id) ? c.id : null,
+                p, domain: website || social ? null : domain ?? current, current, id: isId(c.id) ? c.id : null,
                 section: typeof c.settingsSection === "string" ? c.settingsSection : null,
                 tab: typeof c.companyTab === "string" ? c.companyTab : null,
                 itemId: isId(c.itemId) ? c.itemId : null,

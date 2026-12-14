@@ -70,6 +70,26 @@ describe("Proton's UI commands", () => {
         expect(go({ page: "time_off" }, designAdmin, "design")).toBeNull();
     });
 
+    it("open the tabs, topics and sections a page has, and none it doesn't", () => {
+        const go = (fields: Record<string, unknown>, who = superAdmin, current: "design" | "execution" | null = null) => stepOf(command(fields), who, current);
+        expect(go({ type: "open_page", page: "social_analytics", tab: "audience" })).toMatchObject({ path: "/social/analytics/audience" });
+        expect(go({ type: "open_page", page: "social_analytics", tab: "overview" })).toMatchObject({ path: "/social/analytics" });
+        expect(go({ type: "open_page", page: "pocket", domain: "execution", tab: "transactions" }, superAdmin, "execution")).toMatchObject({ path: "/execution/pocket?tab=transactions" });
+        expect(go({ type: "open_page", page: "help", domain: "design", helpTopic: "money" }, superAdmin, "design")).toMatchObject({ path: "/design/help?topic=money" });
+        expect(go({ type: "open_page", page: "help", domain: "design", helpTopic: "../x" }, superAdmin, "design")).toMatchObject({ path: "/design/help" });
+        expect(go({ type: "open_project", id: 4, domain: "design", section: "boa" }, superAdmin, "design")).toMatchObject({ path: "/design/projects/4?tab=boa" });
+        expect(go({ type: "open_surface", surface: "company_overview_tab", companyTab: "meetings" })).toMatchObject({ path: "/company/overview?tab=meetings" });
+        // settings: in a business its own; outside one the company's, on the business asked for; media in the Social media area
+        expect(go({ type: "open_surface", surface: "settings_section", domain: "design", settingsSection: "types" }, superAdmin, "design"))
+            .toMatchObject({ path: "/design/settings?section=types" });
+        expect(go({ type: "open_surface", surface: "settings_section", domain: "execution", settingsSection: "finance" }))
+            .toMatchObject({ path: "/company/settings?section=finance&domain=execution" });
+        expect(go({ type: "open_surface", surface: "settings_section", domain: "social", settingsSection: "media" }))
+            .toMatchObject({ path: "/social/settings?section=media" });
+        expect(go({ type: "open_surface", surface: "settings_section", domain: "design", settingsSection: "x" }, superAdmin, "design")).toBeNull();
+        expect(go({ type: "open_surface", surface: "settings_section", domain: "social", settingsSection: "media" }, designAdmin, "design")).toBeNull();
+    });
+
     it("reject what they don't know, can't parse, or the person may not open", () => {
         const refused = [
             command({ type: "navigate_to_url", url: "javascript:alert(1)" }),
