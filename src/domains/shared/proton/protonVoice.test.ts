@@ -50,9 +50,10 @@ class FakeStream {
 const track = { enabled: true, stop: vi.fn() };
 const getUserMedia = vi.fn();
 
-const reply = (text: string, cards: string[] = []) => ({
+const reply = (text: string, cards: string[] = [], decided: { title: string; status: string; message: string }[] = []) => ({
     conversationId: "c1", reply: text, refs: [], limited: false, sources: [], uiCommands: [], choices: [], quickReplies: [], suggestions: [],
     pendingActions: cards.map((title, i) => ({ id: `a${i}`, preview: { title } })), rolledOver: false,
+    decided: decided.map(({ title, status, message }, i) => ({ action: { id: `d${i}`, preview: { title } }, status, message, atOnce: false })),
 }) as unknown as ProtonReply;
 
 const channel = () => peers.at(-1)!.channel!;
@@ -134,7 +135,9 @@ describe("talking to Proton", () => {
         const [card] = sentOf("session.thinking.append");
         expect(card).toMatchObject({ delegation_id: "item_1" });
         expect(String(card.content)).toContain('"Put Villa Mounir on hold"');
-        expect(String(card.content)).toContain("saying yes does not confirm it");
+        // the card can be answered aloud, and only Proton confirms it
+        expect(String(card.content)).toContain("They can say yes or no");
+        expect(String(card.content)).toContain("only Proton can confirm or cancel it");
         expect(voice.result.current.status).toBe("listening");
         expect(voice.result.current.heard).toBe("");
     });
@@ -268,5 +271,21 @@ describe("what the voice model is given", () => {
         expect(voiceUpdatesOf({ kind: "failed", message: "Proton isn't switched on." })).toEqual({ say: ["I couldn't get that: Proton isn't switched on."], know: [] });
         expect(voiceUpdatesOf({ kind: "replaced" })).toEqual({ say: [], know: [] });
         expect(voiceUpdatesOf({ kind: "answer", reply: reply("Done.") })).toEqual({ say: ["Done."], know: [] });
+    });
+
+    it("tells the voice model what a spoken yes or no did, so it never says more than the API answered", () => {
+        const { know } = voiceUpdatesOf({
+            kind: "answer",
+            reply: reply("It's on hold.", [], [
+                { title: "Put Villa Mounir on hold", status: "succeeded", message: "Villa Mounir is now on hold." },
+                { title: "Archive Beit Nour", status: "cancelled", message: "Cancelled. Nothing was changed." },
+                { title: "Complete Villa Rami", status: "failed", message: "It still has open requirements." },
+            ]),
+        });
+        expect(know).toEqual([
+            'Done, and recorded: "Put Villa Mounir on hold". Villa Mounir is now on hold.',
+            'The card "Archive Beit Nour" was cancelled. Nothing was changed.',
+            'The change "Complete Villa Rami" was not made: It still has open requirements.',
+        ]);
     });
 });

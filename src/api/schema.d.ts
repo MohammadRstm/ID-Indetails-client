@@ -26919,6 +26919,13 @@ export interface components {
             /** Format: int32 */
             questions: number;
         };
+        ProtonDecidedAction: {
+            action: components["schemas"]["ProtonPendingAction"];
+            /** @default false */
+            atOnce: boolean;
+            message: string;
+            status: components["schemas"]["ProtonActionStatus"];
+        };
         ProtonDomainUsageResponse: {
             /** Format: double */
             costUsd: number;
@@ -27058,6 +27065,7 @@ export interface components {
             choices: components["schemas"]["ProtonChoice"][];
             /** Format: uuid */
             conversationId: string;
+            decided: components["schemas"]["ProtonDecidedAction"][];
             limited: boolean;
             pendingAction: null | components["schemas"]["ProtonPendingAction"];
             pendingActions: components["schemas"]["ProtonPendingAction"][];

@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useState } from "react";
 import { errorMessage } from "@/api/errors";
 import { cx } from "@/shared/utils/cx";
 import { useDecideAction, useMyProtonActions, type ProtonActionSummary, type ProtonPendingAction } from "./protonApi";
@@ -34,14 +34,14 @@ function stateOf(summary: ProtonActionSummary): ActionState {
 }
 
 /**
- * A change Proton proposed, exactly as the API stored it. Nothing happens until the person presses Confirm; the
- * button sends only the proposal's id (and, where the card asks for it, the phrase the person typed), and the API
- * checks and runs the stored change itself. Typing "yes" in the chat never confirms anything.
+ * A change Proton proposed, exactly as the API stored it. Nothing happens until the person says so: Confirm here
+ * sends only the proposal's id, and the API checks and runs the stored change itself. Their own yes or no, typed or
+ * said, does the same through Proton, and the card then shows what the API answered (`state`). Nothing is typed into
+ * a card: a strong one names what it acts on, to check, and takes a second step.
  */
 export default function ActionCard({ action, conversationId, state, replaced, onDecided }: ActionCardProps) {
     const decide = useDecideAction();
     const run = useRunProtonCommands();
-    const phraseId = useId();
     const { preview } = action;
     const restored = useMyProtonActions(state.kind === "closed");
     const known = state.kind === "closed" ? restored.data?.find((a) => a.id === action.id) : undefined;
@@ -62,15 +62,13 @@ export default function ActionCard({ action, conversationId, state, replaced, on
         const id = setTimeout(() => setArmed(true), ARM_MS);
         return () => clearTimeout(id);
     }, [reviewing]);
-    const [typed, setTyped] = useState("");
 
     const open = current.kind === "open" && !replaced && !expired;
     const strong = preview.confirm !== "standard";
-    const phraseMatches = preview.phrase != null && typed.trim().toLowerCase() === preview.phrase.trim().toLowerCase();
-    const canConfirm = !decide.isPending && (preview.confirm === "typed" ? phraseMatches : preview.confirm !== "two_step" || armed);
+    const canConfirm = !decide.isPending && (!strong || armed);
 
     const send = (decision: "confirm" | "cancel") =>
-        decide.mutate({ action, conversationId, decision, typed: decision === "confirm" && preview.confirm === "typed" ? typed : undefined }, {
+        decide.mutate({ action, conversationId, decision }, {
             onSuccess: (outcome) => {
                 // in a voice conversation, the voice says what became of it, and only once the API has said so
                 if (decision !== "confirm") {
@@ -93,7 +91,7 @@ export default function ActionCard({ action, conversationId, state, replaced, on
         <div className={cx("proton-action", !open && "closed", strong && "strong")} role="group" aria-label={preview.title}>
             <div className="proton-action-head">
                 <span className="proton-action-kicker">
-                    Change for you to confirm{preview.area && AREAS[preview.area] ? ` · ${AREAS[preview.area]}` : ""}
+                    {current.kind === "done" ? "Change made" : "Change for you to confirm"}{preview.area && AREAS[preview.area] ? ` · ${AREAS[preview.area]}` : ""}
                 </span>
                 <span className={cx("pill", strong ? "pill-neg" : action.risk === "low" ? "pill-low" : "pill-mid")}>
                     {strong ? "Check carefully" : action.risk === "low" ? "Low risk" : "Medium risk"}
@@ -117,17 +115,14 @@ export default function ActionCard({ action, conversationId, state, replaced, on
             {preview.opensAfter && open && <div className="muted proton-action-note">After you confirm, I'll open {preview.opensAfter}.</div>}
 
             {open && preview.confirm === "typed" && preview.phrase && (
-                <div className="proton-action-phrase">
-                    <label htmlFor={phraseId}>Type <b>{preview.phrase}</b> to confirm</label>
-                    <input id={phraseId} className="input" value={typed} autoComplete="off" spellCheck={false}
-                        onChange={(e) => setTyped(e.target.value)} />
-                </div>
+                <div className="proton-action-phrase">Check this is right before you confirm: <b>{preview.phrase}</b></div>
             )}
 
             {open ? (
                 <div className="proton-action-foot">
+                    <span className="muted proton-action-hint">Or just tell me yes or no.</span>
                     <button className="btn btn-sm" disabled={decide.isPending} onClick={() => send("cancel")}>Cancel</button>
-                    {preview.confirm === "two_step" && !reviewing ? (
+                    {strong && !reviewing ? (
                         <button className="btn btn-sm" onClick={() => setReviewing(true)}>Review</button>
                     ) : (
                         <button className="btn btn-sm btn-primary" disabled={!canConfirm} onClick={() => send("confirm")}>

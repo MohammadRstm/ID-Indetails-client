@@ -371,8 +371,9 @@ table { line-height: normal; font-weight: normal; }
 .proton-action-changes dd { margin: 0; overflow-wrap: anywhere; }
 .proton-action-note { font-size: 12px; margin-top: 8px; }
 .proton-action-note.neg { color: var(--now); }
-.proton-action-phrase { display: grid; gap: 4px; margin-top: 10px; font-size: 12.5px; }
-.proton-action-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+.proton-action-phrase { margin-top: 10px; font-size: 12.5px; overflow-wrap: anywhere; }
+.proton-action-foot { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 10px; }
+.proton-action-hint { margin-right: auto; font-size: 12px; }
 .proton-action-outcome { margin-top: 10px; font-size: 12.5px; }
 .proton-remember { align-self: flex-end; font-size: 11px; padding: 0 6px; opacity: .7; }
 .proton-remember:hover, .proton-remember:focus-visible { opacity: 1; }

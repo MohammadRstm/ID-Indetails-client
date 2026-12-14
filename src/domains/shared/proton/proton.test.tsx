@@ -35,6 +35,7 @@ const reply = (text: string, cards: typeof action | (typeof action)[] | null = n
     suggestions: [] as string[],
     pendingActions: cards == null ? [] : Array.isArray(cards) ? cards : [cards],
     pendingAction: cards == null ? null : Array.isArray(cards) ? cards.at(-1) ?? null : cards,
+    decided: [] as { action: typeof action; status: string; message: string; atOnce: boolean }[],
     rolledOver: false,
 });
 
@@ -113,12 +114,14 @@ describe("Proton", () => {
         expect(within(card).getByText("Medium risk")).toBeInTheDocument();
         expect(within(card).getByText("Active")).toBeInTheDocument();
 
-        // typing "yes" is just another question: it confirms nothing
+        // "yes" goes to Proton as a question like any other: the app confirms nothing by itself, and the card stays
+        // open unless the API's answer says the yes was taken
         await user.type(within(panel).getByRole("textbox", { name: "Ask Proton" }), "yes");
         await user.click(within(panel).getByRole("button", { name: "Send" }));
         await within(panel).findByText("Okay.");
         expect(sent.decisions).toEqual([]);
         expect(sent.questions[1]).toEqual({ conversationId: "c1", text: "yes", page: onHelp });
+        expect(within(card).getByRole("button", { name: "Confirm" })).toBeEnabled();
 
         await user.click(within(card).getByRole("button", { name: "Confirm" }));
         expect(await within(card).findByText("Villa Mounir is now on hold.")).toBeInTheDocument();
@@ -170,7 +173,52 @@ describe("Proton", () => {
         expect(within(requirement).getByRole("button", { name: "Confirm" })).toBeEnabled();
     });
 
-    it("ask for a review first on a strong change, and for the phrase where the card asks for one", async () => {
+    it("close a card the person answered in words, with what the API says became of it", async () => {
+        const second = { ...action, id: "a2", tool: "propose_add_requirement", preview: { ...action.preview, title: "Add a requirement to Villa Mounir" } };
+        const { handlers, sent } = protonHandlers([
+            reply("Two changes for you.", [action, second]),
+            { ...reply("Done: Villa Mounir is on hold."), decided: [{ action, status: "succeeded", message: "Villa Mounir is now on hold.", atOnce: false }] },
+            { ...reply("Left as it was."), decided: [{ action: second, status: "cancelled", message: "Cancelled. Nothing was changed.", atOnce: false }] },
+        ]);
+        renderApp("/design/help", personas.superAdmin, ...handlers);
+        const { user, panel } = await openAndAsk("Put it on hold and add a requirement");
+        const hold = await within(panel).findByRole("group", { name: "Put Villa Mounir on hold" });
+        const requirement = within(panel).getByRole("group", { name: "Add a requirement to Villa Mounir" });
+        expect(within(hold).getByText("Or just tell me yes or no.")).toBeInTheDocument();
+
+        await user.type(within(panel).getByRole("textbox", { name: "Ask Proton" }), "yes, put it on hold");
+        await user.click(within(panel).getByRole("button", { name: "Send" }));
+        expect(await within(hold).findByText("Villa Mounir is now on hold.")).toBeInTheDocument();
+        expect(within(hold).queryByRole("button", { name: "Confirm" })).not.toBeInTheDocument();
+        expect(within(hold).getByText("Change made · Design")).toBeInTheDocument();
+        // the other card is still the person's to answer
+        expect(within(requirement).getByRole("button", { name: "Confirm" })).toBeEnabled();
+
+        await user.type(within(panel).getByRole("textbox", { name: "Ask Proton" }), "no, leave the requirement");
+        await user.click(within(panel).getByRole("button", { name: "Send" }));
+        expect(await within(requirement).findByText("Cancelled. Nothing was changed.")).toBeInTheDocument();
+        // the yes and the no went to Proton as words: the app pressed nothing
+        expect(sent.decisions).toEqual([]);
+        expect(currentChat().actions).toEqual({ a1: { kind: "done", message: "Villa Mounir is now on hold." }, a2: { kind: "cancelled" } });
+    });
+
+    it("show a small change Proton made at once as a finished card, with nothing to confirm", async () => {
+        const added = { ...action, id: "a2", tool: "propose_add_requirement", risk: "low", preview: { ...action.preview, title: "Add a requirement to Villa Mounir" } };
+        const { handlers, sent } = protonHandlers([
+            { ...reply("Added it."), decided: [{ action: added, status: "succeeded", message: "Added \"Call the client\" to Villa Mounir.", atOnce: true }] },
+        ]);
+        renderApp("/design/help", personas.superAdmin, ...handlers);
+        const { panel } = await openAndAsk("Add a requirement to Villa Mounir: call the client");
+
+        const card = await within(panel).findByRole("group", { name: "Add a requirement to Villa Mounir" });
+        expect(within(card).getByText("Change made · Design")).toBeInTheDocument();
+        expect(within(card).getByText('Added "Call the client" to Villa Mounir.')).toBeInTheDocument();
+        expect(within(card).queryByRole("button", { name: "Confirm" })).not.toBeInTheDocument();
+        expect(within(card).queryByRole("button", { name: "Cancel" })).not.toBeInTheDocument();
+        expect(sent.decisions).toEqual([]);
+    });
+
+    it("ask for a review first on a strong change, and name what to check where the card says so", async () => {
         const strong = { ...action, preview: { ...action.preview, confirm: "two_step", irreversible: true } };
         const typed = { ...action, id: "a2", tool: "propose_archive_project", preview: { ...action.preview, title: "Archive Villa Mounir", confirm: "typed", phrase: "Villa Mounir" } };
         const { handlers, sent } = protonHandlers([reply("Two changes to confirm.", [strong, typed])]);
@@ -186,13 +234,16 @@ describe("Proton", () => {
         expect(within(hold).getByRole("button", { name: "Confirm" })).toBeDisabled();
         await waitFor(() => expect(within(hold).getByRole("button", { name: "Confirm" })).toBeEnabled());
 
+        // the strongest card names what it acts on, to check: nothing is typed into it
         const archive = within(panel).getByRole("group", { name: "Archive Villa Mounir" });
-        const confirm = within(archive).getByRole("button", { name: "Confirm" });
-        expect(confirm).toBeDisabled();
-        await user.type(within(archive).getByLabelText(/to confirm/), "villa mounir");
-        await user.click(confirm);
+        expect(within(archive).getByText(/Check this is right before you confirm/)).toHaveTextContent("Villa Mounir");
+        expect(within(archive).queryByRole("textbox")).not.toBeInTheDocument();
+        expect(within(archive).queryByRole("button", { name: "Confirm" })).not.toBeInTheDocument();
+        await user.click(within(archive).getByRole("button", { name: "Review" }));
+        await waitFor(() => expect(within(archive).getByRole("button", { name: "Confirm" })).toBeEnabled());
+        await user.click(within(archive).getByRole("button", { name: "Confirm" }));
         await within(archive).findByText("Villa Mounir is now on hold.");
-        expect(sent.decisions).toEqual([{ path: "a2/confirm", body: { conversationId: "c1", typed: "villa mounir" } }]);
+        expect(sent.decisions).toEqual([{ path: "a2/confirm", body: { conversationId: "c1" } }]);
     });
 
     it("bring back a card that is still waiting after a reload, and say what became of one that isn't", async () => {

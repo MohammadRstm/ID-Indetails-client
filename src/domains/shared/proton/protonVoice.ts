@@ -11,7 +11,8 @@ import { personSpoke, spoke } from "./protonStore";
  * Talking to Proton. The voice model (GPT-Live, over WebRTC straight from the browser) only listens and speaks: when
  * the person asks for anything about the company or the app, it hands the request off, and this asks Proton the
  * same way as a typed question, in the same chat. Proton's answer goes back to the voice model to say, and stays in
- * the chat with its links, buttons and cards. Speech never confirms a change: the card's Confirm does.
+ * the chat with its links, buttons and cards. A card is answered by saying yes or no: the voice model hands that answer
+ * off like any other request, and only the API decides whether it confirms (never the voice model, never this file).
  */
 
 export type VoiceStatus = "idle" | "connecting" | "listening" | "thinking" | "speaking" | "ending" | "error";
@@ -112,12 +113,18 @@ export function voiceUpdatesOf(answer: VoiceAnswer): { say: string[]; know: stri
     const { reply } = answer;
     const cards = reply.pendingActions.map((card) => `"${card.preview.title}"`);
     const shown = parseBlocks(reply.blocks).map((block) => `"${block.title}"`);
+    // an API from before cards could be answered in words sends none
+    const decided = (reply as Partial<typeof reply>).decided ?? [];
     return {
         say: chunksOf(plainText(reply.reply)),
         know: [
+            ...decided.map((d) => d.status === "succeeded" ? `Done, and recorded: "${d.action.preview.title}". ${d.message}`
+                : d.status === "cancelled" ? `The card "${d.action.preview.title}" was cancelled. Nothing was changed.`
+                : `The change "${d.action.preview.title}" was not made: ${d.message}`),
             ...(cards.length === 0 ? [] : [
-                `A card is on the person's screen: ${cards.join(", ")}. Nothing has been changed. They press Confirm on it to go ahead; `
-                + "saying yes does not confirm it.",
+                `Waiting for the person's answer: ${cards.join(", ")}. Nothing has been changed yet. They can say yes or no, or press Confirm `
+                + "on the screen. When they answer, hand it off at once, in their words: only Proton can confirm or cancel it, "
+                + "so never say it is done until Proton says so.",
             ]),
             ...(shown.length === 0 ? [] : [
                 `On the person's screen now: ${shown.join(", ")}. Say it's on screen; don't read out every figure in it.`,

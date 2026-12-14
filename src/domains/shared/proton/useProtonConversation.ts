@@ -2,10 +2,12 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { toApiError } from "@/api/errors";
 import { onSessionReset } from "@/app/session/sessionReset";
-import { fetchProtonChat, useRefreshChats, type AskBody, type ProtonChoice, type ProtonQuickReplyOption } from "./protonApi";
-import { chatOf, emptyChat, type ProtonTurn } from "./protonChat";
+import {
+    fetchProtonChat, useRefreshAfterDecision, useRefreshChats, type AskBody, type ProtonChoice, type ProtonDecided, type ProtonQuickReplyOption,
+} from "./protonApi";
+import { chatOf, decidedState, emptyChat, type ProtonTurn } from "./protonChat";
 import { parseBlocks } from "./protonFigures";
-import { answered, asking, changeChat, currentChat, failed, heard, protonSession, stopped, useProton, wrote } from "./protonStore";
+import { answered, asking, celebrate, changeChat, currentChat, failed, heard, protonSession, stopped, useProton, wrote } from "./protonStore";
 import { streamQuestion } from "./protonStream";
 import { startVoice, tellVoiceAnswer, type VoiceAnswer } from "./protonVoice";
 import { useRunProtonCommands } from "./uiCommands";
@@ -26,6 +28,7 @@ export type ProtonConversation = ReturnType<typeof useProtonConversation>;
 export function useProtonConversation() {
     const queryClient = useQueryClient();
     const refreshChats = useRefreshChats();
+    const refreshAfterDecision = useRefreshAfterDecision();
     const page = useProtonPageContext();
     const run = useRunProtonCommands();
     const { chat, askedAt } = useProton();
@@ -61,18 +64,30 @@ export function useProtonConversation() {
             const did = latest.current.run(reply.uiCommands, (message) => {
                 if (protonSession() === asker) add({ from: "note", text: message });
             });
+            // What the person's own words settled while this was answered: a card they said yes or no to changes
+            // where it stands, and a small change done at once is shown under this answer, already finished. An
+            // API from before this existed sends none.
+            const decided: ProtonDecided[] = (reply as Partial<typeof reply>).decided ?? [];
             changeChat((c) => ({
                 ...c,
                 conversationId: reply.conversationId,
+                actions: { ...c.actions, ...Object.fromEntries(decided.map((d) => [d.action.id, decidedState(d)])) },
                 turns: [
                     ...c.turns,
                     ...(reply.rolledOver ? [{ from: "note", text: ROLLED_OVER } as const] : []),
                     {
-                        from: "proton", text: reply.reply, refs: reply.refs, sources: reply.sources, cards: reply.pendingActions,
+                        from: "proton", text: reply.reply, refs: reply.refs, sources: reply.sources,
+                        cards: [...decided.filter((d) => d.atOnce).map((d) => d.action), ...reply.pendingActions],
                         choices: reply.choices, quickReplies: reply.quickReplies, suggestions: reply.suggestions, did, blocks: parseBlocks(reply.blocks),
                     },
                 ],
             }));
+            if (decided.length > 0) {
+                const changed = decided.some((d) => d.status === "succeeded");
+                refreshAfterDecision(changed);
+                if (changed) celebrate();
+            }
+
             answered(reply.reply, did?.startsWith("Opened ") === true);
             // the answer was saved with the chat: the list of chats shows it
             refreshChats();

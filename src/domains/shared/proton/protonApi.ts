@@ -4,6 +4,8 @@ import type { Schemas } from "@/api/types";
 
 export type ProtonReply = Schemas["ProtonReplyResponse"];
 export type ProtonPendingAction = Schemas["ProtonPendingAction"];
+/** A card the person answered in their own words (yes or no), or a small change done at once with no card. */
+export type ProtonDecided = Schemas["ProtonDecidedAction"];
 export type ProtonOutcome = Schemas["ProtonActionOutcomeResponse"];
 export type ProtonActionSummary = Schemas["ProtonActionSummaryResponse"];
 export type ProtonMemory = Schemas["ProtonMemoryResponse"];
@@ -55,19 +57,28 @@ export function useProtonBriefing(enabled = true) {
 }
 
 /**
+ * A change Proton made can touch anything the app shows, so every cached screen is refreshed (`changed`); either way
+ * the list of the person's proposals is read again.
+ */
+export function useRefreshAfterDecision() {
+    const queryClient = useQueryClient();
+    return (changed: boolean) => {
+        if (changed) void queryClient.invalidateQueries({ predicate: (q) => q.queryKey[0] !== protonKey[0] });
+        void queryClient.invalidateQueries({ queryKey: [...protonKey, "actions"] });
+    };
+}
+
+/**
  * Confirms or cancels a proposed change: only its id and conversation go to the API, which runs the stored change
- * (or refuses it) itself. A confirmed change can touch anything Proton shows, so every cached screen is refreshed.
+ * (or refuses it) itself.
  */
 export function useDecideAction() {
-    const queryClient = useQueryClient();
+    const refresh = useRefreshAfterDecision();
     return useMutation({
-        mutationFn: async ({ action, conversationId, decision, typed }: {
-            action: ProtonPendingAction; conversationId: string; decision: "confirm" | "cancel"; typed?: string;
-        }) => (await http.post<ProtonOutcome>(`/proton/actions/${action.id}/${decision}`, { conversationId, ...(typed != null && { typed }) })).data,
-        onSettled: (_outcome, _error, { decision }) => {
-            if (decision === "confirm") void queryClient.invalidateQueries({ predicate: (q) => q.queryKey[0] !== protonKey[0] });
-            void queryClient.invalidateQueries({ queryKey: [...protonKey, "actions"] });
-        },
+        mutationFn: async ({ action, conversationId, decision }: {
+            action: ProtonPendingAction; conversationId: string; decision: "confirm" | "cancel";
+        }) => (await http.post<ProtonOutcome>(`/proton/actions/${action.id}/${decision}`, { conversationId })).data,
+        onSettled: (_outcome, _error, { decision }) => refresh(decision === "confirm"),
     });
 }
 

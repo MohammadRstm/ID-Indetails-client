@@ -1,5 +1,5 @@
 import { onSessionReset } from "@/app/session/sessionReset";
-import type { ProtonChoice, ProtonPendingAction, ProtonQuickReplyOption, ProtonRef, ProtonSavedChat, ProtonSource } from "./protonApi";
+import type { ProtonChoice, ProtonDecided, ProtonPendingAction, ProtonQuickReplyOption, ProtonRef, ProtonSavedChat, ProtonSource } from "./protonApi";
 import { parseBlocks, type ProtonBlock } from "./protonFigures";
 
 /** Where a proposed change stands in the chat. Only "open" can still be confirmed. */
@@ -20,7 +20,7 @@ export type ProtonTurn =
         text: string;
         refs: ProtonRef[];
         sources: ProtonSource[];
-        /** The changes proposed in this reply, each waiting for its own Confirm. */
+        /** The changes of this reply: those done at once (shown finished), then those waiting for the person's yes. */
         cards: ProtonPendingAction[];
         /** Options to pick from; only the newest reply's can still be picked, and so for the replies below. */
         choices: ProtonChoice[];
@@ -52,6 +52,18 @@ const CARD_STATES: Record<string, ActionState> = {
     superseded: { kind: "replaced" },
     expired: { kind: "expired" },
 };
+
+/** What the API says became of a card the person answered in words, or of a change done at once. */
+export function decidedState({ status, message }: ProtonDecided): ActionState {
+    switch (status) {
+        case "succeeded": return { kind: "done", message };
+        case "failed": return { kind: "failed", message };
+        case "cancelled": return { kind: "cancelled" };
+        case "superseded": return { kind: "replaced" };
+        case "expired": return { kind: "expired" };
+        default: return { kind: "closed" };
+    }
+}
 
 /** A saved chat as the panel shows one: its messages as turns, and what became of each card. */
 export function chatOf(saved: ProtonSavedChat): ProtonChat {
