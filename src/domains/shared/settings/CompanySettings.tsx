@@ -16,7 +16,7 @@ import { companyToday, DAYS_LONG } from "@/shared/format/time";
 import { useCurrentUser } from "@/app/session/useSession";
 import FilledNote from "@/domains/shared/proton/FilledNote";
 import { fillChange, useProtonForm } from "@/domains/shared/proton/formFill";
-import { useSaveCompanySettings, useSetLogo, useSetMyProtonOffers, useSetMyProtonSuggestions, useSetProtonFiles, useSetProtonSuggestions, useSetWorkingTime, useWorkingTime, type CompanySettings, type WorkingTime } from "./settingsApi";
+import { useSaveCompanySettings, useSetLogo, useSetMyProtonOffers, useSetMyProtonSuggestions, useSetProtonFiles, useSetProtonSuggestions, useSetVoiceTranscripts, useSetWorkingTime, useWorkingTime, type CompanySettings, type WorkingTime } from "./settingsApi";
 import CompanyLook from "./CompanyLook";
 import { daysText, nextChange } from "./workingTime";
 import { notSaved, saved } from "./settingsToasts";
@@ -201,6 +201,7 @@ function Company({ settings: s }: { settings: CompanySettings }) {
 function ProtonFiles({ settings: s }: { settings: CompanySettings }) {
     const save = useSetProtonFiles();
     const suggest = useSetProtonSuggestions();
+    const voice = useSetVoiceTranscripts();
     return (
         <div className="panel" style={{ marginTop: 14 }}>
             <div className="panel-head"><div><div className="panel-title">Proton</div></div></div>
@@ -216,6 +217,12 @@ function ProtonFiles({ settings: s }: { settings: CompanySettings }) {
                     control={
                         <Toggle checked={s.protonReplySuggestions} label="Suggest replies to clients" disabled={suggest.isPending}
                             onChange={(on) => suggest.mutate(on, { onSuccess: saved(on ? "Proton suggests replies to clients" : "Proton no longer suggests replies"), onError: notSaved })} />
+                    } />
+                <SwitchRow title="Write out voice notes in words"
+                    description="Each daily log's voice note from the last week on is sent to OpenAI to be written out in words, shown under the recording, and Proton reads the words. Off, voice notes stay recordings only."
+                    control={
+                        <Toggle checked={s.voiceTranscripts} label="Write out voice notes in words" disabled={voice.isPending}
+                            onChange={(on) => voice.mutate(on, { onSuccess: saved(on ? "Voice notes are written out in words" : "Voice notes are no longer written out"), onError: notSaved })} />
                     } />
             </div>
         </div>

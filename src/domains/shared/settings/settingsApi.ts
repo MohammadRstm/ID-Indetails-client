@@ -63,6 +63,18 @@ export function useSetProtonFiles() {
     });
 }
 
+/**
+ * Whether daily logs' voice notes are written out in words, which sends each recording to OpenAI
+ * (company_settings:manage).
+ */
+export function useSetVoiceTranscripts() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async (enabled: boolean) => (await http.put<CompanySettings>("/company/voice-transcripts", { enabled })).data,
+        onSuccess: (saved) => queryClient.setQueryData(companySettingsKey, saved),
+    });
+}
+
 /** Whether Proton suggests replies in the discussions with clients, for everyone (company_settings:manage). */
 export function useSetProtonSuggestions() {
     const queryClient = useQueryClient();

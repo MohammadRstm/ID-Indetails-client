@@ -3108,6 +3108,49 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/company/voice-transcripts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["CompanyProtonSwitchRequest"];
+                    "application/json": components["schemas"]["CompanyProtonSwitchRequest"];
+                    "text/json": components["schemas"]["CompanyProtonSwitchRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CompanySettingsResponse"];
+                        "text/json": components["schemas"]["CompanySettingsResponse"];
+                        "text/plain": components["schemas"]["CompanySettingsResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/company/working-time": {
         parameters: {
             query?: never;
@@ -7915,6 +7958,51 @@ export interface paths {
                 };
             };
         };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/meetings/{id}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["SaveMeetingNotesRequest"];
+                    "application/json": components["schemas"]["SaveMeetingNotesRequest"];
+                    "text/json": components["schemas"]["SaveMeetingNotesRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MeetingResponse"];
+                        "text/json": components["schemas"]["MeetingResponse"];
+                        "text/plain": components["schemas"]["MeetingResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -23174,6 +23262,7 @@ export interface components {
             /** Format: date-time */
             updatedAt: null | string;
             use24HourTime: boolean;
+            voiceTranscripts: boolean;
             website: null | string;
             /** Format: uint8 */
             weekStart: number;
@@ -25020,6 +25109,11 @@ export interface components {
             id: number;
             /** Format: int32 */
             minutes: number;
+            canWriteNotes: boolean;
+            notes: null | string;
+            /** Format: date-time */
+            notesUpdatedAt: null | string;
+            notesUpdatedBy: null | components["schemas"]["MeetingPersonResponse"];
             project: null | components["schemas"]["MeetingProjectResponse"];
             /** Format: date-time */
             startsAt: string;
@@ -28570,8 +28664,12 @@ export interface components {
             deadline?: null | string;
             text?: string;
         };
+        SaveMeetingNotesRequest: {
+            notes?: null | string;
+        };
         SaveSiteLogRequest: {
             body?: string;
+            photoIds?: null | number[];
             /** Format: int64 */
             voiceFileId?: null | number;
         };
@@ -28915,10 +29013,12 @@ export interface components {
             /** Format: int64 */
             id: number;
             person: components["schemas"]["PersonRefResponse"];
+            photos: components["schemas"]["FileResponse"][];
             project: components["schemas"]["SiteLogProjectResponse"];
             /** Format: date-time */
             updatedAt: null | string;
             voiceNote: null | components["schemas"]["FileResponse"];
+            voiceTranscript: null | string;
         };
         SiteMoneyTimelineResponse: {
             currency: string;
