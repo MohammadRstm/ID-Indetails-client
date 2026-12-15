@@ -17877,6 +17877,149 @@ export interface paths {
         };
         trace?: never;
     };
+    "/api/social/generations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialGenerationsResponse"];
+                        "text/json": components["schemas"]["SocialGenerationsResponse"];
+                        "text/plain": components["schemas"]["SocialGenerationsResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["CreateSocialGenerationRequest"];
+                    "application/json": components["schemas"]["CreateSocialGenerationRequest"];
+                    "text/json": components["schemas"]["CreateSocialGenerationRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialGenerationResponse"];
+                        "text/json": components["schemas"]["SocialGenerationResponse"];
+                        "text/plain": components["schemas"]["SocialGenerationResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/generations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialGenerationResponse"];
+                        "text/json": components["schemas"]["SocialGenerationResponse"];
+                        "text/plain": components["schemas"]["SocialGenerationResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/generations/estimate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    DurationSeconds?: number;
+                    Kind?: components["schemas"]["SocialGenerationKind"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialGenerationEstimateResponse"];
+                        "text/json": components["schemas"]["SocialGenerationEstimateResponse"];
+                        "text/plain": components["schemas"]["SocialGenerationEstimateResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/social/ideas": {
         parameters: {
             query?: never;
@@ -18298,6 +18441,51 @@ export interface paths {
                 };
             };
         };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/posts/{id}/ai-label": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["SetSocialAiLabelRequest"];
+                    "application/json": components["schemas"]["SetSocialAiLabelRequest"];
+                    "text/json": components["schemas"]["SetSocialAiLabelRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialPostResponse"];
+                        "text/json": components["schemas"]["SocialPostResponse"];
+                        "text/plain": components["schemas"]["SocialPostResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -23055,6 +23243,17 @@ export interface components {
             title?: string;
             /** Format: double */
             tvaRate?: null | number;
+        };
+        CreateSocialGenerationRequest: {
+            /** Format: int32 */
+            durationSeconds?: null | number;
+            kind?: null | components["schemas"]["SocialGenerationKind"];
+            note?: null | string;
+            preset?: string;
+            /** Format: int64 */
+            secondAssetId?: null | number;
+            /** Format: int64 */
+            sourceAssetId?: number;
         };
         CreateTeamRequest: {
             domainCode?: null | string;
@@ -28274,6 +28473,9 @@ export interface components {
             effectiveFrom?: null | string;
             followsDefault?: boolean;
         };
+        SetSocialAiLabelRequest: {
+            on?: null | boolean;
+        };
         SetSocialPostCampaignRequest: {
             /** Format: int64 */
             campaignId?: null | number;
@@ -28825,6 +29027,15 @@ export interface components {
             expiresAt: string;
             url: string;
         };
+        SocialAssetOriginResponse: {
+            byProton: boolean;
+            /** Format: int64 */
+            generationId: number;
+            kind: components["schemas"]["SocialGenerationKind"];
+            preset: string;
+            source: components["schemas"]["SocialGenerationPictureResponse"];
+            sourceThumbnailUrl: null | string;
+        };
         SocialAssetResponse: {
             /** Format: date-time */
             createdAt: string;
@@ -28841,6 +29052,7 @@ export interface components {
             id: number;
             inUse: boolean;
             kind: components["schemas"]["SocialAssetKind"];
+            madeFrom: null | components["schemas"]["SocialAssetOriginResponse"];
             name: string;
             note: null | string;
             /** Format: int64 */
@@ -28855,7 +29067,7 @@ export interface components {
             width: null | number;
         };
         /** @enum {unknown} */
-        SocialAssetSource: "upload" | "website" | "project";
+        SocialAssetSource: "upload" | "website" | "project" | "generated";
         SocialAssetsResponse: {
             acceptedExtensions: string[];
             canManage: boolean;
@@ -29356,6 +29568,66 @@ export interface components {
             /** Format: int32 */
             sample: number;
         };
+        SocialGenerationEstimateResponse: {
+            fits: boolean;
+            month: components["schemas"]["SocialGenerationMonthResponse"];
+            /** Format: double */
+            usd: number;
+        };
+        /** @enum {unknown} */
+        SocialGenerationKind: "animate" | "transition" | "relight" | "stage";
+        SocialGenerationKindResponse: {
+            isVideo: boolean;
+            kind: components["schemas"]["SocialGenerationKind"];
+            presets: string[];
+            takesTwoPictures: boolean;
+        };
+        SocialGenerationMonthResponse: {
+            /** Format: double */
+            capUsd: number;
+            /** Format: double */
+            usedUsd: number;
+        };
+        SocialGenerationPictureResponse: {
+            /** Format: int64 */
+            id: number;
+            name: string;
+        };
+        SocialGenerationResponse: {
+            byProton: boolean;
+            /** Format: double */
+            costUsd: null | number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: int32 */
+            durationSeconds: null | number;
+            error: null | string;
+            /** Format: double */
+            estimateUsd: null | number;
+            /** Format: date-time */
+            finishedAt: null | string;
+            /** Format: int64 */
+            id: number;
+            kind: components["schemas"]["SocialGenerationKind"];
+            note: null | string;
+            preset: string;
+            requestedBy: components["schemas"]["PersonRefResponse"];
+            /** Format: int64 */
+            resultAssetId: null | number;
+            second: null | components["schemas"]["SocialGenerationPictureResponse"];
+            source: components["schemas"]["SocialGenerationPictureResponse"];
+            status: components["schemas"]["SocialGenerationStatus"];
+        };
+        SocialGenerationsResponse: {
+            available: boolean;
+            canMake: boolean;
+            durations: number[];
+            items: components["schemas"]["SocialGenerationResponse"][];
+            kinds: components["schemas"]["SocialGenerationKindResponse"][];
+            month: null | components["schemas"]["SocialGenerationMonthResponse"];
+        };
+        /** @enum {unknown} */
+        SocialGenerationStatus: "queued" | "running" | "done" | "failed" | "refused";
         SocialGridPostResponse: {
             /** Format: date-time */
             at: string;
@@ -29754,6 +30026,13 @@ export interface components {
             platform: components["schemas"]["SocialPlatform"];
             status: components["schemas"]["SocialAccountStatus"];
         };
+        SocialPostAiLabelResponse: {
+            automatic: boolean;
+            on: boolean;
+            /** Format: date-time */
+            setAt: null | string;
+            setBy: null | components["schemas"]["PersonRefResponse"];
+        };
         SocialPostAnalyticsResponse: {
             /** Format: date-time */
             lastReadAt: null | string;
@@ -29863,6 +30142,7 @@ export interface components {
             /** Format: int64 */
             id: number;
             kind: components["schemas"]["SocialAssetKind"];
+            madeFrom: null | components["schemas"]["SocialAssetOriginResponse"];
             name: string;
             thumbnailUrl: null | string;
             vertical: null | components["schemas"]["SocialPictureFitResponse"];
@@ -29887,6 +30167,7 @@ export interface components {
             targets?: components["schemas"]["SocialPostTargetRequest"][];
         };
         SocialPostResponse: {
+            aiLabel: components["schemas"]["SocialPostAiLabelResponse"];
             /** Format: date-time */
             approvedAt: null | string;
             approvedBy: null | components["schemas"]["PersonRefResponse"];
