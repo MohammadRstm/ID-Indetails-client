@@ -186,7 +186,7 @@ export const keys = {
         planRuns: {
             all: ["social", "plan-runs"] as const,
             current: ["social", "plan-runs", "current"] as const,
-            estimate: (campaignIds: number[]) => ["social", "plan-runs", "estimate", campaignIds] as const,
+            estimate: (campaignIds: number[], withMedia = false) => ["social", "plan-runs", "estimate", campaignIds, withMedia] as const,
         },
         /** How the posts and accounts do: a span's report, and one post's figures. */
         analytics: {
