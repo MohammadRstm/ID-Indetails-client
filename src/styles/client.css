@@ -371,12 +371,16 @@ table { line-height: normal; font-weight: normal; }
 .proton-action-changes dd { margin: 0; overflow-wrap: anywhere; }
 .proton-action-note { font-size: 12px; margin-top: 8px; }
 .proton-action-note.neg { color: var(--now); }
-.proton-action-phrase { display: grid; gap: 4px; margin-top: 10px; font-size: 12.5px; }
-.proton-action-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+.proton-action-phrase { margin-top: 10px; font-size: 12.5px; overflow-wrap: anywhere; }
+.proton-action-foot { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 10px; }
+.proton-action-hint { margin-right: auto; font-size: 12px; }
 .proton-action-outcome { margin-top: 10px; font-size: 12.5px; }
 .proton-remember { align-self: flex-end; font-size: 11px; padding: 0 6px; opacity: .7; }
 .proton-remember:hover, .proton-remember:focus-visible { opacity: 1; }
 .proton-remembered { align-self: flex-end; font-size: 11px; }
+.proton-memory-line { align-self: flex-start; display: flex; align-items: center; gap: 8px; max-width: 100%; border: 1px dashed var(--line); border-radius: var(--r2); padding: 4px 8px; font-size: 11.5px; }
+.proton-memory-replaced { display: block; }
+.proton-memory-file { display: grid; gap: 8px; margin-top: 8px; padding-top: 10px; border-top: 1px solid var(--line); }
 .proton-memories { display: grid; gap: 8px; padding: 4px 2px; }
 .proton-memories-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .proton-memory-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }

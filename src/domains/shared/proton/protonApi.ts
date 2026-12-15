@@ -4,9 +4,14 @@ import type { Schemas } from "@/api/types";
 
 export type ProtonReply = Schemas["ProtonReplyResponse"];
 export type ProtonPendingAction = Schemas["ProtonPendingAction"];
+/** A card the person answered in their own words (yes or no), or a small change done at once with no card. */
+export type ProtonDecided = Schemas["ProtonDecidedAction"];
 export type ProtonOutcome = Schemas["ProtonActionOutcomeResponse"];
 export type ProtonActionSummary = Schemas["ProtonActionSummaryResponse"];
 export type ProtonMemory = Schemas["ProtonMemoryResponse"];
+/** A note Proton saved to, or removed from, the memory file it keeps about the person, while it wrote an answer. */
+export type ProtonMemoryChange = Schemas["ProtonMemoryChange"];
+export type ProtonMemoryFile = Schemas["ProtonMemoryFileResponse"];
 export type ProtonRef = Schemas["ProtonRef"];
 export type ProtonChoice = Schemas["ProtonChoice"];
 export type ProtonQuickReplyOption = Schemas["ProtonQuickReplyOption"];
@@ -55,19 +60,28 @@ export function useProtonBriefing(enabled = true) {
 }
 
 /**
+ * A change Proton made can touch anything the app shows, so every cached screen is refreshed (`changed`); either way
+ * the list of the person's proposals is read again.
+ */
+export function useRefreshAfterDecision() {
+    const queryClient = useQueryClient();
+    return (changed: boolean) => {
+        if (changed) void queryClient.invalidateQueries({ predicate: (q) => q.queryKey[0] !== protonKey[0] });
+        void queryClient.invalidateQueries({ queryKey: [...protonKey, "actions"] });
+    };
+}
+
+/**
  * Confirms or cancels a proposed change: only its id and conversation go to the API, which runs the stored change
- * (or refuses it) itself. A confirmed change can touch anything Proton shows, so every cached screen is refreshed.
+ * (or refuses it) itself.
  */
 export function useDecideAction() {
-    const queryClient = useQueryClient();
+    const refresh = useRefreshAfterDecision();
     return useMutation({
-        mutationFn: async ({ action, conversationId, decision, typed }: {
-            action: ProtonPendingAction; conversationId: string; decision: "confirm" | "cancel"; typed?: string;
-        }) => (await http.post<ProtonOutcome>(`/proton/actions/${action.id}/${decision}`, { conversationId, ...(typed != null && { typed }) })).data,
-        onSettled: (_outcome, _error, { decision }) => {
-            if (decision === "confirm") void queryClient.invalidateQueries({ predicate: (q) => q.queryKey[0] !== protonKey[0] });
-            void queryClient.invalidateQueries({ queryKey: [...protonKey, "actions"] });
-        },
+        mutationFn: async ({ action, conversationId, decision }: {
+            action: ProtonPendingAction; conversationId: string; decision: "confirm" | "cancel";
+        }) => (await http.post<ProtonOutcome>(`/proton/actions/${action.id}/${decision}`, { conversationId })).data,
+        onSettled: (_outcome, _error, { decision }) => refresh(decision === "confirm"),
     });
 }
 
@@ -110,6 +124,44 @@ export function useForgetMemory() {
     return useMutation({
         mutationFn: async (id: number) => { await http.delete(`/proton/memories/${id}`); },
         onSuccess: () => void queryClient.invalidateQueries({ queryKey: [...protonKey, "memories"] }),
+    });
+}
+
+const memoryFileKey = [...protonKey, "memory-file"] as const;
+
+/** A change to the memory file (a note Proton saved, or one the person took back): its list is read again. */
+export function useRefreshMemoryFile() {
+    const queryClient = useQueryClient();
+    return () => void queryClient.invalidateQueries({ queryKey: memoryFileKey });
+}
+
+/**
+ * The memory file Proton keeps about the person: notes it took by itself from what they told it, read in their
+ * later chats. Only people who hold proton_memory:use have one.
+ */
+export function useProtonMemoryFile(enabled: boolean) {
+    return useQuery({
+        queryKey: memoryFileKey,
+        queryFn: async () => (await http.get<ProtonMemoryFile>("/proton/memory-file")).data,
+        enabled,
+    });
+}
+
+/** Deletes one of the notes Proton keeps about the person. */
+export function useForgetMemoryNote() {
+    const refresh = useRefreshMemoryFile();
+    return useMutation({
+        mutationFn: async (noteId: string) => { await http.delete(`/proton/memory-file/notes/${noteId}`); },
+        onSettled: refresh,
+    });
+}
+
+/** Empties the memory file Proton keeps about the person. */
+export function useClearMemoryFile() {
+    const refresh = useRefreshMemoryFile();
+    return useMutation({
+        mutationFn: async () => { await http.delete("/proton/memory-file"); },
+        onSettled: refresh,
     });
 }
 

@@ -69,6 +69,7 @@ export const P = {
     MESSAGE_MANAGE_GROUPS: "message:manage_groups",
     PROTON_USE: "proton:use",
     PROTON_BUDGET_MANAGE: "proton_budget:manage",
+    PROTON_MEMORY_USE: "proton_memory:use",
     WEBSITE_VIEW: "website:view",
     WEBSITE_MANAGE: "website:manage",
     WEBSITE_ANALYTICS_VIEW: "website_analytics:view",

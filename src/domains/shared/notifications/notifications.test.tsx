@@ -336,6 +336,20 @@ group("The notifications page", () => {
         expect(screen.queryByRole("button", { name: "Show older notifications" })).not.toBeInTheDocument();
     });
 
+    it("opens one notification through the page's link, as Proton does, and leaves marking it read to the person", async () => {
+        const read: string[] = [];
+        renderApp("/design/notifications?open=275", rana, ...notificationHandlers(),
+            http.post("/api/notifications/:id/read", ({ params }) => { read.push(String(params.id)); return HttpResponse.json({ unread: 0 }); }));
+        await waitFor(() => expect(`${window.location.pathname}${window.location.search}`).toBe("/design/projects/2?invoice=3"));
+        expect(read).toEqual([]);
+    });
+
+    it("stays on the page when the linked notification isn't the reader's", async () => {
+        renderApp("/design/notifications?open=999999", rana, ...notificationHandlers());
+        await waitFor(() => expect(window.location.search).toBe(""));
+        expect(window.location.pathname).toBe("/design/notifications");
+    });
+
     it("loads older notifications a page at a time", async () => {
         const pages: string[] = [];
         renderApp("/design/notifications", rana,

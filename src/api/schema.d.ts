@@ -14769,6 +14769,95 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/proton/memory-file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProtonMemoryFileResponse"];
+                        "text/json": components["schemas"]["ProtonMemoryFileResponse"];
+                        "text/plain": components["schemas"]["ProtonMemoryFileResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/proton/memory-file/notes/{noteId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    noteId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/proton/messages": {
         parameters: {
             query?: never;
@@ -22421,11 +22510,16 @@ export interface components {
             name: string;
         };
         ClientFill: {
+            contactLabel: null | string;
+            countryCode: null | string;
             email: null | string;
+            label: null | string;
             name: null | string;
             note: null | string;
             organisation: null | string;
             phone: null | string;
+            phoneOnWhatsapp: null | boolean;
+            source: null | components["schemas"]["ClientSource"];
         };
         /** @enum {unknown} */
         ClientFilter: "active" | "owing" | "empty" | null;
@@ -26863,7 +26957,7 @@ export interface components {
         /** @enum {unknown} */
         ProtonColumnKind: "text" | "status" | "date" | "week" | "month" | "number";
         /** @enum {unknown} */
-        ProtonCompanyTab: "overview" | "people" | "teams" | null;
+        ProtonCompanyTab: "overview" | "people" | "teams" | "meetings" | null;
         /**
          * @default standard
          * @enum {unknown}
@@ -26919,6 +27013,13 @@ export interface components {
             /** Format: int32 */
             questions: number;
         };
+        ProtonDecidedAction: {
+            action: components["schemas"]["ProtonPendingAction"];
+            /** @default false */
+            atOnce: boolean;
+            message: string;
+            status: components["schemas"]["ProtonActionStatus"];
+        };
         ProtonDomainUsageResponse: {
             /** Format: double */
             costUsd: number;
@@ -26927,7 +27028,7 @@ export interface components {
             questions: number;
         };
         /** @enum {unknown} */
-        ProtonPageTab: "overview" | "projects" | "clients" | "billing" | "costs" | "insights" | "utilization" | null;
+        ProtonPageTab: "overview" | "projects" | "clients" | "billing" | "costs" | "insights" | "utilization" | "people" | "money" | "entries" | "monthly" | "annual" | "content" | "audience" | "publishing" | "campaigns" | "paid" | "transactions" | null;
         /** @enum {unknown} */
         ProtonForm: "client" | "meeting" | "new_project" | "edit_project" | "report_bug" | "invite" | "message" | "log_work" | "requirement" | "work_entry_comment" | "report_options" | "team" | "profile" | "file_rename" | "file_comment" | "portal_intro" | "portal_message" | "website_project" | "website_service" | "website_location" | "website_social_link" | "company_details" | "company_expense" | "materials" | "invoice" | "payment" | "project_expense" | "labour_week" | "schedule" | "hour_excuse";
         ProtonFormFill: {
@@ -26966,6 +27067,8 @@ export interface components {
             websiteSocialLink: null | components["schemas"]["WebsiteSocialLinkFill"];
             workEntryComment: null | components["schemas"]["WorkEntryCommentFill"];
         };
+        /** @enum {unknown} */
+        ProtonHelpTopic: "start" | "work" | "projects" | "clients" | "billing" | "people" | "company" | "website" | "social" | "talent" | "settings" | "pay" | "money" | null;
         ProtonKpi: {
             /** Format: double */
             change: null | number;
@@ -26980,6 +27083,30 @@ export interface components {
         ProtonKpiBlock: {
             items: components["schemas"]["ProtonKpi"][];
         };
+        ProtonMemoryChange: {
+            kind: components["schemas"]["ProtonMemoryChangeKind"];
+            noteId: string;
+            replaced: string[];
+            text: string;
+        };
+        /** @enum {unknown} */
+        ProtonMemoryChangeKind: "saved" | "forgotten";
+        ProtonMemoryFileResponse: {
+            enabled: boolean;
+            /** Format: int32 */
+            maxChars: number;
+            /** Format: int32 */
+            maxNotes: number;
+            notes: components["schemas"]["ProtonMemoryNoteResponse"][];
+            /** Format: int32 */
+            usedChars: number;
+        };
+        ProtonMemoryNoteResponse: {
+            id: string;
+            /** Format: date-time */
+            savedAt: string;
+            text: string;
+        };
         ProtonMemoryResponse: {
             /** Format: date-time */
             createdAt: string;
@@ -26992,7 +27119,7 @@ export interface components {
         /** @enum {unknown} */
         ProtonMessageRole: "user" | "proton";
         /** @enum {unknown} */
-        ProtonPage: "dashboard" | "projects" | "clients" | "people" | "financials" | "meetings" | "activity" | "reports" | "company_overview" | "company_expenses" | "settings" | "notifications" | "messages" | "help" | "schedules" | "salaries" | "project_pay" | "proton_budget" | "company_settings" | "company_profile" | "launcher" | "my_work" | "my_profile" | "pocket" | "site_logs" | "daily_log" | "my_sites" | "website_projects" | "website_analytics" | "website_services" | "website_locations" | "website_contact" | "website_site" | "website_staff" | "social_calendar" | "social_posts" | "social_library" | "social_campaigns" | "social_accounts" | "social_analytics" | "social_ads" | "social_leads" | "social_enquiries" | "lead_search_leads" | "lead_search_searches" | "lead_search_setup" | "calendar" | null | "talent_jobs" | "talent_applicants";
+        ProtonPage: "dashboard" | "projects" | "clients" | "people" | "financials" | "meetings" | "activity" | "reports" | "company_overview" | "company_expenses" | "settings" | "notifications" | "messages" | "help" | "schedules" | "salaries" | "project_pay" | "proton_budget" | "company_settings" | "company_profile" | "launcher" | "my_work" | "my_profile" | "pocket" | "site_logs" | "daily_log" | "my_sites" | "website_projects" | "website_analytics" | "website_services" | "website_locations" | "website_contact" | "website_site" | "website_staff" | "social_calendar" | "social_posts" | "social_library" | "social_campaigns" | "social_accounts" | "social_analytics" | "social_ads" | "social_leads" | "social_enquiries" | "lead_search_leads" | "lead_search_searches" | "lead_search_setup" | "talent_jobs" | "talent_applicants" | "calendar" | "not_logging" | "time_off" | "my_time_off" | "company_reports" | "company_calendar" | "my_advances" | "change_password" | "assistant" | "website_settings" | "talent_settings" | "talent_staff" | null;
         ProtonPageContext: {
             area: string;
             /** Format: int64 */
@@ -27037,7 +27164,7 @@ export interface components {
         /** @enum {unknown} */
         ProtonProjectPart: "presentation" | "model" | "drawing" | "access" | "discussion" | "overview" | "payments" | "accounts" | "boqs" | "supervision" | "expenses" | "labour" | "staff" | null;
         /** @enum {unknown} */
-        ProtonProjectSection: "financials" | "payments" | "vos" | "insights" | "overview" | "analytics" | "contributors" | "requirements" | "timeline" | "meetings" | "files" | "portal" | null;
+        ProtonProjectSection: "financials" | "payments" | "vos" | "insights" | "overview" | "analytics" | "contributors" | "requirements" | "timeline" | "meetings" | "files" | "portal" | "boa" | null;
         /** @enum {unknown} */
         ProtonQuickReply: "yes" | "no" | "design" | "execution" | "today" | "this_week" | "last_week" | "this_month" | "last_month" | "this_quarter" | "last_quarter" | "this_year" | "last_year";
         ProtonQuickReplyOption: {
@@ -27058,7 +27185,9 @@ export interface components {
             choices: components["schemas"]["ProtonChoice"][];
             /** Format: uuid */
             conversationId: string;
+            decided: components["schemas"]["ProtonDecidedAction"][];
             limited: boolean;
+            memory: components["schemas"]["ProtonMemoryChange"][];
             pendingAction: null | components["schemas"]["ProtonPendingAction"];
             pendingActions: components["schemas"]["ProtonPendingAction"][];
             quickReplies: components["schemas"]["ProtonQuickReplyOption"][];
@@ -27081,7 +27210,7 @@ export interface components {
             unit: components["schemas"]["ProtonUnit"];
         };
         /** @enum {unknown} */
-        ProtonSettingsSection: "general" | "time" | "finance" | "projects" | "notifications" | "teams" | "admins" | "data" | "labels" | "contact" | null;
+        ProtonSettingsSection: "general" | "time" | "finance" | "projects" | "notifications" | "teams" | "admins" | "data" | "labels" | "contact" | "types" | "media" | null;
         ProtonSourceResponse: {
             comparedWith: null | string;
             label: string;
@@ -27100,6 +27229,7 @@ export interface components {
             cards: components["schemas"]["ProtonStoredCardResponse"][];
             /** Format: date-time */
             createdAt: string;
+            memory: components["schemas"]["ProtonMemoryChange"][];
             origin: null | components["schemas"]["ProtonMessageOrigin"];
             refs: components["schemas"]["ProtonRef"][];
             role: components["schemas"]["ProtonMessageRole"];
@@ -27109,7 +27239,7 @@ export interface components {
             text: string;
         };
         /** @enum {unknown} */
-        ProtonSurface: "new_project" | "new_client" | "invite_person" | "edit_project" | "edit_client" | "project_report" | "project_payment_terms" | "add_project_expense" | "site_pricing" | "new_invoice" | "record_payment" | "new_meeting" | "add_company_expense" | "message_person" | "message_team" | "log_work" | "report_bug" | "settings_section" | "company_overview_tab" | "new_website_project" | "edit_website_project" | "file_comments" | "portal_discussion" | "portal_preview" | "invite_website_staff" | "view_project_file" | "view_boq" | "to_pocket" | "ask_pocket" | "project_departments" | "holidays" | null;
+        ProtonSurface: "new_project" | "new_client" | "invite_person" | "edit_project" | "edit_client" | "project_report" | "project_payment_terms" | "add_project_expense" | "site_pricing" | "new_invoice" | "record_payment" | "new_meeting" | "add_company_expense" | "message_person" | "message_team" | "log_work" | "report_bug" | "settings_section" | "company_overview_tab" | "new_website_project" | "edit_website_project" | "file_comments" | "portal_discussion" | "portal_preview" | "invite_website_staff" | "view_project_file" | "view_boq" | "to_pocket" | "ask_pocket" | "project_departments" | "holidays" | "project_progress" | "payment_history" | "project_client" | "blocked_change" | "project_about" | "view_invoice" | "send_invoice" | "auto_invoice" | "view_receipt" | "message_group" | "announcements" | "new_social_post" | "project_budget" | "budget_history" | "new_design_vo" | "send_design_vo" | "supervision_taken" | "my_access" | null;
         ProtonTableBlock: {
             columns: components["schemas"]["ProtonColumn"][];
             rows: components["schemas"]["ProtonDataRow"][];
@@ -27143,13 +27273,18 @@ export interface components {
             /** Format: int64 */
             clientId: null | number;
             companyTab: null | components["schemas"]["ProtonCompanyTab"];
+            /** Format: date */
+            day: null | string;
             domain: null | string;
             fill: null | components["schemas"]["ProtonFormFill"];
+            helpTopic: null | components["schemas"]["ProtonHelpTopic"];
             /** Format: int64 */
             id: null | number;
             /** Format: int64 */
             itemId: null | number;
             label: string;
+            /** Format: int32 */
+            month: null | number;
             page: null | components["schemas"]["ProtonPage"];
             part: null | components["schemas"]["ProtonProjectPart"];
             section: null | components["schemas"]["ProtonProjectSection"];
@@ -27159,6 +27294,8 @@ export interface components {
             tab: null | components["schemas"]["ProtonPageTab"];
             theme: null | components["schemas"]["ProtonTheme"];
             type: components["schemas"]["ProtonUiCommandType"];
+            /** Format: int32 */
+            year: null | number;
         };
         /** @enum {unknown} */
         ProtonUiCommandType: "open_project" | "open_client" | "open_person" | "open_page" | "open_surface" | "fill_form" | "set_preference" | "refresh";
