@@ -90,6 +90,7 @@ const PAGES: Record<NonNullable<Schemas["ProtonPage"]>, { path: string; company?
     help: { path: "help" },
     my_advances: { path: "advances" },
     assistant: { path: "assistant" },
+    proton_changes: { path: "assistant" },
     // the app's own page, outside every area
     change_password: { path: "change-password" },
     schedules: { path: "schedules", company: true },
@@ -234,6 +235,8 @@ export function stepOf(command: unknown, p: Permissions, current: Domain | null)
                 : c.page === "reports" && has(REPORT_TABS, c.tab) ? `?tab=${c.tab}`
                 : c.page === "pocket" && has(POCKET_TABS, c.tab) ? `?tab=${c.tab}`
                 : c.page === "help" && has(HELP_TOPICS, c.helpTopic) ? `?topic=${c.helpTopic}`
+                // what Proton changed is a view of its own page
+                : c.page === "proton_changes" ? "?view=changes"
                 // one notification: the page opens what it is about, as clicking it would
                 : c.page === "notifications" && isId(c.itemId) ? `?open=${c.itemId}`
                 : "";

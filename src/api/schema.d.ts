@@ -15017,6 +15017,85 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/proton/changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    Everyone?: boolean;
+                    Days?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProtonChangesResponse"];
+                        "text/json": components["schemas"]["ProtonChangesResponse"];
+                        "text/plain": components["schemas"]["ProtonChangesResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/proton/changes/{actionId}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    actionId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProtonUndoResponse"];
+                        "text/json": components["schemas"]["ProtonUndoResponse"];
+                        "text/plain": components["schemas"]["ProtonUndoResponse"];
+                    };
+                };
+            };
+        };
+        get?: never;
+        put?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/proton/company-facts": {
         parameters: {
             query?: never;
@@ -28423,6 +28502,27 @@ export interface components {
             /** Format: int32 */
             questions: number;
         };
+        ProtonChangeResponse: {
+            /** Format: date-time */
+            at: null | string;
+            area: null | string;
+            canUndo: boolean;
+            changes: components["schemas"]["ProtonChange"][];
+            /** Format: uuid */
+            id: string;
+            /** Format: int64 */
+            resultId: null | number;
+            resultType: null | string;
+            status: components["schemas"]["ProtonActionStatus"];
+            title: string;
+            tool: string;
+            who: null | string;
+        };
+        ProtonChangesResponse: {
+            /** Format: int32 */
+            days: number;
+            items: components["schemas"]["ProtonChangeResponse"][];
+        };
         ProtonCommitmentChange: {
             commitment: components["schemas"]["ProtonCommitmentResponse"];
             kind: components["schemas"]["ProtonCommitmentChangeKind"];
@@ -28593,7 +28693,7 @@ export interface components {
         ProtonOfferResponse: {
             offer: null | components["schemas"]["ProtonOfferItem"];
         };
-        ProtonPage: "dashboard" | "projects" | "clients" | "people" | "financials" | "meetings" | "activity" | "reports" | "company_overview" | "company_expenses" | "settings" | "notifications" | "messages" | "help" | "schedules" | "salaries" | "project_pay" | "proton_budget" | "company_settings" | "company_profile" | "launcher" | "my_work" | "my_profile" | "pocket" | "site_logs" | "daily_log" | "my_sites" | "website_projects" | "website_analytics" | "website_services" | "website_locations" | "website_contact" | "website_site" | "website_staff" | "social_calendar" | "social_posts" | "social_library" | "social_campaigns" | "social_accounts" | "social_analytics" | "social_ads" | "social_leads" | "social_enquiries" | "lead_search_leads" | "lead_search_searches" | "lead_search_setup" | "talent_jobs" | "talent_applicants" | "calendar" | "not_logging" | "workload" | "handed_out" | "time_off" | "my_time_off" | "company_reports" | "company_calendar" | "my_advances" | "change_password" | "assistant" | "website_settings" | "talent_settings" | "talent_staff" | "higgsfield_budget" | null;
+        ProtonPage: "dashboard" | "projects" | "clients" | "people" | "financials" | "meetings" | "activity" | "reports" | "company_overview" | "company_expenses" | "settings" | "notifications" | "messages" | "help" | "schedules" | "salaries" | "project_pay" | "proton_budget" | "company_settings" | "company_profile" | "launcher" | "my_work" | "my_profile" | "pocket" | "site_logs" | "daily_log" | "my_sites" | "website_projects" | "website_analytics" | "website_services" | "website_locations" | "website_contact" | "website_site" | "website_staff" | "social_calendar" | "social_posts" | "social_library" | "social_campaigns" | "social_accounts" | "social_analytics" | "social_ads" | "social_leads" | "social_enquiries" | "lead_search_leads" | "lead_search_searches" | "lead_search_setup" | "talent_jobs" | "talent_applicants" | "calendar" | "not_logging" | "workload" | "handed_out" | "proton_changes" | "time_off" | "my_time_off" | "company_reports" | "company_calendar" | "my_advances" | "change_password" | "assistant" | "website_settings" | "talent_settings" | "talent_staff" | "higgsfield_budget" | null;
         ProtonPageContext: {
             area: string;
             /** Format: int64 */
@@ -28613,6 +28713,11 @@ export interface components {
             risk: components["schemas"]["ProtonActionRisk"];
             target: null | components["schemas"]["ProtonRef"];
             tool: string;
+        };
+        ProtonUndoResponse: {
+            card: components["schemas"]["ProtonPendingAction"];
+            /** Format: uuid */
+            conversationId: string;
         };
         ProtonPoint: {
             label: string;
