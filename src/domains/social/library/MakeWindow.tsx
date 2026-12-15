@@ -15,7 +15,7 @@ import {
     GENERATION_NOTE_MAX, useGenerationEstimate, useMakeSocialMedia, useSocialAssets, useSocialGenerations,
     type SocialAsset, type SocialGenerationKind, type SocialGenerations,
 } from "./libraryApi";
-import { KIND_WORDS, presetWord, usd } from "./makeWords";
+import { endsOnWords, KIND_WORDS, presetWord, usd } from "./makeWords";
 
 type Props = {
     /** The library picture it is made from. */
@@ -127,6 +127,7 @@ function MakeForm({ source, options, onClose }: { source: SocialAsset; options: 
                         <Select id="make-second" value={secondId} searchable searchPlaceholder="Search pictures"
                             options={others.map((a) => ({ value: String(a.id), label: a.name }))}
                             onChange={(v) => { setSecondId(v); clear(); }} />
+                        {endsOnWords(preset) && <div className="hint">{endsOnWords(preset)}</div>}
                         <FieldError message={errors.show("secondAssetId", problems.secondAssetId) ?? refused.secondAssetId} />
                     </div>
                 )}

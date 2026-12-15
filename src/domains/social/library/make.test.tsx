@@ -23,7 +23,7 @@ const generationsOf = (items: SocialGeneration[] = [], change: Partial<SocialGen
     items, available: true, canMake: true, month: { usedUsd: 3.2, capUsd: 50 },
     kinds: [
         { kind: "animate", isVideo: true, takesTwoPictures: false, presets: ["push_in", "orbit", "pan", "rise", "gentle_life"] },
-        { kind: "transition", isVideo: true, takesTwoPictures: true, presets: ["smooth"] },
+        { kind: "transition", isVideo: true, takesTwoPictures: true, presets: ["smooth", "day_to_night", "empty_to_furnished"] },
         { kind: "relight", isVideo: false, takesTwoPictures: false, presets: ["golden_hour", "dusk", "night", "overcast", "rain"] },
         { kind: "stage", isVideo: false, takesTwoPictures: false, presets: ["contemporary", "warm_minimal", "classic", "mediterranean"] },
     ],
@@ -85,7 +85,7 @@ describe("making media with Higgsfield", () => {
         await waitFor(() => expect(screen.queryByRole("dialog", { name: "Make with Higgsfield" })).toBeNull());
     });
 
-    it("needs the picture a transition ends on, and sends its length", async () => {
+    it("needs the picture a transition ends on, says which to pick for each preset, and sends its length", async () => {
         const user = userEvent.setup();
         const higgsfield = liveHiggsfield();
         renderApp("/social/library?item=2", maya, servedLibrary(libraryOf([lobby, facade])), servedDetail(facade), ...higgsfield.handlers);
@@ -93,6 +93,10 @@ describe("making media with Higgsfield", () => {
         await user.click(await screen.findByRole("button", { name: "Make with Higgsfield" }));
         const window = await screen.findByRole("dialog", { name: "Make with Higgsfield" });
         await user.click(within(window).getByRole("button", { name: "From one picture to another" }));
+        expect(within(window).getByText(/taken from about the same place, or Higgsfield invents/)).toBeInTheDocument();
+        await user.click(within(window).getByLabelText("Camera"));
+        await user.click(await screen.findByRole("option", { name: "Day to night" }));
+        expect(within(window).getByText("Pick this picture's dusk or night version: make it with Another light first.")).toBeInTheDocument();
         await user.click(within(window).getByRole("button", { name: "10 seconds" }));
         await user.click(within(window).getByRole("button", { name: "Make it" }));
         expect(await within(window).findByText("Pick the picture it ends on.")).toBeInTheDocument();
@@ -102,7 +106,7 @@ describe("making media with Higgsfield", () => {
         await user.click(await screen.findByRole("option", { name: "Lobby" }));
         await user.click(within(window).getByRole("button", { name: "Make it" }));
         await waitFor(() => expect(higgsfield.box.made).toHaveLength(1));
-        expect(higgsfield.box.made[0]).toMatchObject({ kind: "transition", sourceAssetId: 2, secondAssetId: 1, preset: "smooth", durationSeconds: 10 });
+        expect(higgsfield.box.made[0]).toMatchObject({ kind: "transition", sourceAssetId: 2, secondAssetId: 1, preset: "day_to_night", durationSeconds: 10 });
     });
 
     it("won't ask for what would pass the month's cap", async () => {
