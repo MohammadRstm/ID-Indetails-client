@@ -17,6 +17,8 @@ export type ProtonChoice = Schemas["ProtonChoice"];
 export type ProtonQuickReplyOption = Schemas["ProtonQuickReplyOption"];
 export type ProtonBriefing = Schemas["ProtonBriefingResponse"];
 export type ProtonUsage = Schemas["ProtonUsageResponse"];
+/** What Proton is asking the person: it asks before it tells them anything. */
+export type ProtonOffer = Schemas["ProtonOfferItem"];
 export type ProtonVoiceSession = Schemas["ProtonVoiceSessionResponse"];
 
 /**
@@ -56,6 +58,33 @@ export function useProtonBriefing(enabled = true) {
         queryFn: async () => (await http.get<ProtonBriefing>("/proton/briefing")).data,
         staleTime: 5 * 60_000,
         enabled,
+    });
+}
+
+/**
+ * What Proton is asking the person now, if anything: a short question with no figures, made by the API from what
+ * needs their attention and what they were already offered. Asked when a project is opened and every few minutes;
+ * no model call and no question used. The API decides when one is due, and returns the same one until it is answered.
+ */
+export function useProtonOffer(projectId: number | null, enabled = true) {
+    return useQuery({
+        queryKey: [...protonKey, "offer", projectId],
+        queryFn: async () => (await http.post<Schemas["ProtonOfferResponse"]>("/proton/offers/next", { projectId })).data.offer,
+        staleTime: 60_000,
+        refetchInterval: 3 * 60_000,
+        enabled,
+    });
+}
+
+/** The person's answer to Proton's offer: yes or not now. It is remembered, so the same things aren't offered again. */
+export function useAnswerProtonOffer() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async ({ id, answer }: { id: number; answer: "accepted" | "declined" }) => {
+            await http.post(`/proton/offers/${id}/answer`, { answer });
+        },
+        // answered: no page shows it again
+        onMutate: () => queryClient.setQueriesData({ queryKey: [...protonKey, "offer"] }, null),
     });
 }
 

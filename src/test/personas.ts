@@ -68,6 +68,7 @@ function user(id: number, first: string, role: string, domain: string | null, pe
         isJoker: false,
         visibleDomains: domain ? [domain] : ["design", "execution", "website", "social", "leads", "talent"],
         protonReplySuggestions: true,
+        protonSpeaksFirst: true,
     };
 }
 
