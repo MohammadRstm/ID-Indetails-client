@@ -19,6 +19,7 @@ import TeamsSettings from "../shared/settings/TeamsSettings";
 import { useCompanyOverview, type CompanyOverview } from "./companyApi";
 import { companyPeriod, lastChoice, rememberChoice, type PeriodChoice } from "./companyPeriod";
 import PeriodBar from "./PeriodBar";
+import CompanyForecast from "./forecast/CompanyForecast";
 import CompanyPeople from "./people/CompanyPeople";
 import { MeetingsBoard } from "../shared/meetings/Meetings";
 import { loadFailed } from "@/api/queryState";
@@ -30,9 +31,10 @@ const merged = (amounts: { currency: string; amount: number }[]) =>
     [...amounts.reduce((m, a) => m.set(a.currency, (m.get(a.currency) ?? 0) + a.amount), new Map<string, number>())].map(([currency, amount]) => ({ currency, amount }));
 
 type DomainFigures = CompanyOverview["domains"][number];
-type Tab = "overview" | "people" | "teams" | "meetings";
+type Tab = "overview" | "forecast" | "people" | "teams" | "meetings";
 
 const SUBS: Record<Exclude<Tab, "overview">, string> = {
+    forecast: "The company's cash this month and the months ahead, in three cases",
     people: "Everyone in Design, Execution and above them",
     teams: "The departments of both businesses",
     meetings: "General meetings, and the meetings of both businesses' projects",
@@ -57,6 +59,8 @@ export default function CompanyOverviewPage() {
     const [params, setParams] = useSearchParams();
     const tabs: { key: Tab; label: string; icon: IconName }[] = [
         { key: "overview", label: "Overview", icon: "overview" },
+        // the cash ahead reads the money, so only those who see it get the tab
+        ...(permissions.has(P.FINANCIAL_VIEW) ? [{ key: "forecast" as const, label: "Forecast", icon: "trendUp" as const }] : []),
         ...(permissions.has(P.EMPLOYEE_VIEW) ? [{ key: "people" as const, label: "People", icon: "people" as const }] : []),
         { key: "teams", label: "Departments", icon: "building" },
         ...(permissions.has(P.MEETING_MANAGE) ? [{ key: "meetings" as const, label: "Meetings", icon: "calendar" as const }] : []),
@@ -80,7 +84,7 @@ export default function CompanyOverviewPage() {
                         </div>
                     </div>
                     <Tabs value={tab} onChange={open} items={tabs} />
-                    {tab === "people" ? <CompanyPeople /> : tab === "meetings" ? <MeetingsBoard domain={null} newButton /> : (
+                    {tab === "forecast" ? <CompanyForecast /> : tab === "people" ? <CompanyPeople /> : tab === "meetings" ? <MeetingsBoard domain={null} newButton /> : (
                         <div className="grid g-2">
                             <TeamsSettings domain="design" named />
                             <TeamsSettings domain="execution" named />

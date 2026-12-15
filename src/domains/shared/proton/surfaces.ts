@@ -23,7 +23,7 @@ export type Ask = {
 const SETTINGS: Record<NonNullable<Schemas["ProtonSettingsSection"]>, true> = {
     general: true, time: true, finance: true, projects: true, notifications: true, teams: true, admins: true, data: true, labels: true, contact: true, types: true, media: true,
 };
-const COMPANY_TABS = ["overview", "people", "teams", "meetings"] as const;
+const COMPANY_TABS = ["overview", "forecast", "people", "teams", "meetings"] as const;
 
 export const inArea = (a: Ask, path: string, allowed = true): SurfaceTarget | null =>
     allowed && a.domain && canOpen(a.p, a.domain, path.split("?")[0]) ? { kind: "go", path: `/${a.domain}/${path}` } : null;

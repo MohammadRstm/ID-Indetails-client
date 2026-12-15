@@ -5322,6 +5322,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/finance/insights/company/forecast": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Whole months after this one, 1 to 6 (3 by default). */
+                    Months?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CashForecastResponse"];
+                        "text/json": components["schemas"]["CashForecastResponse"];
+                        "text/plain": components["schemas"]["CashForecastResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/finance/insights/{domain}/labour": {
         parameters: {
             query?: never;
@@ -22613,6 +22653,22 @@ export interface components {
             amount: number;
             kind: components["schemas"]["BridgeStepKind"];
         };
+        CashForecastResponse: {
+            /** Format: date */
+            today: string;
+            /** Format: int32 */
+            months: number;
+            /** @description Whether the company's salary total is in the money out: only for holders of salary:view. */
+            salariesIncluded: boolean;
+            /** @description The country whose economy, news and security decide which case to expect. */
+            country: string;
+            pace: components["schemas"]["ForecastPaceResponse"];
+            thisMonth: components["schemas"]["ForecastThisMonthResponse"];
+            ahead: components["schemas"]["ForecastMonthResponse"][];
+            owed: components["schemas"]["ForecastOwedResponse"];
+            cases: components["schemas"]["ForecastCaseResponse"][];
+            basis: components["schemas"]["InsightBasisResponse"];
+        };
         CashWeekResponse: {
             /** Format: double */
             groundLabour: number;
@@ -23967,6 +24023,98 @@ export interface components {
         };
         ForceBlockedChangeRequest: {
             asOvertime?: null | boolean;
+        };
+        /** @enum {string} */
+        ForecastCase: "expected" | "cautious" | "worse";
+        ForecastCaseResponse: {
+            case: components["schemas"]["ForecastCase"];
+            /**
+             * Format: double
+             * @description Money in as a share of the recent pace.
+             */
+            income: number;
+            means: string;
+        };
+        ForecastFiguresResponse: {
+            /** Format: double */
+            in: number;
+            /** Format: double */
+            out: number;
+            /** Format: double */
+            net: number;
+            /**
+             * Format: double
+             * @description The running total from today.
+             */
+            cumulative: number;
+        };
+        ForecastMonthResponse: {
+            /** Format: date */
+            month: string;
+            /** Format: double */
+            payroll: null | number;
+            /** Format: double */
+            projectCosts: number;
+            /** Format: double */
+            overhead: number;
+            /** Format: double */
+            advertising: number;
+            /**
+             * Format: double
+             * @description What open invoices fall due in the month: already part of the money in, never added to it.
+             */
+            invoicedDue: number;
+            expected: components["schemas"]["ForecastFiguresResponse"];
+            cautious: components["schemas"]["ForecastFiguresResponse"];
+            worse: components["schemas"]["ForecastFiguresResponse"];
+        };
+        ForecastOwedResponse: {
+            /** Format: double */
+            overdue: number;
+            /** Format: double */
+            overdueLong: number;
+            /** Format: int32 */
+            longDays: number;
+            /** Format: double */
+            dueAhead: number;
+            /** Format: double */
+            dueLater: number;
+            /** Format: double */
+            atRiskCautious: number;
+            /** Format: double */
+            atRiskWorse: number;
+        };
+        ForecastPaceResponse: {
+            /** Format: double */
+            received: number;
+            /** Format: double */
+            payroll: null | number;
+            /** Format: double */
+            projectCosts: number;
+            /** Format: double */
+            overhead: number;
+            /** Format: double */
+            advertising: number;
+            /** Format: int32 */
+            receiptsMonths: number;
+            /** Format: int32 */
+            costMonths: number;
+        };
+        ForecastThisMonthResponse: {
+            /** Format: date */
+            month: string;
+            /** Format: double */
+            receivedToDate: number;
+            /** Format: double */
+            outToDate: number;
+            /**
+             * Format: double
+             * @description The part of the month still to come, a fraction.
+             */
+            shareLeft: number;
+            expected: components["schemas"]["ForecastFiguresResponse"];
+            cautious: components["schemas"]["ForecastFiguresResponse"];
+            worse: components["schemas"]["ForecastFiguresResponse"];
         };
         ForgotPasswordRequest: {
             email?: string;
@@ -27214,7 +27362,7 @@ export interface components {
         /** @enum {unknown} */
         ProtonColumnKind: "text" | "status" | "date" | "week" | "month" | "number";
         /** @enum {unknown} */
-        ProtonCompanyTab: "overview" | "people" | "teams" | "meetings" | null;
+        ProtonCompanyTab: "overview" | "people" | "teams" | "meetings" | "forecast" | null;
         /**
          * @default standard
          * @enum {unknown}
