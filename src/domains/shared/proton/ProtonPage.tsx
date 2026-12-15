@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router";
+import { useNavigate, useParams, useSearchParams } from "react-router";
 import { errorMessage } from "@/api/errors";
 import { useArea } from "@/app/shell/useArea";
 import Icon from "@/shared/icons/Icon";
@@ -7,6 +7,7 @@ import { relTime } from "@/shared/format/time";
 import { cx } from "@/shared/utils/cx";
 import { STILL_LOOKING_AFTER_MS } from "./blob/protonMood";
 import ProtonComposer from "./ProtonComposer";
+import ProtonFollowUps from "./ProtonFollowUps";
 import ProtonThread from "./ProtonThread";
 import ProtonVoiceBar from "./ProtonVoiceBar";
 import { useDeleteChat, useProtonChats, useRenameChat } from "./protonApi";
@@ -27,6 +28,9 @@ export default function ProtonPage() {
     const areaKey = assistantAreaOf(area);
     const input = useRef<HTMLTextAreaElement>(null);
     const [listOpen, setListOpen] = useState(false);
+    // a follow-up's notification opens what Proton keeps track of, in place of the chat
+    const [params, setParams] = useSearchParams();
+    const followUps = params.get("view") === "follow-ups";
     const [problem, setProblem] = useState<string | null>(null);
     const current = proton.chat.conversationId;
     const stillLooking = useStillLooking(proton.askedAt);
@@ -77,8 +81,8 @@ export default function ProtonPage() {
                 <div className="proton-page-body proton-scroll">
                     <div className="proton-page-column">
                         {problem && <div className="banner attn" role="alert">{problem}</div>}
-                        <ProtonThread wide chat={proton.chat} conversation={conversation} linkOf={linkOf} draft={proton.draft?.text ?? null}
-                            status={proton.status} stillLooking={stillLooking} />
+                        {followUps ? <ProtonFollowUps onBack={() => setParams({}, { replace: true })} /> : <ProtonThread wide chat={proton.chat} conversation={conversation} linkOf={linkOf} draft={proton.draft?.text ?? null}
+                            status={proton.status} stillLooking={stillLooking} />}
                     </div>
                 </div>
                 <div className="proton-page-foot">

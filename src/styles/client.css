@@ -385,6 +385,8 @@ table { line-height: normal; font-weight: normal; }
 .proton-memories-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .proton-memory-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .proton-memory-list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: var(--r2); padding: 6px 8px; }
+.proton-memory-list li.proton-follow-up-late { border-color: var(--warn-mark); }
+.proton-follow-up-actions { display: flex; gap: 4px; flex-shrink: 0; }
 .proton-action-outcome.neg { color: var(--now); }
 
 /* Proton's blob and its speech bubble: on every signed-in screen, above pages and dialogs (z 108: over a dialog's

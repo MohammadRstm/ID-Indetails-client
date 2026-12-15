@@ -426,6 +426,27 @@ group("Social media notifications", () => {
     });
 });
 
+group("Proton's follow-ups", () => {
+    it("tell its owner what fell due in their own words, or only that something did when the words hold a figure", () => {
+        expect(describe(note("proton_follow_up", { kind: "reminder", text: "Call the bank about the Rawda transfer", again: false }), designer))
+            .toMatchObject({ text: "Reminder: Call the bank about the Rawda transfer", sub: undefined, icon: "clock", route: "/design/assistant?view=follow-ups" });
+        expect(describe(note("proton_follow_up", { kind: "waiting_on", text: "The signed permit", again: true }), designer))
+            .toMatchObject({ text: "Still waiting on: The signed permit", sub: "Still open. Mark it done or drop it when it's settled" });
+        expect(describe(note("proton_follow_up", { kind: "promise", text: null, again: false }), designer).text)
+            .toBe("Something you asked Proton to keep track of is due");
+        expect(openable(permissionsOf(personas.designAdmin), "/design/assistant?view=follow-ups")).toBe(true);
+    });
+
+    it("say whether a change scheduled for later was made, and why not when it wasn't", () => {
+        expect(describe(note("proton_scheduled_change", { title: "Put Alpha Tower on hold", status: "done", message: "Done." }), admin))
+            .toMatchObject({ text: "Done as scheduled: Put Alpha Tower on hold", sub: undefined, icon: "checkCircle", route: "/design/assistant" });
+        expect(describe(note("proton_scheduled_change", { title: "Put Alpha Tower on hold", status: "failed", message: "Your access changed since you confirmed it." }), admin))
+            .toMatchObject({ text: "Couldn't be done as scheduled: Put Alpha Tower on hold", sub: "Your access changed since you confirmed it.", icon: "alert" });
+        expect(describe(note("proton_scheduled_change", { title: "Put Alpha Tower on hold", status: "missed", message: "Its time had passed." }), admin).text)
+            .toBe("Not done, its time had long passed: Put Alpha Tower on hold");
+    });
+});
+
 group("Lead Search notifications", () => {
     const run = { subjectType: "lead_search_run", subjectId: 3, actor: null };
     const rana2 = { ...admin, isSuperAdmin: true };

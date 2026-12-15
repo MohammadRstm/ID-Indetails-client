@@ -20,6 +20,12 @@ export type ProtonUsage = Schemas["ProtonUsageResponse"];
 /** What Proton is asking the person: it asks before it tells them anything. */
 export type ProtonOffer = Schemas["ProtonOfferItem"];
 export type ProtonVoiceSession = Schemas["ProtonVoiceSessionResponse"];
+/** Something the person asked Proton to keep track of: a promise of theirs, something they wait for, or a reminder. */
+export type ProtonCommitment = Schemas["ProtonCommitmentResponse"];
+/** What Proton started keeping track of, changed or closed while it wrote an answer. */
+export type ProtonCommitmentChange = Schemas["ProtonCommitmentChange"];
+/** A change the person confirmed for a later time, still waiting for it. */
+export type ProtonScheduledChange = Schemas["ProtonScheduledChangeResponse"];
 
 /**
  * A question, or one of the buttons of the last reply, with the page the person is on. A button sends only what it
@@ -173,6 +179,46 @@ export function useProtonMemoryFile(enabled: boolean) {
         queryKey: memoryFileKey,
         queryFn: async () => (await http.get<ProtonMemoryFile>("/proton/memory-file")).data,
         enabled,
+    });
+}
+
+const followUpsKey = [...protonKey, "follow-ups"] as const;
+
+/** Something Proton kept track of, or a change it was asked to do later, moved: the list is read again. */
+export function useRefreshFollowUps() {
+    const queryClient = useQueryClient();
+    return () => void queryClient.invalidateQueries({ queryKey: followUpsKey });
+}
+
+/** What Proton keeps track of for the person, and the changes they confirmed for later: their own, soonest first. */
+export function useProtonFollowUps(enabled: boolean) {
+    return useQuery({
+        queryKey: followUpsKey,
+        queryFn: async () => (await http.get<Schemas["ProtonFollowUpsResponse"]>("/proton/follow-ups")).data,
+        enabled,
+    });
+}
+
+/** Marks one done, or drops it: either way Proton stops bringing it up. */
+export function useCloseCommitment() {
+    const refresh = useRefreshFollowUps();
+    return useMutation({
+        mutationFn: async ({ id, done }: { id: number; done: boolean }) =>
+            (await http.post<ProtonCommitment>(`/proton/commitments/${id}/close`, { done })).data,
+        onSettled: refresh,
+    });
+}
+
+/** Cancels a change confirmed for later, before its time: it then never runs. */
+export function useCancelScheduledChange() {
+    const refresh = useRefreshFollowUps();
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async (id: string) => (await http.post<ProtonOutcome>(`/proton/scheduled/${id}/cancel`)).data,
+        onSettled: () => {
+            refresh();
+            void queryClient.invalidateQueries({ queryKey: [...protonKey, "actions"] });
+        },
     });
 }
 

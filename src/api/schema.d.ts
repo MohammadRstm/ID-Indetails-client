@@ -15026,6 +15026,87 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/proton/commitments/{commitmentId}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                commitmentId: number;
+            };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["CloseProtonCommitmentRequest"];
+                    "application/json": components["schemas"]["CloseProtonCommitmentRequest"];
+                    "text/json": components["schemas"]["CloseProtonCommitmentRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProtonCommitmentResponse"];
+                        "text/json": components["schemas"]["ProtonCommitmentResponse"];
+                        "text/plain": components["schemas"]["ProtonCommitmentResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/proton/follow-ups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProtonFollowUpsResponse"];
+                        "text/json": components["schemas"]["ProtonFollowUpsResponse"];
+                        "text/plain": components["schemas"]["ProtonFollowUpsResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/proton/offers/next": {
         parameters: {
             query?: never;
@@ -15059,6 +15140,44 @@ export interface paths {
                         "application/json": components["schemas"]["ProtonOfferResponse"];
                         "text/json": components["schemas"]["ProtonOfferResponse"];
                         "text/plain": components["schemas"]["ProtonOfferResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/proton/scheduled/{actionId}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                actionId: string;
+            };
+                cookie?: never;
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProtonActionOutcomeResponse"];
+                        "text/json": components["schemas"]["ProtonActionOutcomeResponse"];
+                        "text/plain": components["schemas"]["ProtonActionOutcomeResponse"];
                     };
                 };
             };
@@ -25222,6 +25341,9 @@ export interface components {
         };
         /** @enum {unknown} */
         NotificationCategory: "work" | "requirements" | "projects" | "meetings" | "sites" | "money" | "people" | "messages" | "social";
+        CloseProtonCommitmentRequest: {
+            done: null | boolean;
+        };
         NextProtonOfferRequest: {
             /** Format: int64 */
             projectId?: null | number;
@@ -26979,7 +27101,7 @@ export interface components {
         /** @enum {unknown} */
         ProtonActionRisk: "low" | "medium";
         /** @enum {unknown} */
-        ProtonActionStatus: "pending" | "executing" | "succeeded" | "failed" | "cancelled" | "superseded" | "expired";
+        ProtonActionStatus: "pending" | "scheduled" | "executing" | "succeeded" | "failed" | "cancelled" | "superseded" | "expired";
         ProtonActionSummaryResponse: {
             /** Format: date-time */
             createdAt: string;
@@ -27148,6 +27270,31 @@ export interface components {
             /** Format: int32 */
             questions: number;
         };
+        ProtonCommitmentChange: {
+            commitment: components["schemas"]["ProtonCommitmentResponse"];
+            kind: components["schemas"]["ProtonCommitmentChangeKind"];
+        };
+        /** @enum {unknown} */
+        ProtonCommitmentChangeKind: "kept" | "changed" | "done" | "dropped";
+        /** @enum {unknown} */
+        ProtonCommitmentKind: "promise" | "waiting_on" | "reminder";
+        ProtonCommitmentResponse: {
+            client: null | components["schemas"]["ProtonRef"];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            dueAt: null | string;
+            /** Format: int64 */
+            id: number;
+            kind: components["schemas"]["ProtonCommitmentKind"];
+            overdue: boolean;
+            person: null | components["schemas"]["ProtonRef"];
+            project: null | components["schemas"]["ProtonRef"];
+            status: components["schemas"]["ProtonCommitmentStatus"];
+            text: string;
+        };
+        /** @enum {unknown} */
+        ProtonCommitmentStatus: "open" | "done" | "dropped";
         ProtonDecidedAction: {
             action: components["schemas"]["ProtonPendingAction"];
             /** @default false */
@@ -27217,6 +27364,10 @@ export interface components {
         };
         ProtonKpiBlock: {
             items: components["schemas"]["ProtonKpi"][];
+        };
+        ProtonFollowUpsResponse: {
+            commitments: components["schemas"]["ProtonCommitmentResponse"][];
+            scheduled: components["schemas"]["ProtonScheduledChangeResponse"][];
         };
         ProtonMemoryChange: {
             kind: components["schemas"]["ProtonMemoryChangeKind"];
@@ -27309,6 +27460,8 @@ export interface components {
             opensAfter: null | string;
             phrase: null | string;
             reach: null | string;
+            /** Format: date-time */
+            runAt?: null | string;
             title: string;
         };
         /** @enum {unknown} */
@@ -27333,6 +27486,7 @@ export interface components {
         ProtonReplyResponse: {
             blocks: components["schemas"]["ProtonBlock"][];
             choices: components["schemas"]["ProtonChoice"][];
+            commitments: components["schemas"]["ProtonCommitmentChange"][];
             /** Format: uuid */
             conversationId: string;
             decided: components["schemas"]["ProtonDecidedAction"][];
@@ -27353,6 +27507,17 @@ export interface components {
         ProtonReplySuggestion: {
             text: null | string;
             unavailable: null | string;
+        };
+        ProtonScheduledChangeResponse: {
+            changes: components["schemas"]["ProtonChange"][];
+            /** Format: date-time */
+            confirmedAt: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            runAt: string;
+            title: string;
+            tool: string;
         };
         ProtonSeries: {
             key: string;
