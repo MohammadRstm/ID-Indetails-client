@@ -26936,8 +26936,6 @@ export interface components {
         /** @enum {unknown} */
         ProtonPageTab: "overview" | "projects" | "clients" | "billing" | "costs" | "insights" | "utilization" | "people" | "money" | "entries" | "monthly" | "annual" | "content" | "audience" | "publishing" | "campaigns" | "paid" | "transactions" | null;
         /** @enum {unknown} */
-        ProtonHelpTopic: "start" | "work" | "projects" | "clients" | "billing" | "people" | "company" | "website" | "social" | "talent" | "settings" | "pay" | "money" | null;
-        /** @enum {unknown} */
         ProtonForm: "client" | "meeting" | "new_project" | "edit_project" | "report_bug" | "invite" | "message" | "log_work" | "requirement" | "work_entry_comment" | "report_options" | "team" | "profile" | "file_rename" | "file_comment" | "portal_intro" | "portal_message" | "website_project" | "website_service" | "website_location" | "website_social_link" | "company_details" | "company_expense" | "materials" | "invoice" | "payment" | "project_expense" | "labour_week" | "schedule" | "hour_excuse";
         ProtonFormFill: {
             client: null | components["schemas"]["ClientFill"];
@@ -26975,6 +26973,8 @@ export interface components {
             websiteSocialLink: null | components["schemas"]["WebsiteSocialLinkFill"];
             workEntryComment: null | components["schemas"]["WorkEntryCommentFill"];
         };
+        /** @enum {unknown} */
+        ProtonHelpTopic: "start" | "work" | "projects" | "clients" | "billing" | "people" | "company" | "website" | "social" | "talent" | "settings" | "pay" | "money" | null;
         ProtonKpi: {
             /** Format: double */
             change: null | number;
@@ -27001,7 +27001,7 @@ export interface components {
         /** @enum {unknown} */
         ProtonMessageRole: "user" | "proton";
         /** @enum {unknown} */
-        ProtonPage: "dashboard" | "projects" | "clients" | "people" | "financials" | "meetings" | "activity" | "reports" | "company_overview" | "company_expenses" | "settings" | "notifications" | "messages" | "help" | "schedules" | "salaries" | "project_pay" | "proton_budget" | "company_settings" | "company_profile" | "launcher" | "my_work" | "my_profile" | "pocket" | "site_logs" | "daily_log" | "my_sites" | "website_projects" | "website_analytics" | "website_services" | "website_locations" | "website_contact" | "website_site" | "website_staff" | "social_calendar" | "social_posts" | "social_library" | "social_campaigns" | "social_accounts" | "social_analytics" | "social_ads" | "social_leads" | "social_enquiries" | "lead_search_leads" | "lead_search_searches" | "lead_search_setup" | "calendar" | null | "talent_jobs" | "talent_applicants" | "not_logging" | "time_off" | "my_time_off" | "company_reports" | "company_calendar" | "my_advances" | "change_password" | "assistant" | "website_settings" | "talent_settings" | "talent_staff";
+        ProtonPage: "dashboard" | "projects" | "clients" | "people" | "financials" | "meetings" | "activity" | "reports" | "company_overview" | "company_expenses" | "settings" | "notifications" | "messages" | "help" | "schedules" | "salaries" | "project_pay" | "proton_budget" | "company_settings" | "company_profile" | "launcher" | "my_work" | "my_profile" | "pocket" | "site_logs" | "daily_log" | "my_sites" | "website_projects" | "website_analytics" | "website_services" | "website_locations" | "website_contact" | "website_site" | "website_staff" | "social_calendar" | "social_posts" | "social_library" | "social_campaigns" | "social_accounts" | "social_analytics" | "social_ads" | "social_leads" | "social_enquiries" | "lead_search_leads" | "lead_search_searches" | "lead_search_setup" | "talent_jobs" | "talent_applicants" | "calendar" | "not_logging" | "time_off" | "my_time_off" | "company_reports" | "company_calendar" | "my_advances" | "change_password" | "assistant" | "website_settings" | "talent_settings" | "talent_staff" | null;
         ProtonPageContext: {
             area: string;
             /** Format: int64 */
