@@ -153,6 +153,19 @@ export const keys = {
             /** A Design project's pictures the library can take. */
             projectPictures: (projectId: number) => ["social", "assets", "project-pictures", projectId] as const,
         },
+        /** What Higgsfield is asked to make from library pictures, and what making something would cost. */
+        generations: {
+            all: ["social", "generations"] as const,
+            list: ["social", "generations", "list"] as const,
+            estimate: (kind: string, durationSeconds: number | null) => ["social", "generations", "estimate", kind, durationSeconds ?? 0] as const,
+            /** The company's page of Higgsfield's spending and its cap. */
+            budget: ["social", "generations", "budget"] as const,
+        },
+        /** Prompts people saved for Higgsfield, one recipe each. */
+        prompts: {
+            all: ["social", "prompts"] as const,
+            list: (kind: string) => ["social", "prompts", kind] as const,
+        },
         posts: {
             all: ["social", "posts"] as const,
             /** Every page of the posts list, whatever status it was narrowed to. */
@@ -180,7 +193,7 @@ export const keys = {
         planRuns: {
             all: ["social", "plan-runs"] as const,
             current: ["social", "plan-runs", "current"] as const,
-            estimate: (campaignIds: number[]) => ["social", "plan-runs", "estimate", campaignIds] as const,
+            estimate: (campaignIds: number[], withMedia = false) => ["social", "plan-runs", "estimate", campaignIds, withMedia] as const,
         },
         /** How the posts and accounts do: a span's report, and one post's figures. */
         analytics: {
