@@ -16,7 +16,7 @@ import { companyToday, DAYS_LONG } from "@/shared/format/time";
 import { useCurrentUser } from "@/app/session/useSession";
 import FilledNote from "@/domains/shared/proton/FilledNote";
 import { fillChange, useProtonForm } from "@/domains/shared/proton/formFill";
-import { useSaveCompanySettings, useSetLogo, useSetMyProtonSuggestions, useSetProtonFiles, useSetProtonSuggestions, useSetWorkingTime, useWorkingTime, type CompanySettings, type WorkingTime } from "./settingsApi";
+import { useSaveCompanySettings, useSetLogo, useSetMyProtonOffers, useSetMyProtonSuggestions, useSetProtonFiles, useSetProtonSuggestions, useSetWorkingTime, useWorkingTime, type CompanySettings, type WorkingTime } from "./settingsApi";
 import CompanyLook from "./CompanyLook";
 import { daysText, nextChange } from "./workingTime";
 import { notSaved, saved } from "./settingsToasts";
@@ -226,6 +226,7 @@ function ProtonFiles({ settings: s }: { settings: CompanySettings }) {
 function MyProtonSuggestions({ companyAllows }: { companyAllows: boolean }) {
     const me = useCurrentUser();
     const save = useSetMyProtonSuggestions();
+    const offers = useSetMyProtonOffers();
     return (
         <div className="panel" style={{ marginBottom: 14 }}>
             <div className="panel-head">
@@ -242,6 +243,12 @@ function MyProtonSuggestions({ companyAllows }: { companyAllows: boolean }) {
                     control={
                         <Toggle checked={me.protonReplySuggestions} label="Suggest my replies to clients" disabled={save.isPending}
                             onChange={(on) => save.mutate(on, { onSuccess: saved(on ? "Proton suggests your replies" : "Proton no longer suggests your replies"), onError: notSaved })} />
+                    } />
+                <SwitchRow title="Let Proton offer to tell me things"
+                    description="When something could use your look, a short note beside Proton asks whether you want to hear it: a few times a day at most, with no figures in it, and nothing is said until you say yes. Off, Proton only answers when you ask."
+                    control={
+                        <Toggle checked={me.protonSpeaksFirst} label="Let Proton offer to tell me things" disabled={offers.isPending}
+                            onChange={(on) => offers.mutate(on, { onSuccess: saved(on ? "Proton will ask before it tells you things" : "Proton will only answer when you ask"), onError: notSaved })} />
                     } />
             </div>
         </div>
