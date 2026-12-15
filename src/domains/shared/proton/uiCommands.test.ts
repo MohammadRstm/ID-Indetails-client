@@ -79,6 +79,7 @@ describe("Proton's UI commands", () => {
         expect(go({ type: "open_page", page: "help", domain: "design", helpTopic: "../x" }, superAdmin, "design")).toMatchObject({ path: "/design/help" });
         expect(go({ type: "open_project", id: 4, domain: "design", section: "boa" }, superAdmin, "design")).toMatchObject({ path: "/design/projects/4?tab=boa" });
         expect(go({ type: "open_surface", surface: "company_overview_tab", companyTab: "meetings" })).toMatchObject({ path: "/company/overview?tab=meetings" });
+        expect(go({ type: "open_surface", surface: "company_overview_tab", companyTab: "forecast" })).toMatchObject({ path: "/company/overview?tab=forecast" });
         // settings: in a business its own; outside one the company's, on the business asked for; media in the Social media area
         expect(go({ type: "open_surface", surface: "settings_section", domain: "design", settingsSection: "types" }, superAdmin, "design"))
             .toMatchObject({ path: "/design/settings?section=types" });

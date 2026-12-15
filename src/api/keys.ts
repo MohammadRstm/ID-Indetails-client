@@ -91,6 +91,8 @@ export const keys = {
         expenseTrends: (domain: string, months: number) => ["finance", domain, "insights", "expenses", months] as const,
         /** Its labour cost and hours by month, project and department. Built from logged work too, which refreshes the finance keys. */
         labour: (domain: string, months: number) => ["finance", domain, "insights", "labour", months] as const,
+        /** The company's cash ahead: under the money, so every change to a payment, invoice or cost refreshes it. */
+        forecast: (months: number) => ["finance", "company", "insights", "forecast", months] as const,
     },
     /** A person's own work: their day, entries, summaries, overtime, hours and pay. */
     work: {
