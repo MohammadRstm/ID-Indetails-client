@@ -22510,11 +22510,16 @@ export interface components {
             name: string;
         };
         ClientFill: {
+            contactLabel: null | string;
+            countryCode: null | string;
             email: null | string;
+            label: null | string;
             name: null | string;
             note: null | string;
             organisation: null | string;
             phone: null | string;
+            phoneOnWhatsapp: null | boolean;
+            source: null | components["schemas"]["ClientSource"];
         };
         /** @enum {unknown} */
         ClientFilter: "active" | "owing" | "empty" | null;
