@@ -18,9 +18,12 @@ export type SocialGeneration = Schemas["SocialGenerationResponse"];
 export type SocialGenerationKind = Schemas["SocialGenerationKind"];
 export type SocialGenerationEstimate = Schemas["SocialGenerationEstimateResponse"];
 export type SocialGenerationBody = Schemas["CreateSocialGenerationRequest"];
+export type SocialPrompt = Schemas["SocialPromptResponse"];
+export type SocialPromptBody = Schemas["CreateSocialPromptRequest"];
 
 export const ASSETS = "/social/assets";
 export const GENERATIONS = "/social/generations";
+export const PROMPTS = "/social/prompts";
 
 /** Items on a page of the library. */
 export const LIBRARY_PAGE_SIZE = 60;
@@ -42,6 +45,10 @@ export const GENERATION_MS = { poll: 10_000 };
 
 /** The longest a note to Higgsfield may be (the API's limit). */
 export const GENERATION_NOTE_MAX = 300;
+
+/** The preset of a job made from the person's own prompt, and the longest that prompt and a saved one's name may be (the API's). */
+export const OWN_PROMPT = "own";
+export const PROMPT_LIMITS = { text: 1000, name: 80 };
 
 export type LibrarySource = "all" | "upload" | "website" | "project" | "generated";
 
@@ -243,6 +250,42 @@ export function useMakeSocialMedia() {
         onSuccess: () => {
             void queryClient.invalidateQueries({ queryKey: keys.social.generations.all });
         },
+    });
+}
+
+/** The prompts people saved for one recipe, by name (any social media permission). */
+export function useSavedPrompts(kind: SocialGenerationKind) {
+    return useQuery({
+        queryKey: keys.social.prompts.list(kind),
+        queryFn: async () => (await http.get<SocialPrompt[]>(PROMPTS, { params: { kind } })).data,
+    });
+}
+
+/** Saves a prompt to pick again, under a name its recipe doesn't use yet (social:manage). Never done on its own. */
+export function useSavePrompt() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async (body: SocialPromptBody) => (await http.post<SocialPrompt>(PROMPTS, body)).data,
+        onSuccess: () => void queryClient.invalidateQueries({ queryKey: keys.social.prompts.all }),
+    });
+}
+
+/** A saved prompt's new name and text (social:manage). What was made from it keeps the text it was sent. */
+export function useUpdatePrompt() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async ({ id, name, text }: { id: number; name: string; text: string }) =>
+            (await http.put<SocialPrompt>(`${PROMPTS}/${id}`, { name, text })).data,
+        onSuccess: () => void queryClient.invalidateQueries({ queryKey: keys.social.prompts.all }),
+    });
+}
+
+/** Deletes a saved prompt for everyone (social:manage). */
+export function useDeletePrompt() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async (id: number) => { await http.delete(`${PROMPTS}/${id}`); },
+        onSuccess: () => void queryClient.invalidateQueries({ queryKey: keys.social.prompts.all }),
     });
 }
 

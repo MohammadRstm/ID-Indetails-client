@@ -5,12 +5,13 @@ import { describe, expect, it } from "vitest";
 import { P } from "@/app/permissions/codes";
 import { personas, withPermissions } from "@/test/personas";
 import { renderApp } from "@/test/renderApp";
-import type { SocialAsset, SocialGeneration, SocialGenerationEstimate, SocialGenerations } from "./libraryApi";
+import type { SocialAsset, SocialGeneration, SocialGenerationEstimate, SocialGenerations, SocialPrompt } from "./libraryApi";
 import { assetOf, assetsPath, libraryOf, servedLibrary } from "./libraryTestKit";
 
 const maya = personas.socialAdmin;
 const viewer = withPermissions(personas.designAdmin, { grant: [P.SOCIAL_VIEW] });
 const generationsPath = "/api/social/generations";
+const promptsPath = "/api/social/prompts";
 
 const facade = assetOf(2, "Facade at dusk");
 const lobby = assetOf(1, "Lobby");
@@ -32,7 +33,7 @@ const generationsOf = (items: SocialGeneration[] = [], change: Partial<SocialGen
 });
 
 const jobOf = (id: number, change: Partial<SocialGeneration> = {}): SocialGeneration => ({
-    id, kind: "animate", status: "running", source: { id: 2, name: "Facade at dusk" }, second: null, preset: "orbit", durationSeconds: 5, note: null,
+    id, kind: "animate", status: "running", source: { id: 2, name: "Facade at dusk" }, second: null, preset: "orbit", durationSeconds: 5, note: null, prompt: null,
     resultAssetId: null, error: null, requestedBy: { id: 7, name: "Maya" }, byProton: false, createdAt: "2026-12-15T09:00:00Z", finishedAt: null,
     estimateUsd: 0.56, costUsd: 0, ...change,
 });
@@ -78,7 +79,7 @@ describe("making media with Higgsfield", () => {
         await user.click(within(window).getByRole("button", { name: "Make it" }));
 
         await waitFor(() => expect(higgsfield.box.made).toHaveLength(1));
-        expect(higgsfield.box.made[0]).toEqual({ kind: "relight", sourceAssetId: 2, secondAssetId: null, preset: "golden_hour", durationSeconds: null, note: "The pool lights on" });
+        expect(higgsfield.box.made[0]).toEqual({ kind: "relight", sourceAssetId: 2, secondAssetId: null, preset: "golden_hour", durationSeconds: null, note: "The pool lights on", prompt: null });
         // a video's price is asked with its length, a picture's without; asking again after it is made is the month's spending changing
         expect([...new Set(higgsfield.box.asked)]).toEqual(["kind=animate&durationSeconds=5", "kind=relight"]);
         expect(await screen.findByText("Being made")).toBeInTheDocument();
@@ -107,6 +108,102 @@ describe("making media with Higgsfield", () => {
         await user.click(within(window).getByRole("button", { name: "Make it" }));
         await waitFor(() => expect(higgsfield.box.made).toHaveLength(1));
         expect(higgsfield.box.made[0]).toMatchObject({ kind: "transition", sourceAssetId: 2, secondAssetId: 1, preset: "day_to_night", durationSeconds: 10 });
+    });
+
+    it("makes from the person's own prompt in place of a preset and the note, and saves nothing by itself", async () => {
+        const user = userEvent.setup();
+        const higgsfield = liveHiggsfield();
+        const saves: unknown[] = [];
+        renderApp("/social/library?item=2", maya, servedLibrary(libraryOf([lobby, facade])), servedDetail(facade), ...higgsfield.handlers,
+            http.get(promptsPath, () => HttpResponse.json([])),
+            http.post(promptsPath, async ({ request }) => { saves.push(await request.json()); return HttpResponse.json({}, { status: 201 }); }));
+
+        await user.click(await screen.findByRole("button", { name: "Make with Higgsfield" }));
+        const window = await screen.findByRole("dialog", { name: "Make with Higgsfield" });
+        await user.click(within(window).getByRole("button", { name: "Another light" }));
+        await user.click(within(window).getByLabelText("Light"));
+        await user.click(await screen.findByRole("option", { name: "Your own prompt" }));
+        expect(within(window).queryByLabelText("Note to Higgsfield")).toBeNull();
+        expect(within(window).getByText("Hourline adds a line that keeps the building exactly as it is, and no people, text or logos.")).toBeInTheDocument();
+        // nobody has saved one for this recipe yet
+        expect(within(window).queryByLabelText("Start from a saved prompt")).toBeNull();
+
+        await user.click(within(window).getByRole("button", { name: "Make it" }));
+        expect(await within(window).findByText("Write your prompt.")).toBeInTheDocument();
+        await user.type(within(window).getByLabelText("Your prompt"), " Moonlight, the pool lit from below. ");
+        await user.click(within(window).getByRole("button", { name: "Make it" }));
+
+        await waitFor(() => expect(higgsfield.box.made).toHaveLength(1));
+        expect(higgsfield.box.made[0]).toEqual({
+            kind: "relight", sourceAssetId: 2, secondAssetId: null, preset: "own", durationSeconds: null, note: null, prompt: "Moonlight, the pool lit from below.",
+        });
+        expect(saves).toEqual([]);
+    });
+
+    it("saves a prompt by name only when asked, starts from a saved one, changes it and deletes it", async () => {
+        const user = userEvent.setup();
+        const higgsfield = liveHiggsfield();
+        const moonlit: SocialPrompt = {
+            id: 4, kind: "relight", name: "Moonlit pool", text: "Moonlight, the pool lit from below.", createdBy: { id: 9, name: "Rami" },
+            createdAt: "2026-12-15T09:00:00Z", updatedAt: null,
+        };
+        const calls: { method: string; url: string; body?: unknown }[] = [];
+        renderApp("/social/library?item=2", maya, servedLibrary(libraryOf([lobby, facade])), servedDetail(facade), ...higgsfield.handlers,
+            http.get(promptsPath, ({ request }) => HttpResponse.json(new URL(request.url).searchParams.get("kind") === "relight" ? [moonlit] : [])),
+            http.post(promptsPath, async ({ request }) => {
+                const body = await request.json() as { name: string; text: string };
+                calls.push({ method: "POST", url: request.url, body });
+                return body.name === "Moonlit pool"
+                    ? HttpResponse.json({ status: 409, code: "social_prompt_name_taken", message: "There is already a saved prompt with this name for this recipe." }, { status: 409 })
+                    : HttpResponse.json({ ...moonlit, id: 5, ...body }, { status: 201 });
+            }),
+            http.put(`${promptsPath}/4`, async ({ request }) => {
+                const body = await request.json() as { name: string; text: string };
+                calls.push({ method: "PUT", url: request.url, body });
+                return HttpResponse.json({ ...moonlit, ...body, updatedAt: "2026-12-15T10:00:00Z" });
+            }),
+            http.delete(`${promptsPath}/4`, ({ request }) => { calls.push({ method: "DELETE", url: request.url }); return new HttpResponse(null, { status: 204 }); }));
+
+        await user.click(await screen.findByRole("button", { name: "Make with Higgsfield" }));
+        const window = await screen.findByRole("dialog", { name: "Make with Higgsfield" });
+        await user.click(within(window).getByRole("button", { name: "Another light" }));
+        await user.click(within(window).getByLabelText("Light"));
+        await user.click(await screen.findByRole("option", { name: "Your own prompt" }));
+
+        // picking a saved one fills the prompt, which can still be changed
+        await user.click(await within(window).findByLabelText("Start from a saved prompt"));
+        await user.click(await screen.findByRole("option", { name: "Moonlit pool" }));
+        const prompt = within(window).getByLabelText("Your prompt");
+        expect(prompt).toHaveValue("Moonlight, the pool lit from below.");
+        expect(within(window).queryByRole("button", { name: 'Save changes to "Moonlit pool"' })).toBeNull();
+        await user.type(prompt, " Mist on the water.");
+        await user.click(within(window).getByRole("button", { name: 'Save changes to "Moonlit pool"' }));
+        await waitFor(() => expect(calls).toHaveLength(1));
+        expect(calls[0]).toMatchObject({ method: "PUT", body: { name: "Moonlit pool", text: "Moonlight, the pool lit from below. Mist on the water." } });
+
+        // saved as a new one under a name its recipe doesn't have yet
+        await user.click(within(window).getByRole("button", { name: "Save to reuse" }));
+        await user.click(within(window).getByRole("button", { name: "Save" }));
+        expect(await within(window).findByText("Give the prompt a name.")).toBeInTheDocument();
+        await user.type(within(window).getByLabelText("Name it"), "Moonlit pool");
+        await user.click(within(window).getByRole("button", { name: "Save" }));
+        expect(await within(window).findByText("There is already a saved prompt with this name for this recipe.")).toBeInTheDocument();
+        await user.clear(within(window).getByLabelText("Name it"));
+        await user.type(within(window).getByLabelText("Name it"), "Misty pool");
+        await user.click(within(window).getByRole("button", { name: "Save" }));
+        await waitFor(() => expect(calls.filter((c) => c.method === "POST")).toHaveLength(2));
+        expect(calls.at(-1)).toMatchObject({ body: { kind: "relight", name: "Misty pool", text: "Moonlight, the pool lit from below. Mist on the water." } });
+        expect(await screen.findByText('"Misty pool" saved')).toBeInTheDocument();
+
+        // deleting asks first
+        await user.click(within(window).getByLabelText("Start from a saved prompt"));
+        await user.click(await screen.findByRole("option", { name: "Moonlit pool" }));
+        await user.click(within(window).getByRole("button", { name: 'Delete "Moonlit pool"' }));
+        expect(within(window).getByText('Delete "Moonlit pool" for everyone? Media already made from it keeps its prompt.')).toBeInTheDocument();
+        await user.click(within(window).getByRole("button", { name: "Delete" }));
+        await waitFor(() => expect(calls.at(-1)?.method).toBe("DELETE"));
+        // nothing was made along the way
+        expect(higgsfield.box.made).toEqual([]);
     });
 
     it("won't ask for what would pass the month's cap", async () => {

@@ -159,6 +159,11 @@ export const keys = {
             list: ["social", "generations", "list"] as const,
             estimate: (kind: string, durationSeconds: number | null) => ["social", "generations", "estimate", kind, durationSeconds ?? 0] as const,
         },
+        /** Prompts people saved for Higgsfield, one recipe each. */
+        prompts: {
+            all: ["social", "prompts"] as const,
+            list: (kind: string) => ["social", "prompts", kind] as const,
+        },
         posts: {
             all: ["social", "posts"] as const,
             /** Every page of the posts list, whatever status it was narrowed to. */

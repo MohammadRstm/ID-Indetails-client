@@ -51,7 +51,7 @@ const ENDS_ON: Record<string, string> = {
 export const endsOnWords = (preset: string): string | null => ENDS_ON[preset] ?? null;
 
 /** A preset's name; one the client doesn't know yet is shown as the API names it. */
-export const presetWord = (preset: string) => PRESETS[preset] ?? preset.replace(/_/g, " ");
+export const presetWord = (preset: string) => preset === "own" ? "Own prompt" : PRESETS[preset] ?? preset.replace(/_/g, " ");
 
 /** "Relit (golden hour) from Lobby": what a library item made with AI was made from. */
 export const madeFromWords = (origin: Pick<SocialAssetOrigin, "kind" | "preset" | "source">) =>
