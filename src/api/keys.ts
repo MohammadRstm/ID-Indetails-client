@@ -153,6 +153,12 @@ export const keys = {
             /** A Design project's pictures the library can take. */
             projectPictures: (projectId: number) => ["social", "assets", "project-pictures", projectId] as const,
         },
+        /** What Higgsfield is asked to make from library pictures, and what making something would cost. */
+        generations: {
+            all: ["social", "generations"] as const,
+            list: ["social", "generations", "list"] as const,
+            estimate: (kind: string, durationSeconds: number | null) => ["social", "generations", "estimate", kind, durationSeconds ?? 0] as const,
+        },
         posts: {
             all: ["social", "posts"] as const,
             /** Every page of the posts list, whatever status it was narrowed to. */
