@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef } from "react";
 import { toApiError } from "@/api/errors";
 import { onSessionReset } from "@/app/session/sessionReset";
 import {
-    fetchProtonChat, useRefreshAfterDecision, useRefreshChats, type AskBody, type ProtonChoice, type ProtonDecided, type ProtonQuickReplyOption,
+    fetchProtonChat, useRefreshAfterDecision, useRefreshChats, useRefreshMemoryFile, type AskBody, type ProtonChoice, type ProtonDecided, type ProtonQuickReplyOption,
 } from "./protonApi";
 import { chatOf, decidedState, emptyChat, type ProtonTurn } from "./protonChat";
 import { parseBlocks } from "./protonFigures";
@@ -29,6 +29,7 @@ export function useProtonConversation() {
     const queryClient = useQueryClient();
     const refreshChats = useRefreshChats();
     const refreshAfterDecision = useRefreshAfterDecision();
+    const refreshMemoryFile = useRefreshMemoryFile();
     const page = useProtonPageContext();
     const run = useRunProtonCommands();
     const { chat, askedAt } = useProton();
@@ -68,6 +69,8 @@ export function useProtonConversation() {
             // where it stands, and a small change done at once is shown under this answer, already finished. An
             // API from before this existed sends none.
             const decided: ProtonDecided[] = (reply as Partial<typeof reply>).decided ?? [];
+            // what Proton noted about the person for later, or removed: shown under this answer, where a save can be taken back
+            const memory = (reply as Partial<typeof reply>).memory ?? [];
             changeChat((c) => ({
                 ...c,
                 conversationId: reply.conversationId,
@@ -79,9 +82,11 @@ export function useProtonConversation() {
                         from: "proton", text: reply.reply, refs: reply.refs, sources: reply.sources,
                         cards: [...decided.filter((d) => d.atOnce).map((d) => d.action), ...reply.pendingActions],
                         choices: reply.choices, quickReplies: reply.quickReplies, suggestions: reply.suggestions, did, blocks: parseBlocks(reply.blocks),
+                        memory,
                     },
                 ],
             }));
+            if (memory.length > 0) refreshMemoryFile();
             if (decided.length > 0) {
                 const changed = decided.some((d) => d.status === "succeeded");
                 refreshAfterDecision(changed);

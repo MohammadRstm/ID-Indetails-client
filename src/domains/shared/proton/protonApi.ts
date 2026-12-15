@@ -9,6 +9,9 @@ export type ProtonDecided = Schemas["ProtonDecidedAction"];
 export type ProtonOutcome = Schemas["ProtonActionOutcomeResponse"];
 export type ProtonActionSummary = Schemas["ProtonActionSummaryResponse"];
 export type ProtonMemory = Schemas["ProtonMemoryResponse"];
+/** A note Proton saved to, or removed from, the memory file it keeps about the person, while it wrote an answer. */
+export type ProtonMemoryChange = Schemas["ProtonMemoryChange"];
+export type ProtonMemoryFile = Schemas["ProtonMemoryFileResponse"];
 export type ProtonRef = Schemas["ProtonRef"];
 export type ProtonChoice = Schemas["ProtonChoice"];
 export type ProtonQuickReplyOption = Schemas["ProtonQuickReplyOption"];
@@ -121,6 +124,44 @@ export function useForgetMemory() {
     return useMutation({
         mutationFn: async (id: number) => { await http.delete(`/proton/memories/${id}`); },
         onSuccess: () => void queryClient.invalidateQueries({ queryKey: [...protonKey, "memories"] }),
+    });
+}
+
+const memoryFileKey = [...protonKey, "memory-file"] as const;
+
+/** A change to the memory file (a note Proton saved, or one the person took back): its list is read again. */
+export function useRefreshMemoryFile() {
+    const queryClient = useQueryClient();
+    return () => void queryClient.invalidateQueries({ queryKey: memoryFileKey });
+}
+
+/**
+ * The memory file Proton keeps about the person: notes it took by itself from what they told it, read in their
+ * later chats. Only people who hold proton_memory:use have one.
+ */
+export function useProtonMemoryFile(enabled: boolean) {
+    return useQuery({
+        queryKey: memoryFileKey,
+        queryFn: async () => (await http.get<ProtonMemoryFile>("/proton/memory-file")).data,
+        enabled,
+    });
+}
+
+/** Deletes one of the notes Proton keeps about the person. */
+export function useForgetMemoryNote() {
+    const refresh = useRefreshMemoryFile();
+    return useMutation({
+        mutationFn: async (noteId: string) => { await http.delete(`/proton/memory-file/notes/${noteId}`); },
+        onSettled: refresh,
+    });
+}
+
+/** Empties the memory file Proton keeps about the person. */
+export function useClearMemoryFile() {
+    const refresh = useRefreshMemoryFile();
+    return useMutation({
+        mutationFn: async () => { await http.delete("/proton/memory-file"); },
+        onSettled: refresh,
     });
 }
 
