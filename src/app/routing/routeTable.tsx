@@ -77,6 +77,7 @@ import {
     WebsiteSettingsPage,
     WebsiteSitePage,
     WebsiteStaffPage,
+    WorkloadPage,
 } from "./pages";
 import MovedWebsite from "./MovedWebsite";
 
@@ -156,6 +157,12 @@ export const domainRoutes: DomainRoute[] = [
         path: "overview/not-logging",
         navKey: "overview",
         admin: { element: <NotLoggingPage />, access: designOnly(all(P.REPORT_VIEW)) },
+    },
+    {
+        // who is overloaded and who has room, by the API's rules, reached from the Overview (Execution's Dashboard)
+        path: "overview/workload",
+        navKey: "overview",
+        admin: { element: <WorkloadPage />, access: all(P.REPORT_VIEW) },
     },
     {
         // money set aside from sites by hand, paid back to sites that run short

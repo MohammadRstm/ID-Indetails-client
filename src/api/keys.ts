@@ -137,6 +137,8 @@ export const keys = {
         deadlines: (domain: string) => ["dashboard", domain, "deadlines"] as const,
         /** The employees who have logged nothing this week, with who was reminded today. */
         notLogging: ["dashboard", "not-logging"] as const,
+        /** Who of a business is overloaded and who has room, for everyone or one department (0). */
+        workload: (domain: string, teamId: number | null) => ["dashboard", domain, "workload", teamId ?? 0] as const,
     },
     /** The Social media area: the media settings, the Meta connection with its accounts, the media library and the posts. */
     social: {

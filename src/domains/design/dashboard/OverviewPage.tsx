@@ -201,6 +201,7 @@ function OverviewPage({ domain, tabs }: { domain: Domain; tabs: ReactNode }) {
                             </div>
                         </div>
                     )}
+                    <button className="btn" onClick={() => navigate(`/${domain}/overview/workload`)}><Icon name="people" />Workload</button>
                     <BoardButton editing={editing} onToggle={() => setEditing((e) => !e)} />
                     {permissions.has(P.PROJECT_CREATE) && (
                         <button className="btn btn-primary" onClick={() => navigate(`/${domain}/projects?new=1`)}><Icon name="plus" />New project</button>

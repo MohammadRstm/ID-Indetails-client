@@ -16069,6 +16069,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/reports/workload/{domain}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    TeamId?: number;
+                    UserId?: number;
+                };
+                header?: never;
+                path: {
+                    domain: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WorkloadResponse"];
+                        "text/json": components["schemas"]["WorkloadResponse"];
+                        "text/plain": components["schemas"]["WorkloadResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/search": {
         parameters: {
             query?: never;
@@ -28195,7 +28237,7 @@ export interface components {
         ProtonOfferResponse: {
             offer: null | components["schemas"]["ProtonOfferItem"];
         };
-        ProtonPage: "dashboard" | "projects" | "clients" | "people" | "financials" | "meetings" | "activity" | "reports" | "company_overview" | "company_expenses" | "settings" | "notifications" | "messages" | "help" | "schedules" | "salaries" | "project_pay" | "proton_budget" | "company_settings" | "company_profile" | "launcher" | "my_work" | "my_profile" | "pocket" | "site_logs" | "daily_log" | "my_sites" | "website_projects" | "website_analytics" | "website_services" | "website_locations" | "website_contact" | "website_site" | "website_staff" | "social_calendar" | "social_posts" | "social_library" | "social_campaigns" | "social_accounts" | "social_analytics" | "social_ads" | "social_leads" | "social_enquiries" | "lead_search_leads" | "lead_search_searches" | "lead_search_setup" | "talent_jobs" | "talent_applicants" | "calendar" | "not_logging" | "time_off" | "my_time_off" | "company_reports" | "company_calendar" | "my_advances" | "change_password" | "assistant" | "website_settings" | "talent_settings" | "talent_staff" | "higgsfield_budget" | null;
+        ProtonPage: "dashboard" | "projects" | "clients" | "people" | "financials" | "meetings" | "activity" | "reports" | "company_overview" | "company_expenses" | "settings" | "notifications" | "messages" | "help" | "schedules" | "salaries" | "project_pay" | "proton_budget" | "company_settings" | "company_profile" | "launcher" | "my_work" | "my_profile" | "pocket" | "site_logs" | "daily_log" | "my_sites" | "website_projects" | "website_analytics" | "website_services" | "website_locations" | "website_contact" | "website_site" | "website_staff" | "social_calendar" | "social_posts" | "social_library" | "social_campaigns" | "social_accounts" | "social_analytics" | "social_ads" | "social_leads" | "social_enquiries" | "lead_search_leads" | "lead_search_searches" | "lead_search_setup" | "talent_jobs" | "talent_applicants" | "calendar" | "not_logging" | "workload" | "time_off" | "my_time_off" | "company_reports" | "company_calendar" | "my_advances" | "change_password" | "assistant" | "website_settings" | "talent_settings" | "talent_staff" | "higgsfield_budget" | null;
         ProtonPageContext: {
             area: string;
             /** Format: int64 */
@@ -32366,6 +32408,105 @@ export interface components {
             current: components["schemas"]["WorkingTimePolicyResponse"];
             policies: components["schemas"]["WorkingTimePolicyResponse"][];
         };
+        WorkloadAwayResponse: {
+            /** Format: date */
+            firstDay: string;
+            /** Format: date */
+            lastDay: string;
+            offToday: boolean;
+            /** Format: int32 */
+            workingDays: number;
+        };
+        WorkloadCountsResponse: {
+            /** Format: int32 */
+            busy: number;
+            /** Format: int32 */
+            hasRoom: number;
+            /** Format: int32 */
+            overloaded: number;
+            /** Format: int32 */
+            steady: number;
+        };
+        WorkloadHoursResponse: {
+            /** Format: int32 */
+            availableMinutes: number;
+            /** Format: int32 */
+            loggedMinutes: number;
+            /** Format: int32 */
+            overtimeMinutes: number;
+            /** Format: double */
+            pace: null | number;
+        };
+        /** @enum {unknown} */
+        WorkloadLevel: "overloaded" | "busy" | "steady" | "has_room";
+        WorkloadMeetingsResponse: {
+            /** Format: int32 */
+            count: number;
+            /** Format: int32 */
+            minutes: number;
+        };
+        WorkloadPersonResponse: {
+            away: null | components["schemas"]["WorkloadAwayResponse"];
+            caveats: components["schemas"]["WorkloadSignResponse"][];
+            department: null | string;
+            hours: null | components["schemas"]["WorkloadHoursResponse"];
+            level: components["schemas"]["WorkloadLevel"];
+            meetings: components["schemas"]["WorkloadMeetingsResponse"];
+            name: string;
+            /** Format: int64 */
+            photoFileId: null | number;
+            projects: components["schemas"]["WorkloadProjectResponse"][];
+            requirements: components["schemas"]["WorkloadRequirementsResponse"];
+            room: components["schemas"]["WorkloadSignResponse"][];
+            /** Format: int32 */
+            roomRank: number;
+            signs: components["schemas"]["WorkloadSignResponse"][];
+            /** Format: int64 */
+            teamId: null | number;
+            /** Format: int64 */
+            userId: number;
+        };
+        WorkloadProjectResponse: {
+            due: boolean;
+            /** Format: int32 */
+            minutes: null | number;
+            /** Format: int64 */
+            projectId: number;
+            status: components["schemas"]["ProjectStatus"];
+            /** Format: date */
+            targetDate: null | string;
+            title: string;
+        };
+        WorkloadRequirementsResponse: {
+            /** Format: int32 */
+            dueSoon: number;
+            /** Format: date */
+            nextDeadline: null | string;
+            /** Format: int32 */
+            overdue: number;
+        };
+        WorkloadResponse: {
+            /** Format: date */
+            aheadTo: string;
+            basis: components["schemas"]["InsightBasisResponse"];
+            counts: components["schemas"]["WorkloadCountsResponse"];
+            domain: string;
+            /** Format: date */
+            hoursFrom: null | string;
+            /** Format: date */
+            hoursTo: null | string;
+            people: components["schemas"]["WorkloadPersonResponse"][];
+            /** Format: date */
+            today: string;
+        };
+        WorkloadSignResponse: {
+            fact: string;
+            hard: boolean;
+            kind: components["schemas"]["WorkloadSignKind"];
+            rule: string;
+        };
+        /** @enum {unknown} */
+        WorkloadSignKind: "overtime" | "many_sites" | "sites" | "overdue" | "due_soon" | "spread" | "under_hours" | "few_commitments" | "away" | "limited_history";
         WorkReportResponse: {
             /** Format: int32 */
             averageEntryMinutes: number;
