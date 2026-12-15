@@ -94,6 +94,7 @@ const PAGES: Record<NonNullable<Schemas["ProtonPage"]>, { path: string; company?
     salaries: { path: "salaries", company: true },
     project_pay: { path: "project-pay", company: true },
     proton_budget: { path: "proton", company: true },
+    higgsfield_budget: { path: "higgsfield", company: true },
     company_settings: { path: "settings", company: true },
     company_profile: { path: "profile", company: true },
     // the start page, where every signed-in person may go

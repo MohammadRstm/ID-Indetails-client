@@ -158,6 +158,8 @@ export const keys = {
             all: ["social", "generations"] as const,
             list: ["social", "generations", "list"] as const,
             estimate: (kind: string, durationSeconds: number | null) => ["social", "generations", "estimate", kind, durationSeconds ?? 0] as const,
+            /** The company's page of Higgsfield's spending and its cap. */
+            budget: ["social", "generations", "budget"] as const,
         },
         posts: {
             all: ["social", "posts"] as const,
