@@ -702,3 +702,87 @@ describe("Proton", () => {
         await waitFor(() => expect(screen.queryByRole("button", { name: /^Proton, / })).not.toBeInTheDocument());
     });
 });
+
+describe("Proton asks before it speaks", () => {
+    const offer = { id: 7, moment: "day_start", text: "3 things could use a look today. Want me to go through them?", ask: "What needs my attention today?" };
+
+    /** The offer the API has for the person, recording what is asked of it and what the person answers. */
+    function offerHandlers(waiting: typeof offer | null = offer) {
+        const seen = { asked: [] as unknown[], answers: [] as { id: string; body: unknown }[] };
+        return {
+            seen,
+            handlers: [
+                http.post("/api/proton/offers/next", async ({ request }) => {
+                    seen.asked.push(await request.json());
+                    return HttpResponse.json({ offer: seen.answers.length > 0 ? null : waiting });
+                }),
+                http.post("/api/proton/offers/:id/answer", async ({ request, params }) => {
+                    seen.answers.push({ id: String(params.id), body: await request.json() });
+                    return new HttpResponse(null, { status: 204 });
+                }),
+            ],
+        };
+    }
+
+    it("shows only a question beside the blob, and on a yes opens the chat and asks it for the person", async () => {
+        const { handlers, sent } = protonHandlers([reply("Villa Mounir's invoice is 30 days overdue.")]);
+        const offers = offerHandlers();
+        renderApp("/design/help", personas.designAdmin, ...offers.handlers, ...handlers);
+        await screen.findByRole("textbox", { name: "Search Help" });
+
+        const note = await screen.findByRole("group", { name: "Proton asks" });
+        expect(within(note).getByText(offer.text)).toBeInTheDocument();
+        // nothing is open and nothing was asked of Proton yet
+        expect(screen.queryByRole("dialog", { name: "Proton" })).not.toBeInTheDocument();
+        expect(sent.questions).toEqual([]);
+        expect(offers.seen.asked[0]).toEqual({ projectId: null });
+
+        await userEvent.click(within(note).getByRole("button", { name: "Yes" }));
+
+        const panel = await screen.findByRole("dialog", { name: "Proton" });
+        expect(await within(panel).findByText("Villa Mounir's invoice is 30 days overdue.")).toBeInTheDocument();
+        expect(within(panel).getByText(offer.ask)).toBeInTheDocument();
+        expect(sent.questions).toEqual([{ conversationId: null, text: offer.ask, page: onHelp }]);
+        expect(offers.seen.answers).toEqual([{ id: "7", body: { answer: "accepted" } }]);
+        expect(screen.queryByRole("group", { name: "Proton asks" })).not.toBeInTheDocument();
+    });
+
+    it("takes not now for an answer: the note goes, the chat stays closed and nothing is asked", async () => {
+        const { handlers, sent } = protonHandlers([]);
+        const offers = offerHandlers();
+        renderApp("/design/help", personas.designAdmin, ...offers.handlers, ...handlers);
+
+        const note = await screen.findByRole("group", { name: "Proton asks" });
+        await userEvent.click(within(note).getByRole("button", { name: "Not now" }));
+
+        await waitFor(() => expect(screen.queryByRole("group", { name: "Proton asks" })).not.toBeInTheDocument());
+        expect(offers.seen.answers).toEqual([{ id: "7", body: { answer: "declined" } }]);
+        expect(screen.queryByRole("dialog", { name: "Proton" })).not.toBeInTheDocument();
+        expect(sent.questions).toEqual([]);
+    });
+
+    it("steps aside while the chat is open, and comes back if it is still waiting", async () => {
+        const { handlers } = protonHandlers([]);
+        const offers = offerHandlers();
+        renderApp("/design/help", personas.designAdmin, ...offers.handlers, ...handlers);
+        await screen.findByRole("group", { name: "Proton asks" });
+
+        const { user, panel } = await openPanel();
+        expect(screen.queryByRole("group", { name: "Proton asks" })).not.toBeInTheDocument();
+        // opening the chat themselves is not an answer
+        expect(offers.seen.answers).toEqual([]);
+
+        await user.click(within(panel).getByRole("button", { name: "Close" }));
+        expect(await screen.findByRole("group", { name: "Proton asks" })).toBeInTheDocument();
+    });
+
+    it("asks nothing of someone who turned its offers off", async () => {
+        const { handlers } = protonHandlers([]);
+        const offers = offerHandlers();
+        renderApp("/design/help", { ...personas.designAdmin, protonSpeaksFirst: false }, ...offers.handlers, ...handlers);
+
+        await screen.findByRole("button", { name: /^Proton, / });
+        expect(screen.queryByRole("group", { name: "Proton asks" })).not.toBeInTheDocument();
+        expect(offers.seen.asked).toEqual([]);
+    });
+});

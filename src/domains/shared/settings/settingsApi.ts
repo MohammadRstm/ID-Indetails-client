@@ -81,6 +81,15 @@ export function useSetMyProtonSuggestions() {
     });
 }
 
+/** The person's own choice of whether Proton may ask them if they want to hear something. */
+export function useSetMyProtonOffers() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async (enabled: boolean) => (await http.put<Schemas["CurrentUserResponse"]>("/me/proton-offers", { enabled })).data,
+        onSuccess: (me) => queryClient.setQueryData(ME_KEY, me),
+    });
+}
+
 /** A new logo from an uploaded file, or null for the ID InDetails mark (company_settings:manage). */
 export function useSetLogo() {
     const invalidate = useInvalidate();

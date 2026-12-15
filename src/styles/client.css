@@ -447,6 +447,10 @@ table { line-height: normal; font-weight: normal; }
 .proton-peek { position: fixed; display: flex; align-items: flex-start; gap: 4px; max-width: min(280px, calc(100vw - 120px)); padding: 6px 6px 6px 12px;
   background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow-2); animation: fade .15s ease; }
 .proton-peek-text { border: 0; background: none; padding: 2px 0; text-align: left; font-size: 12.5px; color: var(--ink); cursor: pointer; }
+/* Proton asking whether it may tell the person something: a question and two answers, nothing else */
+.proton-peek.proton-offer { flex-direction: column; gap: 8px; padding: 10px 12px; }
+.proton-offer-text { font-size: 12.5px; color: var(--ink); }
+.proton-offer-actions { display: flex; gap: 6px; }
 
 .proton-panel { position: fixed; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line);
   box-shadow: var(--shadow-3); overflow: hidden; animation: proton-pop .16s ease; }

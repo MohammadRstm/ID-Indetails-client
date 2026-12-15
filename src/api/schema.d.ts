@@ -7273,6 +7273,49 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/proton-offers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["MyProtonOffersRequest"];
+                    "application/json": components["schemas"]["MyProtonOffersRequest"];
+                    "text/json": components["schemas"]["MyProtonOffersRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CurrentUserResponse"];
+                        "text/json": components["schemas"]["CurrentUserResponse"];
+                        "text/plain": components["schemas"]["CurrentUserResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/proton-suggestions": {
         parameters: {
             query?: never;
@@ -14932,6 +14975,90 @@ export interface paths {
                     };
                     content: {
                         "text/event-stream": unknown;
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/proton/offers/{offerId}/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    offerId: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["ProtonOfferAnswerRequest"];
+                    "application/json": components["schemas"]["ProtonOfferAnswerRequest"];
+                    "text/json": components["schemas"]["ProtonOfferAnswerRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/proton/offers/next": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["NextProtonOfferRequest"];
+                    "application/json": components["schemas"]["NextProtonOfferRequest"];
+                    "text/json": components["schemas"]["NextProtonOfferRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProtonOfferResponse"];
+                        "text/json": components["schemas"]["ProtonOfferResponse"];
+                        "text/plain": components["schemas"]["ProtonOfferResponse"];
                     };
                 };
             };
@@ -23506,6 +23633,7 @@ export interface components {
             photoFileId: null | number;
             position: null | string;
             protonReplySuggestions: boolean;
+            protonSpeaksFirst: boolean;
             role: string;
             team: null | components["schemas"]["TeamSummaryResponse"];
             visibleDomains: string[];
@@ -25463,6 +25591,9 @@ export interface components {
             totalMinutes: number;
             weekly: components["schemas"]["WeekTotalResponse"][];
         };
+        MyProtonOffersRequest: {
+            enabled?: boolean;
+        };
         MyProtonSuggestionsRequest: {
             enabled?: boolean;
         };
@@ -25624,6 +25755,10 @@ export interface components {
         };
         /** @enum {unknown} */
         NotificationCategory: "work" | "requirements" | "projects" | "meetings" | "sites" | "money" | "people" | "messages" | "social";
+        NextProtonOfferRequest: {
+            /** Format: int64 */
+            projectId?: null | number;
+        };
         NotificationProjectResponse: {
             domain: string;
             icon: null | string;
@@ -27652,6 +27787,21 @@ export interface components {
         /** @enum {unknown} */
         ProtonMessageRole: "user" | "proton";
         /** @enum {unknown} */
+        ProtonOfferAnswer: "accepted" | "declined" | "ignored" | "aloud";
+        ProtonOfferAnswerRequest: {
+            answer?: components["schemas"]["ProtonOfferAnswer"];
+        };
+        ProtonOfferItem: {
+            ask: string;
+            /** Format: int64 */
+            id: number;
+            moment: components["schemas"]["ProtonOfferMoment"];
+            text: string;
+        };
+        ProtonOfferMoment: "day_start" | "page" | "news";
+        ProtonOfferResponse: {
+            offer: null | components["schemas"]["ProtonOfferItem"];
+        };
         ProtonPage: "dashboard" | "projects" | "clients" | "people" | "financials" | "meetings" | "activity" | "reports" | "company_overview" | "company_expenses" | "settings" | "notifications" | "messages" | "help" | "schedules" | "salaries" | "project_pay" | "proton_budget" | "company_settings" | "company_profile" | "launcher" | "my_work" | "my_profile" | "pocket" | "site_logs" | "daily_log" | "my_sites" | "website_projects" | "website_analytics" | "website_services" | "website_locations" | "website_contact" | "website_site" | "website_staff" | "social_calendar" | "social_posts" | "social_library" | "social_campaigns" | "social_accounts" | "social_analytics" | "social_ads" | "social_leads" | "social_enquiries" | "lead_search_leads" | "lead_search_searches" | "lead_search_setup" | "talent_jobs" | "talent_applicants" | "calendar" | "not_logging" | "time_off" | "my_time_off" | "company_reports" | "company_calendar" | "my_advances" | "change_password" | "assistant" | "website_settings" | "talent_settings" | "talent_staff" | "higgsfield_budget" | null;
         ProtonPageContext: {
             area: string;

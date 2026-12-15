@@ -118,6 +118,19 @@ describe("Settings", () => {
         expect(await screen.findByText(/turned reply suggestions off for everyone/)).toBeInTheDocument();
     });
 
+    it("lets anyone who uses Proton stop it offering to tell them things", async () => {
+        const mine = recorder("put", "/api/me/proton-offers", { ...rana, protonSpeaksFirst: false });
+        renderApp("/design/settings", rana, mine.handler, ...settingsHandlers);
+
+        const toggle = await screen.findByRole("switch", { name: "Let Proton offer to tell me things" });
+        expect(toggle).toHaveAttribute("aria-checked", "true");
+        await userEvent.click(toggle);
+
+        await waitFor(() => expect(mine.bodies).toEqual([{ enabled: false }]));
+        expect(await screen.findByText("Proton will only answer when you ask")).toBeInTheDocument();
+        await waitFor(() => expect(screen.getByRole("switch", { name: "Let Proton offer to tell me things" })).toHaveAttribute("aria-checked", "false"));
+    });
+
     it("lets a super admin give the app a lead's colours, orb and pictures, saying at once when a file isn't a picture", async () => {
         const look = recorder("put", "/api/company/branding", { ...settings.company, branding: { ...settings.company.branding, theme: "monochrome" } });
         const picture = recorder("put", "/api/company/sign-in-picture", settings.company);
