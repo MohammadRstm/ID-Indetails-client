@@ -786,3 +786,98 @@ describe("Proton asks before it speaks", () => {
         expect(offers.seen.asked).toEqual([]);
     });
 });
+
+describe("Proton's follow-ups", () => {
+    const kept = (text: string, extra: Record<string, unknown> = {}) => ({
+        id: 7, kind: "reminder", text, dueAt: "2099-01-01T08:00:00Z", overdue: false, status: "open", createdAt: "2026-12-15T09:00:00Z",
+        project: null, client: null, person: null, ...extra,
+    });
+
+    it("say under the answer what it started keeping track of, where it can be dropped at once", async () => {
+        const { handlers } = protonHandlers([{ ...reply("I'll remind you."), commitments: [{ kind: "kept", commitment: kept("Call the bank") }] } as ReturnType<typeof reply>]);
+        const closed: unknown[] = [];
+        renderApp("/design/help", personas.designAdmin,
+            http.post("/api/proton/commitments/:id/close", async ({ params, request }) => {
+                closed.push({ id: params.id, body: await request.json() });
+                return HttpResponse.json(kept("Call the bank", { status: "dropped" }));
+            }),
+            ...handlers);
+        const { user, panel } = await openAndAsk("Remind me on Friday at 10 to call the bank");
+
+        const line = (await within(panel).findByText("Keeping track")).closest(".proton-memory-line") as HTMLElement;
+        expect(line).toHaveTextContent("Reminder: Call the bank");
+        expect(line).toHaveTextContent("due ");
+        await user.click(within(line).getByRole("button", { name: 'Stop keeping track of "Call the bank"' }));
+        expect(await within(line).findByText("Dropped.")).toBeInTheDocument();
+        expect(closed).toEqual([{ id: "7", body: { done: false } }]);
+    });
+
+    it("say when a card will run, schedule it on Confirm with nothing changed yet, and cancel it before its time", async () => {
+        const later = { ...action, preview: { ...action.preview, runAt: "2099-01-01T07:00:00Z" } };
+        const { handlers, sent } = protonHandlers([reply("I can do that on Monday. Please confirm.", later)]);
+        const cancelled: string[] = [];
+        renderApp("/design/help", personas.superAdmin,
+            http.post("/api/proton/actions/:id/confirm", () => HttpResponse.json({
+                actionId: "a1", status: "scheduled", message: "Scheduled for Thu 1 Jan 2099, 09:00. I'll do it then and tell you how it went.", refs: [], uiCommands: [],
+            })),
+            http.post("/api/proton/scheduled/:id/cancel", ({ params }) => {
+                cancelled.push(String(params.id));
+                return HttpResponse.json({ actionId: "a1", status: "cancelled", message: "Cancelled. Nothing will be changed.", refs: [], uiCommands: [] });
+            }),
+            ...handlers);
+        const { user, panel } = await openAndAsk("Put Villa Mounir on hold on Monday at 9");
+
+        const card = await within(panel).findByRole("group", { name: "Put Villa Mounir on hold" });
+        expect(card).toHaveTextContent(/Runs .+, once you confirm\. Nothing changes before then\./);
+        await user.click(within(card).getByRole("button", { name: "Confirm" }));
+
+        expect(await within(card).findByText(/^Change scheduled/)).toBeInTheDocument();
+        expect(card).toHaveTextContent("I'll do it then and tell you how it went.");
+        expect(sent.decisions).toEqual([]);
+
+        await user.click(within(card).getByRole("button", { name: "Cancel it" }));
+        expect(await within(card).findByText("Cancelled. Nothing was changed.")).toBeInTheDocument();
+        expect(cancelled).toEqual(["a1"]);
+    });
+
+    it("list what it keeps track of, late ones marked, to mark done or drop, and the changes it will make later, to cancel", async () => {
+        const { handlers } = protonHandlers([]);
+        let commitments = [
+            kept("Send the revised drawings", { id: 1, kind: "promise", overdue: true, dueAt: "2026-12-10T07:00:00Z", project: { type: "project", id: 42, name: "Villa Mounir", domain: "design" } }),
+            kept("The signed permit", { id: 2, kind: "waiting_on", dueAt: null }),
+        ];
+        let scheduled = [{ id: "a9", tool: "propose_change_project_status", title: "Put Alpha Tower on hold", changes: [], runAt: "2099-01-01T07:00:00Z", confirmedAt: "2026-12-15T09:00:00Z" }];
+        const closed: unknown[] = [];
+        renderApp("/design/help", personas.designAdmin,
+            http.get("/api/proton/follow-ups", () => HttpResponse.json({ commitments, scheduled })),
+            http.post("/api/proton/commitments/:id/close", async ({ params, request }) => {
+                const body = await request.json() as { done: boolean };
+                closed.push({ id: Number(params.id), done: body.done });
+                commitments = commitments.filter((c) => c.id !== Number(params.id));
+                return HttpResponse.json(kept("x"));
+            }),
+            http.post("/api/proton/scheduled/:id/cancel", () => {
+                scheduled = [];
+                return HttpResponse.json({ actionId: "a9", status: "cancelled", message: "Cancelled.", refs: [], uiCommands: [] });
+            }),
+            ...handlers);
+        const { user, panel } = await openPanel();
+        await user.click(within(panel).getByRole("button", { name: "Proton options" }));
+        await user.click(await screen.findByRole("menuitem", { name: "What I'm keeping track of" }));
+
+        const late = (await within(panel).findByText("Send the revised drawings")).closest("li") as HTMLElement;
+        expect(late).toHaveClass("proton-follow-up-late");
+        expect(late).toHaveTextContent("You said you would:");
+        expect(late).toHaveTextContent(/was due .+ · Villa Mounir/);
+
+        await user.click(within(panel).getByRole("button", { name: 'Mark "Send the revised drawings" done' }));
+        await waitFor(() => expect(within(panel).queryByText("Send the revised drawings")).not.toBeInTheDocument());
+        await user.click(within(panel).getByRole("button", { name: 'Drop "The signed permit"' }));
+        expect(await within(panel).findByText(/Nothing yet/)).toBeInTheDocument();
+        expect(closed).toEqual([{ id: 1, done: true }, { id: 2, done: false }]);
+
+        const later = within(panel).getByRole("region", { name: "Changes I'll make later" });
+        await user.click(within(later).getByRole("button", { name: 'Cancel "Put Alpha Tower on hold"' }));
+        await waitFor(() => expect(within(panel).queryByRole("region", { name: "Changes I'll make later" })).not.toBeInTheDocument());
+    });
+});

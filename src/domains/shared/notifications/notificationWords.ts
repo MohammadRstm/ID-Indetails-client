@@ -540,6 +540,24 @@ export function describe(note: Notification, reader: Reader): NotificationView {
             const count = n(p.count);
             return { text: count > 1 ? `${count} new leads` : "A new lead", sub: s(p.campaign) ? `From ${s(p.campaign)}` : undefined, icon: "userPlus", route: "/social/leads" };
         }
+        // Proton's follow-ups: only ever to their owner. The text is left out when it holds a figure
+        case "proton_follow_up": {
+            const heads: Record<string, string> = { reminder: "Reminder", promise: "You said you would", waiting_on: "Still waiting on" };
+            return {
+                text: s(p.text) ? `${heads[s(p.kind)] ?? "Reminder"}: ${s(p.text)}` : "Something you asked Proton to keep track of is due",
+                sub: p.again === true ? "Still open. Mark it done or drop it when it's settled" : undefined,
+                icon: "clock", route: reader.domain ? `/${reader.domain}/assistant?view=follow-ups` : undefined,
+            };
+        }
+        case "proton_scheduled_change": {
+            const status = s(p.status);
+            return {
+                text: status === "done" ? `Done as scheduled: ${s(p.title)}` : status === "missed" ? `Not done, its time had long passed: ${s(p.title)}` : `Couldn't be done as scheduled: ${s(p.title)}`,
+                sub: status === "done" ? undefined : s(p.message) || undefined,
+                icon: status === "done" ? "checkCircle" : "alert",
+                route: reader.domain ? `/${reader.domain}/assistant` : undefined,
+            };
+        }
         case "talent_applications":
             // a job's, or the general pool's; never anything about the people who applied
             return {

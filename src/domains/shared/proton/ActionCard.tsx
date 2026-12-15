@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { errorMessage } from "@/api/errors";
 import { cx } from "@/shared/utils/cx";
-import { useDecideAction, useMyProtonActions, type ProtonActionSummary, type ProtonPendingAction } from "./protonApi";
+import { followUpWhen } from "./followUpWords";
+import { useCancelScheduledChange, useDecideAction, useMyProtonActions, type ProtonActionSummary, type ProtonPendingAction } from "./protonApi";
 import { useRunProtonCommands } from "./uiCommands";
 import type { ActionState } from "./protonChat";
 import { tellVoice } from "./protonVoice";
@@ -25,6 +26,7 @@ function stateOf(summary: ProtonActionSummary): ActionState {
     switch (summary.status) {
         case "pending": return { kind: "open" };
         case "succeeded": return { kind: "done", message: "Done." };
+        case "scheduled": return { kind: "scheduled", message: "Scheduled. I'll do it then and tell you how it went." };
         case "failed": return { kind: "failed", message: summary.errorMessage ?? "It couldn't be done." };
         case "cancelled": return { kind: "cancelled" };
         case "superseded": return { kind: "replaced" };
@@ -41,6 +43,7 @@ function stateOf(summary: ProtonActionSummary): ActionState {
  */
 export default function ActionCard({ action, conversationId, state, replaced, onDecided }: ActionCardProps) {
     const decide = useDecideAction();
+    const cancelLater = useCancelScheduledChange();
     const run = useRunProtonCommands();
     const { preview } = action;
     const restored = useMyProtonActions(state.kind === "closed");
@@ -76,6 +79,12 @@ export default function ActionCard({ action, conversationId, state, replaced, on
                     return onDecided({ kind: "cancelled" });
                 }
 
+                // confirmed for a later time: nothing changed yet
+                if (outcome.status === "scheduled") {
+                    tellVoice(`The person confirmed the card "${preview.title}" for later: ${outcome.message}`);
+                    return onDecided({ kind: "scheduled", message: outcome.message });
+                }
+
                 // the API sends where to go only after a change that succeeded and whose card said so
                 const did = run(outcome.uiCommands);
                 tellVoice(`The person confirmed the card "${preview.title}" and it is done: ${outcome.message}`);
@@ -91,7 +100,7 @@ export default function ActionCard({ action, conversationId, state, replaced, on
         <div className={cx("proton-action", !open && "closed", strong && "strong")} role="group" aria-label={preview.title}>
             <div className="proton-action-head">
                 <span className="proton-action-kicker">
-                    {current.kind === "done" ? "Change made" : "Change for you to confirm"}{preview.area && AREAS[preview.area] ? ` · ${AREAS[preview.area]}` : ""}
+                    {current.kind === "done" ? "Change made" : current.kind === "scheduled" ? "Change scheduled" : "Change for you to confirm"}{preview.area && AREAS[preview.area] ? ` · ${AREAS[preview.area]}` : ""}
                 </span>
                 <span className={cx("pill", strong ? "pill-neg" : action.risk === "low" ? "pill-low" : "pill-mid")}>
                     {strong ? "Check carefully" : action.risk === "low" ? "Low risk" : "Medium risk"}
@@ -112,7 +121,8 @@ export default function ActionCard({ action, conversationId, state, replaced, on
             {preview.reach && <div className="proton-action-note">{preview.reach}</div>}
             {preview.irreversible && <div className="proton-action-note neg">This can't be undone.</div>}
             {preview.note && <div className="muted proton-action-note">{preview.note}</div>}
-            {preview.opensAfter && open && <div className="muted proton-action-note">After you confirm, I'll open {preview.opensAfter}.</div>}
+            {preview.runAt && <div className="proton-action-note">Runs {followUpWhen(preview.runAt)}{open ? ", once you confirm. Nothing changes before then." : "."}</div>}
+            {preview.opensAfter && open && !preview.runAt && <div className="muted proton-action-note">After you confirm, I'll open {preview.opensAfter}.</div>}
 
             {open && preview.confirm === "typed" && preview.phrase && (
                 <div className="proton-action-phrase">Check this is right before you confirm: <b>{preview.phrase}</b></div>
@@ -129,6 +139,17 @@ export default function ActionCard({ action, conversationId, state, replaced, on
                             {decide.isPending ? "Working…" : "Confirm"}
                         </button>
                     )}
+                </div>
+            ) : current.kind === "scheduled" ? (
+                <div className="proton-action-foot">
+                    <span className="proton-action-outcome grow" role="status">{current.message}</span>
+                    <button className="btn btn-sm" disabled={cancelLater.isPending}
+                        onClick={() => cancelLater.mutate(action.id, {
+                            onSuccess: () => onDecided({ kind: "cancelled" }),
+                            onError: (error) => onDecided({ kind: "failed", message: errorMessage(error) }),
+                        })}>
+                        Cancel it
+                    </button>
                 </div>
             ) : (
                 <div className={cx("proton-action-outcome", current.kind === "failed" && "neg")} role="status">
