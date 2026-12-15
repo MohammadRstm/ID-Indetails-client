@@ -17941,6 +17941,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/social/generations/budget": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["HiggsfieldBudgetResponse"];
+                        "text/json": components["schemas"]["HiggsfieldBudgetResponse"];
+                        "text/plain": components["schemas"]["HiggsfieldBudgetResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/generations/budget/caps": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["SetHiggsfieldCapRequest"];
+                    "application/json": components["schemas"]["SetHiggsfieldCapRequest"];
+                    "text/json": components["schemas"]["SetHiggsfieldCapRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["HiggsfieldBudgetResponse"];
+                        "text/json": components["schemas"]["HiggsfieldBudgetResponse"];
+                        "text/plain": components["schemas"]["HiggsfieldBudgetResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/social/generations/{id}": {
         parameters: {
             query?: never;
@@ -22958,6 +23038,8 @@ export interface components {
             /** Format: double */
             advertising: number;
             /** Format: double */
+            aiMedia: number;
+            /** Format: double */
             expenses: number;
             /** Format: double */
             fixedSalaries: number;
@@ -22993,6 +23075,8 @@ export interface components {
             advanceWriteOffs: number;
             /** Format: double */
             advertising: number;
+            /** Format: double */
+            aiMedia: number;
             /** Format: int32 */
             clientsServed: number;
             /** Format: double */
@@ -23922,6 +24006,120 @@ export interface components {
         };
         ForgotPasswordRequest: {
             email?: string;
+        };
+        HiggsfieldBudgetResponse: {
+            available: boolean;
+            byKind: components["schemas"]["HiggsfieldKindSpendResponse"][];
+            byPerson: components["schemas"]["HiggsfieldPersonSpendResponse"][];
+            bySource: components["schemas"]["HiggsfieldSourceSpendResponse"][];
+            cap: null | components["schemas"]["HiggsfieldCapResponse"];
+            caps: components["schemas"]["HiggsfieldCapResponse"][];
+            /** Format: double */
+            capUsd: number;
+            /** Format: double */
+            configuredCapUsd: number;
+            /** Format: int32 */
+            jobs: number;
+            making: components["schemas"]["HiggsfieldMakingResponse"][];
+            /** Format: double */
+            makingUsd: number;
+            /** Format: date */
+            month: string;
+            months: components["schemas"]["HiggsfieldMonthResponse"][];
+            planRuns: components["schemas"]["HiggsfieldPlanRunSpendResponse"][];
+            /** Format: double */
+            remainingUsd: number;
+            /** Format: double */
+            spentUsd: number;
+            /** Format: int32 */
+            unsuccessful: number;
+            /** Format: int32 */
+            usedPct: number;
+            /** Format: double */
+            usedUsd: number;
+        };
+        HiggsfieldCapResponse: {
+            /** Format: double */
+            amountUsd: number;
+            /** Format: int64 */
+            id: number;
+            /** Format: date */
+            month: string;
+            note: null | string;
+            /** Format: date-time */
+            setAt: string;
+            setBy: string;
+        };
+        HiggsfieldKindSpendResponse: {
+            /** Format: int32 */
+            jobs: number;
+            kind: components["schemas"]["SocialGenerationKind"];
+            /** Format: double */
+            usedUsd: number;
+        };
+        HiggsfieldMakingResponse: {
+            by: components["schemas"]["SocialGenerationSource"];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: int32 */
+            durationSeconds: null | number;
+            /** Format: double */
+            estimateUsd: number;
+            /** Format: int64 */
+            id: number;
+            kind: components["schemas"]["SocialGenerationKind"];
+            /** Format: int64 */
+            planRunId: null | number;
+            preset: string;
+            requestedBy: components["schemas"]["PersonRefResponse"];
+            source: components["schemas"]["SocialGenerationPictureResponse"];
+            status: components["schemas"]["SocialGenerationStatus"];
+        };
+        HiggsfieldMonthResponse: {
+            /** Format: double */
+            capUsd: number;
+            /** Format: int32 */
+            jobs: number;
+            /** Format: date */
+            month: string;
+            /** Format: double */
+            usedUsd: number;
+        };
+        HiggsfieldPersonSpendResponse: {
+            /** Format: int32 */
+            byProton: number;
+            /** Format: int32 */
+            jobs: number;
+            name: string;
+            /** Format: double */
+            usedUsd: number;
+            /** Format: int64 */
+            userId: number;
+        };
+        HiggsfieldPlanRunSpendResponse: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date */
+            from: string;
+            /** Format: int32 */
+            jobs: number;
+            /** Format: double */
+            limitUsd: number;
+            /** Format: int64 */
+            runId: number;
+            startedBy: components["schemas"]["PersonRefResponse"];
+            status: components["schemas"]["SocialPlanRunStatus"];
+            /** Format: date */
+            to: string;
+            /** Format: double */
+            usedUsd: number;
+        };
+        HiggsfieldSourceSpendResponse: {
+            by: components["schemas"]["SocialGenerationSource"];
+            /** Format: int32 */
+            jobs: number;
+            /** Format: double */
+            usedUsd: number;
         };
         HourCellResponse: {
             /** Format: int32 */
@@ -27318,7 +27516,7 @@ export interface components {
         /** @enum {unknown} */
         ProtonMessageRole: "user" | "proton";
         /** @enum {unknown} */
-        ProtonPage: "dashboard" | "projects" | "clients" | "people" | "financials" | "meetings" | "activity" | "reports" | "company_overview" | "company_expenses" | "settings" | "notifications" | "messages" | "help" | "schedules" | "salaries" | "project_pay" | "proton_budget" | "company_settings" | "company_profile" | "launcher" | "my_work" | "my_profile" | "pocket" | "site_logs" | "daily_log" | "my_sites" | "website_projects" | "website_analytics" | "website_services" | "website_locations" | "website_contact" | "website_site" | "website_staff" | "social_calendar" | "social_posts" | "social_library" | "social_campaigns" | "social_accounts" | "social_analytics" | "social_ads" | "social_leads" | "social_enquiries" | "lead_search_leads" | "lead_search_searches" | "lead_search_setup" | "talent_jobs" | "talent_applicants" | "calendar" | "not_logging" | "time_off" | "my_time_off" | "company_reports" | "company_calendar" | "my_advances" | "change_password" | "assistant" | "website_settings" | "talent_settings" | "talent_staff" | null;
+        ProtonPage: "dashboard" | "projects" | "clients" | "people" | "financials" | "meetings" | "activity" | "reports" | "company_overview" | "company_expenses" | "settings" | "notifications" | "messages" | "help" | "schedules" | "salaries" | "project_pay" | "proton_budget" | "company_settings" | "company_profile" | "launcher" | "my_work" | "my_profile" | "pocket" | "site_logs" | "daily_log" | "my_sites" | "website_projects" | "website_analytics" | "website_services" | "website_locations" | "website_contact" | "website_site" | "website_staff" | "social_calendar" | "social_posts" | "social_library" | "social_campaigns" | "social_accounts" | "social_analytics" | "social_ads" | "social_leads" | "social_enquiries" | "lead_search_leads" | "lead_search_searches" | "lead_search_setup" | "talent_jobs" | "talent_applicants" | "calendar" | "not_logging" | "time_off" | "my_time_off" | "company_reports" | "company_calendar" | "my_advances" | "change_password" | "assistant" | "website_settings" | "talent_settings" | "talent_staff" | "higgsfield_budget" | null;
         ProtonPageContext: {
             area: string;
             /** Format: int64 */
@@ -28439,6 +28637,11 @@ export interface components {
         };
         SetDesignVoTvaRequest: {
             chargeTva?: boolean;
+        };
+        SetHiggsfieldCapRequest: {
+            /** Format: double */
+            amountUsd?: number;
+            note?: null | string;
         };
         SetLabourDefaultsRequest: {
             /** Format: double */
@@ -29627,6 +29830,8 @@ export interface components {
             month: null | components["schemas"]["SocialGenerationMonthResponse"];
         };
         /** @enum {unknown} */
+        SocialGenerationSource: "by_hand" | "proton" | "plan_run";
+        /** @enum {unknown} */
         SocialGenerationStatus: "queued" | "running" | "done" | "failed" | "refused";
         SocialGridPostResponse: {
             /** Format: date-time */
@@ -29988,6 +30193,8 @@ export interface components {
         };
         /** @enum {unknown} */
         SocialPlacement: "feed" | "story" | "reel";
+        /** @enum {unknown} */
+        SocialPlanRunStatus: "queued" | "running" | "done" | "failed" | "stopped";
         /** @enum {unknown} */
         SocialPlatform: "facebook" | "instagram";
         SocialPlatformOverviewResponse: {
