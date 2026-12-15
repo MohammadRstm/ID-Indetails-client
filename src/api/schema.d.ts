@@ -18020,6 +18020,136 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/social/prompts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    Kind?: components["schemas"]["SocialGenerationKind"];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialPromptResponse"][];
+                        "text/json": components["schemas"]["SocialPromptResponse"][];
+                        "text/plain": components["schemas"]["SocialPromptResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["CreateSocialPromptRequest"];
+                    "application/json": components["schemas"]["CreateSocialPromptRequest"];
+                    "text/json": components["schemas"]["CreateSocialPromptRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialPromptResponse"];
+                        "text/json": components["schemas"]["SocialPromptResponse"];
+                        "text/plain": components["schemas"]["SocialPromptResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/social/prompts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["UpdateSocialPromptRequest"];
+                    "application/json": components["schemas"]["UpdateSocialPromptRequest"];
+                    "text/json": components["schemas"]["UpdateSocialPromptRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SocialPromptResponse"];
+                        "text/json": components["schemas"]["SocialPromptResponse"];
+                        "text/plain": components["schemas"]["SocialPromptResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/social/ideas": {
         parameters: {
             query?: never;
@@ -23250,10 +23380,16 @@ export interface components {
             kind?: null | components["schemas"]["SocialGenerationKind"];
             note?: null | string;
             preset?: string;
+            prompt?: null | string;
             /** Format: int64 */
             secondAssetId?: null | number;
             /** Format: int64 */
             sourceAssetId?: number;
+        };
+        CreateSocialPromptRequest: {
+            kind?: null | components["schemas"]["SocialGenerationKind"];
+            name?: string;
+            text?: string;
         };
         CreateTeamRequest: {
             domainCode?: null | string;
@@ -29611,6 +29747,7 @@ export interface components {
             kind: components["schemas"]["SocialGenerationKind"];
             note: null | string;
             preset: string;
+            prompt: null | string;
             requestedBy: components["schemas"]["PersonRefResponse"];
             /** Format: int64 */
             resultAssetId: null | number;
@@ -30247,6 +30384,18 @@ export interface components {
             caption?: null | string;
             placement?: components["schemas"]["SocialPlacement"];
         };
+        SocialPromptResponse: {
+            /** Format: date-time */
+            createdAt: string;
+            createdBy: components["schemas"]["PersonRefResponse"];
+            /** Format: int64 */
+            id: number;
+            kind: components["schemas"]["SocialGenerationKind"];
+            name: string;
+            text: string;
+            /** Format: date-time */
+            updatedAt: null | string;
+        };
         SocialPostTargetResponse: {
             /** Format: int64 */
             accountId: number;
@@ -30839,6 +30988,10 @@ export interface components {
             clientId: null | number;
             note: null | string;
             status: components["schemas"]["SocialLeadStatus"];
+        };
+        UpdateSocialPromptRequest: {
+            name?: string;
+            text?: string;
         };
         UpdateSocialSettingsRequest: {
             keepOriginals?: boolean;

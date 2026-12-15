@@ -12,10 +12,11 @@ import Modal from "@/shared/components/Overlays/Modal";
 import { useFormErrors } from "@/shared/hooks/useFormErrors";
 import Icon from "@/shared/icons/Icon";
 import {
-    GENERATION_NOTE_MAX, useGenerationEstimate, useMakeSocialMedia, useSocialAssets, useSocialGenerations,
+    GENERATION_NOTE_MAX, OWN_PROMPT, PROMPT_LIMITS, useGenerationEstimate, useMakeSocialMedia, useSocialAssets, useSocialGenerations,
     type SocialAsset, type SocialGenerationKind, type SocialGenerations,
 } from "./libraryApi";
 import { endsOnWords, KIND_WORDS, presetWord, usd } from "./makeWords";
+import OwnPrompt from "./OwnPrompt";
 
 type Props = {
     /** The library picture it is made from. */
@@ -25,8 +26,8 @@ type Props = {
 
 /**
  * Asks Higgsfield to make something from a library picture (social:manage): a short video, a move to a second picture,
- * another light or a room furnished. The price and the month's spending show first; it is made in the background and
- * lands in the library, and whoever asked is told.
+ * another light or a room furnished, from a preset or from the person's own prompt. The price and the month's spending
+ * show first; it is made in the background and lands in the library, and whoever asked is told.
  */
 export default function MakeWindow({ source, onClose }: Props) {
     const generations = useSocialGenerations();
@@ -45,6 +46,8 @@ function MakeForm({ source, options, onClose }: { source: SocialAsset; options: 
     const [duration, setDuration] = useState(options.durations[0] ?? 5);
     const [secondId, setSecondId] = useState("");
     const [note, setNote] = useState("");
+    const [prompt, setPrompt] = useState("");
+    const own = preset === OWN_PROMPT;
     const estimate = useGenerationEstimate(kind, recipe.isVideo ? duration : null);
     const make = useMakeSocialMedia();
     const errors = useFormErrors();
@@ -54,7 +57,10 @@ function MakeForm({ source, options, onClose }: { source: SocialAsset; options: 
 
     const problems = {
         secondAssetId: recipe.takesTwoPictures && secondId === "" ? "Pick the picture it ends on." : undefined,
-        note: note.length > GENERATION_NOTE_MAX ? `The note can be at most ${GENERATION_NOTE_MAX} characters.` : undefined,
+        note: !own && note.length > GENERATION_NOTE_MAX ? `The note can be at most ${GENERATION_NOTE_MAX} characters.` : undefined,
+        prompt: !own ? undefined
+            : prompt.trim() === "" ? "Write your prompt."
+                : prompt.length > PROMPT_LIMITS.text ? `Your prompt can be at most ${PROMPT_LIMITS.text.toLocaleString("en")} characters.` : undefined,
     };
     // the API's own refusal, by the part it is about
     const refused = make.error != null ? toApiError(make.error).fieldErrors : {};
@@ -71,14 +77,15 @@ function MakeForm({ source, options, onClose }: { source: SocialAsset; options: 
     const fits = estimate.data?.fits ?? true;
 
     function submit() {
-        if (problems.secondAssetId || problems.note) return errors.tried();
+        if (problems.secondAssetId || problems.note || problems.prompt) return errors.tried();
         make.mutate({
             kind,
             sourceAssetId: source.id,
             secondAssetId: recipe.takesTwoPictures ? Number(secondId) : null,
             preset,
             durationSeconds: recipe.isVideo ? duration : null,
-            note: note.trim() || null,
+            note: own ? null : note.trim() || null,
+            prompt: own ? prompt.trim() : null,
         }, {
             onSuccess: () => {
                 toast({ text: "Being made", sub: "It lands in the library in a few minutes. You'll be told when it's ready.", icon: "checkCircle" });
@@ -107,7 +114,8 @@ function MakeForm({ source, options, onClose }: { source: SocialAsset; options: 
 
                 <div className="field">
                     <label className="label" htmlFor="make-preset">{recipe.isVideo ? "Camera" : kind === "stage" ? "Style" : "Light"}</label>
-                    <Select id="make-preset" value={preset} options={recipe.presets.map((p) => ({ value: p, label: presetWord(p) }))}
+                    <Select id="make-preset" value={preset}
+                        options={[...recipe.presets.map((p) => ({ value: p, label: presetWord(p) })), { value: OWN_PROMPT, label: "Your own prompt" }]}
                         onChange={(v) => { setPreset(v); clear(); }} />
                     <FieldError message={refused.preset} />
                 </div>
@@ -132,6 +140,10 @@ function MakeForm({ source, options, onClose }: { source: SocialAsset; options: 
                     </div>
                 )}
 
+                {own ? (
+                    <OwnPrompt kind={kind} text={prompt} onText={(t) => { setPrompt(t); clear(); }} onBlur={errors.touch("prompt")}
+                        error={errors.show("prompt", problems.prompt) ?? refused.prompt} />
+                ) : (
                 <div className="field">
                     <label className="label" htmlFor="make-note">Note to Higgsfield</label>
                     <AutoGrowTextarea id="make-note" className="textarea" minRows={2} maxRows={5} value={note}
@@ -141,6 +153,7 @@ function MakeForm({ source, options, onClose }: { source: SocialAsset; options: 
                     <FieldError message={errors.show("note", problems.note) ?? refused.note} />
                     <div className="muted">The building is always kept as it is: no people, text or logos are added.</div>
                 </div>
+                )}
 
                 <Price estimate={estimate} />
                 {unplaced && <div className="err" role="alert"><Icon name="alert" /><ErrorMessage error={make.error} /></div>}
