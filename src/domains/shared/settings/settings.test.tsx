@@ -118,6 +118,21 @@ describe("Settings", () => {
         expect(await screen.findByText(/turned reply suggestions off for everyone/)).toBeInTheDocument();
     });
 
+    it("lets a super admin have voice notes written out in words, saying where they are sent", async () => {
+        const put = recorder("put", "/api/company/voice-transcripts", { ...settings.company, voiceTranscripts: true });
+        renderApp("/design/settings", rana, put.handler, ...settingsHandlers);
+
+        const toggle = await screen.findByRole("switch", { name: "Write out voice notes in words" });
+        expect(toggle).toHaveAttribute("aria-checked", "false");
+        expect(screen.getByText(/sent to OpenAI/)).toBeInTheDocument();
+
+        await userEvent.click(toggle);
+
+        await waitFor(() => expect(put.bodies).toEqual([{ enabled: true }]));
+        expect(await screen.findByText("Voice notes are written out in words")).toBeInTheDocument();
+        expect(screen.getByRole("switch", { name: "Write out voice notes in words" })).toHaveAttribute("aria-checked", "true");
+    });
+
     it("lets anyone who uses Proton stop it offering to tell them things", async () => {
         const mine = recorder("put", "/api/me/proton-offers", { ...rana, protonSpeaksFirst: false });
         renderApp("/design/settings", rana, mine.handler, ...settingsHandlers);

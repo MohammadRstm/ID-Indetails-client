@@ -1079,6 +1079,13 @@ button.pc-comments { border: 0; cursor: pointer; }
 .site-logs { list-style: none; margin: 6px 0 0; padding: 0; }
 .site-log { padding: 8px 0; border-bottom: 1px solid var(--line); }
 .site-log:last-child { border-bottom: 0; }
+/* a daily log's voice note in words, and its photos */
+.log-transcript { display: flex; gap: 6px; align-items: flex-start; margin-top: 4px; font-size: 12px; white-space: pre-wrap; }
+.log-transcript .ic { flex: none; width: 13px; height: 13px; margin-top: 2px; }
+.log-photos { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.log-photo { display: block; width: 72px; height: 72px; border: 1px solid var(--line-2); border-radius: var(--r1); overflow: hidden; background: var(--surface-2); cursor: zoom-in; }
+.log-photo img { width: 100%; height: 100%; object-fit: cover; }
+.log-photos-field { margin-top: 8px; }
 
 /* An Execution site's Financials parts: one row of sub-tabs that scrolls sideways on a phone */
 .subtabs { display: flex; max-width: 100%; overflow-x: auto; margin: 0 0 14px; }
@@ -2124,3 +2131,7 @@ img.talent-cv { height: auto; max-height: 68vh; object-fit: contain; }
 .sa-platforms.two .kpi:nth-child(3n+1) { border-left: 0; }
 .sa-platforms.two .kpi:nth-child(n+4) { border-top: 1px solid var(--line); }
 @media (max-width: 1100px) { .sa-platforms.two { grid-template-columns: 1fr; } }
+
+/* a meeting's notes, under it in the meeting lists */
+.mtg-notes { margin-top: 6px; }
+.mtg-notes-text { white-space: pre-wrap; font-size: 12.5px; padding: 6px 8px; border-left: 2px solid var(--line-2); background: var(--surface-2); border-radius: 0 var(--r1) var(--r1) 0; }
