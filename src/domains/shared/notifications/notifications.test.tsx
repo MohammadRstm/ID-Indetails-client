@@ -416,6 +416,15 @@ group("Social media notifications", () => {
             .toMatchObject({ sub: "Nothing goes out until it's approved", route: "/social/calendar" });
     });
 
+    it("say Higgsfield made media, or why it didn't, and open the library", () => {
+        expect(describe(note("social_generation_done", { status: "done", kind: "relight", name: "Lobby" }), rana2))
+            .toMatchObject({ text: "Media made with AI is in the library", sub: "From Lobby", icon: "checkCircle", route: "/social/library" });
+        expect(describe(note("social_generation_done", { status: "refused", kind: "stage", name: "Lobby" }), rana2))
+            .toMatchObject({ text: "Higgsfield refused to make media", sub: "From Lobby · Nothing was charged; the library says why", icon: "alert", route: "/social/library" });
+        expect(describe(note("social_generation_done", { status: "failed" }), rana2))
+            .toMatchObject({ text: "Media couldn't be made", sub: "Nothing was charged; the library says why" });
+    });
+
     it("open the post only for someone who may enter the area", () => {
         expect(openable(permissionsOf(personas.socialAdmin), "/social/posts/5")).toBe(true);
         expect(openable(permissionsOf(personas.socialAdmin), "/social/accounts")).toBe(true);

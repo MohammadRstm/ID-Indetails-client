@@ -386,5 +386,7 @@ describe("Proton opening forms and windows", () => {
         expect(stepOf(command({ type: "open_page", page: "launcher" }), designAdmin, "design")).toMatchObject({ path: "/company" });
         expect(stepOf(command({ type: "open_page", page: "salaries" }), designAdmin, "design")).toBeNull();
         expect(stepOf(command({ type: "open_page", page: "proton_budget" }), superAdmin, "design")).toMatchObject({ path: "/company/proton" });
+        expect(stepOf(command({ type: "open_page", page: "higgsfield_budget" }), superAdmin, "design")).toMatchObject({ path: "/company/higgsfield" });
+        expect(stepOf(command({ type: "open_page", page: "higgsfield_budget" }), designAdmin, "design")).toBeNull();
     });
 });

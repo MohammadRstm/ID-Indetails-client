@@ -19,7 +19,7 @@ const DOMAIN_PAGES: Record<string, Page> = {
 };
 const COMPANY_PAGES: Record<string, Page> = {
     "": "launcher", overview: "company_overview", overhead: "company_expenses", schedules: "schedules", salaries: "salaries",
-    "project-pay": "project_pay", proton: "proton_budget", settings: "company_settings", profile: "company_profile",
+    "project-pay": "project_pay", proton: "proton_budget", higgsfield: "higgsfield_budget", settings: "company_settings", profile: "company_profile",
     notifications: "notifications", messages: "messages", help: "help",
     "time-off": "time_off", reports: "company_reports", calendar: "company_calendar", advances: "my_advances", assistant: "assistant",
 };
