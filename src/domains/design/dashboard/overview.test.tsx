@@ -183,6 +183,16 @@ describe("Overview", () => {
         expect(await screen.findByRole("heading", { name: "Workload" })).toBeInTheDocument();
     });
 
+    it("opens the work handed out, for those who hand out requirements", async () => {
+        const handedOut = { today: "2026-09-30", days: 14, items: [], open: 0, overdue: 0, dueSoon: 0, done: 0, projects: 0 };
+        renderApp("/design/overview", personas.designAdmin,
+            http.get("/api/me/handed-out", () => HttpResponse.json(handedOut)),
+            ...overviewHandlers);
+        await userEvent.click(await screen.findByRole("button", { name: "Handed out" }));
+        await waitFor(() => expect(window.location.pathname).toBe("/design/overview/handed-out"));
+        expect(await screen.findByRole("heading", { name: "Handed out" })).toBeInTheDocument();
+    });
+
     it("needs report:view", async () => {
         renderApp("/design/overview", withPermissions(nadia, { revoke: [P.REPORT_VIEW] }), ...overviewHandlers);
         expect(await screen.findByText("You don't have access to this page")).toBeInTheDocument();

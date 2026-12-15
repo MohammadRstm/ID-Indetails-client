@@ -7479,6 +7479,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me/handed-out": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    Domain?: string;
+                    Days?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["HandedOutResponse"];
+                        "text/json": components["schemas"]["HandedOutResponse"];
+                        "text/plain": components["schemas"]["HandedOutResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me/requirements": {
         parameters: {
             query?: never;
@@ -24805,6 +24845,42 @@ export interface components {
         ForgotPasswordRequest: {
             email?: string;
         };
+        HandedOutItemResponse: {
+            assignees: components["schemas"]["RequirementPersonResponse"][];
+            /** Format: date-time */
+            addedAt: string;
+            /** Format: int32 */
+            daysLeft: null | number;
+            /** Format: date */
+            deadline: null | string;
+            domain: string;
+            /** Format: date-time */
+            doneAt: null | string;
+            doneBy: null | string;
+            /** Format: int64 */
+            id: number;
+            project: components["schemas"]["MyRequirementProjectResponse"];
+            state: components["schemas"]["HandedOutState"];
+            text: string;
+        };
+        HandedOutResponse: {
+            /** Format: int32 */
+            days: number;
+            /** Format: int32 */
+            done: number;
+            /** Format: int32 */
+            dueSoon: number;
+            items: components["schemas"]["HandedOutItemResponse"][];
+            /** Format: int32 */
+            open: number;
+            /** Format: int32 */
+            overdue: number;
+            /** Format: int32 */
+            projects: number;
+            /** Format: date */
+            today: string;
+        };
+        HandedOutState: "overdue" | "due_soon" | "open" | "done";
         HiggsfieldBudgetResponse: {
             available: boolean;
             byKind: components["schemas"]["HiggsfieldKindSpendResponse"][];
@@ -28517,7 +28593,7 @@ export interface components {
         ProtonOfferResponse: {
             offer: null | components["schemas"]["ProtonOfferItem"];
         };
-        ProtonPage: "dashboard" | "projects" | "clients" | "people" | "financials" | "meetings" | "activity" | "reports" | "company_overview" | "company_expenses" | "settings" | "notifications" | "messages" | "help" | "schedules" | "salaries" | "project_pay" | "proton_budget" | "company_settings" | "company_profile" | "launcher" | "my_work" | "my_profile" | "pocket" | "site_logs" | "daily_log" | "my_sites" | "website_projects" | "website_analytics" | "website_services" | "website_locations" | "website_contact" | "website_site" | "website_staff" | "social_calendar" | "social_posts" | "social_library" | "social_campaigns" | "social_accounts" | "social_analytics" | "social_ads" | "social_leads" | "social_enquiries" | "lead_search_leads" | "lead_search_searches" | "lead_search_setup" | "talent_jobs" | "talent_applicants" | "calendar" | "not_logging" | "workload" | "time_off" | "my_time_off" | "company_reports" | "company_calendar" | "my_advances" | "change_password" | "assistant" | "website_settings" | "talent_settings" | "talent_staff" | "higgsfield_budget" | null;
+        ProtonPage: "dashboard" | "projects" | "clients" | "people" | "financials" | "meetings" | "activity" | "reports" | "company_overview" | "company_expenses" | "settings" | "notifications" | "messages" | "help" | "schedules" | "salaries" | "project_pay" | "proton_budget" | "company_settings" | "company_profile" | "launcher" | "my_work" | "my_profile" | "pocket" | "site_logs" | "daily_log" | "my_sites" | "website_projects" | "website_analytics" | "website_services" | "website_locations" | "website_contact" | "website_site" | "website_staff" | "social_calendar" | "social_posts" | "social_library" | "social_campaigns" | "social_accounts" | "social_analytics" | "social_ads" | "social_leads" | "social_enquiries" | "lead_search_leads" | "lead_search_searches" | "lead_search_setup" | "talent_jobs" | "talent_applicants" | "calendar" | "not_logging" | "workload" | "handed_out" | "time_off" | "my_time_off" | "company_reports" | "company_calendar" | "my_advances" | "change_password" | "assistant" | "website_settings" | "talent_settings" | "talent_staff" | "higgsfield_budget" | null;
         ProtonPageContext: {
             area: string;
             /** Format: int64 */
