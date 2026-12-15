@@ -519,6 +519,16 @@ export function describe(note: Notification, reader: Reader): NotificationView {
                 icon: "calendar", route: "/social/calendar",
             };
         }
+        case "social_generation_done": {
+            // Higgsfield ended a job this person asked for: what it made is in the library, marked "Made with AI"
+            const from = s(p.name) ? `From ${s(p.name)}` : undefined;
+            if (s(p.status) === "done") return { text: "Media made with AI is in the library", sub: from, icon: "checkCircle", route: "/social/library" };
+            return {
+                text: s(p.status) === "refused" ? "Higgsfield refused to make media" : "Media couldn't be made",
+                sub: [from, "Nothing was charged; the library says why"].filter(Boolean).join(" · "),
+                icon: "alert", route: "/social/library",
+            };
+        }
         // ads: never an amount; leads: never who
         case "social_ad_rejected":
             return { text: "Meta refused an ad", sub: s(p.name) || undefined, icon: "alert", route: ad ?? "/social/ads" };

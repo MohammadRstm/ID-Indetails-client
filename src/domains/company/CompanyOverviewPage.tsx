@@ -144,6 +144,7 @@ function Figures({ tabs }: { tabs: ReactNode }) {
                             <Line sub label="Overtime premium" value={-t.overtimePremium} />
                             {(t.advanceWriteOffs ?? 0) > 0 && <Line sub label="Advances written off" value={-t.advanceWriteOffs} />}
                             {(t.advertising ?? 0) > 0 && <Line sub label="Advertising" value={-t.advertising} />}
+                            {(t.aiMedia ?? 0) > 0 && <Line sub label="AI media (Higgsfield)" value={-t.aiMedia} />}
                         </div>
                         <Line label="Company net profit" value={t.netProfit} strong tone="auto" />
                     </div>
@@ -163,6 +164,7 @@ function Figures({ tabs }: { tabs: ReactNode }) {
                     The overtime premium is what salaries paid for overtime past the month's threshold, beyond the hourly rate their projects carry those hours at.
                     Advances written off are salary advances nobody paid back, counted on the day each was written off.
                     Advertising is what the company's Facebook and Instagram ads spent, each day at that day's rate; no project carries it.
+                    AI media is what Higgsfield charged for the videos and pictures made for social posts, each job on the day it was asked for; no project carries it either.
                     Everyone else's pay is already in the businesses' costs, through the hours they log.
                 </p>
             </div>
