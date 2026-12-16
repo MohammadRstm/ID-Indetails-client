@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { ErrorMessage } from "@/shared/components/Feedback/ErrorText";
 import { loadFailed } from "@/api/queryState";
 import { P } from "@/app/permissions/codes";
@@ -158,7 +158,11 @@ function StaffRow({ person }: { person: { id: number; name: string } }) {
 export function SiteStaffPanels({ project, progress = false }: { project: Project; progress?: boolean }) {
     const permissions = usePermissions();
     const me = useCurrentUser();
+    const [params, setParams] = useSearchParams();
     const [changing, setChanging] = useState(false);
+    // ?staff=edit opens the window to change who oversees the site (Proton opens it): for whoever may edit the site, and it only shows
+    const linked = params.get("staff") === "edit" && permissions.has(P.PROJECT_EDIT);
+    const closeChanging = () => { setChanging(false); if (params.has("staff")) { params.delete("staff"); setParams(params, { replace: true }); } };
     const staff = project.staff ?? [];
     const onTeam = staff.some((s) => s.id === me.id);
     const open = project.status === "active" || project.status === "hold";
@@ -191,7 +195,7 @@ export function SiteStaffPanels({ project, progress = false }: { project: Projec
             {onTeam && open && permissions.has(P.SITE_LOG_CREATE) && <div className="mt"><WriteSiteLog sites={[]} fixedSiteId={project.id} /></div>}
             {progress && <BoqProgressPanel project={project} />}
             {(readsAll || onTeam) && <SiteLogBrowser mine={!readsAll} projectId={project.id} title="Daily logs" />}
-            {changing && <SiteStaffModal project={project} onClose={() => setChanging(false)} />}
+            {(changing || linked) && <SiteStaffModal project={project} onClose={closeChanging} />}
         </>
     );
 }
