@@ -32,7 +32,14 @@ export default function MyWorkPage() {
     const [params] = useSearchParams();
     const { today } = companyNow();
     const q = quarterOf(today);
-    const [projectId, setProjectId] = useState(params.get("project") ?? "all");
+    const linkedProject = params.get("project");
+    const [projectId, setProjectId] = useState(linkedProject ?? "all");
+    // Proton may open the page on another project's work while it is already open
+    const [followedProject, setFollowedProject] = useState(linkedProject);
+    if (linkedProject !== followedProject) {
+        setFollowedProject(linkedProject);
+        setProjectId(linkedProject ?? "all");
+    }
     const [period, setPeriod] = useState<Period>("quarter");
     const [search, setSearch] = useState("");
     const [view, setView] = useState<"list" | "week">("list");

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { errorMessage } from "@/api/errors";
 import { loadFailed } from "@/api/queryState";
@@ -33,6 +33,8 @@ export default function DesignVosTab({ project }: { project: Project }) {
     // the new and send windows have their own link (?vo=new, ?vo=<id> to send one), so Proton or a shared link can open them
     const [params, setParams] = useSearchParams();
     const asked = params.get("vo");
+    // ?view={id} points at one variation order (Proton shows it): it is marked and scrolled to, nothing opens
+    const viewed = Number(params.get("view")) || null;
     const creating = writes && asked === "new";
     // the one just made is sent at once, before the list has it
     const [made, setMade] = useState<DesignVo | null>(null);
@@ -63,7 +65,7 @@ export default function DesignVosTab({ project }: { project: Project }) {
                                 text="When the client asks for more, or for less, record it here: the price and the departments' budgets follow." />
                         ) : (
                             <ol className="pay-hist" aria-label="Variation orders">
-                                {vos.data.map((vo) => <VoRow key={vo.id} vo={vo} writes={writes} projectTva={project.money?.tvaRate ?? 0} onSend={() => setSending(vo)} />)}
+                                {vos.data.map((vo) => <VoRow key={vo.id} vo={vo} writes={writes} projectTva={project.money?.tvaRate ?? 0} pointedAt={vo.id === viewed} onSend={() => setSending(vo)} />)}
                             </ol>
                         )}
             </div>
@@ -73,7 +75,11 @@ export default function DesignVosTab({ project }: { project: Project }) {
     );
 }
 
-function VoRow({ vo, writes, projectTva, onSend }: { vo: DesignVo; writes: boolean; projectTva: number; onSend: () => void }) {
+function VoRow({ vo, writes, projectTva, pointedAt, onSend }: { vo: DesignVo; writes: boolean; projectTva: number; pointedAt: boolean; onSend: () => void }) {
+    const row = useRef<HTMLLIElement>(null);
+    useEffect(() => {
+        if (pointedAt) row.current?.scrollIntoView?.({ block: "center" });
+    }, [pointedAt]);
     const confirm = useConfirmDesignVo();
     const cancel = useCancelDesignVo();
     const setTva = useSetDesignVoTva();
@@ -105,7 +111,7 @@ function VoRow({ vo, writes, projectTva, onSend }: { vo: DesignVo; writes: boole
     }
 
     return (
-        <li className="pay-hist-row" aria-label={vo.number}>
+        <li ref={row} className="pay-hist-row" aria-label={vo.number} aria-current={pointedAt ? "true" : undefined} style={pointedAt ? { background: "var(--accent-soft)" } : undefined}>
             <div className="row" style={{ justifyContent: "space-between", gap: 12 }}>
                 <div className="row" style={{ gap: 8, minWidth: 0 }}>
                     <b className="mono">{vo.number}</b>

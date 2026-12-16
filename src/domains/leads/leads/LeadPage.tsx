@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Link, useParams } from "react-router";
+import { Link, useParams, useSearchParams } from "react-router";
 import { isStatus } from "@/api/errors";
 import { MissingRecord } from "@/app/pages/NotFound";
 import { P } from "@/app/permissions/codes";
@@ -226,6 +226,16 @@ function Note({ lead, canRun }: { lead: Lead; canRun: boolean }) {
  */
 function DeeperLook({ lead, canRun }: { lead: Lead; canRun: boolean }) {
     const [asking, setAsking] = useState(false);
+    // a link (?deeper=1, as Proton opens it) shows the window with its estimate; only its Start button spends
+    const [params, setParams] = useSearchParams();
+    const linkedAsk = params.get("deeper") === "1" && canRun && lead.canLookDeeper;
+    const stopAsking = () => {
+        setAsking(false);
+        if (params.has("deeper")) {
+            params.delete("deeper");
+            setParams(params, { replace: true });
+        }
+    };
     const [runId, setRunId] = useState<number | null>(null);
     const run = useSearch(runId).data?.run;
     const cancel = useCancelSearch();
@@ -255,7 +265,7 @@ function DeeperLook({ lead, canRun }: { lead: Lead; canRun: boolean }) {
             {cancel.error && <div className="err" role="alert"><Icon name="alert" /><ErrorMessage error={cancel.error} /></div>}
             {lead.deeperLookNote ? <p style={{ whiteSpace: "pre-wrap" }}>{lead.deeperLookNote}</p> : !run && <p className="muted">None yet.</p>}
             {canRun && !lead.canLookDeeper && why && <p className="muted">{why}</p>}
-            {asking && <StartDeeperLook lead={lead} onClose={() => setAsking(false)} onStarted={setRunId} />}
+            {(asking || linkedAsk) && <StartDeeperLook lead={lead} onClose={stopAsking} onStarted={setRunId} />}
         </Panel>
     );
 }
