@@ -5405,6 +5405,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/finance/insights/company/pipeline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PipelineResponse"];
+                        "text/json": components["schemas"]["PipelineResponse"];
+                        "text/plain": components["schemas"]["PipelineResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/finance/insights/{domain}/labour": {
         parameters: {
             query?: never;
@@ -25736,6 +25773,130 @@ export interface components {
             seen: components["schemas"]["ReceiptPersonResponse"][];
             summary: components["schemas"]["MessageReceiptResponse"];
         };
+        PipelineAgreedResponse: {
+            /** Format: int32 */
+            openProjects: number;
+            /** Format: double */
+            toBill: number;
+            /** Format: double */
+            outstanding: number;
+            /** Format: double */
+            overdue: number;
+            /** Format: int32 */
+            overdueCount: number;
+            /** Format: double */
+            dueSoon: number;
+            topToBill: components["schemas"]["PipelineProjectResponse"][];
+        };
+        PipelineBusinessResponse: {
+            domain: string;
+            quoted: components["schemas"]["PipelineQuotedResponse"];
+            agreed: components["schemas"]["PipelineAgreedResponse"];
+            unpriced: components["schemas"]["PipelineUnpricedResponse"][];
+        };
+        PipelineLeadResponse: {
+            /** Format: int64 */
+            id: number;
+            organisation: null | string;
+            market: null | string;
+            stage: components["schemas"]["LeadStage"];
+            label: components["schemas"]["LeadLabel"];
+            status: components["schemas"]["LeadStatus"];
+            /** Format: date */
+            deadline: null | string;
+            /** Format: double */
+            score: number;
+            existingClient: boolean;
+        };
+        PipelineLeadsResponse: {
+            /** Format: int32 */
+            shortlisted: number;
+            /** Format: int32 */
+            newQualified: number;
+            /** Format: int32 */
+            deadlineSoon: number;
+            top: components["schemas"]["PipelineLeadResponse"][];
+        };
+        PipelineProjectResponse: {
+            /** Format: int64 */
+            projectId: number;
+            title: string;
+            clientName: null | string;
+            /** Format: double */
+            toBill: number;
+            /** Format: double */
+            outstanding: number;
+            /** Format: double */
+            overdue: number;
+        };
+        PipelineQuoteResponse: {
+            /** Format: int64 */
+            boqId: number;
+            /** Format: int64 */
+            projectId: number;
+            projectTitle: string;
+            clientName: null | string;
+            kind: components["schemas"]["BoqKind"];
+            number: null | string;
+            title: string;
+            /** Format: double */
+            revenue: number;
+            /** Format: double */
+            clientTotal: number;
+            /** Format: date */
+            firstSentOn: string;
+            /** Format: date */
+            lastSentOn: string;
+            /** Format: int32 */
+            daysWaiting: number;
+            chase: boolean;
+        };
+        PipelineQuotedResponse: {
+            /** Format: int32 */
+            count: number;
+            /** Format: double */
+            revenue: number;
+            /** Format: double */
+            clientTotal: number;
+            /** Format: int32 */
+            toChase: number;
+            items: components["schemas"]["PipelineQuoteResponse"][];
+        };
+        PipelineResponse: {
+            /** Format: date */
+            today: string;
+            /** Format: int32 */
+            dueSoonDays: number;
+            /** Format: int32 */
+            chaseQuoteDays: number;
+            /** @description Only for holders of lead_search:view. */
+            leads: null | components["schemas"]["PipelineLeadsResponse"];
+            businesses: components["schemas"]["PipelineBusinessResponse"][];
+            totals: components["schemas"]["PipelineTotalsResponse"];
+            basis: components["schemas"]["InsightBasisResponse"];
+        };
+        PipelineTotalsResponse: {
+            /** Format: double */
+            quotedRevenue: number;
+            /** Format: double */
+            quotedClientTotal: number;
+            /** Format: int32 */
+            quotesToChase: number;
+            /** Format: double */
+            toBill: number;
+            /** Format: double */
+            outstanding: number;
+            /** Format: double */
+            overdue: number;
+            /** Format: double */
+            dueSoon: number;
+        };
+        PipelineUnpricedResponse: {
+            /** Format: int64 */
+            projectId: number;
+            title: string;
+            clientName: null | string;
+        };
         ProjectPictureResponse: {
             fileName: string;
             inLibrary: boolean;
@@ -28031,7 +28192,7 @@ export interface components {
         /** @enum {unknown} */
         ProtonColumnKind: "text" | "status" | "date" | "week" | "month" | "number";
         /** @enum {unknown} */
-        ProtonCompanyTab: "overview" | "people" | "teams" | "meetings" | "forecast" | null;
+        ProtonCompanyTab: "overview" | "people" | "teams" | "meetings" | "forecast" | "pipeline" | null;
         /**
          * @default standard
          * @enum {unknown}
