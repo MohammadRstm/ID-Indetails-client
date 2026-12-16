@@ -102,9 +102,6 @@ export const SURFACES: Record<ProtonSurface, SurfaceFn> = {
     // the discussion is for whoever takes part in it, which only the server knows: the tab shows it to them alone
     portal_discussion: (a) => onDesignProject(a, `tab=portal&part=discussion${a.itemId != null ? `&item=${a.itemId}` : ""}`),
     // an Execution client site's BOQ, opened in its editor, and its pocket money windows: the page shows them to whoever sees its money
-    view_boq: (a) => (a.domain === "execution" && a.itemId != null
-        ? onRecord(a, "projects", `tab=financials&part=boqs&boq=${a.itemId}`, a.p.hasAny(P.BOQ_CREATE, P.FINANCIAL_VIEW, P.PROJECT_PRICING_MANAGE))
-        : null),
     ask_pocket: (a) => onRecord(a, "projects", "money=ask-pocket", a.domain === "execution" && a.p.has(P.FINANCIAL_VIEW)),
     // a Design client project's departments window: the page shows it while the project is open to whoever may edit it
     project_departments: (a) => onDesignProject(a, "departments=edit", a.p.has(P.PROJECT_EDIT)),

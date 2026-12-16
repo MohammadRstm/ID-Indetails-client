@@ -33,6 +33,13 @@ describe("Proton opening an Execution site's windows", () => {
         expect(path(surface("labour_week", { domain: "design" }), designAdmin)).toBeNull();
     });
 
+    it("opens a BOQ in its editor on the site, or on an author's own sites page", () => {
+        expect(path(surface("view_boq", { itemId: 3 }), superAdmin)).toBe("/execution/projects/7?tab=financials&part=boqs&boq=3");
+        expect(path(surface("view_boq", { itemId: 3 }), author)).toBe("/execution/boq-sites/7?boq=3");
+        expect(path(surface("view_boq"), superAdmin)).toBeNull();
+        expect(path(surface("view_boq", { itemId: 3, domain: "design" }), designAdmin)).toBeNull();
+    });
+
     it("opens who oversees the site for whoever may edit it", () => {
         expect(path(surface("site_staff"))).toBe("/execution/projects/7?tab=financials&part=staff&staff=edit");
         expect(path(surface("site_staff"), executionEmployee)).toBeNull();

@@ -29,6 +29,8 @@ export const EXECUTION_TARGETS = {
         new_boq_draft: (a) => boqsAt(a.p, a.domain, a.id, "boq=new-draft", a.p.has(P.BOQ_CREATE), true),
         new_client_boq: (a) => boqsAt(a.p, a.domain, a.id, "boq=new-client", a.p.has(P.PROJECT_PRICING_MANAGE)),
         new_site_vo: (a) => boqsAt(a.p, a.domain, a.id, "boq=new-vo", a.p.has(P.PROJECT_PRICING_MANAGE)),
+        // one BOQ or VO in its editor: the API read it for this person (the site's owner too), and an author opens it on their own page
+        view_boq: (a) => (a.itemId != null ? boqsAt(a.p, a.domain, a.id, `boq=${a.itemId}`, true, true) : null),
         // the BOQ opens in its editor with the send window on it; nothing is sent until the person sends it
         send_boq: (a) => (a.itemId != null ? boqsAt(a.p, a.domain, a.id, `boq=${a.itemId}&boqsend=1`, a.p.has(P.PROJECT_PRICING_MANAGE)) : null),
         // moving a site's money to the pocket, from its Financials, with the round-off filled in when asked for
