@@ -52,8 +52,12 @@ describe("My work (Design)", () => {
             http.delete("/api/work-entries/:id", ({ params }) => { sent.push(`delete ${params.id}`); return new HttpResponse(null, { status: 204 }); }),
             http.post("/api/work-entries/:id/restore", ({ params }) => { sent.push(`restore ${params.id}`); return HttpResponse.json(first); }),
             ...workHandlers);
-        const row = () => screen.getAllByText(first.description).map((el) => el.closest(".entry")).find((el) => el != null) as HTMLElement;
-        await screen.findAllByText(first.description);
+        // yesterday has two entries with this description; a day's entries run in time order, so the latest is its last
+        const row = () => {
+            const day = screen.getByRole("heading", { name: "Yesterday" }).closest(".day-card") as HTMLElement;
+            return within(day).getAllByText(first.description).map((el) => el.closest(".entry")).filter((el) => el != null).at(-1) as HTMLElement;
+        };
+        await screen.findByRole("heading", { name: "Yesterday" });
 
         await userEvent.click(within(row()).getByRole("button", { name: "Entry actions" }));
         await userEvent.click(await screen.findByRole("button", { name: "Edit entry" }));

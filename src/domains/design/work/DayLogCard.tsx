@@ -38,7 +38,7 @@ export default function DayLogCard({ day, entries, canLog, onDelete }: {
         <div className="panel day-card">
             <div className="day-card-head">
                 <div style={{ minWidth: 0 }}>
-                    <div className="day-card-title">{relDay(day)}</div>
+                    <h3 className="day-card-title">{relDay(day)}</h3>
                     <div className="day-card-sub">{fmtDayDateY(day)}{single && <> · {single.title}</>}</div>
                 </div>
                 <div className="row" style={{ gap: 4 }}>
