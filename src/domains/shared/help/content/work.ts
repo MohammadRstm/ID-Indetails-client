@@ -77,7 +77,8 @@ export const work: Article[] = [
                 "Hours logged on a holiday wait for a super admin, who approves them as overtime or as normal hours, or declines them; you're told which.",
                 "Everyone is told when a holiday is added, changed or removed. Clients never see holidays.",
             ),
-            only(isEmployee, links(link("Open your calendar", { business: "calendar" }))),
+            // the company calendar's readers are sent there; everyone else to their own Calendar, which shows holidays too
+            only(and(has(P.PROJECT_VIEW), not(has(P.COMPANY_VIEW))), links(link("Open your calendar", { business: "calendar" }))),
             only(has(P.WORKING_TIME_MANAGE),
                 steps(
                     step("Open the **Calendar** of the company area, then click a month's name to see it on its own.", "Company", "Calendar"),
@@ -275,9 +276,9 @@ export const work: Article[] = [
         id: "calendar",
         title: "Your calendar",
         category: "work",
-        who: and(isEmployee, has(P.PROJECT_VIEW)),
-        summary: "Calendar shows the meetings you can see, a month at a time: each day lists its meetings, and a meeting opens its details.",
-        ask: ["calendar", "my meetings", "upcoming meetings", "meetings this month", "when is my meeting", "month view", "meeting reminder"],
+        who: has(P.PROJECT_VIEW),
+        summary: "Calendar shows the meetings you can see, a month at a time: each day lists its meetings, and a meeting opens its details. With Proton, what it keeps track of for you is there too.",
+        ask: ["calendar", "my meetings", "upcoming meetings", "meetings this month", "when is my meeting", "month view", "meeting reminder", "my reminders", "follow-ups on my calendar", "scheduled changes"],
         blocks: [
             steps(
                 step("Open **Calendar**.", "Calendar"),
@@ -285,6 +286,9 @@ export const work: Article[] = [
                 step("Choose a meeting to see its time, its project (or **General**), who is invited and its description."),
             ),
             para("You are reminded 10 minutes before a meeting you are invited to, in the app and on your phone or browser once you turn notifications on there."),
+            only(has(P.PROTON_USE),
+                para("Proton's follow-ups are on their days too, among the meetings: your reminders, what you said you would do and what you're waiting on, when they have a time, and the changes you confirmed for later. Choose one to see it, mark it done or drop it, or cancel a change before it runs. A late one is marked, and one that is over stays on its day, greyed. To add one or move it, ask Proton."),
+            ),
             links(link("Open calendar", { business: "calendar" })),
         ],
         related: ["meetings"],
