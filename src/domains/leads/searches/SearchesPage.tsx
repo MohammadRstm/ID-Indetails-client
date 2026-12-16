@@ -13,18 +13,25 @@ import { fmtDateY, fmtNumber, fmtTime } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import { clickable } from "@/shared/utils/clickable";
 import {
-    BLOCKER, SEARCH_STATUS, STOP_REASON, isRunning, usd, useCancelSearch, useSearch, useSearchEstimate, useSearches, useStartSearch,
-    type Search,
+    BLOCKER, RUN_KIND, SEARCH_STATUS, STOP_REASON, isRunning, languageName, usd, useCancelSearch, useSearch, useSearchEstimate, useSearches,
+    useStartSearch, type Search,
 } from "../leadSearchApi";
 
 const PAGE_SIZE = 20;
 
 const when = (at: string) => `${fmtDateY(at)}, ${fmtTime(at)}`;
 
+/** What a drafting run drafted for: "OM, English", or the gaps. */
+const draftedFor = (run: Search) => (run.market && run.language ? `${run.market}, ${languageName(run.language)}` : "where objectives are thin");
+
+/** A drafting run's counts: the drafts Claude wrote, and those added. */
+const draftCounts = (run: Search) => `${fmtNumber(run.kept)} of ${fmtNumber(run.results)} drafts added, at most ${fmtNumber(run.objectives)}`;
+
 /**
- * Lead Search's Searches page (lead_search:view): the searches and deeper looks, newest first, what each found and
- * spent, and what the month has spent against its cap. A running one is read again until it ends. With lead_search:run
- * a search is started after reading its estimate, and a running one can be cancelled.
+ * Lead Search's Searches page (lead_search:view): the searches, deeper looks and objective drafting runs, newest first,
+ * what each found and spent, and what the month has spent against its cap. A running one is read again until it ends.
+ * With lead_search:run a search is started after reading its estimate, and a running one can be cancelled. Drafting is
+ * asked for on the Setup page.
  */
 export default function SearchesPage() {
     const [page, setPage] = useState(1);
@@ -38,7 +45,7 @@ export default function SearchesPage() {
     return (
         <div className="page">
             <PageHead title="Searches"
-                sub="A search runs every active objective, then checks the best pages it finds. Searches and deeper looks pay outside providers, within the caps."
+                sub="A search runs every active objective, then checks the best pages it finds. Searches, deeper looks and drafting pay outside providers, within the caps."
                 actions={data?.canRun && (
                     <button type="button" className="btn btn-primary" onClick={() => setStarting(true)}><Icon name="search" />Start a search</button>
                 )} />
@@ -85,25 +92,29 @@ function Row({ search, onOpen }: { search: Search; onOpen: () => void }) {
     return (
         <tr className="click" {...clickable(onOpen)}>
             <td className="nowrap">{when(search.queuedAt)}</td>
-            <td className="nowrap">{search.kind === "search" ? "Search" : "Deeper look"}</td>
+            <td className="nowrap">{RUN_KIND[search.kind]}{search.kind === "objective_draft" && <span className="muted"> · {draftedFor(search)}</span>}</td>
             <td className="nowrap">{search.startedBy?.name ?? "–"}</td>
             <td className="nowrap">
                 <span className={status.badge} title={search.stopReason ? STOP_REASON[search.stopReason] : undefined}><Icon name={status.icon} />{status.label}</span>
                 {search.stopReason && <span className="muted"> · stopped early</span>}
             </td>
-            <td className="r">{fmtNumber(search.results)}</td>
-            <td className="r">{fmtNumber(search.kept)}</td>
-            <td className="r">{fmtNumber(search.checked)}</td>
-            <td className="r">{fmtNumber(search.qualified)}</td>
+            {search.kind === "objective_draft" ? <td colSpan={4} className="muted">{draftCounts(search)}</td> : (
+                <>
+                    <td className="r">{fmtNumber(search.results)}</td>
+                    <td className="r">{fmtNumber(search.kept)}</td>
+                    <td className="r">{fmtNumber(search.checked)}</td>
+                    <td className="r">{fmtNumber(search.qualified)}</td>
+                </>
+            )}
             <td className="r nowrap">{usd(search.spentUsd)}</td>
         </tr>
     );
 }
 
-/** The search or deeper look that is queued or running: how far it has got, and cancelling it. */
+/** The search, deeper look or drafting run that is queued or running: how far it has got, and cancelling it. */
 function Running({ search, canRun }: { search: Search; canRun: boolean }) {
     const cancel = useCancelSearch();
-    const what = search.kind === "search" ? "A search" : "A deeper look";
+    const what = search.kind === "search" ? "A search" : search.kind === "deeper_look" ? "A deeper look" : "Drafting objectives";
     return (
         <Panel className="mt" title={search.status === "queued" ? `${what} is queued` : `${what} is running`}
             sub={`Started by ${search.startedBy?.name ?? "someone"}, ${when(search.queuedAt)}. This page can be left: whoever started it is told when it ends.`}
@@ -114,10 +125,14 @@ function Running({ search, canRun }: { search: Search; canRun: boolean }) {
                 </button>
             )}>
             <dl className="sa-facts" style={{ flexWrap: "wrap" }}>
-                <div><dt>Pages found</dt><dd>{fmtNumber(search.results)}</dd></div>
-                <div><dt>Kept</dt><dd>{fmtNumber(search.kept)}</dd></div>
-                <div><dt>Checked</dt><dd>{fmtNumber(search.checked)}</dd></div>
-                <div><dt>Qualified</dt><dd>{fmtNumber(search.qualified)}</dd></div>
+                {search.kind === "objective_draft" ? <div><dt>For</dt><dd>{draftedFor(search)}</dd></div> : (
+                    <>
+                        <div><dt>Pages found</dt><dd>{fmtNumber(search.results)}</dd></div>
+                        <div><dt>Kept</dt><dd>{fmtNumber(search.kept)}</dd></div>
+                        <div><dt>Checked</dt><dd>{fmtNumber(search.checked)}</dd></div>
+                        <div><dt>Qualified</dt><dd>{fmtNumber(search.qualified)}</dd></div>
+                    </>
+                )}
                 <div><dt>Spent so far</dt><dd>{usd(search.spentUsd)} of at most {usd(search.capUsd)}</dd></div>
             </dl>
             {search.cancelRequested && <p className="muted">Cancelling: it stops before its next step.</p>}
@@ -126,13 +141,13 @@ function Running({ search, canRun }: { search: Search; canRun: boolean }) {
     );
 }
 
-/** One search or deeper look: its counts, and what it spent with each provider. */
+/** One search, deeper look or drafting run: its counts, and what it spent with each provider. */
 function SearchWindow({ id, onClose }: { id: number; onClose: () => void }) {
     const query = useSearch(id);
     const detail = query.data;
     const run = detail?.run;
     return (
-        <Modal size="md" title={run ? (run.kind === "search" ? "Search" : "Deeper look") : "Search"} onClose={onClose}
+        <Modal size="md" title={run ? RUN_KIND[run.kind] : "Search"} onClose={onClose}
             sub={run ? `Queued ${when(run.queuedAt)}${run.startedBy ? ` by ${run.startedBy.name}` : ""}` : undefined}
             foot={<button type="button" className="btn" onClick={onClose}>Close</button>}>
             {!detail || !run ? (query.isError ? <LoadError error={query.error} retry={() => query.refetch()} what="the search" /> : <SkeletonLines lines={6} />) : (
@@ -147,7 +162,14 @@ function SearchWindow({ id, onClose }: { id: number; onClose: () => void }) {
                         {run.kind === "search" && (
                             <div><dt className="muted">Objectives</dt><dd>{fmtNumber(run.objectives)}, of which {fmtNumber(run.approachA)} also searched by Claude</dd></div>
                         )}
-                        <div><dt className="muted">Pages</dt><dd>{fmtNumber(run.results)} found, {fmtNumber(run.kept)} kept, {fmtNumber(run.checked)} checked, {fmtNumber(run.qualified)} qualified</dd></div>
+                        {run.kind === "objective_draft" ? (
+                            <>
+                                <div><dt className="muted">For</dt><dd>{draftedFor(run)}</dd></div>
+                                <div><dt className="muted">Drafts</dt><dd>{draftCounts(run)}. <Link className="link" to="/leads/setup">Open the Setup page</Link></dd></div>
+                            </>
+                        ) : (
+                            <div><dt className="muted">Pages</dt><dd>{fmtNumber(run.results)} found, {fmtNumber(run.kept)} kept, {fmtNumber(run.checked)} checked, {fmtNumber(run.qualified)} qualified</dd></div>
+                        )}
                         <div><dt className="muted">Spent</dt><dd>{usd(run.spentUsd)}: {usd(detail.exaUsd)} with Exa, {usd(detail.anthropicUsd)} with Anthropic</dd></div>
                         <div><dt className="muted">Expected</dt><dd>{usd(run.estimateUsd)}, at most {usd(run.capUsd)}</dd></div>
                         {run.startedAt && <div><dt className="muted">Started</dt><dd>{when(run.startedAt)}</dd></div>}
