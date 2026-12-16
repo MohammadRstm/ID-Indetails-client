@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import { loadFailed } from "@/api/queryState";
 import Panel, { PageHead } from "@/shared/components/Data/Panel";
 import LoadError from "@/shared/components/Feedback/LoadError";
@@ -25,6 +25,16 @@ export default function JobsPage() {
     const data = query.data;
     const [shown, setShown] = useState<JobStatus | "all">("all");
     const [writing, setWriting] = useState(false);
+    // a link (?new=1, as Proton opens it) opens the new job's form for those who manage jobs
+    const [params, setParams] = useSearchParams();
+    const linked = params.get("new") === "1" && data?.canManage === true;
+    const closeEditor = () => {
+        setWriting(false);
+        if (params.has("new")) {
+            params.delete("new");
+            setParams(params, { replace: true });
+        }
+    };
     const jobs = data?.jobs.filter((j) => shown === "all" || j.status === shown) ?? [];
     const count = (s: JobStatus | "all") => (s === "all" ? data?.jobs.length : data?.jobs.filter((j) => j.status === s).length);
 
@@ -65,7 +75,7 @@ export default function JobsPage() {
                                 </div>
                             )}
             </Panel>
-            {writing && <JobEditor onClose={() => setWriting(false)} onSaved={(job) => navigate(`/talent/jobs/${job.summary.id}`)} />}
+            {(writing || linked) && <JobEditor onClose={closeEditor} onSaved={(job) => navigate(`/talent/jobs/${job.summary.id}`)} />}
         </div>
     );
 }
