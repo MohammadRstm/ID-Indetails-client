@@ -46,9 +46,6 @@ export type RecordFn = (a: RecordAsk) => SurfaceTarget | null;
 /** The query (without "?") a page opens on, or null for none. */
 export type PageQueryFn = (a: PageAsk) => string | null;
 
-/** A target this app can't open yet: nothing opens, and Proton is told it couldn't be opened here. */
-export const notYet = (): SurfaceTarget | null => null;
-
 const SERVICES: Record<ServiceArea, { routes: CompanyRoute[]; open: (p: Permissions) => boolean }> = {
     website: { routes: websiteRoutes, open: (p) => p.hasWebsiteArea },
     social: { routes: socialRoutes, open: (p) => p.hasSocialArea },

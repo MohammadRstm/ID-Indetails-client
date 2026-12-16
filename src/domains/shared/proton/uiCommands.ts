@@ -162,12 +162,17 @@ const isMonth = (v: unknown): v is number => typeof v === "number" && Number.isI
 const isDay = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
 const monthKey = (year: number, month: number) => `${year}-${String(month).padStart(2, "0")}`;
 
-/** The query a company page opens on: the reports' kind and period, the calendar's year, month or day. */
+/** The query a company page opens on: the reports' kind and period, the salaries' month or year, the calendar's year, month or day. */
 function companyQuery(c: Record<string, unknown>): string {
     const month = isYear(c.year) && isMonth(c.month) ? monthKey(c.year, c.month) : null;
     if (c.page === "company_reports") {
         const kind = c.tab === "annual" ? "kind=annual" : null;
         return [kind, isYear(c.year) ? `year=${c.year}` : null, kind ? null : month && `month=${month}`].filter(Boolean).join("&");
+    }
+    if (c.page === "salaries") {
+        // a year for the annual view, else one month
+        if (c.tab === "annual") return isYear(c.year) ? `year=${c.year}` : "";
+        return month ? `month=${month}` : "";
     }
     if (c.page === "company_calendar") {
         if (isDay(c.day)) return `month=${c.day.slice(0, 7)}&day=${c.day}`;
@@ -265,8 +270,10 @@ export function stepOf(command: unknown, p: Permissions, current: Domain | null)
                 return p.hasLeadsArea && leadsRoutes.find((r) => r.path === page.path)?.access(p) ? { kind: "go", path: `/leads/${path}`, label } : null;
             }
             if (page.talent) {
-                // the jobs page opens one job when Proton gives its id
-                const [route, path] = c.page === "talent_jobs" && isId(c.id) ? ["jobs/:id", `jobs/${c.id}`] : [page.path, page.path];
+                // the jobs page opens one job when Proton gives its id, and the applicants page that job's applicants
+                const [route, path] = c.page === "talent_jobs" && isId(c.id) ? ["jobs/:id", `jobs/${c.id}`]
+                    : c.page === "talent_applicants" && isId(c.id) ? [page.path, `${page.path}?job=${c.id}`]
+                    : [page.path, page.path];
                 return p.hasTalentArea && talentRoutes.find((r) => r.path === route)?.access(p) ? { kind: "go", path: `/talent/${path}`, label } : null;
             }
             if (page.company) {

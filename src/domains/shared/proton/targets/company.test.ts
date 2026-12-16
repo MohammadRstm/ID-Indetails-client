@@ -68,6 +68,9 @@ describe("Proton opening the company area's pages", () => {
         expect(page({ page: "salaries", tab: "advances" })).toEqual(go("/company/salaries?view=advances"));
         expect(page({ page: "salaries", tab: "annual" })).toEqual(go("/company/salaries?view=year"));
         expect(page({ page: "salaries" })).toEqual(go("/company/salaries"));
+        // on the month or year Proton names
+        expect(page({ page: "salaries", year: 2026, month: 3 })).toEqual(go("/company/salaries?month=2026-03"));
+        expect(page({ page: "salaries", tab: "annual", year: 2025 })).toEqual(go("/company/salaries?year=2025&view=year"));
     });
 
     it("opens the company's settings only for those who see the company", () => {
