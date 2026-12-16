@@ -7,11 +7,14 @@ import AmountField from "@/shared/components/Forms/AmountField";
 import { FieldError } from "@/shared/components/Forms/Field";
 import Modal from "@/shared/components/Overlays/Modal";
 import Icon from "@/shared/icons/Icon";
+import { useAskedWindow } from "../useAskedWindow";
 import { fmtAdMoney, useSaveAdCaps, type AdCaps } from "./adsApi";
 
 /** The caps on what boosts may plan to spend, with this month's planned and real spend. */
 export default function CapsPanel({ caps }: { caps: AdCaps }) {
     const [editing, setEditing] = useState(false);
+    // ?caps=1 (from Proton) opens the caps window, as Change caps does
+    const [askedCaps, clearCaps] = useAskedWindow("caps", true);
     const cap = (value: number | null) => (value == null ? "No cap" : fmtAdMoney(value, caps.currency));
     return (
         <Panel title="Spending caps" sub="A boost that would plan past either cap is refused. Failed and refused boosts don't count."
@@ -22,7 +25,7 @@ export default function CapsPanel({ caps }: { caps: AdCaps }) {
                 <div><dt>Planned this month</dt><dd>{fmtAdMoney(caps.plannedThisMonth, caps.currency)}</dd></div>
                 <div><dt>Spent this month</dt><dd>{fmtAdMoney(caps.spentThisMonth, caps.currency)}</dd></div>
             </dl>
-            {editing && <CapsWindow caps={caps} onClose={() => setEditing(false)} />}
+            {(editing || askedCaps) && <CapsWindow caps={caps} onClose={() => { setEditing(false); clearCaps(); }} />}
         </Panel>
     );
 }
