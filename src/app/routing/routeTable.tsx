@@ -242,9 +242,11 @@ export const domainRoutes: DomainRoute[] = [
         employee: { element: <MeetingsPage />, access: designOnly(all(P.PROJECT_VIEW)) },
     },
     {
-        // the meetings an employee may see, a month at a time, in either business: site staff can be invited too
+        // the meetings the person may see, a month at a time, in either business (site staff can be invited too), with
+        // what Proton keeps track of for them: everyone's, admins' and super admins' too since 16 December 2026
         path: "calendar",
         nav: { label: "Calendar", icon: "grid" },
+        admin: { element: <CalendarPage />, access: all(P.PROJECT_VIEW) },
         employee: { element: <CalendarPage />, access: all(P.PROJECT_VIEW) },
     },
     {

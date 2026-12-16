@@ -22,16 +22,16 @@ describe("the route table", () => {
 
     it("builds each persona's sidebar from what they may open", () => {
         expect(navLabels(personas.designAdmin, "design"))
-            .toEqual(["Overview", "Projects", "Clients", "Employees", "Activity", "Reports", "Settings"]);
+            .toEqual(["Overview", "Projects", "Clients", "Employees", "Calendar", "Activity", "Reports", "Settings"]);
         // Execution runs on site, not on a clock: no Employees list, Activity or Reports.
         expect(navLabels(personas.executionAdmin, "execution"))
-            .toEqual(["Dashboard", "Projects", "Clients", "Daily logs", "Settings"]);
+            .toEqual(["Dashboard", "Projects", "Clients", "Daily logs", "Calendar", "Settings"]);
         // everyone has Settings: the theme and Contact the developer
         expect(navLabels(personas.designEmployee, "design")).toEqual(["Log hours", "Projects", "My work", "Requirements", "Meetings", "Calendar", "Time off", "Profile", "Settings"]);
         // site staff: what happens on their sites, the sites themselves, and the meetings they can see
         expect(navLabels(personas.executionEmployee, "execution")).toEqual(["Daily log", "My sites", "Calendar", "Profile", "Settings"]);
         expect(navLabels(personas.superAdmin, "execution"))
-            .toEqual(["Dashboard", "Pocket money", "Projects", "Clients", "Daily logs", "Financials", "Settings"]);
+            .toEqual(["Dashboard", "Pocket money", "Projects", "Clients", "Daily logs", "Financials", "Calendar", "Settings"]);
         expect(companyNav(permissionsOf(personas.superAdmin)).map((i) => i.label))
             .toEqual(["Overview", "Calendar", "Reports", "Expenses", "Salaries", "Project pay", "Schedules", "Time off", "Proton", "Higgsfield", "Settings"]);
         expect(companyNav(permissionsOf(personas.designAdmin))).toEqual([]);
