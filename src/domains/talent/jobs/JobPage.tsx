@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { isStatus } from "@/api/errors";
 import { loadFailed } from "@/api/queryState";
 import NotFound from "@/app/pages/NotFound";
@@ -37,6 +37,16 @@ function JobView({ job }: { job: Job }) {
     const state = useJobState(s.id);
     const remove = useDeleteJob(s.id);
     const [editing, setEditing] = useState(false);
+    // a link (?edit=1, as Proton opens it) opens the job's form for those who manage it
+    const [params, setParams] = useSearchParams();
+    const linkedEdit = params.get("edit") === "1" && canManage;
+    const closeEditor = () => {
+        setEditing(false);
+        if (params.has("edit")) {
+            params.delete("edit");
+            setParams(params, { replace: true });
+        }
+    };
     const [deleting, setDeleting] = useState(false);
     const shown = jobState(s);
     const mustHaves = job.requirements.filter((r) => r.mustHave);
@@ -89,7 +99,7 @@ function JobView({ job }: { job: Job }) {
                 </div>
             </Panel>
 
-            {editing && <JobEditor job={job} onClose={() => setEditing(false)} />}
+            {(editing || linkedEdit) && <JobEditor job={job} onClose={closeEditor} />}
             {deleting && (
                 <Modal size="sm" title={`Delete ${s.title}?`} onClose={() => setDeleting(false)}
                     foot={

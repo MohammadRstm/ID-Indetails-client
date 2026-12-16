@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router";
 import { loadFailed } from "@/api/queryState";
 import Panel from "@/shared/components/Data/Panel";
 import LoadError from "@/shared/components/Feedback/LoadError";
@@ -11,6 +12,7 @@ import { useApplications, type Application, type ApplicationStatus } from "../ta
 import { APPLICATION_STATUS, sourceLabel } from "../talentLabels";
 import AddApplicantModal from "./AddApplicantModal";
 import ApplicantWindow from "./ApplicantWindow";
+import CvWindow from "./CvWindow";
 
 type ApplicantsTableProps = {
     /** The job whose applicants these are; null for the general pool. */
@@ -28,6 +30,27 @@ export default function ApplicantsTable({ jobId, jobTitle }: ApplicantsTableProp
     const [status, setStatus] = useState<ApplicationStatus | "all">("all");
     const [open, setOpen] = useState<number | null>(null);
     const [adding, setAdding] = useState(false);
+    // a link (?add=1, as Proton opens it) opens the add form for those who manage hiring
+    const [params, setParams] = useSearchParams();
+    const linkedAdd = params.get("add") === "1" && data?.canManage === true;
+    // ?application=<id> opens that application's window, and with &cv=1 its CV on its own: neither changes anything
+    const asked = Number(params.get("application"));
+    const linkedOpen = data && Number.isInteger(asked) && asked > 0 ? asked : null;
+    const cvOnly = params.get("cv") === "1";
+    const closeLinked = () => {
+        if (params.has("application") || params.has("cv")) {
+            params.delete("application");
+            params.delete("cv");
+            setParams(params, { replace: true });
+        }
+    };
+    const closeAdd = () => {
+        setAdding(false);
+        if (params.has("add")) {
+            params.delete("add");
+            setParams(params, { replace: true });
+        }
+    };
     const all = data?.applications ?? [];
     const rows = all.filter((a) => status === "all" || a.status === status);
     const count = (s: ApplicationStatus) => all.filter((a) => a.status === s).length;
@@ -60,8 +83,11 @@ export default function ApplicantsTable({ jobId, jobTitle }: ApplicantsTableProp
                                 </table>
                             </div>
                         )}
-            {open != null && data && <ApplicantWindow id={open} canManage={data.canManage} onClose={() => setOpen(null)} onOpen={setOpen} />}
-            {adding && <AddApplicantModal jobId={jobId} jobTitle={jobTitle} onClose={() => setAdding(false)} onAdded={(created) => setOpen(created.id)} />}
+            {open == null && linkedOpen != null && cvOnly && <CvWindow id={linkedOpen} onClose={closeLinked} />}
+            {data && (open ?? (cvOnly ? null : linkedOpen)) != null && (
+                <ApplicantWindow id={(open ?? linkedOpen)!} canManage={data.canManage} onClose={() => { setOpen(null); closeLinked(); }} onOpen={setOpen} />
+            )}
+            {(adding || linkedAdd) && <AddApplicantModal jobId={jobId} jobTitle={jobTitle} onClose={closeAdd} onAdded={(created) => setOpen(created.id)} />}
         </Panel>
     );
 }
