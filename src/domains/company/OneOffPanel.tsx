@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { errorMessage } from "@/api/errors";
 import { loadFailed } from "@/api/queryState";
 import LoadError from "@/shared/components/Feedback/LoadError";
@@ -15,14 +15,25 @@ const MONTHS_BACK = 36;
 
 /**
  * The company's one-off expenses of a month, newest day first, under the recurring ones. This month's can be
- * changed; a past month is read-only. Totals are per currency, as the API gives them.
+ * changed; a past month is read-only. Totals are per currency, as the API gives them. `linked` (an expense id, from
+ * ?oneoff= or Proton) steps back through the months until it finds that expense, then opens it to change when it can be.
  */
-export default function OneOffPanel({ onEdit }: { onEdit: (item: OneOff) => void }) {
+export default function OneOffPanel({ onEdit, linked, onLinked }: { onEdit: (item: OneOff) => void; linked?: number | null; onLinked?: () => void }) {
     const thisMonth = companyToday().slice(0, 7);
     const [month, setMonth] = useState(thisMonth);
     const list = useOneOffs(month);
     const remove = useRemoveOneOff();
     const data = list.data;
+
+    // ?oneoff={id}: the expense is looked for month by month, back as far as the stepper goes
+    const found = linked != null && data ? data.items.find((i) => i.id === linked) : undefined;
+    const seekingBack = linked != null && !!data && !found && month > addMonths(thisMonth, -MONTHS_BACK);
+    if (seekingBack) setMonth(addMonths(month, -1));
+    useEffect(() => {
+        if (linked == null || !data || seekingBack) return;
+        if (found?.canEdit) onEdit(found);
+        onLinked?.();
+    }, [linked, data, found, seekingBack, onEdit, onLinked]);
 
     function removeItem(item: OneOff) {
         if (!window.confirm(`Remove ${item.name}? It will no longer count against the company's profit.`)) return;

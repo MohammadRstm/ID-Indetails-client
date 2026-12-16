@@ -63,6 +63,9 @@ export default function CompanyExpensesPage() {
         setEditing(null);
         if (asked || params.has("edit")) { params.delete("add"); params.delete("edit"); setParams(params, { replace: true }); }
     };
+    // ?oneoff={id} (from Proton) opens that one-off expense, in whichever month it was spent
+    const linkedOneOff = canEdit || seesCompany ? Number(params.get("oneoff")) || null : null;
+    const closeLinkedOneOff = () => { params.delete("oneoff"); setParams(params, { replace: true }); };
     const closeOneOff = () => {
         setEditingOneOff(null);
         if (askedOneOff) { params.delete("add"); setParams(params, { replace: true }); }
@@ -247,7 +250,7 @@ export default function CompanyExpensesPage() {
                         <div className="panel-foot"><span className="muted">Cancelling a line stops it after this month - past months keep the cost they carried.</span></div>
                     </div>
 
-                    <OneOffPanel onEdit={setEditingOneOff} />
+                    <OneOffPanel onEdit={setEditingOneOff} linked={linkedOneOff} onLinked={closeLinkedOneOff} />
                 </>
             )}
             {managing && <OverheadGroupsModal onClose={() => setManaging(false)} />}
