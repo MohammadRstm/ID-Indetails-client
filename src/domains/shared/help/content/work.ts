@@ -21,7 +21,7 @@ export const work: Article[] = [
         ask: ["log work", "log time", "log hours", "add hours", "time entry", "record time", "fill timesheet", "add entry"],
         blocks: [
             steps(
-                step("Choose **Log work** (at the top of the sidebar, or on your Log hours page).", "Log work"),
+                step("Choose **Log work** (at the top of the sidebar, or on your Home page).", "Log work"),
                 step("Pick the **Project** and the **Day**."),
                 step("Press on free time on the day's timeline and drag to draw the entry. Drag an entry's edges to change it."),
                 step("Write **What did you work on?** and save."),
@@ -124,7 +124,7 @@ export const work: Article[] = [
                 step("Choose **Log work** and set the time you worked: what falls outside your working day counts as overtime.", "Log work"),
                 step("Draw the time on the day's timeline. The window says how much of it counts as overtime before you save."),
             ),
-            links(link("Open Log hours", { business: "log-hours", only: "design" })),
+            links(link("Open Home", { business: "log-hours", only: "design" })),
         ],
         related: ["overtime", "hours-balance"],
     },
@@ -169,12 +169,12 @@ export const work: Article[] = [
         title: "Am I behind on my hours?",
         category: "work",
         who: tracksOwnHours,
-        summary: "Your profile shows your hours balance for the month: on track, behind, or short. Log hours alerts you when you're behind.",
+        summary: "Your profile shows your hours balance for the month: on track, behind, or short. Home alerts you when you're behind; swipe an alert away (or press its ✕) and it won't come back.",
         ask: ["behind on hours", "hours short", "am i behind", "missing hours", "hours balance", "make up hours"],
         blocks: [
             para((f) => `Each working day asks for ${orFact(f.required, "the day's required hours")} of work inside your hours. While the month runs, "behind" means you have logged less than the days so far asked for. Overtime makes up for missing hours first.`),
             para("A month that ends short stays marked short, unless a super admin excuses the missing hours."),
-            links(link("Open Log hours", { business: "log-hours", only: "design" })),
+            links(link("Open Home", { business: "log-hours", only: "design" })),
         ],
         related: ["hours-balance", "excuses"],
     },

@@ -34,7 +34,7 @@ const PATHS = [
 
 // one letter per path, in PATHS order: o open, h home, d denied (everyone here has Proton, so its page opens in their business)
 // admins set meetings from a tab on their Overview, super admins from the company overview: no Meetings or Calendar page for them
-// the Calendar is every employee's, in either business; Log hours is a Design employee's start page
+// the Calendar is every employee's, in either business; Home (log-hours) is a Design employee's start page
 // Settings are everyone's: the theme and Contact the developer, and the sections each person may change
 const MATRIX: Record<PersonaName, Record<Domain, string>> = {
     superAdmin:        { design: "oooooooohhhoohooooo hhdd h dd o hh o o o", execution: "ooooodoohhhddhooooo hhoo h dd o hh d o o" },

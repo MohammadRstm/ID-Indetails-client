@@ -132,9 +132,9 @@ const boqAuthor: AccessRule = ({ p }) => p.has(P.BOQ_CREATE) && !p.has(P.PROJECT
 
 export const domainRoutes: DomainRoute[] = [
     {
-        // a Design employee's start page: Log work, their week, today, overtime and hours balance
+        // a Design employee's start page (Home): Log work, their week and their open requirements
         path: "log-hours",
-        nav: { label: "Log hours", icon: "timer" },
+        nav: { label: "Home", icon: "home" },
         employee: { element: <LogHoursPage />, access: designOnly(all(P.WORK_ENTRY_VIEW_OWN)) },
     },
     {

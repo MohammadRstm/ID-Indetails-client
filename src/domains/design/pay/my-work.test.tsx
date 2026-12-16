@@ -115,7 +115,7 @@ describe("My work (Design)", () => {
 });
 
 describe("the hours an employee owes", () => {
-    it("are an alert on Log hours, folded with the others above the week until opened", async () => {
+    it("are an alert on Home, folded with the others above the week until opened", async () => {
         renderApp("/design/log-hours", sarah, ...workHandlers);
         const toggle = await screen.findByRole("button", { name: /^Alert/ });
         expect(toggle).toHaveAttribute("aria-expanded", "false");
