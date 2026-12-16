@@ -114,7 +114,7 @@ export default function SalariesPage() {
     const multiplier = r?.overtimeMultiplier ?? 1;
     // ?person={id} opens their month (Proton fills an excuse there)
     const linkedPerson = Number(params.get("person")) || null;
-    const closeLinked = () => { params.delete("person"); setParams(params, { replace: true }); };
+    const closeLinked = () => { params.delete("person"); params.delete("give"); setParams(params, { replace: true }); };
 
     const goMonth = (m: string) => { setPage(1); setParams(m === thisMonth ? {} : { month: m }, { replace: true }); };
     const goYear = (y: number) => setParams(y === thisYear ? { view: "year" } : { view: "year", year: String(y) }, { replace: true });
@@ -367,7 +367,7 @@ export default function SalariesPage() {
                 </>
             )}
             {open ? <SalaryDrawer row={open} month={month} multiplier={multiplier} onClose={() => setOpen(null)} />
-                : linkedPerson != null && <LinkedSalaryDrawer userId={linkedPerson} month={month} multiplier={multiplier} onClose={closeLinked} />}
+                : linkedPerson != null && <LinkedSalaryDrawer userId={linkedPerson} month={month} multiplier={multiplier} onClose={closeLinked} giveAdvance={params.get("give") === "1"} />}
         </div>
     );
 }
