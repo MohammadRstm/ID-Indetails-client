@@ -137,6 +137,24 @@ export function useAllProtonActions() {
     });
 }
 
+export type ProtonChanges = Schemas["ProtonChangesResponse"];
+export type ProtonChangeItem = ProtonChanges["items"][number];
+
+/** What was changed through Proton for the person, newest first. Under the actions' key, so a decided card refreshes it. */
+export function useProtonChanges() {
+    return useQuery({
+        queryKey: [...protonKey, "actions", "changes"],
+        queryFn: async () => (await http.get<ProtonChanges>("/proton/changes")).data,
+    });
+}
+
+/** Asks for the card that puts one of the person's changes back. Nothing changes until that card is confirmed. */
+export function useUndoChange() {
+    return useMutation({
+        mutationFn: async (id: string) => (await http.post<Schemas["ProtonUndoResponse"]>(`/proton/changes/${id}/undo`)).data,
+    });
+}
+
 /** What Proton remembers for the person between chats. */
 export function useProtonMemories() {
     return useQuery({
