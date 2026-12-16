@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { errorMessage } from "@/api/errors";
 import { P } from "@/app/permissions/codes";
@@ -140,13 +140,21 @@ type ReqRowProps = {
     onToggle: (r: Requirement, done: boolean) => void;
     onEdit?: (r: Requirement) => void;
     onDelete?: (r: Requirement) => void;
+    /** The one a link points at (?requirement=): marked and scrolled to, for those who can't open its edit window. */
+    pointedAt?: number | null;
 };
 
-function ReqRow({ r, me, canManage, canTickOwn, onToggle, onEdit, onDelete }: ReqRowProps) {
+function ReqRow({ r, me, canManage, canTickOwn, onToggle, onEdit, onDelete, pointedAt }: ReqRowProps) {
+    const row = useRef<HTMLDivElement>(null);
+    const here = pointedAt === r.id;
+    useEffect(() => {
+        if (here) row.current?.scrollIntoView?.({ block: "center" });
+    }, [here]);
     const mine = r.assignees.some((a) => a.id === me);
     const canTick = canManage || (canTickOwn && mine && (!r.isDone || r.doneBy?.id === me));
     return (
-        <div className={cx("req", r.isDone && "done", mine && "mine")}>
+        <div ref={row} className={cx("req", r.isDone && "done", mine && "mine")} aria-current={here ? "true" : undefined}
+            style={here ? { background: "var(--accent-soft)" } : undefined}>
             {canTick
                 ? <input type="checkbox" className="req-check" checked={r.isDone} aria-label="Done" onChange={(e) => onToggle(r, e.target.checked)} />
                 : <span className={cx("req-dot", r.isDone && "on")}>{r.isDone && <Icon name="check" />}</span>}
@@ -222,6 +230,7 @@ export function ProjectRequirementsTab({ project }: { project: { id: number; dom
     const shown = show === "open" ? list.filter((r) => !r.isDone) : show === "done" ? list.filter((r) => r.isDone) : list;
     const linked = canManage ? list.find((r) => String(r.id) === params.get("requirement")) ?? null : null;
     const editing = picked ?? linked;
+    const pointedAt = canManage ? null : Number(params.get("requirement")) || null;
     const setEditing = (next: Requirement | null) => {
         setPicked(next);
         if (next == null && params.has("requirement")) {
@@ -278,7 +287,7 @@ export function ProjectRequirementsTab({ project }: { project: { id: number; dom
                         : loadFailed(query) ? <LoadError error={query.error} retry={() => query.refetch()} what="the requirements" />
                             : shown.length ? (
                                 <ReqList list={shown} me={me} canManage={canManage} canTickOwn={canTickOwn}
-                                    onToggle={onToggle} onEdit={setEditing} onDelete={onDelete} />
+                                    onToggle={onToggle} onEdit={setEditing} onDelete={onDelete} pointedAt={pointedAt} />
                             ) : (
                                 <Empty art="done" title={data?.total ? "Nothing here" : "No requirements yet"}
                                     text={data?.total ? "Try another filter." : "Add what this project has to achieve. Progress is worked out from how many are done."} />
