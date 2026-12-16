@@ -47,6 +47,11 @@ describe("Proton's pages every area has", () => {
             .toEqual({ kind: "go", path: "/social/assistant?view=follow-ups", label: "It" });
         expect(stepOf(command({ type: "open_page", page: "notifications", domain: "talent" }), permissionsOf(personas.talentAdmin), null))
             .toEqual({ kind: "go", path: "/talent/notifications", label: "It" });
+        // one notification, and help on a topic, keep what they open on there too
+        expect(stepOf(command({ type: "open_page", page: "notifications", domain: "social", itemId: 5 }), socialAdmin, null))
+            .toEqual({ kind: "go", path: "/social/notifications?open=5", label: "It" });
+        expect(stepOf(command({ type: "open_page", page: "help", domain: "social", helpTopic: "billing" }), socialAdmin, null))
+            .toEqual({ kind: "go", path: "/social/help?topic=billing", label: "It" });
         // the Talent area has no Proton page of its own
         expect(stepOf(command({ type: "open_page", page: "assistant", domain: "talent" }), permissionsOf(personas.talentAdmin), null)).toBeNull();
         // nor does a Design admin enter the Social media area

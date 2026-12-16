@@ -201,6 +201,17 @@ function stepOfTarget(target: SurfaceTarget | null, label: string): UiStep | nul
  * this person can't see, or a page their own route access refuses all give null. Routes are built here, from this
  * app's own route table; the API never sends an address.
  */
+/** The query of a page every area has: help on a topic, one notification, or a view of Proton's own page. */
+function everywhereQuery(c: Record<string, unknown>): string {
+    if (c.page === "help" && has(HELP_TOPICS, c.helpTopic)) return `?topic=${c.helpTopic}`;
+    // what Proton changed, and what it keeps track of, are views of its own page
+    if (c.page === "proton_changes") return "?view=changes";
+    if (c.page === "proton_follow_ups") return "?view=follow-ups";
+    // one notification: the page opens what it is about, as clicking it would
+    if (c.page === "notifications" && isId(c.itemId)) return `?open=${c.itemId}`;
+    return "";
+}
+
 export function stepOf(command: unknown, p: Permissions, current: Domain | null): UiStep | null {
     if (typeof command !== "object" || command === null) return null;
     const c = command as Record<string, unknown>;
@@ -236,8 +247,7 @@ export function stepOf(command: unknown, p: Permissions, current: Domain | null)
             };
             // a page every area has opens in the service area Proton names, where that area has it
             if (page.everywhere && isServiceArea(c.domain)) {
-                const view = c.page === "proton_changes" ? "?view=changes" : c.page === "proton_follow_ups" ? "?view=follow-ups" : "";
-                const target = inService(p, c.domain, `${page.path}${view}`);
+                const target = inService(p, c.domain, `${page.path}${everywhereQuery(c)}`);
                 return target?.kind === "go" ? { kind: "go", path: target.path, label } : null;
             }
             if (c.page === "launcher") return { kind: "go", path: "/company", label };
@@ -274,15 +284,9 @@ export function stepOf(command: unknown, p: Permissions, current: Domain | null)
                 : c.page === "financials" && has(TABS, c.tab) ? `?tab=${c.tab}`
                 : c.page === "reports" && has(REPORT_TABS, c.tab) ? `?tab=${c.tab}`
                 : c.page === "pocket" && has(POCKET_TABS, c.tab) ? `?tab=${c.tab}`
-                : c.page === "help" && has(HELP_TOPICS, c.helpTopic) ? `?topic=${c.helpTopic}`
                 // the person's own Calendar opens on the month Proton names
                 : c.page === "calendar" && isYear(c.year) && isMonth(c.month) ? `?month=${monthKey(c.year, c.month)}`
-                // what Proton changed, and what it keeps track of, are views of its own page
-                : c.page === "proton_changes" ? "?view=changes"
-                : c.page === "proton_follow_ups" ? "?view=follow-ups"
-                // one notification: the page opens what it is about, as clicking it would
-                : c.page === "notifications" && isId(c.itemId) ? `?open=${c.itemId}`
-                : "";
+                : everywhereQuery(c);
             return domainPath(c.domain, `${page.path}${withQuery(query, c.page, ask)}`);
         }
         case "open_surface": {
