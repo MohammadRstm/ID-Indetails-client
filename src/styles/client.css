@@ -346,6 +346,8 @@ table { line-height: normal; font-weight: normal; }
 .proton-sources summary { cursor: pointer; }
 .proton-sources ul { margin: 4px 0 0; padding-left: 16px; display: flex; flex-direction: column; gap: 3px; }
 .proton-choices { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; white-space: normal; }
+/* a long choice (a post's caption) wraps inside the panel instead of pushing it sideways */
+.proton-choices .btn { max-width: 100%; height: auto; min-height: 27px; padding-top: 4px; padding-bottom: 4px; white-space: normal; text-align: left; overflow-wrap: anywhere; }
 .proton-did { margin-top: 6px; font-size: 11.5px; }
 .proton-note { align-self: center; text-align: center; font-size: 11.5px; padding: 2px 8px; }
 .proton-suggestions { margin-top: 2px; }
