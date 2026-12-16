@@ -14977,6 +14977,105 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/proton/company-facts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProtonCompanyFactsResponse"];
+                        "text/json": components["schemas"]["ProtonCompanyFactsResponse"];
+                        "text/plain": components["schemas"]["ProtonCompanyFactsResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["SaveCompanyFactRequest"];
+                    "application/json": components["schemas"]["SaveCompanyFactRequest"];
+                    "text/json": components["schemas"]["SaveCompanyFactRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProtonCompanyFactResponse"];
+                        "text/json": components["schemas"]["ProtonCompanyFactResponse"];
+                        "text/plain": components["schemas"]["ProtonCompanyFactResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/proton/company-facts/{factId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    factId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/proton/memory-file": {
         parameters: {
             query?: never;
@@ -28255,6 +28354,25 @@ export interface components {
         /** @enum {unknown} */
         ProtonCommitmentChangeKind: "kept" | "changed" | "done" | "dropped";
         /** @enum {unknown} */
+        ProtonCompanyFactResponse: {
+            audience: components["schemas"]["ProtonFactAudience"];
+            domain: null | string;
+            id: string;
+            /** Format: date-time */
+            savedAt: string;
+            savedBy: null | string;
+            text: string;
+        };
+        ProtonCompanyFactsResponse: {
+            canManage: boolean;
+            facts: components["schemas"]["ProtonCompanyFactResponse"][];
+            /** Format: int32 */
+            maxChars: number;
+            /** Format: int32 */
+            maxFacts: number;
+            /** Format: int32 */
+            usedChars: number;
+        };
         ProtonCommitmentKind: "promise" | "waiting_on" | "reminder";
         ProtonCommitmentResponse: {
             client: null | components["schemas"]["ProtonRef"];
@@ -28355,6 +28473,7 @@ export interface components {
         };
         /** @enum {unknown} */
         ProtonMemoryChangeKind: "saved" | "forgotten";
+        ProtonFactAudience: "everyone" | "money";
         ProtonMemoryFileResponse: {
             enabled: boolean;
             /** Format: int32 */
@@ -29388,6 +29507,12 @@ export interface components {
             name?: string;
             /** Format: date */
             spentOn?: string;
+        };
+        SaveCompanyFactRequest: {
+            audience?: components["schemas"]["ProtonFactAudience"];
+            domain?: null | string;
+            replaces?: string[];
+            text?: string;
         };
         SaveProtonMemoryRequest: {
             /** Format: uuid */
