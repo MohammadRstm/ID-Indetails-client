@@ -26568,6 +26568,25 @@ export interface components {
             day: components["schemas"]["MyScheduleDayResponse"];
             schedule: components["schemas"]["PersonScheduleResponse"];
         };
+        MyShortDayResponse: {
+            /** Format: int32 */
+            breakMinutes: number;
+            /** Format: date */
+            date: string;
+            /** Format: int32 */
+            expectedMinutes: number;
+            /** Format: int32 */
+            shortMinutes: number;
+            /** Format: int32 */
+            workedMinutes: number;
+        };
+        MyShortDaysResponse: {
+            applies: boolean;
+            days: components["schemas"]["MyShortDayResponse"][];
+            inProgress: boolean;
+            /** Format: date */
+            month: string;
+        };
         MySiteResponse: {
             /** Format: date-time */
             assignedAt: string;
