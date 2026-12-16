@@ -10,6 +10,8 @@ export const DESIGN_TARGETS = {
         department_cost: notYet,
         project_contributor: notYet,
         boa_entry: notYet,
+        // a Design project file's name, on its files tab
+        rename_project_file: notYet,
     },
     records: {
         work_entry: notYet,

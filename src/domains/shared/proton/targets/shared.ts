@@ -7,7 +7,6 @@ export const SHARED_TARGETS = {
         new_chat_group: notYet,
         all_chat_groups: notYet,
         manage_chat_group: notYet,
-        rename_project_file: notYet,
     },
     records: {
     },
