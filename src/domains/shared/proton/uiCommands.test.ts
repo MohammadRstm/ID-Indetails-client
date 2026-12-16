@@ -48,6 +48,7 @@ describe("Proton's UI commands", () => {
     it("open the pages added for a super admin, each by its own route's access", () => {
         const go = (fields: Record<string, unknown>, who = superAdmin, current: "design" | null = null) => stepOf(command({ type: "open_page", ...fields }), who, current);
         expect(go({ page: "not_logging", domain: "design" }, superAdmin, "design")).toMatchObject({ path: "/design/overview/not-logging" });
+        expect(go({ page: "handed_out", domain: "design" }, superAdmin, "design")).toMatchObject({ path: "/design/overview/handed-out" });
         expect(go({ page: "reports", domain: "design", tab: "money" }, superAdmin, "design")).toMatchObject({ path: "/design/reports?tab=money" });
         expect(go({ page: "time_off" })).toMatchObject({ path: "/company/time-off" });
         expect(go({ page: "my_advances", domain: "design" })).toMatchObject({ path: "/design/advances" });

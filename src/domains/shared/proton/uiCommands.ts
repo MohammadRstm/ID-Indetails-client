@@ -81,6 +81,7 @@ const PAGES: Record<NonNullable<Schemas["ProtonPage"]>, { path: string; company?
     reports: { path: "reports" },
     not_logging: { path: "overview/not-logging" },
     workload: { path: "overview/workload" },
+    handed_out: { path: "overview/handed-out" },
     company_overview: { path: "overview", company: true },
     company_expenses: { path: "overhead", company: true },
     settings: { path: "settings" },

@@ -78,6 +78,7 @@ import {
     WebsiteSitePage,
     WebsiteStaffPage,
     WorkloadPage,
+    HandedOutPage,
 } from "./pages";
 import MovedWebsite from "./MovedWebsite";
 
@@ -163,6 +164,12 @@ export const domainRoutes: DomainRoute[] = [
         path: "overview/workload",
         navKey: "overview",
         admin: { element: <WorkloadPage />, access: all(P.REPORT_VIEW) },
+    },
+    {
+        // the requirements the person added and gave to someone, late first, reached from the Overview (Execution's Dashboard)
+        path: "overview/handed-out",
+        navKey: "overview",
+        admin: { element: <HandedOutPage />, access: all(P.REQUIREMENT_MANAGE) },
     },
     {
         // money set aside from sites by hand, paid back to sites that run short

@@ -35,6 +35,8 @@ export const keys = {
         all: ["requirements"] as const,
         project: (projectId: number) => ["requirements", projectId] as const,
         mine: ["requirements", "mine"] as const,
+        /** The work the person handed out: under requirements, so any change to one refreshes it. */
+        handedOut: (domain: string) => ["requirements", "handed-out", domain] as const,
     },
     boa: {
         project: (projectId: number) => ["boa", projectId] as const,
