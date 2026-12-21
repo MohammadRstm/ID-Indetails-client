@@ -29529,6 +29529,8 @@ export interface components {
             /** Format: int32 */
             excusedMinutes: number;
             /** Format: int32 */
+            expectedFullMonthMinutes: null | number;
+            /** Format: int32 */
             expectedMinutes: null | number;
             flagged: boolean;
             /** Format: double */
@@ -29577,6 +29579,8 @@ export interface components {
             workingDaysPaid: number;
         };
         SalarySummaryResponse: {
+            /** Format: int32 */
+            expectedFullMonthMinutes: null | number;
             /** Format: int32 */
             expectedMinutes: null | number;
             /** Format: int32 */
