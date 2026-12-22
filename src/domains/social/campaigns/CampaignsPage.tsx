@@ -16,6 +16,7 @@ import CampaignPicture from "./CampaignPicture";
 import CampaignWindow from "./CampaignWindow";
 import { aboutOf, campaignMatches, countsText, type CampaignFilter } from "./campaignRules";
 import { useCampaigns, type SocialCampaignSummary } from "./campaignsApi";
+import { rowProps } from "@/shared/utils/protonSpot";
 
 const FILTERS: { value: CampaignFilter; label: string }[] = [
     { value: "all", label: "All" },
@@ -53,7 +54,7 @@ export default function CampaignsPage() {
             {loadFailed(query) ? <Panel><LoadError error={query.error} retry={() => query.refetch()} what="the campaigns" /></Panel>
                 : !data ? <Panel><SkeletonLines lines={5} /></Panel>
                     : (
-                        <Panel>
+                        <Panel spot="campaigns_list">
                             {data.items.length > 0 && (
                                 <div className="filters">
                                     <SearchInput value={search} onChange={setSearch} placeholder="Search campaigns" width={220} aria-label="Search campaigns" />
@@ -81,7 +82,7 @@ export default function CampaignsPage() {
 function CampaignCard({ campaign }: { campaign: SocialCampaignSummary }) {
     const about = aboutOf(campaign);
     return (
-        <li>
+        <li {...rowProps("social_campaign", campaign.id)}>
             <Link className="campaign-card" to={`/social/campaigns/${campaign.id}`}>
                 <CampaignPicture fileId={campaign.websiteProject?.pictureFileId} cover />
                 <span className="campaign-card-body">

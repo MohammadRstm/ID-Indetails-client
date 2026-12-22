@@ -21,6 +21,13 @@ table { line-height: normal; font-weight: normal; }
 @media (max-width: 520px) { .toasts { top: calc(var(--top-h) + 8px); } }
 .pg-anchor { scroll-margin-top: calc(var(--top-h) + 22px); }
 
+/* The parts of a page Proton scrolls to, and their rows (22 Dec 2026): they stop below the top bar (and above a phone's
+   bottom bar), and light up for two seconds. Nothing takes the keyboard. */
+[data-proton-spot], [data-proton-row] { scroll-margin-top: calc(var(--top-h) + 14px); scroll-margin-bottom: calc(var(--bottom-nav-h) + 14px); }
+.proton-spot-lit { outline: 2px solid var(--accent); outline-offset: 3px; animation: proton-spot-lit 2s ease-out forwards; }
+@keyframes proton-spot-lit { 0%, 70% { outline-color: var(--accent); } 100% { outline-color: transparent; } }
+@media (prefers-reduced-motion: reduce) { .proton-spot-lit { animation: none; } }
+
 /* The menu button shows at every width (the prototype's was phone-only): on a wider screen it folds the sidebar down
    to its icons, each tab's name shown beside it on hover (Sidebar's nameTip), and opens it again. It slides both
    ways. */
