@@ -14,6 +14,8 @@ import {
     CompanyExpensesPage,
     DailyLogPage,
     MySitesPage,
+    SupplierOrderPage,
+    SupplierOrdersPage,
     SiteLogsPage,
     PocketPage,
     CompanyOverviewPage,
@@ -43,6 +45,7 @@ import {
     ProjectRoute,
     ProjectsPage,
     ProtonBudgetPage,
+    HiggsfieldBudgetPage,
     ReportsPage,
     SalariesPage,
     SchedulesPage,
@@ -56,6 +59,7 @@ import {
     SocialCalendarPage,
     SocialCampaignPage,
     SocialCampaignsPage,
+    SocialEnquiriesPage,
     SocialLeadsPage,
     SocialLibraryPage,
     SocialPostPage,
@@ -75,6 +79,8 @@ import {
     WebsiteSettingsPage,
     WebsiteSitePage,
     WebsiteStaffPage,
+    WorkloadPage,
+    HandedOutPage,
 } from "./pages";
 import MovedWebsite from "./MovedWebsite";
 
@@ -128,9 +134,9 @@ const boqAuthor: AccessRule = ({ p }) => p.has(P.BOQ_CREATE) && !p.has(P.PROJECT
 
 export const domainRoutes: DomainRoute[] = [
     {
-        // a Design employee's start page: Log work, their week, today, overtime and hours balance
+        // a Design employee's start page (Home): Log work, their week and their open requirements
         path: "log-hours",
-        nav: { label: "Log hours", icon: "timer" },
+        nav: { label: "Home", icon: "home" },
         employee: { element: <LogHoursPage />, access: designOnly(all(P.WORK_ENTRY_VIEW_OWN)) },
     },
     {
@@ -154,6 +160,18 @@ export const domainRoutes: DomainRoute[] = [
         path: "overview/not-logging",
         navKey: "overview",
         admin: { element: <NotLoggingPage />, access: designOnly(all(P.REPORT_VIEW)) },
+    },
+    {
+        // who is overloaded and who has room, by the API's rules, reached from the Overview (Execution's Dashboard)
+        path: "overview/workload",
+        navKey: "overview",
+        admin: { element: <WorkloadPage />, access: all(P.REPORT_VIEW) },
+    },
+    {
+        // the requirements the person added and gave to someone, late first, reached from the Overview (Execution's Dashboard)
+        path: "overview/handed-out",
+        navKey: "overview",
+        admin: { element: <HandedOutPage />, access: all(P.REQUIREMENT_MANAGE) },
     },
     {
         // money set aside from sites by hand, paid back to sites that run short
@@ -200,6 +218,19 @@ export const domainRoutes: DomainRoute[] = [
         admin: { element: <SiteLogsPage />, access: executionOnly(all(P.SITE_LOG_VIEW_ALL)) },
     },
     {
+        // orders to suppliers, kept under Execution projects and apart from their money: each person's own, everyone's for admins
+        path: "supplier-orders",
+        nav: { label: "Supplier orders", icon: "list" },
+        admin: { element: <SupplierOrdersPage />, access: executionOnly(any(P.SUPPLIER_ORDER_CREATE, P.SUPPLIER_ORDER_MANAGE)) },
+        employee: { element: <SupplierOrdersPage />, access: executionOnly(any(P.SUPPLIER_ORDER_CREATE, P.SUPPLIER_ORDER_MANAGE)) },
+    },
+    {
+        path: "supplier-orders/:id",
+        navKey: "supplier-orders",
+        admin: { element: <SupplierOrderPage />, access: executionOnly(any(P.SUPPLIER_ORDER_CREATE, P.SUPPLIER_ORDER_MANAGE)) },
+        employee: { element: <SupplierOrderPage />, access: executionOnly(any(P.SUPPLIER_ORDER_CREATE, P.SUPPLIER_ORDER_MANAGE)) },
+    },
+    {
         path: "financials",
         nav: { label: "Financials", icon: "card" },
         admin: { element: <FinancialsRoute />, access: all(P.FINANCIAL_VIEW) },
@@ -226,9 +257,11 @@ export const domainRoutes: DomainRoute[] = [
         employee: { element: <MeetingsPage />, access: designOnly(all(P.PROJECT_VIEW)) },
     },
     {
-        // the meetings an employee may see, a month at a time, in either business: site staff can be invited too
+        // the meetings the person may see, a month at a time, in either business (site staff can be invited too), with
+        // what Proton keeps track of for them: everyone's, admins' and super admins' too since 16 December 2026
         path: "calendar",
         nav: { label: "Calendar", icon: "grid" },
+        admin: { element: <CalendarPage />, access: all(P.PROJECT_VIEW) },
         employee: { element: <CalendarPage />, access: all(P.PROJECT_VIEW) },
     },
     {
@@ -314,6 +347,7 @@ export const companyRoutes: CompanyRoute[] = [
     { path: "website", element: <MovedWebsite />, access: () => true },
     // the assistant's cost and budget: super admins only, everyone else sees just their question allowance
     { path: "proton", nav: { label: "Proton", icon: "compass", section: "workspace" }, element: <ProtonBudgetPage />, access: (p) => p.has(P.PROTON_BUDGET_MANAGE) },
+    { path: "higgsfield", nav: { label: "Higgsfield", icon: "palette", section: "workspace" }, element: <HiggsfieldBudgetPage />, access: (p) => p.has(P.HIGGSFIELD_BUDGET_MANAGE) },
     // the company's own settings and each business's, for whoever reaches the company area
     { path: "settings", nav: { label: "Settings", icon: "settings", section: "workspace" }, element: <CompanySettingsPage />, access: (p) => p.has(P.COMPANY_VIEW) },
     { path: "profile", element: <CompanyProfilePage />, access: () => true },
@@ -372,11 +406,14 @@ export const socialRoutes: CompanyRoute[] = [
     { path: "campaigns/:id", element: <SocialCampaignPage />, access: social },
     // how the posts and accounts do: its own permission
     { path: "analytics", nav: { label: "Analytics", icon: "chartTile" }, element: <SocialAnalyticsPage />, access: (p) => p.has(P.SOCIAL_ANALYTICS_VIEW) },
+    { path: "analytics/:tab", element: <SocialAnalyticsPage />, access: (p) => p.has(P.SOCIAL_ANALYTICS_VIEW) },
     // the company's Meta ads and what they spend, and boosting: super admins only by default (it spends money)
     { path: "ads", nav: { label: "Ads", icon: "trendUp" }, element: <SocialAdsPage />, access: (p) => p.has(P.SOCIAL_ADS_MANAGE) },
     { path: "ads/:id", element: <SocialAdPage />, access: (p) => p.has(P.SOCIAL_ADS_MANAGE) },
     // who filled in the company's ad forms: people's details, super admins only by default
     { path: "leads", nav: { label: "Leads", icon: "userPlus" }, element: <SocialLeadsPage />, access: (p) => p.has(P.SOCIAL_LEADS_VIEW) },
+    // who wrote through the website's contact form: people's details, its own permission (the area's staff hold it)
+    { path: "enquiries", nav: { label: "Enquiries", icon: "mail" }, element: <SocialEnquiriesPage />, access: (p) => p.has(P.SOCIAL_ENQUIRIES_VIEW) },
     // the connected accounts: seeing them is any of the three permissions, checking the connection is social:publish
     { path: "accounts", nav: { label: "Accounts", icon: "megaphone" }, element: <SocialAccountsPage />, access: social },
     // the area's own staff, for whoever may see people

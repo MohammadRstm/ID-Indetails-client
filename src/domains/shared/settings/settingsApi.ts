@@ -63,6 +63,18 @@ export function useSetProtonFiles() {
     });
 }
 
+/**
+ * Whether daily logs' voice notes are written out in words, which sends each recording to OpenAI
+ * (company_settings:manage).
+ */
+export function useSetVoiceTranscripts() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async (enabled: boolean) => (await http.put<CompanySettings>("/company/voice-transcripts", { enabled })).data,
+        onSuccess: (saved) => queryClient.setQueryData(companySettingsKey, saved),
+    });
+}
+
 /** Whether Proton suggests replies in the discussions with clients, for everyone (company_settings:manage). */
 export function useSetProtonSuggestions() {
     const queryClient = useQueryClient();
@@ -81,12 +93,40 @@ export function useSetMyProtonSuggestions() {
     });
 }
 
+/** The person's own choice of whether Proton may ask them if they want to hear something. */
+export function useSetMyProtonOffers() {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: async (enabled: boolean) => (await http.put<Schemas["CurrentUserResponse"]>("/me/proton-offers", { enabled })).data,
+        onSuccess: (me) => queryClient.setQueryData(ME_KEY, me),
+    });
+}
+
 /** A new logo from an uploaded file, or null for the ID InDetails mark (company_settings:manage). */
 export function useSetLogo() {
     const invalidate = useInvalidate();
     return useMutation({
         mutationFn: async (fileId: number | null) =>
             (fileId == null ? await http.delete<CompanySettings>("/company/logo") : await http.put<CompanySettings>("/company/logo", { fileId })).data,
+        onSuccess: () => { void invalidate(["company"]); },
+    });
+}
+
+/** The app's colours and Proton's orb, for everyone (company_settings:manage). */
+export function useSetBranding() {
+    const invalidate = useInvalidate();
+    return useMutation({
+        mutationFn: async (look: Schemas["CompanyBrandingRequest"]) => (await http.put<CompanySettings>("/company/branding", look)).data,
+        onSuccess: () => { void invalidate(["company"]); },
+    });
+}
+
+/** The company's sign-in picture or background mark from an uploaded file, or null to go without (company_settings:manage). */
+export function useSetBrandPicture(picture: "sign-in-picture" | "background-mark") {
+    const invalidate = useInvalidate();
+    return useMutation({
+        mutationFn: async (fileId: number | null) =>
+            (fileId == null ? await http.delete<CompanySettings>(`/company/${picture}`) : await http.put<CompanySettings>(`/company/${picture}`, { fileId })).data,
         onSuccess: () => { void invalidate(["company"]); },
     });
 }

@@ -15,6 +15,8 @@ import CharCount from "@/shared/components/Forms/CharCount";
 import { FieldError } from "@/shared/components/Forms/Field";
 import { useFormErrors } from "@/shared/hooks/useFormErrors";
 import Icon from "@/shared/icons/Icon";
+import { useCampaign } from "../campaigns/campaignsApi";
+import AiLabelField from "./AiLabelField";
 import CampaignField from "./CampaignField";
 import ClosingLineButton from "./ClosingLineButton";
 import PicturePicker from "./PicturePicker";
@@ -30,7 +32,7 @@ import PictureEditor from "./editor/PictureEditor";
 import UndoEditWindow from "./editor/UndoEditWindow";
 import VideoCutWindow from "./video/VideoCutWindow";
 import { POST_STATUS, bodyOf, draftOf, emptyDraft, sameDraft, type Draft, type DraftPicture } from "./postRules";
-import { usePost, usePostOptions, useSavePost, type SocialPost, type SocialPostOptions } from "./postsApi";
+import { goesToInstagram, usePost, usePostOptions, useSavePost, type SocialPost, type SocialPostOptions } from "./postsApi";
 import type { SocialAsset } from "../library/libraryApi";
 import { useSocialSettings } from "../socialApi";
 import { companyToday } from "@/shared/format/time";
@@ -58,6 +60,9 @@ function ComposerForm({ post, options }: { post: SocialPost | null; options: Soc
     // a campaign's "New post in this campaign" names it: a new post starts in it
     const named = Number(params.get("campaign"));
     const [campaignId, setCampaignId] = useState<number | null>(() => (!post && Number.isInteger(named) && named > 0 ? named : null));
+    // the campaign's other posts fill the phone's feed under this one
+    const campaign = useCampaign(post?.campaign?.id ?? campaignId);
+    const campaignPosts = (campaign.data?.posts ?? []).filter((p) => p.id !== post?.id);
     const canSend = usePermissions().has(P.SOCIAL_PUBLISH);
     const save = useSavePost(post?.id ?? null);
     const live = usePost(post?.id ?? null);
@@ -213,6 +218,8 @@ function ComposerForm({ post, options }: { post: SocialPost | null; options: Soc
                             <TargetPicker accounts={options.accounts} limits={limits} targets={draft.targets} error={refusedFor("targets")} closingLine={closingLine}
                                 onChange={(targets) => edit({ targets })} />
                         </div>
+
+                        {post && goesToInstagram(post) && <AiLabelField post={post} canChange={post.canEdit} />}
                         {save.error != null && unplaced && <div className="err" role="alert"><Icon name="alert" /><ErrorMessage error={save.error} /></div>}
                         {held && post && post.problems.length > 0 && (
                             <div className="err" role="alert"><Icon name="alert" />It can't go out yet. The problems are listed under "Before this can go out".</div>
@@ -221,7 +228,7 @@ function ComposerForm({ post, options }: { post: SocialPost | null; options: Soc
                 </Panel>
                 <div className="post-side">
                     <Panel title="Preview">
-                        <PostPreview draft={draft} accounts={options.accounts} limits={limits} saved={post} thumbnailOf={thumbnailOf} />
+                        <PostPreview draft={draft} accounts={options.accounts} limits={limits} saved={post} thumbnailOf={thumbnailOf} others={campaignPosts} />
                     </Panel>
                     <Panel title="Checks">
                         <PostChecks ref={checks} problems={post?.problems ?? null} warnings={post?.warnings ?? []} stale={dirty} />

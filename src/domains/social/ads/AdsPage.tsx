@@ -90,7 +90,7 @@ export default function AdsPage() {
                                 { key: "spend", label: "Spend", value: fmtAdMoney(t.spend, t.currency), hint: "What every campaign spent in the period, as Meta charged it." },
                                 { key: "messages", label: "Messages", value: fmtNumber(t.messages), hint: "Chats people started with the company from an ad." },
                                 { key: "leads", label: "Leads", value: fmtNumber(t.leads), hint: "Instant forms people filled in from an ad." },
-                                { key: "reach", label: "Reach", value: fmtNumber(t.reach), hint: "Each day's reach added up, so someone reached on two days counts twice." },
+                                { key: "reach", label: "Daily reach, added up", value: fmtNumber(t.reach), hint: "Each day's reach added up, so someone shown an ad on two days counts twice." },
                                 { key: "per-message", label: "Cost per message", value: fmtAdMoney(t.costPerMessage, t.currency) },
                                 { key: "per-lead", label: "Cost per lead", value: fmtAdMoney(t.costPerLead, t.currency) },
                             ]} />

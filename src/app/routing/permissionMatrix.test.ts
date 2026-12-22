@@ -29,26 +29,27 @@ const PATHS = [
     "overview", "projects", "projects/:id", "clients", "clients/:id", "people", "people/:id", "financials",
     "my-work", "meetings", "calendar", "activity", "reports", "profile", "settings", "notifications", "messages", "assistant/:chatId?", "help",
     "daily-log", "sites", "site-logs", "pocket", "time-off", "boq-sites", "boq-sites/:id", "advances", "log-hours", "requirements", "overview/not-logging",
+    "overview/workload", "overview/handed-out", "supplier-orders", "supplier-orders/:id",
 ] as const;
 
 // one letter per path, in PATHS order: o open, h home, d denied (everyone here has Proton, so its page opens in their business)
-// admins set meetings from a tab on their Overview, super admins from the company overview: no Meetings or Calendar page for them
-// the Calendar is every employee's, in either business; Log hours is a Design employee's start page
+// admins set meetings from a tab on their Overview, super admins from the company overview: no Meetings page for them
+// the Calendar is everyone's in their businesses (the meetings they see and Proton's follow-ups); Home (log-hours) is a Design employee's start page
 // Settings are everyone's: the theme and Contact the developer, and the sections each person may change
 const MATRIX: Record<PersonaName, Record<Domain, string>> = {
-    superAdmin:        { design: "oooooooohhhoohooooo hhdd h dd o hh o", execution: "ooooodoohhhddhooooo hhoo h dd o hh d" },
+    superAdmin:        { design: "oooooooohhooohooooo hhdd h dd o hh o o o dd", execution: "ooooodoohhoddhooooo hhoo h dd o hh d o o oo" },
     // admins: no Financials until a super admin hands them the money
-    designAdmin:       { design: "ooooooodhhhoohooooo hhdd h dd o hh o", execution: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h" },
-    executionAdmin:    { design: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h", execution: "ooooododhhhddhooooo hhod h dd o hh d" },
-    designEmployee:    { design: "doodddddoooddoooooo dddd o dd o oo d", execution: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h" },
+    designAdmin:       { design: "ooooooodhhooohooooo hhdd h dd o hh o o o dd", execution: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h h h hh" },
+    executionAdmin:    { design: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h h h hh", execution: "ooooododhhoddhooooo hhod h dd o hh d o o oo" },
+    designEmployee:    { design: "doodddddoooddoooooo dddd o dd o oo d d d dd", execution: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h h h hh" },
     // site staff: their daily log and their sites, which open from My sites, not the project list
-    executionEmployee: { design: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h", execution: "ddodddddddoddoooooo oodd d dd o dd d" },
+    executionEmployee: { design: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h h h hh", execution: "ddodddddddoddoooooo oodd d dd o dd d d d oo" },
     // the website's staff belong to no business
-    websiteAdmin:      { design: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h", execution: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h" },
+    websiteAdmin:      { design: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h h h hh", execution: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h h h hh" },
     // so do social media's
-    socialAdmin:       { design: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h", execution: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h" },
+    socialAdmin:       { design: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h h h hh", execution: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h h h hh" },
     // and Talent's
-    talentAdmin:       { design: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h", execution: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h" },
+    talentAdmin:       { design: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h h h hh", execution: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h h h hh" },
 };
 
 const LETTER: Record<string, Outcome> = { o: "open", h: "home", d: "denied" };
@@ -91,10 +92,10 @@ describe("the permission matrix", () => {
             Object.fromEntries(companyRoutes.map((r) => [r.path, r.access(permissionsOf(personas[name])) ? "open" : "denied"]));
         // a domain admin has Settings in their business: the company's need the company area
         const onlyInbox = {
-            overview: "denied", calendar: "denied", reports: "denied", overhead: "denied", salaries: "denied", "project-pay": "denied", schedules: "denied", "time-off": "denied", website: "open", proton: "denied", settings: "denied",
+            overview: "denied", calendar: "denied", reports: "denied", overhead: "denied", salaries: "denied", "project-pay": "denied", schedules: "denied", "time-off": "denied", website: "open", proton: "denied", higgsfield: "denied", settings: "denied",
             profile: "open", advances: "open", notifications: "open", messages: "open", "assistant/:chatId?": "open", help: "open",
         };
-        expect(company("superAdmin")).toEqual({ ...onlyInbox, overview: "open", calendar: "open", reports: "open", overhead: "open", salaries: "open", "project-pay": "open", schedules: "open", "time-off": "open", proton: "open", settings: "open" });
+        expect(company("superAdmin")).toEqual({ ...onlyInbox, overview: "open", calendar: "open", reports: "open", overhead: "open", salaries: "open", "project-pay": "open", schedules: "open", "time-off": "open", proton: "open", higgsfield: "open", settings: "open" });
         for (const name of ["designAdmin", "executionAdmin", "designEmployee", "executionEmployee"] as PersonaName[]) {
             expect(company(name), name).toEqual(onlyInbox);
         }
@@ -122,7 +123,7 @@ describe("the permission matrix", () => {
     it("opens the social media area's pages to its permissions, its staff to whoever may see people, and its settings to everyone in it", () => {
         const social = (name: PersonaName) =>
             Object.fromEntries(socialRoutes.map((r) => [r.path, r.access(permissionsOf(personas[name])) ? "open" : "denied"]));
-        const pages = { calendar: "open", library: "open", posts: "open", "posts/new": "open", "posts/:id": "open", campaigns: "open", "campaigns/:id": "open", analytics: "open", accounts: "open", settings: "open", "assistant/:chatId?": "open", profile: "open", advances: "open", notifications: "open", messages: "open", help: "open" };
+        const pages = { calendar: "open", library: "open", posts: "open", "posts/new": "open", "posts/:id": "open", campaigns: "open", "campaigns/:id": "open", analytics: "open", "analytics/:tab": "open", enquiries: "open", accounts: "open", settings: "open", "assistant/:chatId?": "open", profile: "open", advances: "open", notifications: "open", messages: "open", help: "open" };
         // ads spend money and leads are people's details: super admins only by default
         expect(social("superAdmin")).toEqual({ ...pages, staff: "open", ads: "open", "ads/:id": "open", leads: "open" });
         // its staff ask Proton by default, so its page is theirs too
@@ -149,6 +150,9 @@ describe("the permission matrix", () => {
         expect(socialRoutes.find((r) => r.path === "ads")!.access(permissionsOf(adBuyer))).toBe(true);
         expect(socialRoutes.find((r) => r.path === "leads")!.access(permissionsOf(adBuyer))).toBe(false);
         expect(permissionsOf(adBuyer).hasSocialArea).toBe(true);
+        // the website's enquiries are people's details too: their own permission, which seeing the posts doesn't give
+        const postsOnly = withPermissions(personas.socialAdmin, { revoke: [P.SOCIAL_ENQUIRIES_VIEW] });
+        expect(socialRoutes.find((r) => r.path === "enquiries")!.access(permissionsOf(postsOnly))).toBe(false);
         const leadHandler = withPermissions(personas.designAdmin, { grant: [P.SOCIAL_LEADS_VIEW] });
         expect(socialRoutes.find((r) => r.path === "leads")!.access(permissionsOf(leadHandler))).toBe(true);
         expect(socialRoutes.find((r) => r.path === "ads/:id")!.access(permissionsOf(leadHandler))).toBe(false);

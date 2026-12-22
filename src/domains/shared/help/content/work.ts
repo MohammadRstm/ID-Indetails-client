@@ -1,7 +1,7 @@
 import { P } from "@/app/permissions/codes";
 import { or as orFact } from "../helpFacts";
 import {
-    and, has, hasAny, isEmployee, isSuperAdmin, link, links, list, note, not, only, para, sees, step, steps, tracksOwnHours, type Article,
+    and, has, hasAny, isEmployee, isSuperAdmin, link, links, list, note, not, only, or, para, sees, step, steps, tracksOwnHours, type Article,
 } from "../helpModel";
 
 /** They log Design work: the Log work button and the timer. */
@@ -21,7 +21,7 @@ export const work: Article[] = [
         ask: ["log work", "log time", "log hours", "add hours", "time entry", "record time", "fill timesheet", "add entry"],
         blocks: [
             steps(
-                step("Choose **Log work** (at the top of the sidebar, or on your Log hours page).", "Log work"),
+                step("Choose **Log work** (at the top of the sidebar, or on your Home page).", "Log work"),
                 step("Pick the **Project** and the **Day**."),
                 step("Press on free time on the day's timeline and drag to draw the entry. Drag an entry's edges to change it."),
                 step("Write **What did you work on?** and save."),
@@ -77,7 +77,8 @@ export const work: Article[] = [
                 "Hours logged on a holiday wait for a super admin, who approves them as overtime or as normal hours, or declines them; you're told which.",
                 "Everyone is told when a holiday is added, changed or removed. Clients never see holidays.",
             ),
-            only(isEmployee, links(link("Open your calendar", { business: "calendar" }))),
+            // the company calendar's readers are sent there; everyone else to their own Calendar, which shows holidays too
+            only(and(has(P.PROJECT_VIEW), not(has(P.COMPANY_VIEW))), links(link("Open your calendar", { business: "calendar" }))),
             only(has(P.WORKING_TIME_MANAGE),
                 steps(
                     step("Open the **Calendar** of the company area, then click a month's name to see it on its own.", "Company", "Calendar"),
@@ -124,7 +125,7 @@ export const work: Article[] = [
                 step("Choose **Log work** and set the time you worked: what falls outside your working day counts as overtime.", "Log work"),
                 step("Draw the time on the day's timeline. The window says how much of it counts as overtime before you save."),
             ),
-            links(link("Open Log hours", { business: "log-hours", only: "design" })),
+            links(link("Open Home", { business: "log-hours", only: "design" })),
         ],
         related: ["overtime", "hours-balance"],
     },
@@ -169,12 +170,12 @@ export const work: Article[] = [
         title: "Am I behind on my hours?",
         category: "work",
         who: tracksOwnHours,
-        summary: "Your profile shows your hours balance for the month: on track, behind, or short. Log hours alerts you when you're behind.",
+        summary: "Your profile shows your hours balance for the month: on track, behind, or short. Home alerts you when you're behind; swipe an alert away (or press its ✕) and it won't come back.",
         ask: ["behind on hours", "hours short", "am i behind", "missing hours", "hours balance", "make up hours"],
         blocks: [
             para((f) => `Each working day asks for ${orFact(f.required, "the day's required hours")} of work inside your hours. While the month runs, "behind" means you have logged less than the days so far asked for. Overtime makes up for missing hours first.`),
             para("A month that ends short stays marked short, unless a super admin excuses the missing hours."),
-            links(link("Open Log hours", { business: "log-hours", only: "design" })),
+            links(link("Open Home", { business: "log-hours", only: "design" })),
         ],
         related: ["hours-balance", "excuses"],
     },
@@ -218,6 +219,29 @@ export const work: Article[] = [
         related: ["log-work"],
     },
     {
+        id: "workload",
+        title: "Workload: who is overloaded and who has room",
+        category: "work",
+        who: and(or(sees("design"), sees("execution")), has(P.REPORT_VIEW)),
+        summary: "Workload shows who is overloaded, busy, steady or has room, each with the facts and the rule behind it. Design employees are read by their hours and what is ahead of them; site staff by the sites they oversee.",
+        ask: ["workload", "overloaded", "who is overloaded", "stretched", "too much work", "who has room", "who is free", "capacity", "new project", "who can take",
+            "busy", "room rank"],
+        blocks: [
+            steps(step("On the **Overview** (Execution's **Dashboard**), choose **Workload**.", "Overview")),
+            list(
+                "**Overloaded**: a hard sign, such as a lot of overtime in the last 4 weeks or many active sites, or two signs or more.",
+                "**Busy**: one sign of load, such as requirements past their deadline, several projects due soon, or work spread over many projects.",
+                "**Has room**: no sign of load, and room shown, such as logging well under the hours there were to log. Someone off several days in the next 2 weeks never has room.",
+                "**Steady**: no sign of load and no room shown.",
+                "**Room rank** puts everyone in order: 1 has the most room.",
+            ),
+            para("Open a person to see each fact, the rule it meets, and their projects or sites. Pick a department to see only its people."),
+            note("Workload shows how much is on someone's plate, never how well they work, and never their pay. Little logged may mean room, or hours not logged yet. Meetings are shown but aren't a sign. Admins and super admins aren't read."),
+            links(link("Open workload", { business: "overview/workload" })),
+        ],
+        related: ["utilization", "not-logging"],
+    },
+    {
         id: "meetings",
         title: "Setting up a meeting",
         category: "work",
@@ -252,9 +276,9 @@ export const work: Article[] = [
         id: "calendar",
         title: "Your calendar",
         category: "work",
-        who: and(isEmployee, has(P.PROJECT_VIEW)),
-        summary: "Calendar shows the meetings you can see, a month at a time: each day lists its meetings, and a meeting opens its details.",
-        ask: ["calendar", "my meetings", "upcoming meetings", "meetings this month", "when is my meeting", "month view", "meeting reminder"],
+        who: has(P.PROJECT_VIEW),
+        summary: "Calendar shows the meetings you can see, a month at a time: each day lists its meetings, and a meeting opens its details. With Proton, what it keeps track of for you is there too.",
+        ask: ["calendar", "my meetings", "upcoming meetings", "meetings this month", "when is my meeting", "month view", "meeting reminder", "my reminders", "follow-ups on my calendar", "scheduled changes"],
         blocks: [
             steps(
                 step("Open **Calendar**.", "Calendar"),
@@ -262,6 +286,9 @@ export const work: Article[] = [
                 step("Choose a meeting to see its time, its project (or **General**), who is invited and its description."),
             ),
             para("You are reminded 10 minutes before a meeting you are invited to, in the app and on your phone or browser once you turn notifications on there."),
+            only(has(P.PROTON_USE),
+                para("Proton's follow-ups are on their days too, among the meetings: your reminders, what you said you would do and what you're waiting on, when they have a time, and the changes you confirmed for later. Choose one to see it, mark it done or drop it, or cancel a change before it runs. A late one is marked, and one that is over stays on its day, greyed. To add one or move it, ask Proton."),
+            ),
             links(link("Open calendar", { business: "calendar" })),
         ],
         related: ["meetings"],
@@ -311,7 +338,7 @@ export const work: Article[] = [
         category: "work",
         who: and(sees("execution"), hasAny(P.LABOUR_REPORT_CREATE, P.LABOUR_REPORT_MANAGE)),
         summary: "On the site's Weekly labour panel, fill in how many ground workers were on site each day, and what each was paid.",
-        ask: ["labour", "labor", "ground labour", "weekly labour", "workers", "site workers", "daily pay", "report week"],
+        ask: ["labour", "labor", "ground labour", "weekly labour", "workers", "site workers", "daily pay", "report week", "lump sum", "one sum", "week total"],
         blocks: [
             steps(
                 step("Open the site, go to **Weekly labour** and pick the week.", "Projects", "the site", "Weekly labour"),
@@ -322,6 +349,7 @@ export const work: Article[] = [
                 "A week you haven't reported starts from the site's defaults for each day.",
                 "Each day costs workers × pay per worker. Ground labour is a cost of the site; it is never billed to the client.",
                 "You can report weeks from the site's first week up to this one. Reporting a week again replaces its days.",
+                "Once a week's Saturday has come, you can choose **One sum for the week** and enter what the whole week cost, with no workers or pay. It is spread evenly over the six days, and you can switch the week back to days at any time.",
             ),
             only(and(has(P.LABOUR_REPORT_CREATE), (ctx) => !ctx.p.has(P.LABOUR_REPORT_MANAGE)), para("You can change the weeks you submitted; an admin can change anyone's.")),
             links(link("Open sites", { business: "projects", only: "execution" })),

@@ -1,0 +1,143 @@
+/* =========================================================================
+   A company's own look (Settings → Company → Branding; src/shared/brand.ts)
+   - data-brand="monochrome" on <html>: black and white, greys for charts and surfaces.
+   - data-orb="greyscale" on <html>: Proton's classic blob in greys (the orb's colours are in orbLook.ts).
+   - the sign-in picture and the background mark, when the company has them.
+   Nothing here applies to the default look: without those attributes and pictures the app looks as it always has.
+   ========================================================================= */
+
+/* ---------------- monochrome: the tokens, light ---------------- */
+:root[data-brand="monochrome"] {
+  --ground:#F4F4F4;  --surface:#FFFFFF;  --surface-2:#FAFAFA;  --surface-3:#EEEEEE;
+  --ink:#111111;     --ink-2:#4A4A4A;    --ink-3:#6B6B6B;
+  --line:#E4E4E4;    --line-2:#D0D0D0;
+  --accent:#111111;  --accent-2:#333333; --accent-soft:#EDEDED; --accent-ink:#0A0A0A;
+  --on-accent:#FFFFFF;
+  --arch:#6B6B6B;    --arch-soft:#F1F1F1;
+  --heat-0:#EEEEEE;  --heat-1:#B5B5B5; --heat-2:#888888; --heat-3:#555555; --heat-4:#222222;
+  --chart:#333333;   --chart-soft:rgba(17,17,17,.10);
+  --ghost:#A8A8A8;   --ghost-soft:#E8E8E8;
+  --grid:#E8E8E8;    --axis:#D0D0D0;
+  --shadow-1:0 1px 2px rgba(0,0,0,.05);
+  --shadow-2:0 10px 30px -12px rgba(0,0,0,.22), 0 2px 8px rgba(0,0,0,.06);
+  --shadow-3:0 24px 60px -18px rgba(0,0,0,.32), 0 4px 12px rgba(0,0,0,.08);
+  --on-lv1:#111111; --on-lv2:#111111; --on-lv3:#FFFFFF; --on-lv4:#FFFFFF;
+  --cost:#8A8A8A; --cost-2:#BDBDBD;
+  /* the grey of the small print on paper, written inline on reports and invoices (#46514F otherwise) */
+  --paper-ink-2:#444444;
+}
+
+/* ---------------- monochrome: the tokens, dark (as hourline.css: the system's choice unless light is picked) ---------------- */
+@media (prefers-color-scheme: dark) {
+  :root[data-brand="monochrome"]:not([data-theme="light"]) {
+    --ground:#0A0A0A;  --surface:#141414; --surface-2:#1A1A1A; --surface-3:#222222;
+    --ink:#EDEDED;     --ink-2:#A8A8A8;   --ink-3:#808080;
+    --line:#2A2A2A;    --line-2:#3A3A3A;
+    --accent:#F5F5F5;  --accent-2:#FFFFFF; --accent-soft:rgba(255,255,255,.12); --accent-ink:#FFFFFF;
+    --on-accent:#111111;
+    --arch:#8E8E8E;    --arch-soft:rgba(160,160,160,.13);
+    --heat-0:#202020;  --heat-1:#3A3A3A; --heat-2:#666666; --heat-3:#999999; --heat-4:#DADADA;
+    --chart:#D0D0D0;   --chart-soft:rgba(255,255,255,.16);
+    --ghost:#555555;   --ghost-soft:#262626;
+    --grid:#262626;    --axis:#3A3A3A;
+    --on-lv1:#E0E0E0; --on-lv2:#F5F5F5; --on-lv3:#111111; --on-lv4:#111111;
+    --cost:#666666; --cost-2:#444444;
+  }
+}
+:root[data-brand="monochrome"][data-theme="dark"] {
+  --ground:#0A0A0A;  --surface:#141414; --surface-2:#1A1A1A; --surface-3:#222222;
+  --ink:#EDEDED;     --ink-2:#A8A8A8;   --ink-3:#808080;
+  --line:#2A2A2A;    --line-2:#3A3A3A;
+  --accent:#F5F5F5;  --accent-2:#FFFFFF; --accent-soft:rgba(255,255,255,.12); --accent-ink:#FFFFFF;
+  --on-accent:#111111;
+  --arch:#8E8E8E;    --arch-soft:rgba(160,160,160,.13);
+  --heat-0:#202020;  --heat-1:#3A3A3A; --heat-2:#666666; --heat-3:#999999; --heat-4:#DADADA;
+  --chart:#D0D0D0;   --chart-soft:rgba(255,255,255,.16);
+  --ghost:#555555;   --ghost-soft:#262626;
+  --grid:#262626;    --axis:#3A3A3A;
+  --on-lv1:#E0E0E0; --on-lv2:#F5F5F5; --on-lv3:#111111; --on-lv4:#111111;
+  --cost:#666666; --cost-2:#444444;
+}
+
+/* ---------------- monochrome: paper (reports, invoices, statements) stays light, in greys ---------------- */
+:root[data-brand="monochrome"] .rep-page {
+  --surface:#FFFFFF; --surface-2:#FAFAFA; --surface-3:#EEEEEE; --ground:#FFFFFF;
+  --ink:#111111; --ink-2:#444444; --ink-3:#6B6B6B; --line:#E4E4E4; --line-2:#D0D0D0;
+  --grid:#EBEBEB; --axis:#D0D0D0; --chart:#333333; --chart-soft:rgba(17,17,17,.10); --ghost:#A8A8A8;
+  --heat-0:#EEEEEE; --heat-1:#B5B5B5; --heat-2:#888888; --heat-3:#555555; --heat-4:#222222;
+  --accent:#111111; --accent-soft:#EDEDED; --accent-ink:#0A0A0A; --arch:#6B6B6B; --arch-soft:#F1F1F1;
+  --on-lv1:#111111; --on-lv2:#111111; --on-lv3:#FFFFFF; --on-lv4:#FFFFFF;
+  --cost:#8A8A8A; --cost-2:#BDBDBD;
+  color: #111111;
+}
+:root[data-brand="monochrome"] .rep-head { border-bottom-color: #111111; }
+:root[data-brand="monochrome"] .rep-sec h3 { color: #6B6B6B; border-bottom-color: #E4E4E4; }
+:root[data-brand="monochrome"] .rep-sum div span,
+:root[data-brand="monochrome"] .doc-kind,
+:root[data-brand="monochrome"] .doc-meta span,
+:root[data-brand="monochrome"] .doc-ph,
+:root[data-brand="monochrome"] .stmt-doc .stmt-hidden-row td,
+:root[data-brand="monochrome"] .stmt-cont,
+:root[data-brand="monochrome"] .stmt-tt-more { color: #6B6B6B; }
+:root[data-brand="monochrome"] .rep-foot { border-top-color: #E4E4E4; color: #6B6B6B; }
+:root[data-brand="monochrome"] .doc-meta { color: #444444; }
+:root[data-brand="monochrome"] .doc-meta b,
+:root[data-brand="monochrome"] .doc-lines td,
+:root[data-brand="monochrome"] .stmt-cont b { color: #111111; }
+:root[data-brand="monochrome"] .doc-tot div.due,
+:root[data-brand="monochrome"] .stmt-doc .stmt-subtot td { border-top-color: #111111; }
+:root[data-brand="monochrome"] .doc-hint,
+:root[data-brand="monochrome"] .stmt-sub,
+:root[data-brand="monochrome"] .stmt-carry,
+:root[data-brand="monochrome"] .stmt-doc .stmt-group td span { color: #8A8A8A; }
+:root[data-brand="monochrome"] .doc-watermark { color: rgba(17, 17, 17, .06); }
+:root[data-brand="monochrome"] .doc-flash.f0 { animation-name: brand-doc-flash0; }
+:root[data-brand="monochrome"] .doc-flash.f1 { animation-name: brand-doc-flash1; }
+@keyframes brand-doc-flash0 { from { background: rgba(17, 17, 17, .18); } to { background: transparent; } }
+@keyframes brand-doc-flash1 { from { background: rgba(17, 17, 17, .18); } to { background: transparent; } }
+:root[data-brand="monochrome"] .stmt-doc .stmt-group td { background: #2A2A2A; color: #FFFFFF; }
+:root[data-brand="monochrome"] .stmt-doc .stmt-group td span { color: #BDBDBD; }
+:root[data-brand="monochrome"] .stmt-doc .doc-lines.stmt-typed thead th { background: #2A2A2A; }
+:root[data-brand="monochrome"] .stmt-doc .doc-lines.stmt-typed:not(.plain) tbody td:nth-child(3) { background: #E2E2E2; color: #2A2A2A; }
+:root[data-brand="monochrome"] .stmt-doc .doc-lines.stmt-typed:not(.plain) thead th:nth-child(3) { background: #444444; }
+:root[data-brand="monochrome"] .stmt-doc .doc-lines.stmt-typed:not(.plain) thead th:nth-child(4) { background: #111111; }
+:root[data-brand="monochrome"] .stmt-doc .doc-lines.stmt-typed:not(.plain) tbody td:nth-child(4) { background: #DADADA; color: #111111; }
+:root[data-brand="monochrome"] .stmt-tt { background: #111111; }
+:root[data-brand="monochrome"] .stmt-tt.cont { background: #2A2A2A; }
+
+/* ---------------- greyscale orb: the classic blob (the WebGL orb takes its colours from orbLook.ts) ---------------- */
+:root[data-orb="greyscale"] {
+  --proton-body-1:#D4D4D4; --proton-body-2:#111111; --proton-fur:#8A8A8A; --proton-glow:rgba(255,255,255,.55);
+  --proton-eye:#111111;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-orb="greyscale"]:not([data-theme="light"]) {
+    --proton-body-1:#E8E8E8; --proton-body-2:#777777; --proton-fur:#FFFFFF; --proton-glow:rgba(255,255,255,.5);
+    --proton-eye:#111111;
+  }
+}
+:root[data-orb="greyscale"][data-theme="dark"] {
+  --proton-body-1:#E8E8E8; --proton-body-2:#777777; --proton-fur:#FFFFFF; --proton-glow:rgba(255,255,255,.5);
+  --proton-eye:#111111;
+}
+:root[data-orb="greyscale"] .proton-blob[data-mood="asleep"] { --proton-body-1:#C8C8C8; --proton-body-2:#666666; --proton-fur:#999999; --proton-glow:rgba(160,160,160,.3); }
+
+/* ---------------- a company's own pictures ---------------- */
+/* In monochrome, a logo or mark is black artwork: dark mode shows it white, and paper keeps it black. */
+@media (prefers-color-scheme: dark) { :root[data-brand="monochrome"]:not([data-theme="light"]) .brand-art { filter: invert(1); } }
+:root[data-brand="monochrome"][data-theme="dark"] .brand-art { filter: invert(1); }
+:root[data-brand="monochrome"] .rep-page .brand-art { filter: none; }
+
+/* the background mark behind the home page (and the sign-in form): one picture, centred and faint */
+.brand-backdrop .launch-backdrop-center { opacity: .045; }
+:root[data-theme="dark"] .brand-backdrop .launch-backdrop-center { opacity: .07; }
+.brand-backdrop .launch-backdrop-mark { max-width: 86vw; object-fit: contain; }
+
+/* the sign-in page with the company's mark: the form in the middle of the page, over the mark */
+.auth-marked { position: relative; overflow: hidden; }
+.auth-marked .auth-pane { position: relative; z-index: 1; }
+.auth-marked .brand-backdrop .launch-backdrop-center { opacity: .03; }
+:root[data-theme="dark"] .auth-marked .brand-backdrop .launch-backdrop-center { opacity: .06; }
+
+/* the sign-in picture beside the form; a phone keeps only the form (.auth-side hides on a narrow screen) */
+.auth-picture { padding: 0; border-left: 0; background: var(--ground) center / cover no-repeat; }

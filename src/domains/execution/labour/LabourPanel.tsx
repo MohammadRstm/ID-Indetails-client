@@ -9,6 +9,8 @@ import LoadError from "@/shared/components/Feedback/LoadError";
 import { SkeletonLines } from "@/shared/components/Feedback/Skeleton";
 import { toast } from "@/shared/components/Feedback/toast";
 import AmountField from "@/shared/components/Forms/AmountField";
+import { FieldError } from "@/shared/components/Forms/Field";
+import { Segmented } from "@/shared/components/Forms/Filters";
 import Select from "@/shared/components/Forms/Select";
 import NumberField from "@/shared/components/Forms/NumberField";
 import { WORKERS } from "@/shared/format/limits";
@@ -98,7 +100,7 @@ export default function LabourPanel({ project }: { project: Project }) {
                                     : !week.data || week.data.weekStart !== chosen ? <SkeletonLines lines={6} />
                                         // the editor starts from the week as the API fills it in: it starts again when those
                                         // days change (new defaults, a report saved), not when the same days are fetched again
-                                        : <WeekEditor key={`${chosen}:${week.data.isReported}:${week.data.days.map((d) => `${d.workers}x${d.dailyPay}`).join(",")}`}
+                                        : <WeekEditor key={`${chosen}:${week.data.isReported}:${week.data.lumpSum}:${week.data.days.map((d) => `${d.workers}x${d.dailyPay}`).join(",")}`}
                                             projectId={project.id} week={week.data} defaults={defaults.data} onNav={nav} />}
                         </>
                     )}
@@ -187,18 +189,46 @@ function DefaultsBar({ projectId, defaults, onHistory, onNav }: { projectId: num
 }
 
 type Day = { date: string; workers: number | ""; dailyPay: number };
+type Mode = "days" | "sum";
 
-/** One week's days, as reported or as the defaults fill them in, and Submit. */
+/** A week reported as one sum has no days: switching it back to days starts them from the defaults, up to today. */
+function daysFromDefaults(week: LabourWeek, defaults: LabourDefaults): Day[] {
+    const today = companyToday();
+    return Array.from({ length: 6 }, (_, i) => addDays(week.weekStart, i))
+        .filter((date) => date <= today)
+        .map((date) => {
+            const d = defaultsAt(defaults.history, date);
+            return { date, workers: d?.workers ?? 0, dailyPay: d?.dailyPay ?? 0 };
+        });
+}
+
+/** One week's days, as reported or as the defaults fill them in, or the week as one sum, and Submit. */
 function WeekEditor({ projectId, week, defaults, onNav }: { projectId: number; week: LabourWeek; defaults: LabourDefaults; onNav: Nav }) {
     const submit = useSubmitWeek(projectId);
-    const [days, setDays] = useState<Day[]>(() => week.days.map((d) => ({ date: d.date, workers: d.workers, dailyPay: d.dailyPay })));
+    const [days, setDays] = useState<Day[]>(() => week.lumpSum != null
+        ? daysFromDefaults(week, defaults)
+        : week.days.map((d) => ({ date: d.date, workers: d.workers, dailyPay: d.dailyPay })));
+    const [mode, setMode] = useState<Mode>(week.lumpSum != null ? "sum" : "days");
+    const [sum, setSum] = useState<number>(week.lumpSum ?? 0);
+    const [sumTouched, setSumTouched] = useState(false);
     const editable = week.canEdit;
-    // Proton sets the days asked for in this week (pay only when money actions are on and the person typed it); they check and submit
+    // a week is given as one sum only once it is over: its Saturday has come
+    const over = companyToday() >= addDays(week.weekStart, 5);
+    const sumError = mode === "sum" && sumTouched && !(sum > 0) ? "Enter what the week's ground labour cost." : undefined;
+    // Proton sets the days asked for in this week (pay only when money actions are on and the person typed it), or the
+    // week's one sum once it is over; they check and submit
     const proton = useProtonForm("labour_week", projectId, (fill) => {
         const v = fill.labourWeek;
         if (!v || !editable) return [];
         const inWeek = (date: string | null | undefined) => !!date && week.weekStart <= date && date < addDays(week.weekStart, 7);
         if (v.week && !inWeek(v.week)) return [];
+        if (v.lumpSum != null) {
+            if (!over) return [];
+            setMode("sum");
+            setSum(v.lumpSum);
+            setSumTouched(true);
+            return ["the week's total"];
+        }
         const given = (v.days ?? []).filter((g) => inWeek(g.date));
         let changed = 0;
         const next = days.map((d) => {
@@ -212,13 +242,14 @@ function WeekEditor({ projectId, week, defaults, onNav }: { projectId: number; w
         });
         if (changed === 0) return [];
         setDays(next);
+        setMode("days");
         return [changed === 1 ? "1 day" : `${changed} days`];
     });
     const cost = (d: Day) => (+d.workers || 0) * (d.dailyPay || 0);
-    const total = days.reduce((t, d) => t + cost(d), 0);
+    const total = mode === "sum" ? sum : days.reduce((t, d) => t + cost(d), 0);
     const cur = defaults.current;
     // did this unreported week start from older defaults than today's?
-    const older = !week.isReported && !!cur && days.some((d) => {
+    const older = mode === "days" && !week.isReported && !!cur && days.some((d) => {
         const then = defaultsAt(defaults.history, d.date);
         return !!then && (then.workers !== cur.workers || then.dailyPay !== cur.dailyPay);
     });
@@ -232,9 +263,12 @@ function WeekEditor({ projectId, week, defaults, onNav }: { projectId: number; w
         onNav(r, c, e.shiftKey ? "prev" : "next");
     };
     function save() {
+        if (mode === "sum" && !(sum > 0)) { setSumTouched(true); return; }
         submit.mutate({
             weekStart: week.weekStart,
-            body: { days: days.map((d) => ({ date: d.date, workers: Math.max(0, Math.round(+d.workers || 0)), dailyPay: Math.max(0, d.dailyPay || 0) })), note: week.note },
+            body: mode === "sum"
+                ? { lumpSum: sum, note: week.note }
+                : { days: days.map((d) => ({ date: d.date, workers: Math.max(0, Math.round(+d.workers || 0)), dailyPay: Math.max(0, d.dailyPay || 0) })), note: week.note },
         }, {
             onSuccess: () => toast({ text: `${week.isReported ? "Updated" : "Submitted"} week of ${fmtDate(week.weekStart)}`, sub: money.fmt(total), icon: "checkCircle" }),
         });
@@ -243,6 +277,22 @@ function WeekEditor({ projectId, week, defaults, onNav }: { projectId: number; w
     return (
         <div className="mt-s" {...proton.guard}>
             <FilledNote fields={proton.filled} />
+            {editable && (over || mode === "sum") && (
+                <Segmented<Mode> aria-label="How the week is reported" style={{ marginBottom: 10 }} value={mode} onChange={setMode}
+                    options={[{ value: "days", label: "Day by day" }, { value: "sum", label: "One sum for the week" }]} />
+            )}
+            {mode === "sum" ? (
+                <div className="field">
+                    <label className={editable ? "label required" : "label"} htmlFor="lab-sum">Ground labour for the week</label>
+                    {editable ? (
+                        <AmountField id="lab-sum" value={sum} currencies={false} r={0} c={0}
+                            onChange={(v) => { setSum(v); setSumTouched(true); }} onBlur={() => setSumTouched(true)}
+                            onKeyDown={(e) => { if (isEnter(e)) { e.preventDefault(); onNav(0, LAST_C, e.shiftKey ? "prev" : "next"); } }} />
+                    ) : <div className="mono"><b>{money.fmt(sum)}</b></div>}
+                    <FieldError message={sumError} />
+                    <p className="hint">The whole week, Monday to Saturday, with no crew or day rate. Its cost is spread evenly over the six days.</p>
+                </div>
+            ) : <>
             {editable && (
                 <div className="lab-keys">
                     <span><kbd>Enter</kbd> next field</span><span><kbd>Shift</kbd>+<kbd>Enter</kbd> back</span>
@@ -277,16 +327,18 @@ function WeekEditor({ projectId, week, defaults, onNav }: { projectId: number; w
                     <tfoot><tr><td colSpan={3} className="r"><b>Weekly total</b></td><td className="r mono"><b>{money.fmt(total)}</b></td></tr></tfoot>
                 </table>
             </div>
-            {editable && !week.isReported && (
+            {editable && (!week.isReported || week.lumpSum != null) && (
                 <p className="hint mt-s">
                     Filled in with the project's defaults{older ? " as they were on these days" : ""} - change any day to match who was actually on site, then submit.
                 </p>
             )}
+            {editable && !over && <p className="hint">Once Saturday comes, the week can also be given as one sum.</p>}
+            </>}
             {editable ? (
                 <div className="row" style={{ justifyContent: "flex-end", marginTop: 10, gap: 10 }}>
                     {submit.error && <FormFailure error={submit.error} onForced={() => submit.reset()} />}
-                    <button className="btn btn-primary" data-r={days.length} data-c={0} disabled={submit.isPending} onClick={save}
-                        onKeyDown={(e) => { if (isEnter(e) && e.shiftKey) { e.preventDefault(); onNav(days.length, 0, "prev"); } }}>
+                    <button className="btn btn-primary" data-r={mode === "sum" ? 1 : days.length} data-c={0} disabled={submit.isPending || !!sumError} onClick={save}
+                        onKeyDown={(e) => { if (isEnter(e) && e.shiftKey) { e.preventDefault(); onNav(mode === "sum" ? 1 : days.length, 0, "prev"); } }}>
                         <Icon name="checkCircle" />{week.isReported ? "Save changes" : "Submit week"}
                     </button>
                 </div>

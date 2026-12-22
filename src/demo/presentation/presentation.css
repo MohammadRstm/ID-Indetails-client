@@ -1,0 +1,30 @@
+/* The demo server's presentation: a spotlight on one part of the page and a caption card, in black and white */
+.tour-ui { position: fixed; inset: 0; z-index: 10000; pointer-events: none; font-family: inherit; }
+.tour-dim { position: fixed; inset: 0; background: rgba(0, 0, 0, .28); transition: opacity .4s ease; }
+.tour-spot {
+  position: fixed; border-radius: 14px; box-shadow: 0 0 0 9999px rgba(0, 0, 0, .5), 0 0 0 2px #fff, 0 0 0 5px rgba(0, 0, 0, .85);
+  transition: top .55s cubic-bezier(.2, .8, .2, 1), left .55s cubic-bezier(.2, .8, .2, 1), width .55s cubic-bezier(.2, .8, .2, 1), height .55s cubic-bezier(.2, .8, .2, 1);
+}
+.tour-card {
+  position: fixed; left: 24px; bottom: 24px; width: min(440px, calc(100vw - 32px)); padding: 18px 20px 14px; border-radius: 16px;
+  background: #0b0b0b; color: #fff; box-shadow: 0 24px 60px -16px rgba(0, 0, 0, .7); pointer-events: auto; animation: tour-in .35s ease;
+}
+.tour-card.tour-at-right { left: auto; right: 24px; }
+.tour-card.tour-at-top { bottom: auto; top: 24px; }
+.tour-chapter { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: rgba(255, 255, 255, .55); font-weight: 650; }
+.tour-title { margin-top: 6px; font-size: 21px; line-height: 1.2; font-weight: 800; letter-spacing: -.01em; }
+.tour-body { margin-top: 8px; font-size: 14.5px; line-height: 1.55; color: rgba(255, 255, 255, .82); }
+.tour-progress { margin-top: 14px; height: 3px; border-radius: 3px; background: rgba(255, 255, 255, .15); overflow: hidden; }
+.tour-progress span { display: block; height: 100%; width: 0; background: #fff; }
+.tour-progress span.run { animation-name: tour-bar; animation-timing-function: linear; animation-fill-mode: forwards; }
+.tour-keys { display: flex; align-items: center; gap: 6px; margin-top: 10px; }
+.tour-keys .grow { flex: 1; }
+.tour-keys button {
+  border: 1px solid rgba(255, 255, 255, .22); background: transparent; color: #fff; border-radius: 8px; padding: 4px 10px;
+  font: inherit; font-size: 12.5px; cursor: pointer;
+}
+.tour-keys button:hover { background: rgba(255, 255, 255, .1); }
+@keyframes tour-bar { from { width: 0; } to { width: 100%; } }
+@keyframes tour-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (max-width: 720px) { .tour-card { left: 12px; right: 12px; bottom: 12px; width: auto; } }
+@media (prefers-reduced-motion: reduce) { .tour-spot, .tour-card { transition: none; animation: none; } }

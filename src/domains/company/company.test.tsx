@@ -68,6 +68,22 @@ describe("the Company overview", () => {
         expect(keeps).toHaveTextContent("Advertising is what the company's Facebook and Instagram ads spent");
     });
 
+    it("leaves AI media out of the expenses while Higgsfield charged nothing", async () => {
+        renderApp("/company/overview", rana, ...companyHandlers);
+        const keeps = (await screen.findByText("What the company keeps")).closest(".panel") as HTMLElement;
+        await userEvent.click(await within(keeps).findByRole("button", { name: "Show what the expenses are made of" }));
+        expect(within(keeps).queryByText("AI media (Higgsfield)")).not.toBeInTheDocument();
+    });
+
+    it("shows AI media under the expenses when Higgsfield charged something", async () => {
+        const made = { ...o, aiMedia: 12.4 };
+        renderApp("/company/overview", rana, http.get("/api/company/overview", () => HttpResponse.json(made)), ...companyHandlers);
+        const keeps = (await screen.findByText("What the company keeps")).closest(".panel") as HTMLElement;
+        await userEvent.click(await within(keeps).findByRole("button", { name: "Show what the expenses are made of" }));
+        expect(within(keeps).getByText("AI media (Higgsfield)").closest(".co-line")).toHaveTextContent(money.fmt(12.4));
+        expect(keeps).toHaveTextContent("AI media is what Higgsfield charged");
+    });
+
     it("folds the expenses away again each time the page opens", async () => {
         const first = renderApp("/company/overview", rana, ...companyHandlers);
         await userEvent.click(await screen.findByRole("button", { name: "Show what the expenses are made of" }));
@@ -183,6 +199,14 @@ describe("Company expenses", () => {
         renderApp("/company/overhead?add=one-off", rana, ...companyHandlers);
         expect(await screen.findByRole("dialog", { name: "Add one-off expense" })).toBeInTheDocument();
         expect(screen.queryByRole("dialog", { name: "Add recurring expense" })).toBeNull();
+    });
+
+    it("open the one-off ?oneoff= names, in the month it was spent", async () => {
+        renderApp("/company/overhead?oneoff=5", rana,
+            http.get("/api/company/overhead/one-offs", ({ request }) => HttpResponse.json(new URL(request.url).searchParams.get("month") === "2026-08" ? { ...company.closedOneOffs, items: company.closedOneOffs.items.map((i) => ({ ...i, canEdit: true })) } : company.oneOffs)),
+            ...companyHandlers);
+        expect(await screen.findByRole("dialog", { name: "Edit one-off expense" })).toBeInTheDocument();
+        expect(screen.getByLabelText("Name")).toHaveValue("Water cooler");
     });
 
     it("list the month's one-offs, newest day first, and let this month's be changed or removed", async () => {

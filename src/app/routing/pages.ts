@@ -45,11 +45,15 @@ export const LogHoursPage = named(() => import("@/domains/design/work/EmployeeHo
 export const CalendarPage = named(() => import("@/domains/shared/meetings/CalendarPage"), "CalendarPage");
 export const AssignedRequirementsPage = named(() => import("@/domains/shared/requirements/AssignedRequirementsPage"), "AssignedRequirementsPage");
 export const NotLoggingPage = page(() => import("@/domains/design/dashboard/NotLoggingPage"));
+export const WorkloadPage = page(() => import("@/domains/shared/workload/WorkloadPage"));
+export const HandedOutPage = page(() => import("@/domains/shared/requirements/HandedOutPage"));
 export const ProjectRoute = page(() => import("@/domains/shared/projects/ProjectRoute"));
 export const ProjectsPage = page(() => import("@/domains/shared/projects/ProjectsPage"));
 export const MyWorkRoute = page(() => import("@/domains/shared/requirements/MyWorkRoute"));
 export const DailyLogPage = named(() => import("@/domains/execution/staff/StaffPages"), "DailyLogPage");
 export const MySitesPage = named(() => import("@/domains/execution/staff/StaffPages"), "MySitesPage");
+export const SupplierOrdersPage = named(() => import("@/domains/execution/orders/SupplierOrdersPage"), "SupplierOrdersPage");
+export const SupplierOrderPage = named(() => import("@/domains/execution/orders/SupplierOrderEditor"), "SupplierOrderPage");
 export const SiteLogsPage = named(() => import("@/domains/execution/staff/StaffPages"), "SiteLogsPage");
 export const BoqSitesPage = page(() => import("@/domains/execution/boqs/BoqSitesPage"));
 export const BoqSitePage = page(() => import("@/domains/execution/boqs/BoqSitePage"));
@@ -71,6 +75,7 @@ export const SchedulesPage = page(() => import("@/domains/company/schedules/Sche
 export const TimeOffPage = page(() => import("@/domains/design/timeOff/TimeOffPage"));
 export const CompanyTimeOffPage = page(() => import("@/domains/company/timeOff/CompanyTimeOffPage"));
 export const ProtonBudgetPage = page(() => import("@/domains/company/proton/ProtonBudgetPage"));
+export const HiggsfieldBudgetPage = page(() => import("@/domains/company/higgsfield/HiggsfieldBudgetPage"));
 const website = () => import("@/domains/website/WebsitePage");
 export const WebsiteProjectsPage = named(website, "WebsiteProjectsPage");
 export const WebsiteServicesPage = named(website, "WebsiteServicesPage");
@@ -91,6 +96,7 @@ export const SocialAnalyticsPage = page(() => import("@/domains/social/analytics
 export const SocialCalendarPage = page(() => import("@/domains/social/calendar/CalendarPage"));
 export const SocialCampaignPage = page(() => import("@/domains/social/campaigns/CampaignPage"));
 export const SocialCampaignsPage = page(() => import("@/domains/social/campaigns/CampaignsPage"));
+export const SocialEnquiriesPage = page(() => import("@/domains/social/enquiries/EnquiriesPage"));
 export const SocialLeadsPage = page(() => import("@/domains/social/leads/LeadsPage"));
 export const SocialLibraryPage = page(() => import("@/domains/social/library/LibraryPage"));
 export const SocialPostPage = page(() => import("@/domains/social/posts/PostPage"));
@@ -125,6 +131,9 @@ export const ChangePasswordPage = page(() => import("@/auth/ChangePasswordPage")
 // development only, and not in the tests (no API there): the sign-in page's picker that signs in as any account
 // without its password. A production build leaves it out, as it does the API's endpoints for it.
 export const DevAccountPicker = import.meta.env.DEV && import.meta.env.MODE !== "test" ? page(() => import("@/auth/DevAccountPicker")) : null;
+// the same picker on the public demo server (the API's docs/demo.md), behind its access code: loaded only there
+// lazy(load(...)) rather than page(): page() types every page as taking no props, and this one takes the demo's
+export const DemoAccountPicker = lazy(load(() => import("@/auth/DevAccountPicker")));
 
 // the client portal: its own pages and session, apart from the staff app
 export const PortalRoot = page(() => import("@/portal/PortalRoot"));

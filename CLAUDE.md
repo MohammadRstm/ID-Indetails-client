@@ -9,7 +9,7 @@ This project is for ID-InDetails, a company whose staff include architectural en
 - **Hours** that employees log against projects, with timers, overtime and hours balances.
 - **Financial management**: project money, costs, invoices and payments, salaries, company expenses and financial reports.
 - **Project management**: projects, clients, requirements, meetings, activity and a client portal where clients follow their project.
-- **Proton**, the system's AI assistant, which answers questions and can fill in forms.
+- **Proton**, the system's AI assistant, which answers questions, fills in forms and makes changes through cards the person answers with a yes, said or clicked.
 - **Domains**, the company's businesses: **Design** (architectural design work, which runs on logged hours) and **Execution** (construction sites, which run on BOQs and VOs, site expenses and weekly labour).
 - **Services** run from the same system: the company **Website** (its projects, services, locations, contact and analytics) and **Social media** (the company's posts on Facebook and Instagram: a library of pictures and videos, posts with approval and a calendar, campaigns and analytics). Social media's staff only draft: nothing reaches a platform without `social:publish`. Others are planned.
 - A **Company** area above the domains, for super admins: overview, salaries, schedules, settings and permissions.
@@ -59,6 +59,7 @@ A feature usually needs the API and the client together: one `MR-<Topic>` branch
 - **New queries:**
   - put the query key in `src/api/keys.ts`;
   - make the mutations that change that data invalidate it, e.g. billing changes also invalidate `keys.box`.
+- **The app's name and look are the company's** (Settings → Company → Branding, `src/shared/brand.ts`): wherever the app names itself, use `useAppName()` (the company's name, "ID InDetails" until it is set), never a hard-coded name. A colour that should follow the monochrome theme goes through a CSS variable; `src/styles/brand.css` holds what the theme and the greyscale orb change.
 - **Forms** show each validation error live, next to its field (`useFormErrors`, `FieldError`). Money amounts use `AmountField`, which shows commas as you type.
 - **Errors on screen:** show a failed request's message with `<ErrorMessage error={…} />` (or `ErrorText` for a message you already have, from `shared/components/Feedback/ErrorText.tsx`), so an unexpected failure links to Contact the developer. `FieldError`, `LoadError` and toasts already do.
 

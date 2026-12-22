@@ -11,6 +11,7 @@ import { ChipGroup, SearchInput } from "@/shared/components/Forms/Filters";
 import { fmtDateY } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import PermissionLetterWindow from "../letter/PermissionLetterWindow";
+import { useAskedWindow } from "../useAskedWindow";
 import CampaignPicture from "./CampaignPicture";
 import CampaignWindow from "./CampaignWindow";
 import { aboutOf, campaignMatches, countsText, type CampaignFilter } from "./campaignRules";
@@ -33,6 +34,9 @@ export default function CampaignsPage() {
     const [letter, setLetter] = useState(false);
     const canLetter = usePermissions().has(P.SOCIAL_MANAGE);
     const data = query.data;
+    // ?new=1 and ?letter=1 (from Proton) open the same windows the buttons do, for whoever may
+    const [askedNew, clearNew] = useAskedWindow("new", !!data?.canManage);
+    const [askedLetter, clearLetter] = useAskedWindow("letter", canLetter);
     const [search, setSearch] = useState("");
     const [filter, setFilter] = useState<CampaignFilter>("all");
     const shown = data?.items.filter((c) => campaignMatches(c, search, filter)) ?? [];
@@ -57,8 +61,8 @@ export default function CampaignsPage() {
                                 </div>
                             )}
                             {shown.length > 0 ? (
-                                <ul className="post-list" aria-label="Campaigns">
-                                    {shown.map((campaign) => <CampaignRow key={campaign.id} campaign={campaign} />)}
+                                <ul className="campaign-grid" aria-label="Campaigns">
+                                    {shown.map((campaign) => <CampaignCard key={campaign.id} campaign={campaign} />)}
                                 </ul>
                             ) : data.items.length > 0 ? (
                                 <Empty art="search" title="No campaigns match" text="Try another search or another filter." />
@@ -68,21 +72,23 @@ export default function CampaignsPage() {
                             )}
                         </Panel>
                     )}
-            {starting && <CampaignWindow onClose={() => setStarting(false)} />}
-            {letter && <PermissionLetterWindow onClose={() => setLetter(false)} />}
+            {(starting || askedNew) && <CampaignWindow onClose={() => { setStarting(false); clearNew(); }} />}
+            {(letter || askedLetter) && <PermissionLetterWindow onClose={() => { setLetter(false); clearLetter(); }} />}
         </div>
     );
 }
 
-function CampaignRow({ campaign }: { campaign: SocialCampaignSummary }) {
+function CampaignCard({ campaign }: { campaign: SocialCampaignSummary }) {
     const about = aboutOf(campaign);
     return (
         <li>
-            <Link className="post-row" to={`/social/campaigns/${campaign.id}`}>
-                <CampaignPicture fileId={campaign.websiteProject?.pictureFileId} />
-                <span className="post-main">
-                    <span className="post-text"><strong>{campaign.name}</strong>{about && <span className="muted"> · About {about}</span>}</span>
-                    {campaign.brief && <span className="post-text muted">{campaign.brief}</span>}
+            <Link className="campaign-card" to={`/social/campaigns/${campaign.id}`}>
+                <CampaignPicture fileId={campaign.websiteProject?.pictureFileId} cover />
+                <span className="campaign-card-body">
+                    <strong className="campaign-card-name">{campaign.name}</strong>
+                    {about && <span className="muted trunc">About {about}</span>}
+                    {campaign.brief && <span className="campaign-card-brief muted">{campaign.brief}</span>}
+                    <span className="grow" />
                     <span className="post-marks"><span className="post-mark"><Icon name="edit" />{countsText(campaign)}</span></span>
                     <span className="post-meta muted">
                         {campaign.createdBy && <>{campaign.createdBy.name} · </>}

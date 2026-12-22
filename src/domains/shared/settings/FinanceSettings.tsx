@@ -25,6 +25,7 @@ import { notSaved, saved } from "./settingsToasts";
 import { nextChange } from "./workingTime";
 import { loadFailed } from "@/api/queryState";
 import HelpHint from "@/domains/shared/help/HelpHint";
+import { useAppName } from "@/shared/brand";
 
 const TERMS = [
     { value: "0", label: "Due on receipt" }, { value: "15", label: "Net 15 - due in 15 days" }, { value: "30", label: "Net 30 - due in 30 days" },
@@ -151,13 +152,14 @@ const bankOk = (bank: Bank) => Object.values(bankErrors(bank)).every((e) => !e);
 
 /** The bank details' fields, for setting them up and for changing them. */
 function BankFields({ bank, onChange, errors }: { bank: Bank; onChange: (bank: Bank) => void; errors: ReturnType<typeof useFormErrors> }) {
+    const appName = useAppName();
     const wrong = bankErrors(bank);
     return (
         <>
             <div className="grid g-2 mt-s">
                 <div className="field">
                     <label className="label required" htmlFor="b-account">Account name</label>
-                    <input id="b-account" className="input" placeholder="e.g. ID InDetails SAL" value={bank.bankAccount} onBlur={errors.touch("bankAccount")}
+                    <input id="b-account" className="input" placeholder={`e.g. ${appName} SAL`} value={bank.bankAccount} onBlur={errors.touch("bankAccount")}
                         onChange={(e) => onChange({ ...bank, bankAccount: e.target.value })} />
                     <FieldError message={errors.show("bankAccount", wrong.bankAccount)} />
                 </div>

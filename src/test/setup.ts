@@ -3,6 +3,7 @@ import { cleanup, configure } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll, vi } from "vitest";
 import { server } from "./server";
 import { clearToasts, TOAST_MS } from "@/shared/components/Feedback/toast";
+import { setBrand } from "@/shared/brand";
 
 // Toasts stay put through a test, however slowly it runs, and a dismissed one goes at once (toast.test.ts checks the
 // real timings).
@@ -31,5 +32,7 @@ afterEach(() => {
     server.resetHandlers();
     // toasts live outside React, so one test's would show in the next
     clearToasts();
+    // the company's look lives outside React too (and is remembered in localStorage)
+    setBrand({ name: null, theme: "default", orbStyle: "colour" });
 });
 afterAll(() => server.close());

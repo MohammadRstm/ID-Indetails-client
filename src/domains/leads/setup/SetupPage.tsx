@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router";
 import { loadFailed } from "@/api/queryState";
 import { ErrorMessage } from "@/shared/components/Feedback/ErrorText";
 import Panel, { PageHead } from "@/shared/components/Data/Panel";
@@ -56,7 +57,16 @@ export default function SetupPage() {
  */
 function ProfilePanel({ profile, onAdded }: { profile: Profile; onAdded: (added: Added[]) => void }) {
     const [editing, setEditing] = useState(false);
-
+    // a link (?profile=edit, as Proton opens it) opens the form for those who may edit the profile
+    const [params, setParams] = useSearchParams();
+    const linkedEdit = params.get("profile") === "edit" && profile.canEdit;
+    const stopEditing = () => {
+        setEditing(false);
+        if (params.has("profile")) {
+            params.delete("profile");
+            setParams(params, { replace: true });
+        }
+    };
     function saved(next: Profile) {
         const before = new Set(pairsOf(profile).map((p) => `${p.market}:${p.language}`));
         const gained = pairsOf(next).filter((p) => !before.has(`${p.market}:${p.language}`));
@@ -102,7 +112,7 @@ function ProfilePanel({ profile, onAdded }: { profile: Profile; onAdded: (added:
                     <Points id="lp-out" title="Left out" items={profile.exclusions} icon="x" out />
                 </div>
             </div>
-            {editing && <ProfileWindow profile={profile} onClose={() => setEditing(false)} onSaved={saved} />}
+            {(editing || linkedEdit) && <ProfileWindow profile={profile} onClose={stopEditing} onSaved={saved} />}
         </Panel>
     );
 }
@@ -138,8 +148,20 @@ function ObjectivesPanel({ profile, added, onDismissAdded }: { profile: Profile;
     const query = useObjectives();
     const running = useRunningDraft();
     const [show, setShow] = useState<Show>("active");
-    const [open, setOpen] = useState<Objective | "new" | null>(null);
+    const [picked, setPicked] = useState<Objective | "new" | null>(null);
     const [drafting, setDrafting] = useState<DraftAsk | null>(null);
+    // a link opens an objective (?objective=<id>, read-only without the right to edit) or the new one's form (?objective=new)
+    const [params, setParams] = useSearchParams();
+    const asked = params.get("objective");
+    const linked = asked === "new" ? (query.data?.canEdit ? "new" as const : null) : query.data?.items.find((o) => String(o.id) === asked) ?? null;
+    const open = picked ?? linked;
+    const setOpen = (next: Objective | "new" | null) => {
+        setPicked(next);
+        if (next == null && params.has("objective")) {
+            params.delete("objective");
+            setParams(params, { replace: true });
+        }
+    };
     const items = query.data?.items ?? [];
     const pairs = query.data?.pairs ?? [];
     const canEdit = query.data?.canEdit ?? false;

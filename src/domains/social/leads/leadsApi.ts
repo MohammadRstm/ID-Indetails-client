@@ -11,7 +11,8 @@ export type LeadUpdate = Schemas["UpdateSocialLeadRequest"];
 
 const LEADS = "/social/leads";
 
-export type LeadsParams = { status?: LeadStatus; search?: string; page: number; pageSize: number };
+/** campaignId is an ad's (a SocialAdCampaign's): the leads it brought. */
+export type LeadsParams = { status?: LeadStatus; search?: string; campaignId?: number; page: number; pageSize: number };
 
 /** A page of leads, newest first, with how many are new (social_leads:view). Empty filters are left out. */
 export function useLeads(params: LeadsParams) {

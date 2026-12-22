@@ -14,6 +14,7 @@ import BillingSetupNotice from "./BillingSetupNotice";
 import { clickable } from "@/shared/utils/clickable";
 import { loadFailed } from "@/api/queryState";
 import LoadError from "@/shared/components/Feedback/LoadError";
+import { useAppName } from "@/shared/brand";
 
 const COLOURS = { paid: "var(--heat-3)", out: "var(--warn-mark)" };
 
@@ -22,6 +23,7 @@ const COLOURS = { paid: "var(--heat-3)", out: "var(--warn-mark)" };
  * owed, its invoices, and New invoice and Record payment. Cash only: it never changes profit or margin.
  */
 export default function BillingBand({ project }: { project: Project }) {
+    const appName = useAppName();
     const permissions = usePermissions();
     const links = useBillingLinks();
     const invoiceQuery = useInvoices({ projectId: project.id, pageSize: 100 });
@@ -98,7 +100,7 @@ export default function BillingBand({ project }: { project: Project }) {
                         <InvoiceLine key={inv.id} invoice={inv} onOpen={() => links.openInvoice(inv.id)} />
                     )) : (
                         <p className="muted" style={{ padding: "6px 0 10px" }}>
-                            No invoice yet. Invoices are documents that request payment - the client pays outside ID InDetails and an admin records it here.
+                            No invoice yet. Invoices are documents that request payment - the client pays outside {appName} and an admin records it here.
                         </p>
                     )}
                     {voided.length > 0 && (
@@ -133,7 +135,7 @@ export default function BillingBand({ project }: { project: Project }) {
                     <div className="alloc-total mt">
                         <Icon name="info" />
                         <div className="grow">
-                            <b>Paid outside ID InDetails</b>
+                            <b>Paid outside {appName}</b>
                             <div className="muted" style={{ fontSize: "11.5px" }}>
                                 Invoices go out by email or WhatsApp; the money arrives by transfer, cheque or cash and an admin records it here. Nothing is charged or collected by this platform.
                             </div>

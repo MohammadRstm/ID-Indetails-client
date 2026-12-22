@@ -48,6 +48,7 @@ import PersonActions from "./PersonActions";
 import { useEmployee, useLabourCost, usePayHistory, usePersonEntries, usePersonHours, usePersonWorkSummary } from "./peopleWorkApi";
 import { clickable } from "@/shared/utils/clickable";
 import { loadFailed } from "@/api/queryState";
+import { useUrlFlag } from "@/shared/hooks/useUrlFlag";
 
 type Extra = {
     online?: boolean; lastSeenAt?: string | null; joinedOn?: string | null; leftOn?: string | null; status?: string; role?: string; isJoker?: boolean;
@@ -105,7 +106,8 @@ function Profile({ person, self, extra }: { person: ProfilePerson; self: boolean
         if (params.has("edit")) { params.delete("edit"); setParams(params, { replace: true }); }
     };
     const [permissionsOpen, setPermissionsOpen] = useState(false);
-    const [viewingMine, setViewingMine] = useState(false);
+    // one's own permissions have their own link (?access=1), so Proton or a shared link can open them
+    const [accessLinked, setViewingMine] = useUrlFlag("access");
     const name = fullNameOf(person);
     const first = name.split(" ")[0];
     const execution = person.domain === "execution";
@@ -116,6 +118,7 @@ function Profile({ person, self, extra }: { person: ProfilePerson; self: boolean
     // an admin can reach their own profile here too; the API lets nobody message themselves or change their own permissions
     const me = useCurrentUser();
     const own = person.id === me.id;
+    const viewingMine = accessLinked && (self || own);
 
     async function exportTimesheet() {
         const { today } = companyNow();
@@ -287,7 +290,7 @@ function DesignWork({ userId, first, self }: { userId: number | null; first: str
                         {loadFailed(entries) ? <LoadError error={entries.error} retry={() => entries.refetch()} what="their entries" />
                             : !entries.data ? <SkeletonLines lines={5} />
                                 : groups.map((g) => (
-                                    <div key={g.key} className="day-group">
+                                    <div key={g.key} className="day-group work-day">
                                         <div className="day-head">
                                             <h4>{relDay(g.key)}</h4>
                                             <span className="muted" style={{ fontSize: "11.5px" }}>{fmtDayDateY(g.key)}</span>
@@ -296,7 +299,7 @@ function DesignWork({ userId, first, self }: { userId: number | null; first: str
                                         <DayRuler blocks={g.items.map((e) => ({ start: e.startedAt, end: e.endedAt, color: e.project.tint ?? undefined }))} scale={false} />
                                         <div style={{ marginTop: 6 }}>
                                             {g.items.map((e) => (
-                                                <EntryRow key={e.id} entry={e} canAttach={self} onOpen={openEntry}
+                                                <EntryRow key={e.id} entry={e} showDate={false} canAttach={self} onOpen={openEntry}
                                                     right={canChange ? <EntryActions entry={e} onDelete={del} /> : null} />
                                             ))}
                                         </div>

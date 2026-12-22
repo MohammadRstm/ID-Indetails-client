@@ -60,6 +60,20 @@ describe("the Campaigns page", () => {
         expect(screen.getByRole("button", { name: "New campaign" })).toBeInTheDocument();
     });
 
+    it("opens the new campaign form and the permission letter when the address asks, for whoever may", async () => {
+        const { unmount } = ask("/social/campaigns?new=1", maya, ...liveCampaigns(campaignsOf([])).handlers, websitePictures);
+        expect(await screen.findByRole("dialog", { name: /campaign/i })).toBeInTheDocument();
+        unmount();
+        ask("/social/campaigns?letter=1", maya, ...liveCampaigns(campaignsOf([])).handlers);
+        expect(await screen.findByRole("dialog", { name: /letter/i })).toBeInTheDocument();
+    });
+
+    it("opens no form for someone who can only look, whatever the address says", async () => {
+        ask("/social/campaigns?new=1", viewer, ...liveCampaigns(campaignsOf(rows, { canManage: false })).handlers);
+        expect(await screen.findByText("Villa Beirut opening")).toBeInTheDocument();
+        expect(screen.queryByRole("dialog")).toBeNull();
+    });
+
     it("lets someone who can only look read the campaigns, with nothing to write", async () => {
         ask("/social/campaigns", viewer, ...liveCampaigns(campaignsOf(rows, { canManage: false })).handlers);
         expect(await screen.findByText("Villa Beirut opening")).toBeInTheDocument();
@@ -170,6 +184,15 @@ describe("a campaign's page", () => {
             method: "PUT", id: 3, body: { name: "Villa Beirut, week one", brief: "Open house, the pool and the lobby.\nThe whole brief, not only its start.", websiteProjectId: 1, projectId: 40 },
         }]);
         expect(await screen.findByRole("heading", { name: "Villa Beirut, week one" })).toBeInTheDocument();
+    });
+
+    it("opens the edit form and the links window when the address asks", async () => {
+        const live = liveCampaigns(campaignsOf([]), campaignOf(3, "Villa Beirut opening"));
+        const { unmount } = ask("/social/campaigns/3?edit=1", maya, ...live.handlers, websitePictures);
+        expect(await screen.findByRole("dialog", { name: "Edit campaign" })).toBeInTheDocument();
+        unmount();
+        ask("/social/campaigns/3?links=1", maya, ...live.handlers);
+        expect(await screen.findByRole("dialog", { name: "Link to the website" })).toBeInTheDocument();
     });
 
     it("asks before deleting, says its posts stay, and goes back to the plan", async () => {
@@ -404,28 +427,28 @@ describe("the ideas above the calendar", () => {
 });
 
 describe("a campaign's picture", () => {
-    it("shows its website project's picture as a small square in the list, and an icon when it has none", async () => {
+    it("shows its website project's picture as the cover of its card, and an icon when it has none", async () => {
         const rows = [
             summaryOfCampaign(2, "With a picture", { websiteProject: { id: 1, title: "Villa Beirut", pictureFileId: 42 } }),
             summaryOfCampaign(1, "Without one"),
         ];
         ask("/social/campaigns", maya, ...liveCampaigns(campaignsOf(rows)).handlers);
         const items = within(await screen.findByRole("list", { name: "Campaigns" })).getAllByRole("listitem");
-        const img = items[0].querySelector(".post-thumb img");
+        const img = items[0].querySelector(".campaign-cover img");
         expect(img).toHaveAttribute("src", "/api/public/website/files/42?size=480");
         expect(img).toHaveAttribute("loading", "lazy");
         expect(img).toHaveAttribute("alt", "");
-        expect(items[1].querySelector(".post-thumb img")).toBeNull();
-        expect(items[1].querySelector(".post-thumb svg")).not.toBeNull();
+        expect(items[1].querySelector(".campaign-cover img")).toBeNull();
+        expect(items[1].querySelector(".campaign-cover svg")).not.toBeNull();
     });
 
     it("falls back to the icon when the picture doesn't load", async () => {
         ask("/social/campaigns", maya, ...liveCampaigns(campaignsOf([summaryOfCampaign(2, "Broken", { websiteProject: { id: 1, title: "Villa Beirut", pictureFileId: 42 } })])).handlers);
         const item = (await screen.findAllByRole("listitem"))[0];
-        const img = item.querySelector(".post-thumb img") as HTMLImageElement;
+        const img = item.querySelector(".campaign-cover img") as HTMLImageElement;
         fireEvent.error(img);
-        await waitFor(() => expect(item.querySelector(".post-thumb img")).toBeNull());
-        expect(item.querySelector(".post-thumb svg")).not.toBeNull();
+        await waitFor(() => expect(item.querySelector(".campaign-cover img")).toBeNull());
+        expect(item.querySelector(".campaign-cover svg")).not.toBeNull();
     });
 
     it("shows a banner beside the brief on the campaign's own page, and an icon when there is no picture", async () => {

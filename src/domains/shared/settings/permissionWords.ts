@@ -25,6 +25,7 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
             { title: "Own hours", codes: [P.WORK_ENTRY_CREATE, P.WORK_ENTRY_VIEW_OWN, P.TIME_OFF_REQUEST] },
             { title: "Department's hours", codes: [P.WORK_ENTRY_VIEW_ALL, P.WORK_ENTRY_COMMENT] },
             { title: "Site work", codes: [P.MATERIAL_CREATE, P.MATERIAL_MANAGE, P.LABOUR_REPORT_CREATE, P.LABOUR_REPORT_MANAGE, P.SITE_LOG_CREATE, P.SITE_LOG_VIEW_ALL] },
+            { title: "Supplier orders", codes: [P.SUPPLIER_ORDER_CREATE, P.SUPPLIER_ORDER_MANAGE] },
         ],
     },
     {
@@ -64,10 +65,11 @@ export const PERMISSION_SECTIONS: PermissionSection[] = [
     {
         title: "Services",
         groups: [
-            { title: "Proton", codes: [P.PROTON_USE, P.PROTON_BUDGET_MANAGE] },
+            { title: "Proton", codes: [P.PROTON_USE, P.PROTON_BUDGET_MANAGE, P.PROTON_MEMORY_USE] },
             { title: "Website", codes: [P.WEBSITE_VIEW, P.WEBSITE_MANAGE, P.WEBSITE_ANALYTICS_VIEW] },
             { title: "Social media", codes: [P.SOCIAL_VIEW, P.SOCIAL_MANAGE, P.SOCIAL_PUBLISH, P.SOCIAL_ANALYTICS_VIEW] },
-            { title: "Social media ads & leads", codes: [P.SOCIAL_ADS_MANAGE, P.SOCIAL_LEADS_VIEW] },
+            { title: "Social media ads, leads & enquiries", codes: [P.SOCIAL_ADS_MANAGE, P.SOCIAL_LEADS_VIEW, P.SOCIAL_ENQUIRIES_VIEW] },
+            { title: "Higgsfield (AI media)", codes: [P.HIGGSFIELD_BUDGET_MANAGE] },
             { title: "Lead Search", codes: [P.LEAD_SEARCH_VIEW, P.LEAD_SEARCH_RUN] },
             { title: "Talent", codes: [P.TALENT_VIEW, P.TALENT_MANAGE] },
         ],

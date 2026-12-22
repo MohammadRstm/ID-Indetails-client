@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { loadFailed } from "@/api/queryState";
 import Pager from "@/shared/components/Data-Tables/Pager";
 import { KpiStrip } from "@/shared/components/Data/Kpi";
@@ -40,6 +40,19 @@ export default function SearchesPage() {
     const top = useRef<HTMLDivElement>(null);
     const query = useSearches(page, PAGE_SIZE);
     const data = query.data;
+    // links open a search's window (?search=<id>) or the start window (?start=1, for those who may run searches): the
+    // start window only shows the estimate, and its own Start button spends
+    const [params, setParams] = useSearchParams();
+    const linkedSearch = Number(params.get("search"));
+    const linkedOpen = Number.isInteger(linkedSearch) && linkedSearch > 0 ? linkedSearch : null;
+    const linkedStart = params.get("start") === "1" && data?.canRun === true;
+    const clearLinks = () => {
+        if (params.has("search") || params.has("start")) {
+            params.delete("search");
+            params.delete("start");
+            setParams(params, { replace: true });
+        }
+    };
     const running = data?.items.find(isRunning);
 
     return (
@@ -81,8 +94,8 @@ export default function SearchesPage() {
                     </Panel>
                 </>
             )}
-            {starting && <StartSearch onClose={() => setStarting(false)} />}
-            {open != null && <SearchWindow id={open} onClose={() => setOpen(null)} />}
+            {(starting || linkedStart) && <StartSearch onClose={() => { setStarting(false); clearLinks(); }} />}
+            {(open ?? linkedOpen) != null && <SearchWindow id={(open ?? linkedOpen)!} onClose={() => { setOpen(null); clearLinks(); }} />}
         </div>
     );
 }
