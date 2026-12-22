@@ -8,6 +8,7 @@ import { ChipGroup } from "@/shared/components/Forms/Filters";
 import { fmtDateY } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import { clickable } from "@/shared/utils/clickable";
+import { rowProps } from "@/shared/utils/protonSpot";
 import { LEAD_INTENT, languageName, useLeadSearchProfile, useObjectives, type Objective, type Profile } from "../leadSearchApi";
 import ObjectiveWindow from "./ObjectiveWindow";
 import ProfileWindow from "./ProfileWindow";
@@ -94,7 +95,7 @@ function ObjectivesPanel({ profile }: { profile: Profile }) {
     const listed = items.filter((o) => shows(o, show));
 
     return (
-        <Panel className="mt" title="Objectives" sub="What a search looks for: one kind of opportunity in one market and language, with its queries."
+        <Panel className="mt" title="Objectives" spot="setup_objectives" sub="What a search looks for: one kind of opportunity in one market and language, with its queries."
             tools={query.data?.canEdit && <button type="button" className="btn btn-sm" onClick={() => setOpen("new")}><Icon name="plus" />Add an objective</button>}>
             {loadFailed(query) ? <LoadError error={query.error} retry={() => query.refetch()} what="the objectives" />
                 : !query.data ? <SkeletonLines lines={6} /> : (
@@ -115,7 +116,7 @@ function ObjectivesPanel({ profile }: { profile: Profile }) {
                                     </thead>
                                     <tbody>
                                         {listed.map((o) => (
-                                            <tr key={o.id} className="click" {...clickable(() => setOpen(o))}>
+                                            <tr key={o.id} className="click" {...clickable(() => setOpen(o))} {...rowProps("lead_search_objective", o.id)}>
                                                 <td className="nowrap"><b>{o.code}</b></td>
                                                 <td className="nowrap">{o.market}{o.city && <span className="muted"> · {o.city}</span>}</td>
                                                 <td className="nowrap">{languageName(o.language)}{o.dialect && <span className="muted"> · dialect</span>}</td>

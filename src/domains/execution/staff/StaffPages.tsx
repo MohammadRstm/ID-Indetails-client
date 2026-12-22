@@ -67,7 +67,7 @@ export function DailyLogPage() {
                 : !sites.data ? <SkeletonLines lines={4} />
                     : open.length === 0 ? <Empty art="search" title="You oversee no open site" text="An admin puts you on a site when it starts. Completed and archived sites take no new logs." />
                         : <WriteSiteLog sites={options} />}
-            <SiteLogBrowser mine title="Your logs" sites={(sites.data ?? []).map((s) => ({ value: String(s.id), label: s.title }))} />
+            <SiteLogBrowser mine title="Your logs" sites={(sites.data ?? []).map((s) => ({ value: String(s.id), label: s.title }))} spot="daily_log_logs" />
         </div>
     );
 }

@@ -74,9 +74,9 @@ function JobView({ job }: { job: Job }) {
                 )} />
             {state.error && <p className="err mb" role="alert"><Icon name="alert" /><ErrorMessage error={state.error} /></p>}
 
-            <ApplicantsTable jobId={s.id} jobTitle={s.title} />
+            <ApplicantsTable jobId={s.id} jobTitle={s.title} spot="job_applicants" />
 
-            <Panel title="What the careers page shows" className="mt"
+            <Panel title="What the careers page shows" className="mt" spot="job_careers_page"
                 sub={s.status === "draft" ? "Not shown yet: it's a draft." : s.status === "closed" ? "Not shown: the job is closed." : undefined}>
                 <dl className="talent-facts grid g-3" style={{ gap: 12, marginBottom: 14 }}>
                     <div><dt className="muted">Closing day</dt><dd>{s.closesOn ? fmtDateY(s.closesOn) : "None: open until closed"}</dd></div>

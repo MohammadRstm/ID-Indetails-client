@@ -376,7 +376,7 @@ export function MeetingsBoard({ domain, newButton }: { domain: Domain | null; ne
                 {newButton && canCreate && <><span className="grow" /><button className="btn btn-primary btn-sm" onClick={() => setShowNew(true)}><Icon name="plus" />New meeting</button></>}
             </div>
 
-            <Panel className="mt" title="Upcoming" sub={`${upcoming.length} meeting${upcoming.length === 1 ? "" : "s"}`} bodyStyle={{ paddingTop: 2 }}>
+            <Panel className="mt" title="Upcoming" sub={`${upcoming.length} meeting${upcoming.length === 1 ? "" : "s"}`} bodyStyle={{ paddingTop: 2 }} spot="meetings_upcoming">
                 {query.isPending ? <SkeletonLines lines={4} />
                     : loadFailed(query) ? <LoadError error={query.error} retry={() => query.refetch()} what="the meetings" />
                         : upcoming.length ? upcoming.map(Row) : (
@@ -390,7 +390,7 @@ export function MeetingsBoard({ domain, newButton }: { domain: Domain | null; ne
             {past.length > 0 && (
                 <Panel className="mt" title="Earlier" sub={`${past.length} meeting${past.length === 1 ? "" : "s"} that already happened`}
                     tools={<button className="btn btn-sm btn-quiet" onClick={() => setShowPast(!showPast)}><Icon name={showPast ? "chevronUp" : "chevronDown"} />{showPast ? "Hide" : "Show"}</button>}
-                    bodyStyle={{ paddingTop: 2 }}>
+                    bodyStyle={{ paddingTop: 2 }} spot="meetings_earlier">
                     {showPast ? past.map(Row) : undefined}
                 </Panel>
             )}
