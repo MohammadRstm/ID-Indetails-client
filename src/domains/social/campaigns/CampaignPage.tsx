@@ -78,13 +78,13 @@ function Campaign({ campaign, onImageFailed }: { campaign: SocialCampaign; onIma
                         </>}
                     </>
                 )} />
-            <Panel title="Brief">
+            <Panel title="Brief" spot="campaign_brief">
                 <div className="campaign-brief">
                     <CampaignPicture fileId={campaign.websiteProject?.pictureFileId} banner />
                     {campaign.brief?.trim() ? <p className="post-card-text">{campaign.brief}</p> : <p className="muted">No brief yet.</p>}
                 </div>
             </Panel>
-            <Panel title="Posts" sub={campaign.posts.length === 0 ? undefined : "In the order they go out; the ones with no time last."}>
+            <Panel title="Posts" sub={campaign.posts.length === 0 ? undefined : "In the order they go out; the ones with no time last."} spot="campaign_posts">
                 {byProton && <p className="muted">Proton scheduled posts in this campaign without an approval. Anyone who manages social media can move them back to drafts.</p>}
                 {campaign.posts.length > 0 ? (
                     <ul className="post-list" aria-label="Posts of this campaign">

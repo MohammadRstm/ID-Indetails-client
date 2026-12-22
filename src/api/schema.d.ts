@@ -29210,6 +29210,12 @@ export interface components {
             text: null | string;
             unavailable: null | string;
         };
+        ProtonRow: {
+            /** Format: int64 */
+            id: number;
+            kind: components["schemas"]["ProtonRefType"];
+            opens: components["schemas"]["ProtonUiCommand"];
+        };
         ProtonScheduledChangeResponse: {
             changes: components["schemas"]["ProtonChange"][];
             /** Format: date-time */
@@ -29236,6 +29242,8 @@ export interface components {
             period: null | string;
             scope: null | string;
         };
+        /** @enum {unknown} */
+        ProtonSpot: "clients_figures" | "clients_charts" | "clients_list" | "projects_totals" | "projects_list" | "project_profit" | "project_departments" | "project_budget" | "project_breakdown" | "project_invoices" | "project_payments_received" | "project_vos" | "project_insight_departments" | "project_what_if" | "project_recent_work" | "project_work_charts" | "project_cost_charts" | "project_contributors" | "project_requirements" | "project_timeline_calendar" | "project_meetings" | "site_money" | "site_budget" | "site_invoices" | "site_payments_received" | "site_spending" | "site_account_labels" | "site_boq_progress" | "site_supervision_taken" | "site_labour_weeks" | "site_staff" | "site_daily_logs" | "financials_figures" | "financials_trend" | "financials_project_profit" | "financials_cost_composition" | "financials_projects_table" | "financials_clients_ledger" | "financials_billing_trend" | "financials_who_owes" | "financials_invoices" | "financials_payments" | "financials_cost_charts" | "financials_biggest_costs" | "financials_risks" | "financials_spending" | "financials_unusual_spending" | "financials_labour" | "company_keeps" | "company_across" | "company_design" | "company_execution" | "posts_list" | "campaigns_list" | "campaign_brief" | "campaign_posts" | "dashboard_hours" | "dashboard_needs_attention" | "dashboard_time_by_project" | "dashboard_projects_by_status" | "dashboard_revenue_cost" | "dashboard_profit_by_project" | "dashboard_invoiced_collected" | "dashboard_money_owed" | "dashboard_top_clients" | "client_profit" | "client_billing" | "client_projects" | "client_work_per_month" | "client_people" | "people_charts" | "people_list" | "person_overtime" | "person_hours_balance" | "person_cost" | "person_activity" | "person_hours_charts" | "person_recent_work" | "person_projects" | "person_site_activity" | "person_site_projects" | "person_daily_logs" | "profile_hours_balance" | "profile_activity" | "profile_charts" | "profile_recent_work" | "profile_projects" | "meetings_upcoming" | "meetings_earlier" | "activity_feed" | "activity_today" | "activity_online" | "reports_hours_per_week" | "reports_breakdown" | "reports_completed" | "reports_utilization_departments" | "reports_utilization_people" | "reports_money_charts" | "reports_profit_and_labour" | "workload_people" | "handed_out_late" | "handed_out_due_soon" | "handed_out_open" | "handed_out_done" | "my_work_activity" | "my_work_entries" | "log_hours_short_days" | "log_hours_requirements" | "pocket_contributions" | "pocket_requests" | "daily_log_logs" | "expenses_charts" | "expenses_recurring" | "expenses_one_off" | "salaries_employees" | "salaries_advances_waiting" | "salaries_advances_repaying" | "salaries_advances_closed" | "project_pay_projects" | "proton_budget_by_person" | "proton_budget_by_day" | "proton_budget_by_tool" | "proton_budget_conversations" | "proton_budget_changes" | "proton_budget_top_up" | "higgsfield_making" | "higgsfield_by_person" | "higgsfield_plan_runs" | "higgsfield_months" | "higgsfield_caps" | "website_strip" | "website_traffic" | "website_live_visitors" | "website_sources" | "website_top_pages" | "website_regions" | "website_audience" | "website_key_actions" | "website_social_links" | "website_favicon" | "website_picture_check" | "social_platform_data" | "social_findings" | "social_best_and_weakest" | "social_post_results" | "social_discovery" | "social_consistency" | "social_campaign_posts" | "social_outcomes" | "social_ad_goals" | "social_ad_campaigns" | "social_ad_splits" | "social_boosted_posts" | "ads_worth_boosting" | "ads_campaigns" | "ads_caps" | "post_preview" | "post_checks" | "post_outcome" | "post_figures" | "post_boosts" | "searches_list" | "setup_objectives" | "lead_deeper_look" | "lead_details" | "lead_note" | "jobs_list" | "job_applicants" | "job_careers_page" | null;
         ProtonStoredCardResponse: {
             card: components["schemas"]["ProtonPendingAction"];
             message: null | string;
@@ -29308,9 +29316,11 @@ export interface components {
             /** Format: int64 */
             parentId: null | number;
             part: null | components["schemas"]["ProtonProjectPart"];
+            row: null | components["schemas"]["ProtonRow"];
             section: null | components["schemas"]["ProtonProjectSection"];
             settingsSection: null | components["schemas"]["ProtonSettingsSection"];
             sounds: null | boolean;
+            spot: null | components["schemas"]["ProtonSpot"];
             surface: null | components["schemas"]["ProtonSurface"];
             tab: null | components["schemas"]["ProtonPageTab"];
             theme: null | components["schemas"]["ProtonTheme"];
@@ -29319,7 +29329,7 @@ export interface components {
             year: null | number;
         };
         /** @enum {unknown} */
-        ProtonUiCommandType: "open_project" | "open_client" | "open_person" | "open_page" | "open_surface" | "fill_form" | "set_preference" | "refresh" | "open_record";
+        ProtonUiCommandType: "open_project" | "open_client" | "open_person" | "open_page" | "open_surface" | "fill_form" | "set_preference" | "refresh" | "open_record" | "show_spot";
         /** @enum {unknown} */
         ProtonUnit: "hours" | "usd" | "count" | "percent" | "days";
         ProtonUsageResponse: {

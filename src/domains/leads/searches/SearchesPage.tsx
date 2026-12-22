@@ -12,6 +12,7 @@ import Modal from "@/shared/components/Overlays/Modal";
 import { fmtDateY, fmtNumber, fmtTime } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import { clickable } from "@/shared/utils/clickable";
+import { rowProps } from "@/shared/utils/protonSpot";
 import {
     BLOCKER, SEARCH_STATUS, STOP_REASON, isRunning, usd, useCancelSearch, useSearch, useSearchEstimate, useSearches, useStartSearch,
     type Search,
@@ -64,7 +65,7 @@ export default function SearchesPage() {
                         { key: "left", label: "Left this month", value: usd(data.month.leftUsd) },
                     ] : []} />
                     {running && <Running search={running} canRun={data?.canRun ?? false} />}
-                    <Panel title="All searches" className="mt">
+                    <Panel title="All searches" className="mt" spot="searches_list">
                         <div ref={top} />
                         {!data ? <SkeletonLines lines={5} />
                             : data.items.length === 0 ? <p className="muted">No search has run yet.</p>
@@ -96,7 +97,7 @@ export default function SearchesPage() {
 function Row({ search, onOpen }: { search: Search; onOpen: () => void }) {
     const status = SEARCH_STATUS[search.status];
     return (
-        <tr className="click" {...clickable(onOpen)}>
+        <tr className="click" {...clickable(onOpen)} {...rowProps("lead_search_run", search.id)}>
             <td className="nowrap">{when(search.queuedAt)}</td>
             <td className="nowrap">{search.kind === "search" ? "Search" : "Deeper look"}</td>
             <td className="nowrap">{search.startedBy?.name ?? "–"}</td>

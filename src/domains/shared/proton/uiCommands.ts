@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useCallback } from "react";
+import { useCallback, useRef } from "react";
 import { useNavigate } from "react-router";
 import type { Schemas } from "@/api/types";
 import { P } from "@/app/permissions/codes";
@@ -16,6 +16,7 @@ import { placeOf } from "./formPlaces";
 import { AREA_TARGETS, RECORDS } from "./records";
 import type { SurfaceTarget } from "./surfaces";
 import { SURFACES } from "./surfaces";
+import { scrollToSpot, type SpotAsk } from "./spots";
 import { inService, isServiceArea, type PageAsk, type PageQueryFn, type ProtonPageName } from "./targets/kit";
 
 export type ProtonUiCommand = Schemas["ProtonUiCommand"];
@@ -31,6 +32,8 @@ export type UiStep =
     /** `place`: where the form lives, opened first when it isn't open yet (null: the person can't open it here). */
     | { kind: "fill"; fill: FormFill; place: SurfaceTarget | null }
     | { kind: "draft"; path: string; chat: string; body: string; label: string }
+    /** A part of the page the person is on, scrolled to without moving them. */
+    | { kind: "spot"; ask: SpotAsk }
     | { kind: "theme"; theme: "light" | "dark" }
     | { kind: "sounds"; on: boolean }
     | { kind: "refresh" };
@@ -217,6 +220,20 @@ function everywhereQuery(c: Record<string, unknown>): string {
     return "";
 }
 
+/**
+ * The part of a page a command scrolls to (22 Dec 2026), and the step that opens its row's record instead when the
+ * page doesn't show that row. Null when it names none.
+ */
+export function spotOf(command: unknown, p: Permissions, current: Domain | null): { ask: SpotAsk; opens: UiStep | null } | null {
+    if (typeof command !== "object" || command === null) return null;
+    const c = command as Record<string, unknown>;
+    if (typeof c.spot !== "string") return null;
+    const row = typeof c.row === "object" && c.row !== null ? c.row as Record<string, unknown> : null;
+    const shown = row && typeof row.kind === "string" && isId(row.id) ? { kind: row.kind, id: row.id } : null;
+    const opens = shown ? stepOf(row!.opens, p, current) : null;
+    return { ask: { spot: c.spot, row: shown, label: typeof c.label === "string" ? c.label : "" }, opens: opens?.kind === "go" ? opens : null };
+}
+
 export function stepOf(command: unknown, p: Permissions, current: Domain | null): UiStep | null {
     if (typeof command !== "object" || command === null) return null;
     const c = command as Record<string, unknown>;
@@ -335,6 +352,10 @@ export function stepOf(command: unknown, p: Permissions, current: Domain | null)
             const target = SURFACES[team ? "message_team" : "message_person"]({ p, domain, id: fill.id, section: null, tab: null });
             return target?.kind === "go" ? { kind: "draft", path: target.path, chat: chatOf(team, fill.id), body: fill.message!.body, label } : null;
         }
+        case "show_spot": {
+            const spot = spotOf(c, p, current);
+            return spot ? { kind: "spot", ask: spot.ask } : null;
+        }
         case "set_preference":
             if (c.theme === "light" || c.theme === "dark") return { kind: "theme", theme: c.theme };
             if (typeof c.sounds === "boolean") return { kind: "sounds", on: c.sounds };
@@ -357,10 +378,24 @@ export function useRunProtonCommands() {
     const p = usePermissions();
     const area = useArea();
     const current = area.kind === "domain" ? area.domain : null;
+    // the part being looked for: a newer answer, or a newer card's place, stops it
+    const scrolling = useRef<AbortController | null>(null);
 
-    /** `report`: where a fill that waited for its form says, later, what became of it. */
+    /** `report`: where a fill that waited for its form, or a part looked for on the page, says later what became of it. */
     return useCallback((commands: unknown, report?: (message: string) => void): string | null => {
         if (!Array.isArray(commands) || commands.length === 0) return null;
+        scrolling.current?.abort();
+
+        /**
+         * Scrolls to the part once it shows: the chat says when it isn't there, and a row the page doesn't show opens
+         * on its record's own page instead.
+         */
+        const scrollTo = (spot: { ask: SpotAsk; opens: UiStep | null }, afterMove: boolean) => {
+            const controller = new AbortController();
+            scrolling.current = controller;
+            const opens = spot.opens?.kind === "go" ? spot.opens : null;
+            void scrollToSpot(spot.ask, opens, { moved: afterMove, signal: controller.signal, report, go: (path) => { markAssistantOpening(); navigate(path); } });
+        };
         // the API sends at most one place, a fill, then the display choices (theme, sounds): run them in that order
         const done: string[] = [];
         let moved = false;
@@ -372,12 +407,19 @@ export function useRunProtonCommands() {
             }
 
             switch (step.kind) {
-                case "go":
+                case "go": {
                     // a window that opens on the way doesn't take the keyboard from the person
                     markAssistantOpening();
                     navigate(step.path);
                     moved = true;
                     done.push(`Opened ${step.label}.`);
+                    const spot = spotOf(command, p, current);
+                    if (spot) scrollTo(spot, true);
+                    break;
+                }
+                case "spot":
+                    // the reply says it in words; the chat adds a line only when the part isn't there
+                    scrollTo({ ask: step.ask, opens: spotOf(command, p, current)?.opens ?? null }, moved);
                     break;
                 case "opener":
                     markAssistantOpening();

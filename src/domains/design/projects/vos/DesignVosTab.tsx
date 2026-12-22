@@ -16,6 +16,7 @@ import type { Project } from "../../../shared/projects/projectsApi";
 import NewDesignVoModal from "./NewDesignVoModal";
 import SendDesignVoModal from "./SendDesignVoModal";
 import { downloadDesignVoPdf, printDesignVoPdf, useCancelDesignVo, useConfirmDesignVo, useDesignVos, useSetDesignVoTva, type DesignVo } from "./designVosApi";
+import { rowProps, spotProps } from "@/shared/utils/protonSpot";
 
 const STATUS: Record<DesignVo["status"], { label: string; cls: string }> = {
     pending: { label: "Waiting for the client", cls: "badge-hold" },
@@ -49,7 +50,7 @@ export default function DesignVosTab({ project }: { project: Project }) {
     const setSending = (vo: DesignVo | null) => show(vo ? vo.id : null);
 
     return (
-        <div className="panel">
+        <div className="panel" {...spotProps("project_vos")}>
             <div className="panel-head">
                 <div className="grow">
                     <div className="panel-title">Variation orders</div>
@@ -111,7 +112,7 @@ function VoRow({ vo, writes, projectTva, pointedAt, onSend }: { vo: DesignVo; wr
     }
 
     return (
-        <li ref={row} className="pay-hist-row" aria-label={vo.number} aria-current={pointedAt ? "true" : undefined} style={pointedAt ? { background: "var(--accent-soft)" } : undefined}>
+        <li ref={row} className="pay-hist-row" aria-label={vo.number} aria-current={pointedAt ? "true" : undefined} style={pointedAt ? { background: "var(--accent-soft)" } : undefined} {...rowProps("design_vo", vo.id)}>
             <div className="row" style={{ justifyContent: "space-between", gap: 12 }}>
                 <div className="row" style={{ gap: 8, minWidth: 0 }}>
                     <b className="mono">{vo.number}</b>

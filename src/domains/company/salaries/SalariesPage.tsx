@@ -27,6 +27,7 @@ import { useSalaries, type SalaryRole, type SalaryRow } from "./salariesApi";
 import { clickable } from "@/shared/utils/clickable";
 import { loadFailed } from "@/api/queryState";
 import HelpHint from "@/domains/shared/help/HelpHint";
+import { spotProps } from "@/shared/utils/protonSpot";
 
 const PAGE = 10;
 const cash = (v: number, cur: string, cents = false) => money.exact(v, cur, cents ? { cents: true } : undefined);
@@ -253,7 +254,7 @@ export default function SalariesPage() {
                         }] : []),
                     ]} />
 
-                    <div className="panel mt" ref={anchor}>
+                    <div className="panel mt" ref={anchor} {...spotProps("salaries_employees")}>
                         <div className="panel-head">
                             <div className="grow">
                                 <div className="panel-title">Employees</div>
