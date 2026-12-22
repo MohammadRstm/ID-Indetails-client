@@ -164,6 +164,38 @@ describe("supplier orders", () => {
         expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
     });
 
+    it("asks before removing a column that has values, and removes an empty one at once", async () => {
+        const base = order();
+        const filled = order({
+            content: {
+                ...base.content,
+                columns: [...base.content.columns, { id: "colour", kind: "text", labelAr: null, labelEn: "Colour", direction: "auto", width: 1.5 }],
+                rows: [{ quantity: 2, unitPrice: 3, discount: null, amount: null, cells: { code: "ALP-6114" } }],
+            },
+        });
+        renderApp("/execution/supplier-orders/7", tarek, rate, http.get("/api/supplier-orders/7", () => HttpResponse.json(filled)));
+        await screen.findByRole("heading", { name: /PO-2026-007/ });
+        const english = () => screen.getAllByRole("textbox", { name: /^Column \d+, English name$/ }).map((i) => (i as HTMLInputElement).value);
+
+        await userEvent.click(screen.getByRole("button", { name: "Product Code · رمز الصنف column" }));
+        await userEvent.click(screen.getByRole("button", { name: /Remove column/ }));
+        const dialog = await screen.findByRole("dialog");
+        expect(dialog).toHaveTextContent("1 row has a value in it");
+        await userEvent.click(within(dialog).getByRole("button", { name: "Keep it" }));
+        expect(english()).toContain("Product Code");
+
+        await userEvent.click(screen.getByRole("button", { name: "Product Code · رمز الصنف column" }));
+        await userEvent.click(screen.getByRole("button", { name: /Remove column/ }));
+        await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Remove column" }));
+        expect(english()).not.toContain("Product Code");
+
+        // an empty column goes without asking
+        await userEvent.click(screen.getByRole("button", { name: "Colour column" }));
+        await userEvent.click(screen.getByRole("button", { name: /Remove column/ }));
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+        expect(english()).toEqual(["Quantity", "Unit Price", "Amount"]);
+    });
+
     it("lets a closed project's order be read and printed, not changed", async () => {
         renderApp("/execution/supplier-orders/7", tarek, rate,
             http.get("/api/supplier-orders/7", () => HttpResponse.json(order({ project: closedProject, canEdit: false }))));

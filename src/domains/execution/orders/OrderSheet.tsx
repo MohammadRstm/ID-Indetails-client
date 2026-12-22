@@ -2,12 +2,13 @@ import { Fragment, useRef, useState, type KeyboardEvent, type PointerEvent as Re
 import { FieldError } from "@/shared/components/Forms/Field";
 import GroupedNumberInput from "@/shared/components/Forms/GroupedNumberInput";
 import MenuButton from "@/shared/components/Overlays/MenuButton";
+import Modal from "@/shared/components/Overlays/Modal";
 import { AMOUNT, BOQ_PERCENT, QUANTITY, UNIT_COST, WHOLE_AMOUNT, type NumberShape } from "@/shared/format/limits";
 import type { useFormErrors } from "@/shared/hooks/useFormErrors";
 import Icon from "@/shared/icons/Icon";
 import { cx } from "@/shared/utils/cx";
 import {
-    BLANK_ROWS, columnName, isFixed, isSingle, isWorkedOut, KIND_LABELS, MAX_COLUMNS, MAX_ROWS, MAX_WIDTH, moved, newColumnId, rowAmount, rowDraftUsed, rowOf,
+    BLANK_ROWS, columnName, isFixed, isSingle, isWorkedOut, KIND_LABELS, MAX_COLUMNS, MAX_ROWS, MAX_WIDTH, MIN_WIDTH, moved, newColumnId, rowAmount, rowDraftUsed, rowOf,
     typeAmount, withBlankRows, type DraftErrors, type RowDraft,
 } from "./orderDraft";
 import type { ColumnKind, Currency, Direction, OrderColumn } from "./supplierOrdersApi";
@@ -53,8 +54,13 @@ export default function OrderSheet({ columns, rows, currency, readOnly, problems
     const wrap = useRef<HTMLDivElement>(null);
     const table = useRef<HTMLTableElement>(null);
     const [dragging, setDragging] = useState<number | null>(null);
+    // the widths while an edge is dragged: only the sheet redraws, and the order takes them once the edge is let go
+    const [live, setLive] = useState<number[] | null>(null);
+    // a column with values in it, waiting for "Remove column" to be confirmed
+    const [removing, setRemoving] = useState<{ index: number; filled: number } | null>(null);
     const shown = readOnly ? rows.filter(rowDraftUsed) : rows;
-    const units = columns.reduce((s, c) => s + c.width, 0) || 1;
+    const widths = live ?? columns.map((c) => c.width);
+    const units = widths.reduce((s, w) => s + w, 0) || 1;
 
     const setRows = (next: RowDraft[]) => onRows(withBlankRows(next).slice(0, MAX_ROWS + BLANK_ROWS));
     const patchRow = (r: number, change: (d: RowDraft) => RowDraft) => setRows(rows.map((d, i) => (i === r ? change(d) : d)));
@@ -73,6 +79,14 @@ export default function OrderSheet({ columns, rows, currency, readOnly, problems
         setTimeout(() => table.current?.querySelector<HTMLInputElement>(`[data-col="${column.id}"]`)?.select(), 0);
     }
 
+    /** A column with values in some rows asks first, saying how many lose one; an empty one goes at once. */
+    function askToRemove(i: number) {
+        const gone = columns[i];
+        const filled = rows.filter((d) => (gone.kind === "discount" ? d.discount.trim() : d.cells[gone.id]?.trim())).length;
+        if (filled > 0) setRemoving({ index: i, filled });
+        else removeColumn(i);
+    }
+
     function removeColumn(i: number) {
         const gone = columns[i];
         onColumns(columns.filter((_, j) => j !== i), rows.map((d) => {
@@ -82,25 +96,38 @@ export default function OrderSheet({ columns, rows, currency, readOnly, problems
         }));
     }
 
-    /** Drags the edge between column i and i + 1: what one gains the other gives up, in whole steps of width. */
+    /**
+     * Drags the edge between column i and i + 1, following the pointer: what one gains the other gives up, so the table
+     * keeps its width. A pixel's worth of width is measured from the two columns themselves.
+     */
     function startResize(i: number, e: ReactPointerEvent<HTMLSpanElement>) {
         if (e.button !== 0 || !table.current || readOnly) return;
         e.preventDefault();
         const handle = e.currentTarget;
         handle.setPointerCapture?.(e.pointerId);
-        const startX = e.clientX, a0 = columns[i].width, pair = a0 + columns[i + 1].width;
-        // the columns share the table's width less the row number and the row buttons
-        const perUnit = (table.current.offsetWidth - 36 - 104) / units || 40;
+        const start = columns.map((c) => c.width);
+        const startX = e.clientX, a0 = start[i], pair = a0 + start[i + 1];
+        const heads = table.current.querySelectorAll<HTMLTableCellElement>("thead th.po-th");
+        const pairPx = (heads[i]?.offsetWidth ?? 0) + (heads[i + 1]?.offsetWidth ?? 0);
+        const perPx = pairPx > 0 ? pair / pairPx : 0.02;
+        // in a right-to-left page the edge moves the other way
+        const sign = getComputedStyle(table.current).direction === "rtl" ? -1 : 1;
+        const lo = Math.max(MIN_WIDTH, pair - MAX_WIDTH), hi = Math.min(MAX_WIDTH, pair - MIN_WIDTH);
+        let latest = start;
+        let frame = 0;
         setDragging(i);
+        setLive(start);
         const move = (ev: PointerEvent) => {
-            const a = Math.min(Math.max(Math.round(a0 + (ev.clientX - startX) / perUnit), 1), Math.min(MAX_WIDTH, pair - 1));
-            const b = pair - a;
-            if (b < 1 || b > MAX_WIDTH) return;
-            onColumns(columns.map((c, k) => (k === i ? { ...c, width: a } : k === i + 1 ? { ...c, width: b } : c)));
+            const a = Math.round(Math.min(Math.max(a0 + sign * (ev.clientX - startX) * perPx, lo), hi) * 100) / 100;
+            latest = start.map((w, k) => (k === i ? a : k === i + 1 ? Math.round((pair - a) * 100) / 100 : w));
+            if (!frame) frame = requestAnimationFrame(() => { frame = 0; setLive(latest); });
         };
         const end = () => {
             handle.removeEventListener("pointermove", move);
+            cancelAnimationFrame(frame);
             setDragging(null);
+            setLive(null);
+            if (latest !== start) onColumns(columns.map((c, k) => ({ ...c, width: latest[k] })));
         };
         handle.addEventListener("pointermove", move);
         handle.addEventListener("pointerup", end, { once: true });
@@ -166,7 +193,7 @@ export default function OrderSheet({ columns, rows, currency, readOnly, problems
             <table className={cx("sh", dragging != null && "sh-resizing")} ref={table} aria-label="Items" style={{ minWidth: Math.max(900, 36 + units * 72 + actionsWidth) }}>
                 <colgroup>
                     <col style={{ width: 36 }} />
-                    {columns.map((c) => <col key={c.id} className="po-c" style={{ width: `${(c.width / units) * 100}%` }} />)}
+                    {columns.map((c, k) => <col key={c.id} className="po-c" style={{ width: `${(widths[k] / units) * 100}%` }} />)}
                     {!readOnly && <col style={{ width: actionsWidth }} />}
                 </colgroup>
                 <thead>
@@ -177,7 +204,7 @@ export default function OrderSheet({ columns, rows, currency, readOnly, problems
                                 <HeaderCell col={col} index={i} count={columns.length} readOnly={readOnly}
                                     bad={errors.show(`content.columns[${i}].labelEn`, problems[`content.columns[${i}].labelEn`])}
                                     onChange={(change) => setColumn(i, change)} onLeave={errors.touch(`content.columns[${i}].labelEn`)}
-                                    onMove={(to) => onColumns(moved(columns, i, to))} onRemove={() => removeColumn(i)} />
+                                    onMove={(to) => onColumns(moved(columns, i, to))} onRemove={() => askToRemove(i)} />
                                 {!readOnly && i < columns.length - 1 && (
                                     <span className={cx("sh-resize", dragging === i && "on")} role="separator" aria-orientation="vertical"
                                         aria-label={`Resize ${columnName(col)}`} title="Drag to make it wider or narrower" onPointerDown={(e) => startResize(i, e)} />
@@ -242,6 +269,17 @@ export default function OrderSheet({ columns, rows, currency, readOnly, problems
                     })}
                 </tbody>
             </table>
+            {removing && (
+                <Modal title={`Remove the ${columnName(columns[removing.index])} column?`} size="md" onClose={() => setRemoving(null)}
+                    sub={`${removing.filled} ${removing.filled === 1 ? "row has a value" : "rows have values"} in it, which go with the column. Nothing is lost until you save the order.`}
+                    foot={<>
+                        <span className="grow" />
+                        <button className="btn" onClick={() => setRemoving(null)}>Keep it</button>
+                        <button className="btn btn-danger" onClick={() => { removeColumn(removing.index); setRemoving(null); }}>Remove column</button>
+                    </>}>
+                    <p className="muted">To keep the values, move them to another column first, or leave the column and rename it.</p>
+                </Modal>
+            )}
         </div>
     );
 }
