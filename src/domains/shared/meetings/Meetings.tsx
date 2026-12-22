@@ -41,7 +41,7 @@ import { loadFailed } from "@/api/queryState";
 import MeetingNotes from "./MeetingNotes";
 import FilledNote from "@/domains/shared/proton/FilledNote";
 import { fillEmpty, useProtonForm } from "@/domains/shared/proton/formFill";
-import { rowProps } from "@/shared/utils/protonSpot";
+import { openerProps, rowProps } from "@/shared/utils/protonSpot";
 
 /** A meeting's people by name: a general meeting's attendees, or those a project meeting invites. */
 export function MeetingNames({ people }: { people: Meeting["attendees"] }) {
@@ -389,7 +389,7 @@ export function MeetingsBoard({ domain, newButton }: { domain: Domain | null; ne
 
             {past.length > 0 && (
                 <Panel className="mt" title="Earlier" sub={`${past.length} meeting${past.length === 1 ? "" : "s"} that already happened`}
-                    tools={<button className="btn btn-sm btn-quiet" onClick={() => setShowPast(!showPast)}><Icon name={showPast ? "chevronUp" : "chevronDown"} />{showPast ? "Hide" : "Show"}</button>}
+                    tools={<button className="btn btn-sm btn-quiet" {...openerProps(showPast)} onClick={() => setShowPast(!showPast)}><Icon name={showPast ? "chevronUp" : "chevronDown"} />{showPast ? "Hide" : "Show"}</button>}
                     bodyStyle={{ paddingTop: 2 }} spot="meetings_earlier">
                     {showPast ? past.map(Row) : undefined}
                 </Panel>

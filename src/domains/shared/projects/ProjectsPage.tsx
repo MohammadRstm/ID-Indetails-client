@@ -238,8 +238,8 @@ function ProjectTable() {
                 <div className="panel" style={{ marginBottom: 12 }}><div className="panel-body"><LoadError error={totals.error} retry={() => totals.refetch()} what="the projects' money" /></div></div>
             )}
             {seesMoney && !loadFailed(totals) && (
-                <div style={{ marginBottom: 12 }} {...spotProps("projects_totals")}>
-                    <KpiStrip loading={!t} items={[
+                <div style={{ marginBottom: 12 }}>
+                    <KpiStrip spot="projects_totals" loading={!t} items={[
                         {
                             key: "revenue", value: <Money short value={t?.revenue ?? 0} />, sub: <span>{t?.clientProjects ?? 0} client projects</span>,
                             label: <>Revenue<HelpHint article="revenue" label="revenue">What was agreed with the clients of these projects, whether paid yet or not.</HelpHint></>,

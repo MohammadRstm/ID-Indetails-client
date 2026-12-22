@@ -3,7 +3,7 @@ import type { Schemas } from "@/api/types";
 import { fmtDate, fmtH, fmtMonthY } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import { cx } from "@/shared/utils/cx";
-import { spotProps, type ProtonSpot } from "@/shared/utils/protonSpot";
+import { openerProps, spotProps, type ProtonSpot } from "@/shared/utils/protonSpot";
 import { useMyHours } from "../work/workApi";
 
 type Hours = Schemas["MyHoursResponse"];
@@ -32,7 +32,7 @@ export function HoursBalance({ hours, self, spot }: { hours: Hours; self: boolea
     return (
         <div className={cx("panel mt", !open && "hb-shut")} {...spotProps(spot)}>
             <div className="panel-head">
-                <button type="button" className="hb-toggle grow" aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen((o) => !o)}>
+                <button type="button" className="hb-toggle grow" {...openerProps(open)} aria-controls={bodyId} onClick={() => setOpen((o) => !o)}>
                     <span className="hb-chev"><Icon name="chevronRight" /></span>
                     <span className="hb-text">
                         <span className="panel-title">Hours balance</span>

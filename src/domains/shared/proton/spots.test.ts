@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { LIT_MS, ROW_WAIT_MS, WAIT_MS, scrollToSpot, showSpot } from "./spots";
+import { FOLLOW_MAX_MS, FOLLOW_MS, LIT_MS, OPEN_MS, ROW_WAIT_MS, WAIT_MS, scrollToSpot, showSpot } from "./spots";
 
 const scrolled = vi.fn();
 
@@ -14,6 +14,24 @@ function part(spot: string, rows: string[] = []) {
     }
     document.body.appendChild(element);
     return element;
+}
+
+/** Where jsdom says the element is: it lays nothing out, so the test moves it by hand, as content loading above it would. */
+function placeAt(element: HTMLElement, top: number) {
+    element.getBoundingClientRect = () => ({ top, bottom: top + 100, left: 0, right: 100, width: 100, height: 100, x: 0, y: top, toJSON: () => ({}) });
+}
+
+/** A part folded to its head, with the button that opens it; `opens`: whether pressing it opens it. */
+function folded(spot: string, opens = true) {
+    const element = part(spot);
+    const button = document.createElement("button");
+    button.setAttribute("data-proton-opener", "");
+    button.setAttribute("aria-expanded", "false");
+    button.addEventListener("click", () => {
+        if (opens) setTimeout(() => button.setAttribute("aria-expanded", "true"), 50);
+    });
+    element.appendChild(button);
+    return { element, button };
 }
 
 const ask = (spot: string, row: { kind: string; id: number } | null = null) => ({ spot, row, label: "the list of clients" });
@@ -133,6 +151,116 @@ describe("Proton scrolling to a part of the page", () => {
         await vi.advanceTimersByTimeAsync(WAIT_MS);
 
         expect(await result).toBe("missing");
+        expect(scrolled).not.toHaveBeenCalled();
+    });
+
+    it("finds a part the moment the page shows it, without waiting on a clock", async () => {
+        let result: string | null = null;
+        void showSpot(ask("clients_list"), { moved: false }).then((r) => { result = r; });
+        await vi.advanceTimersByTimeAsync(1_000);
+        expect(result).toBeNull();
+
+        part("clients_list");
+        await vi.advanceTimersByTimeAsync(0);
+        expect(result).toBe("shown");
+    });
+
+    it("scrolls again when what loads above the part pushes it down, until the page keeps still", async () => {
+        const list = part("clients_list");
+        placeAt(list, 400);
+
+        expect(await showSpot(ask("clients_list"), { moved: false })).toBe("shown");
+        expect(scrolled).toHaveBeenCalledTimes(1);
+
+        // a chart above it draws: the part moves 300px down, and Proton follows it
+        await vi.advanceTimersByTimeAsync(300);
+        placeAt(list, 700);
+        await vi.advanceTimersByTimeAsync(50);
+        expect(scrolled).toHaveBeenCalledTimes(2);
+        expect(scrolled.mock.contexts[1]).toBe(list);
+
+        // the page has kept still long enough: a later move is the person's business
+        await vi.advanceTimersByTimeAsync(FOLLOW_MS + 100);
+        placeAt(list, 900);
+        await vi.advanceTimersByTimeAsync(100);
+        expect(scrolled).toHaveBeenCalledTimes(2);
+    });
+
+    it("follows the part when the page draws it anew, by its name", async () => {
+        const first = part("clients_list");
+
+        expect(await showSpot(ask("clients_list"), { moved: false })).toBe("shown");
+        first.remove();
+        const again = part("clients_list");
+        await vi.advanceTimersByTimeAsync(50);
+
+        expect(scrolled).toHaveBeenCalledTimes(2);
+        expect(scrolled.mock.contexts[1]).toBe(again);
+        expect(again).toHaveClass("proton-spot-lit");
+    });
+
+    it("never follows for longer than its limit, however much the page keeps moving", async () => {
+        const list = part("clients_list");
+        expect(await showSpot(ask("clients_list"), { moved: false })).toBe("shown");
+
+        for (let at = 0; at < FOLLOW_MAX_MS + 1_000; at += 500) {
+            placeAt(list, at);
+            await vi.advanceTimersByTimeAsync(500);
+        }
+        const calls = scrolled.mock.calls.length;
+        placeAt(list, 99_999);
+        await vi.advanceTimersByTimeAsync(500);
+        expect(scrolled).toHaveBeenCalledTimes(calls);
+    });
+
+    it.each([
+        ["scrolls", () => window.dispatchEvent(new WheelEvent("wheel", { deltaY: 120 }))],
+        ["types", () => window.dispatchEvent(new KeyboardEvent("keydown", { key: "a" }))],
+        ["clicks", () => document.body.dispatchEvent(new Event("pointerdown", { bubbles: true }))],
+    ])("stops following at once when the person %s themselves", async (_, act) => {
+        const list = part("clients_list");
+        placeAt(list, 400);
+        expect(await showSpot(ask("clients_list"), { moved: false })).toBe("shown");
+
+        act();
+        placeAt(list, 700);
+        await vi.advanceTimersByTimeAsync(500);
+
+        expect(scrolled).toHaveBeenCalledTimes(1);
+    });
+
+    it("stops following when a newer answer takes over", async () => {
+        const controller = new AbortController();
+        const list = part("clients_list");
+        expect(await showSpot(ask("clients_list"), { moved: false, signal: controller.signal })).toBe("shown");
+
+        controller.abort();
+        placeAt(list, 700);
+        await vi.advanceTimersByTimeAsync(500);
+
+        expect(scrolled).toHaveBeenCalledTimes(1);
+    });
+
+    it("opens a folded part as the person would, then scrolls to it", async () => {
+        const { element, button } = folded("hours_balance");
+
+        const result = showSpot(ask("hours_balance"), { moved: false });
+        await vi.advanceTimersByTimeAsync(100);
+
+        expect(await result).toBe("shown");
+        expect(button).toHaveAttribute("aria-expanded", "true");
+        expect(scrolled.mock.contexts[0]).toBe(element);
+    });
+
+    it("says so in the chat when a folded part won't open, and scrolls nowhere", async () => {
+        folded("hours_balance", false);
+        const report = vi.fn();
+
+        const result = scrollToSpot({ spot: "hours_balance", label: "the hours balance" }, null, { moved: false, report, go: vi.fn() });
+        await vi.advanceTimersByTimeAsync(OPEN_MS + 100);
+
+        expect(await result).toBe("closed");
+        expect(report).toHaveBeenCalledWith("The hours balance is folded away on this page, and I couldn't open it.");
         expect(scrolled).not.toHaveBeenCalled();
     });
 });
