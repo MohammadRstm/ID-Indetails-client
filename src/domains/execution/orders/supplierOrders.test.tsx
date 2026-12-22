@@ -88,7 +88,10 @@ describe("supplier orders", () => {
             }));
         await screen.findByRole("heading", { name: /PO-2026-007/ });
 
-        // neither an amount nor a quantity and price: said next to the amount once saving is tried
+        // nothing changed yet: nothing to save
+        expect(screen.getByRole("button", { name: "Saved" })).toBeDisabled();
+        // a row with neither an amount nor a quantity and price: said next to the amount once saving is tried
+        await userEvent.type(screen.getByRole("textbox", { name: /^Product Code.*row 1$/ }), "ALP-6114");
         await userEvent.click(screen.getByRole("button", { name: "Save" }));
         expect(await screen.findByText("Enter the amount, or the quantity and the unit price.")).toBeInTheDocument();
         expect(saved).toBeUndefined();
@@ -104,7 +107,7 @@ describe("supplier orders", () => {
         await userEvent.click(screen.getByRole("button", { name: "Save" }));
         await waitFor(() => expect(saved).toBeDefined());
         expect(saved!.updatedAt).toBe("2026-11-13T09:00:00Z");
-        expect(saved!.content.rows).toEqual([{ quantity: 120, unitPrice: 2.1, discount: null, amount: null, cells: {} }]);
+        expect(saved!.content.rows).toEqual([{ quantity: 120, unitPrice: 2.1, discount: null, amount: null, cells: { code: "ALP-6114" } }]);
         expect(await screen.findByRole("button", { name: "Saved" })).toBeDisabled();
     });
 
