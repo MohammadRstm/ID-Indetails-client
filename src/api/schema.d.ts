@@ -28648,6 +28648,7 @@ export interface components {
             /** @default false */
             atOnce: boolean;
             message: string;
+            opens?: null | components["schemas"]["ProtonUiCommand"];
             status: components["schemas"]["ProtonActionStatus"];
         };
         ProtonDomainUsageResponse: {
@@ -28817,6 +28818,7 @@ export interface components {
             reach: null | string;
             /** Format: date-time */
             runAt?: null | string;
+            staysPut?: boolean;
             title: string;
         };
         /** @enum {unknown} */
@@ -29538,6 +29540,8 @@ export interface components {
             /** Format: int32 */
             excusedMinutes: number;
             /** Format: int32 */
+            expectedFullMonthMinutes: null | number;
+            /** Format: int32 */
             expectedMinutes: null | number;
             flagged: boolean;
             /** Format: double */
@@ -29586,6 +29590,8 @@ export interface components {
             workingDaysPaid: number;
         };
         SalarySummaryResponse: {
+            /** Format: int32 */
+            expectedFullMonthMinutes: null | number;
             /** Format: int32 */
             expectedMinutes: null | number;
             /** Format: int32 */
