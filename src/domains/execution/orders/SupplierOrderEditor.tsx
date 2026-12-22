@@ -21,21 +21,16 @@ import { useFormErrors } from "@/shared/hooks/useFormErrors";
 import Icon from "@/shared/icons/Icon";
 import { cx } from "@/shared/utils/cx";
 import {
-    columnName, converted, draftErrors, forSave, MAX_FIELDS, moved, otherCurrency, rowDraftOf, rowDraftUsed, rowOf, totalsOf, withBlankRows, type RowDraft,
+    converted, draftErrors, forSave, otherCurrency, rowDraftOf, rowDraftUsed, rowOf, totalsOf, withBlankRows, type RowDraft,
 } from "./orderDraft";
 import OrderSheet from "./OrderSheet";
 import {
     orderPdfUrl, useDeleteSupplierOrder, useDuplicateSupplierOrder, useLbpRate, useSaveSupplierOrder, useSupplierOrder,
-    type Currency, type Direction, type OrderContent, type SupplierOrder,
+    type Currency, type OrderContent, type SupplierOrder,
 } from "./supplierOrdersApi";
 
 const LIST = "/execution/supplier-orders";
 
-const DIRECTIONS = [
-    { value: "auto", label: "Auto" },
-    { value: "rtl", label: "Right to left (عربي)" },
-    { value: "ltr", label: "Left to right" },
-];
 
 /** The order at /supplier-orders/:id. */
 export function SupplierOrderPage() {
@@ -49,15 +44,15 @@ export function SupplierOrderPage() {
 }
 
 /** The order as edited: its rows as typed (orderDraft's RowDraft), the rest as the API keeps it. */
-type Draft = { supplierName: string; currency: Currency; orderDate: string; content: Omit<OrderContent, "rows">; rows: RowDraft[] };
+type Draft = { currency: Currency; orderDate: string; content: Omit<OrderContent, "rows">; rows: RowDraft[] };
 
 const draftOf = (o: SupplierOrder): Draft => {
     const { rows, ...content } = o.content;
-    return { supplierName: o.supplierName, currency: o.currency as Currency, orderDate: o.orderDate, content, rows: withBlankRows(rows.map(rowDraftOf)) };
+    return { currency: o.currency as Currency, orderDate: o.orderDate, content, rows: withBlankRows(rows.map(rowDraftOf)) };
 };
 const contentOf = (d: Draft): OrderContent => ({ ...d.content, rows: d.rows.map(rowOf) });
 /** What a save would send, to tell whether anything changed. */
-const sent = (d: Draft) => JSON.stringify({ s: d.supplierName.trim(), c: d.currency, d: d.orderDate, x: forSave(contentOf(d)) });
+const sent = (d: Draft) => JSON.stringify({ c: d.currency, d: d.orderDate, x: forSave(contentOf(d)) });
 
 /** The API names a row by its place among the rows sent, which leave out blank ones: this names it by its place in the sheet. */
 function sheetErrors(api: Record<string, string>, rows: RowDraft[]): Record<string, string> {
@@ -81,7 +76,7 @@ function OrderEditor({ order: initial }: { order: SupplierOrder }) {
     const editable = saved.canEdit;
     const baseline = useMemo(() => sent(draftOf(saved)), [saved]);
     const dirty = sent(draft) !== baseline;
-    const problems = useMemo(() => draftErrors(draft.supplierName, contentOf(draft)), [draft]);
+    const problems = useMemo(() => draftErrors(contentOf(draft)), [draft]);
     const apiErrors = save.error ? sheetErrors(toApiError(save.error).fieldErrors, draft.rows) : {};
     const conflict = save.error != null && isStatus(save.error, 409);
     const show = (at: string) => errors.show(at, problems[at]) ?? (dirty ? undefined : apiErrors[at]);
@@ -101,7 +96,8 @@ function OrderEditor({ order: initial }: { order: SupplierOrder }) {
         if (!dirty) return saved;
         if (Object.keys(problems).length) { errors.tried(); return null; }
         try {
-            const next = await save.mutateAsync({ supplierName: draft.supplierName.trim(), currency: draft.currency, orderDate: draft.orderDate, content: forSave(contentOf(draft)), updatedAt: saved.updatedAt });
+            // orders name no supplier (owner, 22 Dec 2026): sent empty until the API stops taking it
+            const next = await save.mutateAsync({ supplierName: null, currency: draft.currency, orderDate: draft.orderDate, content: forSave(contentOf(draft)), updatedAt: saved.updatedAt });
             setSaved(next);
             setDraft(draftOf(next));
             return next;
@@ -144,7 +140,7 @@ function OrderEditor({ order: initial }: { order: SupplierOrder }) {
         <div className="page po-editor">
             <PageHead
                 crumbs={<Link to={LIST}>Supplier orders</Link>}
-                title={<><span className="mono">{saved.number}</span>{draft.supplierName.trim() && <span dir="auto"> · {draft.supplierName.trim()}</span>}</>}
+                title={<span className="mono">{saved.number}</span>}
                 sub={<>{saved.project.title} · {saved.project.code} · by {saved.createdBy.name}{dirty ? " · Unsaved changes" : ` · Saved ${fmtDateY(saved.updatedAt)}`}</>}
                 actions={<div className="row wrap" style={{ gap: 8 }}>
                     <button className="btn" onClick={() => void withPdf("print")} disabled={save.isPending}><Icon name="print" />Print</button>
@@ -169,12 +165,6 @@ function OrderEditor({ order: initial }: { order: SupplierOrder }) {
                     <div className="panel-head"><div className="panel-title" id="po-details">Order</div></div>
                     <div className="panel-body po-grid">
                         <div className="field">
-                            <label className="label" htmlFor="po-supplier">Supplier</label>
-                            <input id="po-supplier" className="input" dir="auto" value={draft.supplierName} onBlur={errors.touch("supplierName")}
-                                onChange={(e) => setDraft((d) => ({ ...d, supplierName: e.target.value }))} aria-describedby="po-supplier-err" />
-                            <span id="po-supplier-err"><FieldError message={show("supplierName")} /></span>
-                        </div>
-                        <div className="field">
                             <label className="label" htmlFor="po-currency">Currency</label>
                             <Select id="po-currency" value={draft.currency} onChange={(v) => setDraft((d) => ({ ...d, currency: v as Currency }))} disabled={!editable}
                                 options={[{ value: "USD", label: "US dollars (USD)" }, { value: "LBP", label: "Lebanese pounds (LBP)" }]} />
@@ -190,7 +180,6 @@ function OrderEditor({ order: initial }: { order: SupplierOrder }) {
                     </div>
                 </section>
 
-                <FieldsPanel content={draft.content} setContent={setContent} show={show} touch={errors.touch} />
 
                 <section className="panel mt mat-sheet" aria-labelledby="po-items">
                     <div className="panel-head">
@@ -260,9 +249,6 @@ function OrderEditor({ order: initial }: { order: SupplierOrder }) {
     );
 }
 
-type Show = (at: string) => string | undefined;
-type HeadContent = Omit<OrderContent, "rows">;
-type SetContent = (change: (c: HeadContent) => HeadContent) => void;
 
 function TotalLine({ en, ar, value, strong, hint }: { en: string; ar: string; value: string; strong?: boolean; hint?: string }) {
     return (
@@ -284,56 +270,6 @@ function Num({ value, onChange, shape, zero, onBlur, ...rest }: { value: number 
     );
 }
 
-/** The header's labelled values: renamed, filled in, moved or taken out, and new ones added. */
-function FieldsPanel({ content, setContent, show, touch }: { content: HeadContent; setContent: SetContent; show: Show; touch: (f: string) => () => void }) {
-    const set = (i: number, change: Partial<OrderContent["fields"][number]>) =>
-        setContent((c) => ({ ...c, fields: c.fields.map((f, j) => (j === i ? { ...f, ...change } : f)) }));
-    return (
-        <section className="panel mt" aria-labelledby="po-fields">
-            <div className="panel-head">
-                <div className="grow"><div className="panel-title" id="po-fields">Header fields</div><div className="panel-sub">Printed beside the supplier's name.</div></div>
-                <button type="button" className="btn btn-sm" disabled={content.fields.length >= MAX_FIELDS}
-                    onClick={() => setContent((c) => ({ ...c, fields: [...c.fields, { labelAr: null, labelEn: "New field", value: null, direction: "auto" }] }))}>
-                    <Icon name="plus" />Add field
-                </button>
-            </div>
-            <div className="panel-body">
-                {content.fields.length === 0 && <div className="muted">No header fields: the order shows only the supplier's name.</div>}
-                <ol className="po-fields">
-                    {content.fields.map((f, i) => (
-                        <li key={i} className="po-field">
-                            <input className="input" dir="rtl" lang="ar" aria-label={`Field ${i + 1}, Arabic name`} placeholder="الاسم بالعربية" value={f.labelAr ?? ""}
-                                onChange={(e) => set(i, { labelAr: e.target.value })} onBlur={touch(`content.fields[${i}].labelEn`)} />
-                            <input className="input" aria-label={`Field ${i + 1}, English name`} placeholder="English name" value={f.labelEn ?? ""}
-                                onChange={(e) => set(i, { labelEn: e.target.value })} onBlur={touch(`content.fields[${i}].labelEn`)} />
-                            <input className="input po-field-value" dir={f.direction} aria-label={`${columnName(f)}, value`} placeholder="Value" value={f.value ?? ""}
-                                onChange={(e) => set(i, { value: e.target.value })} onBlur={touch(`content.fields[${i}].value`)} />
-                            <Select value={f.direction} onChange={(v) => set(i, { direction: v as Direction })} options={DIRECTIONS} aria-label={`${columnName(f)}, direction`} />
-                            <MoveButtons what={columnName(f)} index={i} count={content.fields.length}
-                                move={(to) => setContent((c) => ({ ...c, fields: moved(c.fields, i, to) }))} />
-                            <button type="button" className="btn btn-sm btn-quiet" aria-label={`Remove ${columnName(f)}`}
-                                onClick={() => setContent((c) => ({ ...c, fields: c.fields.filter((_, j) => j !== i) }))}><Icon name="x" /></button>
-                            <div className="po-field-err">
-                                <FieldError message={show(`content.fields[${i}].labelEn`)} />
-                                <FieldError message={show(`content.fields[${i}].value`)} />
-                            </div>
-                        </li>
-                    ))}
-                </ol>
-            </div>
-        </section>
-    );
-}
-
-function MoveButtons({ what, index, count, move }: { what: string; index: number; count: number; move: (to: number) => void }) {
-    return (
-        <span className="po-move">
-            <button type="button" className="btn btn-sm btn-quiet" aria-label={`Move ${what} up`} disabled={index === 0} onClick={() => move(index - 1)}><Icon name="arrowUp" /></button>
-            <button type="button" className="btn btn-sm btn-quiet" aria-label={`Move ${what} down`} disabled={index === count - 1} onClick={() => move(index + 1)}><Icon name="arrowDown" /></button>
-        </span>
-    );
-}
-
 function DeleteOrderModal({ order, onClose, onDeleted }: { order: SupplierOrder; onClose: () => void; onDeleted: () => void }) {
     const remove = useDeleteSupplierOrder();
     return (
@@ -346,7 +282,7 @@ function DeleteOrderModal({ order, onClose, onDeleted }: { order: SupplierOrder;
                     {remove.isPending ? "Deleting…" : "Delete order"}
                 </button>
             </>}>
-            <p>{order.supplierName || "No supplier"} · {order.project.title} · {order.content.rows.length} {order.content.rows.length === 1 ? "row" : "rows"}</p>
+            <p>{order.project.title} · {order.content.rows.length} {order.content.rows.length === 1 ? "row" : "rows"}</p>
         </Modal>
     );
 }

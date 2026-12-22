@@ -14,7 +14,6 @@ export const MAX_LABEL = 80;
 export const MAX_FIELD_VALUE = 300;
 export const MAX_CELL = 500;
 export const MAX_NOTE = 2000;
-export const MAX_SUPPLIER = 200;
 export const MAX_WIDTH = 6;
 export const MAX_AMOUNT = 999_999_999_999;
 
@@ -93,12 +92,11 @@ const tooLong = (s: string | null | undefined, max: number) => (s?.trim().length
 
 export type DraftErrors = Record<string, string>;
 
-/** What is wrong with the order, by where it is: "supplierName", "content.rows[2].amount", … */
-export function draftErrors(supplierName: string, content: OrderContent): DraftErrors {
+/** What is wrong with the order, by where it is: "content.rows[2].amount", "content.columns[1].labelEn", … */
+export function draftErrors(content: OrderContent): DraftErrors {
     const errors: DraftErrors = {};
     const add = (at: string, message: string) => { errors[at] ??= message; };
 
-    if (tooLong(supplierName, MAX_SUPPLIER)) add("supplierName", `At most ${MAX_SUPPLIER} characters.`);
     if (content.columns.length === 0 || content.columns.length > MAX_COLUMNS) add("content.columns", `An order has 1 to ${MAX_COLUMNS} columns.`);
     content.columns.forEach((c, i) => {
         if (blank(c.labelAr) && blank(c.labelEn)) add(`content.columns[${i}].labelEn`, "Name the column in Arabic or English.");

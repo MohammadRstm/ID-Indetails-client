@@ -49,13 +49,16 @@ describe("supplier orders", () => {
             }));
         const list = await screen.findByRole("list", { name: "Supplier orders" });
         const items = within(list).getAllByRole("listitem");
-        expect(items.map((li) => li.textContent)).toEqual([expect.stringContaining("Khoury Tiles"), expect.stringContaining("SIAB Electric")]);
+        expect(items.map((li) => li.textContent)).toEqual([expect.stringContaining("PO-2026-008"), expect.stringContaining("PO-2026-007")]);
+        // orders name no supplier: each shows its project
+        expect(items[0]).toHaveTextContent("Mar Mikhael loft renovation");
+        expect(items[0]).not.toHaveTextContent("Khoury Tiles");
         expect(items[0]).toHaveTextContent("Last edited");
         expect(items[1]).not.toHaveTextContent("Last edited");
         expect(screen.getByText(/Only you see them/)).toBeInTheDocument();
 
-        await userEvent.type(screen.getByRole("textbox", { name: "Search the orders" }), "khoury");
-        await waitFor(() => expect(searches).toContain("khoury"));
+        await userEvent.type(screen.getByRole("textbox", { name: "Search the orders" }), "PO-2026-008");
+        await waitFor(() => expect(searches).toContain("PO-2026-008"));
     });
 
     it("starts an order on an open project only, and opens it", async () => {
@@ -72,9 +75,9 @@ describe("supplier orders", () => {
         await userEvent.click(within(dialog).getByLabelText("Project"));
         expect(screen.queryByRole("option", { name: /Dbayeh marina villa/ })).not.toBeInTheDocument();
         await userEvent.click(screen.getByRole("option", { name: /Mar Mikhael loft renovation/ }));
-        await userEvent.type(within(dialog).getByLabelText("Supplier"), "SIAB Electric");
         await userEvent.click(within(dialog).getByRole("button", { name: "Create order" }));
-        await waitFor(() => expect(created).toEqual({ supplierName: "SIAB Electric", currency: "USD" }));
+        await waitFor(() => expect(created).toEqual({ currency: "USD" }));
+        expect(within(dialog).queryByLabelText("Supplier")).not.toBeInTheDocument();
         expect(await screen.findByRole("heading", { name: /PO-2026-007/ })).toBeInTheDocument();
     });
 
@@ -166,7 +169,8 @@ describe("supplier orders", () => {
             http.get("/api/supplier-orders/7", () => HttpResponse.json(order({ project: closedProject, canEdit: false }))));
         await screen.findByRole("heading", { name: /PO-2026-007/ });
         expect(screen.getByText(/completed or archived/)).toBeInTheDocument();
-        expect(screen.getByRole("textbox", { name: "Supplier" })).toBeDisabled();
+        expect(screen.getByRole("textbox", { name: "Column 1, English name" })).toBeDisabled();
+        expect(screen.queryByRole("textbox", { name: "Supplier" })).not.toBeInTheDocument();
         expect(screen.queryByRole("button", { name: /^Save/ })).not.toBeInTheDocument();
         expect(screen.queryByRole("button", { name: "Delete this order" })).not.toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Print" })).toBeEnabled();

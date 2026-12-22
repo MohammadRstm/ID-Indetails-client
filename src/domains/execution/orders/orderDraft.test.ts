@@ -31,7 +31,7 @@ describe("an order being edited", () => {
     });
 
     it("names what is wrong where it is, as the API does", () => {
-        const errors = draftErrors("", content([
+        const errors = draftErrors(content([
             row({ quantity: 2 }),
             row({ amount: 5, discount: 140, cells: { box: "two" } }),
             blankRow(),

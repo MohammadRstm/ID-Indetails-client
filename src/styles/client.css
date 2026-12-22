@@ -2181,7 +2181,7 @@ img.talent-cv { height: auto; max-height: 68vh; object-fit: contain; }
 .po-item-main:hover, .po-item-main:focus-visible { background: var(--surface-2); outline: none; }
 .po-item-main:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
 .po-item-title { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-weight: 600; }
-.po-supplier { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.po-item-project { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
 .po-item-sub { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; margin-top: 3px; }
 .po-item-total { flex: none; font-weight: 650; padding-right: 6px; }
 .po-note { display: flex; align-items: center; gap: 8px; padding: 10px 14px; font-size: 13px; margin-bottom: 12px; }
@@ -2191,11 +2191,6 @@ img.talent-cv { height: auto; max-height: 68vh; object-fit: contain; }
 .po-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 16px; }
 .po-static { display: flex; align-items: center; gap: 6px; min-height: 34px; font-size: 13px; }
 .po-static .ic { width: 13px; height: 13px; }
-.po-fields { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.po-field { display: grid; grid-template-columns: minmax(110px, 1fr) minmax(110px, 1fr) minmax(140px, 1.6fr) 150px auto auto; gap: 8px; align-items: center; }
-.po-field-err { grid-column: 1 / -1; }
-.po-field-err:empty { display: none; }
-.po-move { display: inline-flex; gap: 2px; }
 .po-totals-wrap { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
 .po-note-field { flex: 1 1 280px; }
 .po-totals { flex: 0 1 380px; margin: 0; display: flex; flex-direction: column; gap: 6px; }
@@ -2207,8 +2202,6 @@ img.talent-cv { height: auto; max-height: 68vh; object-fit: contain; }
 .po-total-line.strong dt { color: var(--ink); }
 .po-words p { margin: 4px 0; font-weight: 600; }
 @media (max-width: 760px) {
-  .po-field { grid-template-columns: 1fr 1fr; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
-  .po-field-value { grid-column: 1 / -1; }
   .po-totals { flex-basis: 100%; }
 }
 @media (pointer: coarse) {
