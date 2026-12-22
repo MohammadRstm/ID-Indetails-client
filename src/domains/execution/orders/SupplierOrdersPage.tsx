@@ -3,6 +3,7 @@ import { useNavigate } from "react-router";
 import { loadFailed } from "@/api/queryState";
 import { P } from "@/app/permissions/codes";
 import { usePermissions } from "@/app/permissions/usePermissions";
+import { ProjectTile } from "@/shared/components/Data/Bits";
 import { PageHead } from "@/shared/components/Data/Panel";
 import Pager from "@/shared/components/Data-Tables/Pager";
 import Empty from "@/shared/components/Feedback/Empty";
@@ -78,17 +79,20 @@ export function SupplierOrdersPage() {
 function OrderItem({ order, showWho, onOpen }: { order: SupplierOrderSummary; showWho: boolean; onOpen: () => void }) {
     return (
         <li className="po-item">
-            <div className="po-item-main" {...clickable(onOpen, "link")} aria-label={`Open order ${order.number}`}>
-                <div className="po-item-title">
-                    <span className="mono">{order.number}</span>
-                    <span className="po-item-project">{order.project.title}</span>
-                    {order.lastEdited && <span className="badge">Last edited</span>}
-                    {!order.project.isOpen && <span className="badge">Closed</span>}
-                </div>
-                <div className="po-item-sub muted">
-                    <span>{order.project.code}</span>
-                    <span>{fmtDateY(order.orderDate)}</span>
-                    {showWho && <span>{order.createdBy.name}</span>}
+            <div className="po-item-main" {...clickable(onOpen, "link")} aria-label={`Open order ${order.number}, ${order.project.title}`}>
+                <ProjectTile icon={order.project.icon} tint={order.project.tint} photo={order.project.photoFileId} />
+                <div className="po-item-text">
+                    <div className="po-item-title">
+                        <span className="po-item-project">{order.project.title}</span>
+                        {order.lastEdited && <span className="badge">Last edited</span>}
+                        {!order.project.isOpen && <span className="badge">Closed</span>}
+                    </div>
+                    <div className="po-item-sub muted">
+                        <span>{order.project.code}</span>
+                        <span className="po-item-number">{order.number}</span>
+                        <span>{fmtDateY(order.orderDate)}</span>
+                        {showWho && <span>{order.createdBy.name}</span>}
+                    </div>
                 </div>
             </div>
             <div className="po-item-total mono">{exact(order.total, order.currency, { cents: true, twoDecimals: order.currency === "USD" })}</div>

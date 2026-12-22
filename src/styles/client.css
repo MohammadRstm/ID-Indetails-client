@@ -2177,13 +2177,15 @@ img.talent-cv { height: auto; max-height: 68vh; object-fit: contain; }
 .po-list { list-style: none; margin: 0; padding: 0; }
 .po-item { display: flex; align-items: center; gap: 14px; border-top: 1px solid var(--line); }
 .po-item:first-child { border-top: 0; }
-.po-item-main { flex: 1; min-width: 0; padding: 11px 6px; border-radius: 6px; cursor: pointer; }
+.po-item-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 10px 6px; border-radius: 6px; cursor: pointer; }
+.po-item-text { min-width: 0; flex: 1; }
 .po-item-main:hover, .po-item-main:focus-visible { background: var(--surface-2); outline: none; }
 .po-item-main:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
-.po-item-title { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-weight: 600; }
+.po-item-title { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-weight: 650; font-size: 14px; }
 .po-item-project { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
 .po-item-sub { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; margin-top: 3px; }
-.po-item-total { flex: none; font-weight: 650; padding-right: 6px; }
+.po-item-number { font-variant-numeric: tabular-nums; }
+.po-item-total { flex: none; font-weight: 600; padding-right: 6px; }
 .po-note { display: flex; align-items: center; gap: 8px; padding: 10px 14px; font-size: 13px; margin-bottom: 12px; }
 .po-note .ic { width: 16px; height: 16px; flex: none; }
 .po-note-err { color: var(--now); border-color: var(--now); }
