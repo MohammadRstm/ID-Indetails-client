@@ -59,6 +59,8 @@ describe("Proton's UI commands", () => {
         expect(go({ page: "talent_staff" })).toMatchObject({ path: "/talent/staff" });
         expect(go({ page: "talent_settings" })).toMatchObject({ path: "/talent/settings" });
         expect(go({ page: "talent_jobs", id: 7 })).toMatchObject({ path: "/talent/jobs/7" });
+        expect(go({ page: "talent_applicants", id: 7 })).toMatchObject({ path: "/talent/applicants?job=7" });
+        expect(go({ page: "talent_applicants" })).toMatchObject({ path: "/talent/applicants" });
         // the company's reports and calendar, on the period asked for
         expect(go({ page: "company_reports", tab: "annual", year: 2025 })).toMatchObject({ path: "/company/reports?kind=annual&year=2025" });
         expect(go({ page: "company_reports", year: 2026, month: 3 })).toMatchObject({ path: "/company/reports?year=2026&month=2026-03" });

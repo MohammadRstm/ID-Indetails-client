@@ -28,6 +28,7 @@ import type { Project } from "../../shared/projects/projectsApi";
 import { companyNow } from "../work/day";
 import ContributorDrawer, { type WorkRange } from "./ContributorDrawer";
 import { rangeOptions, type RangeKey } from "./ranges";
+import { useLinkedId } from "./useLinkedParam";
 import EntryModal from "./EntryModal";
 import { useLatestEntry, useProjectTimeline, useProjectWork, type Contributor, type ProjectWork } from "./projectWorkApi";
 import PaymentSection from "../../shared/projects/PaymentSection";
@@ -136,7 +137,7 @@ export function DesignAnalytics({ project }: { project: Project }) {
 /** A Design project's Contributors tab: who put the hours in. */
 export function DesignContributors({ project }: { project: Project }) {
     const { today } = companyNow();
-    const [drawer, setDrawer] = useState<number | null>(null);
+    const [drawer, setDrawer] = useLinkedId("contributor");
     const [entry, setEntry] = useState<number | null>(null);
     const [search, setSearch] = useState("");
     const [workQ, setWorkQ] = useState("");
