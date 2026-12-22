@@ -93,13 +93,13 @@ describe("supplier orders", () => {
         // a row with neither an amount nor a quantity and price: said next to the amount once saving is tried
         await userEvent.type(screen.getByRole("textbox", { name: /^Product Code.*row 1$/ }), "ALP-6114");
         await userEvent.click(screen.getByRole("button", { name: "Save" }));
-        expect(await screen.findByText("Enter the amount, or the quantity and the unit price.")).toBeInTheDocument();
+        expect(await screen.findByText("Row 1: Enter the amount, or the quantity and the unit price.")).toBeInTheDocument();
         expect(saved).toBeUndefined();
 
         await userEvent.type(screen.getByRole("textbox", { name: /^Quantity.*row 1$/ }), "120");
         await userEvent.type(screen.getByRole("textbox", { name: /^Unit Price.*row 1$/ }), "2.1");
-        expect(screen.getByRole("status", { name: /^Amount.*row 1$/ })).toHaveTextContent("$252.00");
-        expect(screen.queryByText("Enter the amount, or the quantity and the unit price.")).not.toBeInTheDocument();
+        expect(screen.getByRole("textbox", { name: /^Amount.*row 1$/ })).toHaveValue("252");
+        expect(screen.queryByText(/Enter the amount, or the quantity and the unit price/)).not.toBeInTheDocument();
         const totals = screen.getByRole("region", { name: "Totals" });
         expect(within(totals).getByText(/^Total ·/).closest("div")).toHaveTextContent("$252.00");
         expect(within(totals).getByText(/^In LBP ·/).closest("div")).toHaveTextContent("22,554,000 LBP");
@@ -111,23 +111,54 @@ describe("supplier orders", () => {
         expect(await screen.findByRole("button", { name: "Saved" })).toBeDisabled();
     });
 
-    it("keeps quantity, unit price and amount, and adds, renames and moves other columns", async () => {
+    it("adjusts the unit price when an amount is typed over a quantity and price, as the expenses sheet does", async () => {
         renderApp("/execution/supplier-orders/7", tarek, rate, http.get("/api/supplier-orders/7", () => HttpResponse.json(order())));
         await screen.findByRole("heading", { name: /PO-2026-007/ });
-        await userEvent.click(screen.getByRole("button", { name: "Columns" }));
+        await userEvent.type(screen.getByRole("textbox", { name: /^Quantity.*row 1$/ }), "4");
+        await userEvent.keyboard("{Enter}");
+        // Enter went on to the unit price
+        expect(screen.getByRole("textbox", { name: /^Unit Price.*row 1$/ })).toHaveFocus();
+        await userEvent.keyboard("10{Enter}");
+        const amount = screen.getByRole("textbox", { name: /^Amount.*row 1$/ });
+        expect(amount).toHaveFocus();
+        expect(amount).toHaveValue("40");
+        // typed over what it shows
+        await userEvent.type(amount, "50", { initialSelectionStart: 0, initialSelectionEnd: 2 });
+        expect(screen.getByRole("textbox", { name: /^Unit Price.*row 1$/ })).toHaveValue("12.5");
+        // blank rows wait below the last one filled
+        expect(screen.getByRole("textbox", { name: /^Quantity.*row 4$/ })).toHaveValue("");
+    });
 
-        expect(screen.getByRole("button", { name: /^Remove Quantity/ })).toBeDisabled();
-        expect(screen.getByRole("button", { name: /^Remove Amount/ })).toBeDisabled();
-        expect(screen.getByRole("button", { name: /^Remove Product Code/ })).toBeEnabled();
+    it("renames, adds, moves and removes columns in the header, and keeps quantity, unit price and amount", async () => {
+        renderApp("/execution/supplier-orders/7", tarek, rate, http.get("/api/supplier-orders/7", () => HttpResponse.json(order())));
+        await screen.findByRole("heading", { name: /PO-2026-007/ });
+        const english = () => screen.getAllByRole("textbox", { name: /^Column \d+, English name$/ }).map((i) => (i as HTMLInputElement).value);
+        expect(english()).toEqual(["Product Code", "Quantity", "Unit Price", "Amount"]);
 
-        await userEvent.click(screen.getByRole("button", { name: "Add column" }));
-        const english = screen.getByRole("textbox", { name: "Column 5, English name" });
-        await userEvent.clear(english);
-        await userEvent.type(english, "Colour");
-        await userEvent.type(screen.getByRole("textbox", { name: "Column 5, Arabic name" }), "اللون");
-        await userEvent.click(screen.getByRole("button", { name: "Move Colour · اللون up" }));
-        const headers = within(screen.getByRole("table")).getAllByRole("columnheader").map((th) => th.textContent);
-        expect(headers.slice(1, 6)).toEqual(["رمز الصنفProduct Code", "الكميةQuantity", "السعر الإفراديUnit Price", "اللونColour", "المبلغ الإجماليAmount"]);
+        // a fixed column's menu has no Remove
+        await userEvent.click(screen.getByRole("button", { name: "Quantity · الكمية column" }));
+        expect(screen.getByText("Every order has this column")).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Remove column" })).not.toBeInTheDocument();
+        await userEvent.keyboard("{Escape}");
+
+        // a new column comes before the quantity, ready to be named where it shows
+        await userEvent.click(screen.getByRole("button", { name: "Add a column" }));
+        await userEvent.click(screen.getByRole("button", { name: /Text column/ }));
+        const name = screen.getByRole("textbox", { name: "Column 2, English name" });
+        expect(name).toHaveValue("New column");
+        await userEvent.clear(name);
+        await userEvent.type(name, "Colour");
+        await userEvent.type(screen.getByRole("textbox", { name: "Column 2, Arabic name" }), "اللون");
+        expect(english()).toEqual(["Product Code", "Colour", "Quantity", "Unit Price", "Amount"]);
+
+        await userEvent.click(screen.getByRole("button", { name: "Colour · اللون column" }));
+        await userEvent.click(screen.getByRole("button", { name: /Move left/ }));
+        expect(english()).toEqual(["Colour", "Product Code", "Quantity", "Unit Price", "Amount"]);
+
+        await userEvent.click(screen.getByRole("button", { name: "Product Code · رمز الصنف column" }));
+        await userEvent.click(screen.getByRole("button", { name: /Remove column/ }));
+        expect(english()).toEqual(["Colour", "Quantity", "Unit Price", "Amount"]);
+        expect(screen.getByRole("button", { name: "Save" })).toBeEnabled();
     });
 
     it("lets a closed project's order be read and printed, not changed", async () => {

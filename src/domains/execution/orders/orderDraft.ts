@@ -142,3 +142,59 @@ export function forSave(content: OrderContent): OrderContent {
         })),
     };
 }
+
+/*
+ * The sheet keeps each row as typed, like the BOQ editor's lines: numbers are text until they are read, so "12."
+ * stays while it is typed. A row becomes an OrderRow for the figures and the save.
+ */
+
+export type RowDraft = { key: string; quantity: string; unitPrice: string; discount: string; amount: string; cells: Record<string, string> };
+
+let nextKey = 0;
+const newKey = () => `r${++nextKey}`;
+
+export const blankRowDraft = (): RowDraft => ({ key: newKey(), quantity: "", unitPrice: "", discount: "", amount: "", cells: {} });
+
+const text = (n: number | null | undefined) => (n == null ? "" : String(n));
+const num = (s: string) => (s.trim() === "" || Number.isNaN(Number(s)) ? null : Number(s));
+
+export function rowDraftOf(row: OrderRow): RowDraft {
+    return {
+        key: newKey(),
+        quantity: text(row.quantity), unitPrice: text(row.unitPrice), discount: text(row.discount), amount: text(row.amount),
+        cells: Object.fromEntries(Object.entries(row.cells ?? {}).map(([k, v]) => [k, v ?? ""])),
+    };
+}
+
+export function rowOf(d: RowDraft): OrderRow {
+    return {
+        quantity: num(d.quantity), unitPrice: num(d.unitPrice), discount: num(d.discount), amount: num(d.amount),
+        cells: Object.fromEntries(Object.entries(d.cells).filter(([, v]) => v.trim() !== "")),
+    };
+}
+
+export const rowDraftUsed = (d: RowDraft) => !isEmptyRow(rowOf(d));
+
+/** The sheet always ends with blank rows to type into: this many, at least. */
+export const BLANK_ROWS = 3;
+
+/** The rows with enough blank ones after the last used one. */
+export function withBlankRows(rows: RowDraft[]): RowDraft[] {
+    let trailing = 0;
+    for (let i = rows.length - 1; i >= 0 && !rowDraftUsed(rows[i]); i--) trailing++;
+    return trailing >= BLANK_ROWS ? rows : [...rows, ...Array.from({ length: BLANK_ROWS - trailing }, blankRowDraft)];
+}
+
+/**
+ * An Amount typed over a quantity and unit price changes the unit price to match, as the expenses sheet does;
+ * without them, it is the row's amount.
+ */
+export function typeAmount(d: RowDraft, typed: string): RowDraft {
+    const q = num(d.quantity), p = num(d.unitPrice), a = num(typed);
+    if (q != null && p != null && q !== 0) {
+        if (a == null) return { ...d, unitPrice: "", amount: "" };
+        const factor = q * (1 - (num(d.discount) ?? 0) / 100);
+        return factor === 0 ? d : { ...d, unitPrice: String(round(a / factor, 4)), amount: "" };
+    }
+    return { ...d, amount: typed };
+}
