@@ -17,7 +17,7 @@ const summary = (id: number, number: string, supplierName: string, extra: Partia
 });
 
 const order = (extra: Partial<SupplierOrder> = {}): SupplierOrder => ({
-    id: 7, number: "PO-2026-007", supplierName: "SIAB Electric", currency: "USD", orderDate: "2026-11-13",
+    id: 7, number: "PO-2026-007", supplierName: "", currency: "USD", orderDate: "2026-11-13",
     content: {
         fields: [{ labelAr: "الهاتف", labelEn: "Phone", value: "03142492", direction: "ltr" }],
         columns: [
@@ -82,7 +82,7 @@ describe("supplier orders", () => {
     });
 
     it("works out a row's amount and the totals as they are typed, and saves the whole order", async () => {
-        let saved: { content: { rows: unknown[] }; updatedAt: string } | undefined;
+        let saved: { content: { rows: unknown[] }; updatedAt: string; supplierName: string | null } | undefined;
         renderApp("/execution/supplier-orders/7", tarek, rate,
             http.get("/api/supplier-orders/7", () => HttpResponse.json(order())),
             http.put("/api/supplier-orders/7", async ({ request }) => {
@@ -107,8 +107,11 @@ describe("supplier orders", () => {
         expect(within(totals).getByText(/^Total ·/).closest("div")).toHaveTextContent("$252.00");
         expect(within(totals).getByText(/^In LBP ·/).closest("div")).toHaveTextContent("22,554,000 LBP");
 
+        // the supplier is optional, and sent trimmed when given
+        await userEvent.type(screen.getByRole("textbox", { name: "Supplier (optional)" }), "  SIAB Electric ");
         await userEvent.click(screen.getByRole("button", { name: "Save" }));
         await waitFor(() => expect(saved).toBeDefined());
+        expect(saved!.supplierName).toBe("SIAB Electric");
         expect(saved!.updatedAt).toBe("2026-11-13T09:00:00Z");
         expect(saved!.content.rows).toEqual([{ quantity: 120, unitPrice: 2.1, discount: null, amount: null, cells: { code: "ALP-6114" } }]);
         expect(await screen.findByRole("button", { name: "Saved" })).toBeDisabled();
@@ -202,7 +205,7 @@ describe("supplier orders", () => {
         await screen.findByRole("heading", { name: /PO-2026-007/ });
         expect(screen.getByText(/completed or archived/)).toBeInTheDocument();
         expect(screen.getByRole("textbox", { name: "Column 1, English name" })).toBeDisabled();
-        expect(screen.queryByRole("textbox", { name: "Supplier" })).not.toBeInTheDocument();
+        expect(screen.getByRole("textbox", { name: "Supplier (optional)" })).toBeDisabled();
         expect(screen.queryByRole("button", { name: /^Save/ })).not.toBeInTheDocument();
         expect(screen.queryByRole("button", { name: "Delete this order" })).not.toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Print" })).toBeEnabled();

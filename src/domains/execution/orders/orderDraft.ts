@@ -14,6 +14,7 @@ export const MAX_LABEL = 80;
 export const MAX_FIELD_VALUE = 300;
 export const MAX_CELL = 500;
 export const MAX_NOTE = 2000;
+export const MAX_SUPPLIER = 200;
 /** A column's share of the table's width, as the API keeps it: any share in between, to two decimals. */
 export const MIN_WIDTH = 0.5;
 export const MAX_WIDTH = 12;

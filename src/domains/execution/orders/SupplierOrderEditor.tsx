@@ -21,7 +21,7 @@ import { useFormErrors } from "@/shared/hooks/useFormErrors";
 import Icon from "@/shared/icons/Icon";
 import { cx } from "@/shared/utils/cx";
 import {
-    converted, draftErrors, forSave, otherCurrency, rowDraftOf, rowDraftUsed, rowOf, totalsOf, withBlankRows, type RowDraft,
+    converted, draftErrors, forSave, MAX_SUPPLIER, otherCurrency, rowDraftOf, rowDraftUsed, rowOf, totalsOf, withBlankRows, type RowDraft,
 } from "./orderDraft";
 import OrderSheet from "./OrderSheet";
 import {
@@ -44,15 +44,15 @@ export function SupplierOrderPage() {
 }
 
 /** The order as edited: its rows as typed (orderDraft's RowDraft), the rest as the API keeps it. */
-type Draft = { currency: Currency; orderDate: string; content: Omit<OrderContent, "rows">; rows: RowDraft[] };
+type Draft = { supplierName: string; currency: Currency; orderDate: string; content: Omit<OrderContent, "rows">; rows: RowDraft[] };
 
 const draftOf = (o: SupplierOrder): Draft => {
     const { rows, ...content } = o.content;
-    return { currency: o.currency as Currency, orderDate: o.orderDate, content, rows: withBlankRows(rows.map(rowDraftOf)) };
+    return { supplierName: o.supplierName || "", currency: o.currency as Currency, orderDate: o.orderDate, content, rows: withBlankRows(rows.map(rowDraftOf)) };
 };
 const contentOf = (d: Draft): OrderContent => ({ ...d.content, rows: d.rows.map(rowOf) });
 /** What a save would send, to tell whether anything changed. */
-const sent = (d: Draft) => JSON.stringify({ c: d.currency, d: d.orderDate, x: forSave(contentOf(d)) });
+const sent = (d: Draft) => JSON.stringify({ s: d.supplierName.trim(), c: d.currency, d: d.orderDate, x: forSave(contentOf(d)) });
 
 /** The API names a row by its place among the rows sent, which leave out blank ones: this names it by its place in the sheet. */
 function sheetErrors(api: Record<string, string>, rows: RowDraft[]): Record<string, string> {
@@ -76,7 +76,11 @@ function OrderEditor({ order: initial }: { order: SupplierOrder }) {
     const editable = saved.canEdit;
     const baseline = useMemo(() => sent(draftOf(saved)), [saved]);
     const dirty = sent(draft) !== baseline;
-    const problems = useMemo(() => draftErrors(contentOf(draft)), [draft]);
+    const problems = useMemo(() => {
+        const found = draftErrors(contentOf(draft));
+        if (draft.supplierName.trim().length > MAX_SUPPLIER) found.supplierName = `At most ${MAX_SUPPLIER} characters.`;
+        return found;
+    }, [draft]);
     const apiErrors = save.error ? sheetErrors(toApiError(save.error).fieldErrors, draft.rows) : {};
     const conflict = save.error != null && isStatus(save.error, 409);
     const show = (at: string) => errors.show(at, problems[at]) ?? (dirty ? undefined : apiErrors[at]);
@@ -97,7 +101,7 @@ function OrderEditor({ order: initial }: { order: SupplierOrder }) {
         if (Object.keys(problems).length) { errors.tried(); return null; }
         try {
             // orders name no supplier (owner, 22 Dec 2026): sent empty until the API stops taking it
-            const next = await save.mutateAsync({ supplierName: null, currency: draft.currency, orderDate: draft.orderDate, content: forSave(contentOf(draft)), updatedAt: saved.updatedAt });
+            const next = await save.mutateAsync({ supplierName: draft.supplierName.trim() || null, currency: draft.currency, orderDate: draft.orderDate, content: forSave(contentOf(draft)), updatedAt: saved.updatedAt });
             setSaved(next);
             setDraft(draftOf(next));
             return next;
@@ -211,7 +215,12 @@ function OrderEditor({ order: initial }: { order: SupplierOrder }) {
                     <div className="panel-head"><div className="panel-title" id="po-totals">Totals</div></div>
                     <div className="panel-body po-totals-wrap">
                         <div className="po-note-field">
-                            <label className="label" htmlFor="po-note">Note</label>
+                            <label className="label" htmlFor="po-supplier">Supplier <span className="muted">(optional)</span></label>
+                            <input id="po-supplier" className="input" dir="auto" value={draft.supplierName} placeholder="Printed on the order when given"
+                                onChange={(e) => setDraft((d) => ({ ...d, supplierName: e.target.value }))} onBlur={errors.touch("supplierName")}
+                                aria-describedby="po-supplier-err" />
+                            <span id="po-supplier-err"><FieldError message={show("supplierName")} /></span>
+                            <label className="label mt" htmlFor="po-note">Note</label>
                             <AutoGrowTextarea id="po-note" className="input" dir="auto" minRows={3} maxRows={10} value={draft.content.note ?? ""}
                                 onChange={(e) => setContent((c) => ({ ...c, note: e.target.value }))} onBlur={errors.touch("content.note")} placeholder="Printed under the totals" />
                             <FieldError message={show("content.note")} />
