@@ -28646,6 +28646,7 @@ export interface components {
             /** @default false */
             atOnce: boolean;
             message: string;
+            opens?: null | components["schemas"]["ProtonUiCommand"];
             status: components["schemas"]["ProtonActionStatus"];
         };
         ProtonDomainUsageResponse: {
@@ -28814,6 +28815,7 @@ export interface components {
             reach: null | string;
             /** Format: date-time */
             runAt?: null | string;
+            staysPut?: boolean;
             title: string;
         };
         /** @enum {unknown} */

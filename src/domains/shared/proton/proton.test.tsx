@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { afterEach, describe, expect, it } from "vitest";
@@ -360,7 +360,7 @@ describe("Proton", () => {
         expect(within(options).getByRole("button", { name: /Alpha House/ })).toBeDisabled();
     });
 
-    it("open the result of a confirmed change when the card said so", async () => {
+    it("open where a confirmed change's result shows, and again from the finished card", async () => {
         const created = {
             ...action,
             tool: "propose_create_project",
@@ -378,6 +378,28 @@ describe("Proton", () => {
 
         await waitFor(() => expect(window.location.pathname).toBe("/design/projects/77"));
         expect(await within(card).findByText("Villa Mounir is now on hold. Opened Website Redesign.")).toBeInTheDocument();
+
+        // the person moves on; the finished card still opens where the result shows
+        act(() => {
+            window.history.pushState(null, "", "/design/help");
+            window.dispatchEvent(new PopStateEvent("popstate"));
+        });
+        await waitFor(() => expect(window.location.pathname).toBe("/design/help"));
+        await user.click(within(card).getByRole("button", { name: "Open" }));
+        await waitFor(() => expect(window.location.pathname).toBe("/design/projects/77"));
+    });
+
+    it("open nothing after a confirmed change the API sends no place for", async () => {
+        const { handlers } = protonHandlers([reply("Shall I put it on hold?", action)], []);
+        renderApp("/design/help", personas.superAdmin, ...handlers);
+        const { user, panel } = await openAndAsk("Put Villa Mounir on hold, but keep me here");
+
+        const card = await within(panel).findByRole("group", { name: action.preview.title });
+        await user.click(within(card).getByRole("button", { name: "Confirm" }));
+
+        expect(await within(card).findByText("Villa Mounir is now on hold.")).toBeInTheDocument();
+        expect(window.location.pathname).toBe("/design/help");
+        expect(within(card).queryByRole("button", { name: "Open" })).not.toBeInTheDocument();
     });
 
     it("greet the person by name, brief them without asking the model, and offer ways to start", async () => {
