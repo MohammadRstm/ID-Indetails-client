@@ -267,7 +267,7 @@ describe("Someone's profile", () => {
 
     it("shows one overtime figure when the API leaves out what made up missing hours", async () => {
         renderApp("/design/people/9", nadia, ...peopleHandlers);
-        await screen.findByText("Hours per week");
+        await screen.findByText("all time, of the total");
         expect(screen.getByText("Overtime", { selector: ".kpi-label" })).toBeInTheDocument();
         expect(screen.queryByText("Made up", { selector: ".kpi-label" })).toBeNull();
         expect(screen.queryByText("Real overtime", { selector: ".kpi-label" })).toBeNull();
@@ -545,7 +545,8 @@ describe("Your own profile", () => {
         renderApp("/design/profile", sarah,
             http.get("/api/me/work-summary", () => HttpResponse.json({ ...work.summary, totalOvertimeMinutes: 900, overtime })),
             ...workHandlers);
-        await screen.findByText("Hours per week");
+        // the labels show while the figures load
+        await screen.findByText("4h this month");
         const figure = (label: string) => screen.getByText(label, { selector: ".kpi-label" }).closest(".kpi");
         expect(figure("Overtime")).toHaveTextContent(/15h.*4h this month/);
         expect(figure("Made up")).toHaveTextContent(/10h.*3h this month/);
