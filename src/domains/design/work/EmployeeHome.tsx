@@ -124,7 +124,7 @@ function ShortDaysPanel({ today }: { today: string }) {
                                     <b>{DAYS[partsOf(d.date).weekday]}</b>
                                     <span className="muted">{fmtDate(d.date)}</span>
                                 </div>
-                                <div className="grow" style={{ minWidth: 0 }}>
+                                <div className="grow short-day-main" style={{ minWidth: 0 }}>
                                     <div className="short-day-text">
                                         {/* once the break counts, a day with work has its break counted with it */}
                                         {d.workedMinutes
