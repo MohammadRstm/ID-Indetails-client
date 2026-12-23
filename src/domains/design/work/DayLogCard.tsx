@@ -16,8 +16,9 @@ import { useDeleteEntry, useRestoreEntry, type MyShortDay, type WorkEntry } from
 
 /**
  * One day of the person's own work on My work: the day and its total, a ruler of where each entry sat (a click on
- * one opens it), how the day split between projects when there was more than one, then its entries in order. While
- * the day is short of its hours, a bar says how much was made up. While any of its logs can still change, a menu by the total edits the day in Log work or deletes its logs (with Undo).
+ * one opens it), how the day split between projects when there was more than one, then its entries in order. When
+ * the day is short of its hours, a bar says how much was made up. While any of its logs can still change, a menu by
+ * the total edits the day in Log work or deletes its logs (with Undo).
  */
 export default function DayLogCard({ day, entries, short, canLog, onDelete }: {
     day: string;
