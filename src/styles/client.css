@@ -2178,7 +2178,7 @@ img.talent-cv { height: auto; max-height: 68vh; object-fit: contain; }
 .short-day-date { width: 74px; flex: none; display: flex; flex-direction: column; font-size: 12px; line-height: 1.3; }
 .short-day-date b { font-size: 13px; }
 .short-day-text { font-size: 12.5px; color: var(--ink-2); margin-bottom: 5px; }
-.short-day-gap { flex: none; display: flex; flex-direction: column; align-items: flex-end; font-size: 12.5px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.short-day-gap { flex: none; min-width: 124px; display: flex; flex-direction: column; align-items: flex-end; font-size: 12.5px; font-weight: 650; font-variant-numeric: tabular-nums; }
 .short-day-gap .muted { font-weight: 500; }
 .missing-text { color: var(--now); }
 
@@ -2187,7 +2187,7 @@ img.talent-cv { height: auto; max-height: 68vh; object-fit: contain; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --made: #B09CF5; --made-2: #7F6CC4; } }
 :root[data-theme="dark"] { --made: #B09CF5; --made-2: #7F6CC4; }
 .made-text { color: var(--made); font-weight: 650; }
-.made-text .ic { width: 13px; height: 13px; margin-right: 3px; vertical-align: -2px; }
+.made-text .ic { display: inline-block; width: 13px; height: 13px; margin-right: 3px; vertical-align: -2px; }
 .hours-bar { display: flex; height: 6px; border-radius: 99px; background: var(--surface-3); overflow: hidden; }
 .hours-bar i { display: block; flex: none; height: 100%; }
 .hours-bar .logged { background: var(--accent); }
@@ -2202,7 +2202,7 @@ img.talent-cv { height: auto; max-height: 68vh; object-fit: contain; }
 .day-hours.click:focus-visible, .short-day.click:focus-visible { box-shadow: 0 0 0 2px var(--accent); }
 .day-hours-text { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; margin-top: 6px; font-size: 12.5px; color: var(--ink-2); }
 .day-hours-text > span:first-child { flex: 1 1 auto; }
-.day-hours-text .short-day-gap { flex-direction: row; flex-wrap: wrap; gap: 2px 12px; }
+.day-hours-text .short-day-gap { min-width: 0; flex-direction: row; flex-wrap: wrap; gap: 2px 12px; }
 .day-hours-text > .ic { width: 14px; height: 14px; color: var(--ink-3); }
 
 /* Supplier orders: the list, and the editor (its rows are a sheet like the BOQ and expenses sheets) */
