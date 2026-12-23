@@ -26284,6 +26284,20 @@ export interface components {
              */
             startMinute: null | number;
         };
+        MadeUpByResponse: {
+            description: string;
+            /** Format: date-time */
+            endedAt: string;
+            /** Format: int32 */
+            minutes: number;
+            projectIcon: null | string;
+            projectTint: null | string;
+            projectTitle: string;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: int64 */
+            workEntryId: number;
+        };
         MaterialRowFill: {
             note: null | string;
             /** Format: double */
@@ -26399,6 +26413,18 @@ export interface components {
             notReceived: components["schemas"]["ReceiptPersonResponse"][];
             seen: components["schemas"]["ReceiptPersonResponse"][];
             summary: components["schemas"]["MessageReceiptResponse"];
+        };
+        OvertimeBalanceResponse: {
+            allTime: components["schemas"]["OvertimeFiguresResponse"];
+            thisMonth: components["schemas"]["OvertimeFiguresResponse"];
+        };
+        OvertimeFiguresResponse: {
+            /** Format: int32 */
+            loggedMinutes: number;
+            /** Format: int32 */
+            madeUpMinutes: number;
+            /** Format: int32 */
+            realMinutes: number;
         };
         PagedResponseOfSupplierOrderSummaryResponse: {
             items: components["schemas"]["SupplierOrderSummaryResponse"][];
@@ -26918,7 +26944,14 @@ export interface components {
             /** Format: date */
             date: string;
             /** Format: int32 */
+            excusedMinutes: number;
+            /** Format: int32 */
             expectedMinutes: number;
+            madeUpBy: components["schemas"]["MadeUpByResponse"][];
+            /** Format: int32 */
+            madeUpMinutes: number;
+            /** Format: int32 */
+            missingMinutes: number;
             /** Format: int32 */
             shortMinutes: number;
             /** Format: int32 */
@@ -26928,6 +26961,12 @@ export interface components {
             applies: boolean;
             days: components["schemas"]["MyShortDayResponse"][];
             inProgress: boolean;
+            /** Format: int32 */
+            madeUpDays: number;
+            /** Format: int32 */
+            missingDays: number;
+            /** Format: int32 */
+            missingMinutes: number;
             /** Format: date */
             month: string;
         };
@@ -33590,6 +33629,7 @@ export interface components {
             lastWeekMinutes: number;
             /** Format: int32 */
             longestStreakLastYear: number;
+            overtime: null | components["schemas"]["OvertimeBalanceResponse"];
             person: components["schemas"]["WorkEntryPersonResponse"];
             /** Format: int32 */
             projectCount: number;

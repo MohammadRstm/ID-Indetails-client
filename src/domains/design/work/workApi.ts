@@ -21,20 +21,13 @@ export type SaveEntryBody = Schemas["SaveWorkEntryRequest"];
 export type DomainSettings = Schemas["DomainSettingsResponse"];
 export type EntryMove = Schemas["WorkEntryMoveRequest"];
 
-// The made-up fields below are the API's, written out until `npm run api:types` next runs against an API that has them.
-
 /** A work entry whose overtime made up a short day, and how much of it did. */
-export type MadeUpBy = {
-    workEntryId: number; projectTitle: string; projectIcon: string | null; projectTint: string | null;
-    description: string; startedAt: string; endedAt: string; minutes: number;
-};
+export type MadeUpBy = Schemas["MadeUpByResponse"];
 /** A day short of its hours: short = excused + made up + still missing. */
-export type MyShortDay = Schemas["MyShortDayResponse"] & { excusedMinutes: number; madeUpMinutes: number; missingMinutes: number; madeUpBy: MadeUpBy[] };
-export type MyShortDays = Omit<Schemas["MyShortDaysResponse"], "days"> & { missingMinutes: number; missingDays: number; madeUpDays: number; days: MyShortDay[] };
-
-export type OvertimeFigures = { loggedMinutes: number; madeUpMinutes: number; realMinutes: number };
+export type MyShortDay = Schemas["MyShortDayResponse"];
+export type MyShortDays = Schemas["MyShortDaysResponse"];
 /** Work totals; `overtime` is null where what made up missing hours isn't the viewer's to see. */
-export type WorkSummary = Schemas["WorkSummaryResponse"] & { overtime?: { allTime: OvertimeFigures; thisMonth: OvertimeFigures } | null };
+export type WorkSummary = Schemas["WorkSummaryResponse"];
 
 /** The domain's time-tracking rules (edit window, overlaps, future entries, the timer, descriptions). */
 export function useDomainSettings(domain: Domain | null) {
