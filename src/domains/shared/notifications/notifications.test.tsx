@@ -132,6 +132,9 @@ group("A notification's words", () => {
         expect(describe(note("holiday_changed", eid, { actor: nadia }), designer))
             .toMatchObject({ text: "Eid al-Adha changed", sub: "3 days, May 16 to May 18 · By Nadia Karam", route: "/design/calendar?month=2027-05" });
         expect(describe(note("holiday_removed", eid), designer)).toMatchObject({ text: "Eid al-Adha is no longer a company holiday", sub: "3 days, May 16 to May 18" });
+        // the reminders 5 days and 1 day before have nobody behind them
+        expect(describe(note("holiday_soon", { ...eid, daysLeft: 5 }), designer))
+            .toMatchObject({ text: "Eid al-Adha is coming up", sub: "3 days, May 16 to May 18", icon: "sun", route: "/design/calendar?month=2027-05" });
         // hours on a holiday wait for approval like hours on a day of time off
         expect(describe(note("time_off_hours", { name: "Sarah Haddad", userId: 4, day: "2026-12-25", holiday: "Christmas" }, { project, subjectType: "blocked_change", subjectId: 12 }), sup).text)
             .toBe("Sarah Haddad logged hours on Christmas, a company holiday, on Studio Nour brand space");

@@ -424,6 +424,9 @@ export function describe(note: Notification, reader: Reader): NotificationView {
             return holiday(`${s(p.name) || "A company holiday"} changed`);
         case "holiday_removed":
             return holiday(`${s(p.name) || "A holiday"} is no longer a company holiday`);
+        // no "tomorrow": it may be read days later, and the days are under it
+        case "holiday_soon":
+            return holiday(`${s(p.name) || "A company holiday"} is coming up`);
         case "time_off_hours_decided": {
             const hours = `Your hours${title ? ` on ${title}` : ""}${p.day ? ` on ${fmtDate(s(p.day))}` : ""}`;
             if (p.approved !== true) {
