@@ -219,9 +219,7 @@ Decisions made along the way, and anything skipped because it needs the user's i
 
 ### API follow-ups
 
-- **Refused hours' types** are written by hand in `domains/design/work/refusalApi.ts` (and `refused` added to `MyDay` in `workApi.ts`) until `npm run api:types` runs against an API that has them; then use the made ones.
-
-Done since:
+None open. Done since:
 
 - **Hours logged this quarter** on the projects list: read from the dashboard's own quarter overview (`/api/reports/overview`, report:view), so no new endpoint was needed and the two share one cached request.
 - **The meetings list takes a domain** (MohammadRstm/ID-Indetails-api#42), so the Meetings page asks for its own domain's meetings instead of filtering them by project.
