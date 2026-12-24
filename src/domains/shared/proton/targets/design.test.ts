@@ -28,7 +28,7 @@ describe("Proton opening Design's windows", () => {
         expect(surface({ surface: "department_cost" })).toBeNull();
     });
 
-    it("opens a contributor's drawer, a BOA row and a file's rename on their tabs", () => {
+    it("opens a contributor's drawer, a CPM row and a file's rename on their tabs", () => {
         expect(surface({ surface: "project_contributor", itemId: 11 })).toMatchObject({ path: "/design/projects/4?tab=contributors&contributor=11" });
         expect(surface({ surface: "project_contributor" })).toBeNull();
         expect(surface({ surface: "project_contributor", itemId: 11 }, designEmployee)).toBeNull();

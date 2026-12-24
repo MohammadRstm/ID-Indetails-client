@@ -4,8 +4,8 @@ import { keys, useInvalidate } from "@/api/keys";
 import type { Schemas } from "@/api/types";
 
 /*
- * A Design project's BOA (boa:manage): the CEO's dated record for the client of what they asked for, what was issued,
- * meetings and their comments. GET/POST /api/projects/{id}/boa, PUT/DELETE …/boa/{entryId}, downloads …/boa/pdf and
+ * A Design project's CPM, Construction Progress Monitoring (boa:manage): the CEO's dated record for the client
+ * of what they asked for, what was issued, meetings and their comments. GET/POST /api/projects/{id}/boa, PUT/DELETE …/boa/{entryId}, downloads …/boa/pdf and
  * …/boa/xlsx.
  */
 
