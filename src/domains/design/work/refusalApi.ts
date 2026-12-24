@@ -6,48 +6,16 @@ import useDebounce from "@/shared/hooks/useDebounce";
 
 /*
  * Logged hours a super admin refused (work_entry:refuse): they count nowhere, and can't be logged again unless a super
- * admin lets the person. The types are written here until `schema.d.ts` is made again from an API that has them.
+ * admin lets the person.
  */
 
-type Entry = Schemas["WorkEntryResponse"];
-
 /** Refused time, as it was logged. */
-export type RefusedHours = {
-    id: number;
-    day: string;
-    person: Entry["person"];
-    project: Entry["project"];
-    description: string;
-    startedAt: string;
-    endedAt: string;
-    minutes: number;
-    /** The log it was part of, before the refusal. */
-    logStartedAt: string;
-    logEndedAt: string;
-    reason: string;
-    refusedBy: Entry["person"];
-    refusedAt: string;
-    /** The person may log this time again. */
-    relogOpen: boolean;
-    /** The log's file, when the whole log was refused. */
-    attachment: Entry["attachment"];
-};
-
-type Times = { startedAt: string; endedAt: string };
+export type RefusedHours = Schemas["RefusedHoursResponse"];
 /** Parts of one log, with the log's times as they were on screen. */
-export type RefusedLog = Times & { entryId: number; parts: Times[] };
-export type RefusalBody = { userId: number; logs: RefusedLog[] };
-
+export type RefusedLog = Schemas["RefusedLogRequest"];
+export type RefusalBody = Schemas["RefusalPreviewRequest"];
 /** What counts that day and the month's short hours and pay; pay only with salary:view. */
-type RefusalFigures = { dayMinutes: number; shortMinutes: number | null; pay: number | null; currency: string | null };
-export type RefusalPreview = {
-    day: string;
-    refusedMinutes: number;
-    before: RefusalFigures;
-    after: RefusalFigures;
-    /** An excuse of that month gave way to logged hours: refusing them doesn't bring it back. */
-    excuseGaveWay: boolean;
-};
+export type RefusalPreview = Schemas["RefusalPreviewResponse"];
 
 /** Refused hours from one day to another (a year at most): someone's, or the person's own when `userId` is null. */
 export function useRefusedHours(userId: number | null, from: string, to: string, enabled = true) {
@@ -90,7 +58,7 @@ function useHoursChanged() {
 export function useRefuseHours() {
     const changed = useHoursChanged();
     return useMutation({
-        mutationFn: async (body: RefusalBody & { reason: string; allowRelog: boolean }) =>
+        mutationFn: async (body: Schemas["RefuseHoursRequest"]) =>
             (await http.post<RefusedHours[]>("/work-entries/refusals", body)).data,
         onSuccess: changed,
     });
@@ -109,7 +77,7 @@ export function useUndoRefusal() {
 export function useOpenRefusedDay() {
     const changed = useHoursChanged();
     return useMutation({
-        mutationFn: async (body: { userId: number; day: string }) => (await http.post<RefusedHours[]>("/work-entries/refusals/open", body)).data,
+        mutationFn: async (body: Schemas["OpenRefusedDayRequest"]) => (await http.post<RefusedHours[]>("/work-entries/refusals/open", body)).data,
         onSuccess: changed,
     });
 }

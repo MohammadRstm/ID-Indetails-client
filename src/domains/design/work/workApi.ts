@@ -5,7 +5,6 @@ import { keys, useInvalidate } from "@/api/keys";
 import type { Paged, Schemas } from "@/api/types";
 import type { Domain } from "@/app/permissions/permissions";
 import useDebounce from "@/shared/hooks/useDebounce";
-import type { RefusedHours } from "./refusalApi";
 
 /*
  * A person's own work: the projects they log against, their day, entries, overtime and settings.
@@ -14,8 +13,7 @@ import type { RefusedHours } from "./refusalApi";
 
 export type WorkEntry = Schemas["WorkEntryResponse"];
 export type MyProject = Schemas["MyProjectResponse"];
-/** `refused` is on the API's answer but not yet in the made schema (see refusalApi). */
-export type MyDay = Schemas["MyDayResponse"] & { refused?: RefusedHours[] };
+export type MyDay = Schemas["MyDayResponse"];
 export type MySchedule = Schemas["MyScheduleResponse"];
 export type OvertimePreview = Schemas["OvertimePreviewResponse"];
 export type OvertimePreviewBody = Schemas["OvertimePreviewRequest"];

@@ -23070,6 +23070,195 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/work-entries/refusals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    From?: string;
+                    To?: string;
+                    UserId?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RefusedHoursResponse"][];
+                        "text/json": components["schemas"]["RefusedHoursResponse"][];
+                        "text/plain": components["schemas"]["RefusedHoursResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["RefuseHoursRequest"];
+                    "application/json": components["schemas"]["RefuseHoursRequest"];
+                    "text/json": components["schemas"]["RefuseHoursRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RefusedHoursResponse"][];
+                        "text/json": components["schemas"]["RefusedHoursResponse"][];
+                        "text/plain": components["schemas"]["RefusedHoursResponse"][];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/work-entries/refusals/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/work-entries/refusals/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["OpenRefusedDayRequest"];
+                    "application/json": components["schemas"]["OpenRefusedDayRequest"];
+                    "text/json": components["schemas"]["OpenRefusedDayRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RefusedHoursResponse"][];
+                        "text/json": components["schemas"]["RefusedHoursResponse"][];
+                        "text/plain": components["schemas"]["RefusedHoursResponse"][];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/work-entries/refusals/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["RefusalPreviewRequest"];
+                    "application/json": components["schemas"]["RefusalPreviewRequest"];
+                    "text/json": components["schemas"]["RefusalPreviewRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RefusalPreviewResponse"];
+                        "text/json": components["schemas"]["RefusalPreviewResponse"];
+                        "text/plain": components["schemas"]["RefusalPreviewResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/work/people": {
         parameters: {
             query?: never;
@@ -26676,6 +26865,7 @@ export interface components {
             meetings: components["schemas"]["MeetingResponse"][];
             /** Format: int32 */
             overtimeMinutes: number;
+            refused: null | components["schemas"]["RefusedHoursResponse"][];
             waiting: components["schemas"]["WaitingHoursResponse"][];
             excuse?: null | components["schemas"]["DayExcuseResponse"];
         };
@@ -27092,6 +27282,12 @@ export interface components {
             /** Format: int64 */
             projectId: number;
             projectTitle: string;
+        };
+        OpenRefusedDayRequest: {
+            /** Format: date */
+            day?: string;
+            /** Format: int64 */
+            userId?: number;
         };
         OneOffExpenseListResponse: {
             isOpen: boolean;
@@ -29577,6 +29773,76 @@ export interface components {
         };
         RefreshRequest: {
             installedApp?: boolean;
+        };
+        RefusalFiguresResponse: {
+            currency: null | string;
+            /** Format: int32 */
+            dayMinutes: number;
+            /** Format: double */
+            pay: null | number;
+            /** Format: int32 */
+            shortMinutes: null | number;
+        };
+        RefusalPreviewRequest: {
+            logs?: components["schemas"]["RefusedLogRequest"][];
+            /** Format: int64 */
+            userId?: number;
+        };
+        RefusalPreviewResponse: {
+            after: components["schemas"]["RefusalFiguresResponse"];
+            before: components["schemas"]["RefusalFiguresResponse"];
+            /** Format: date */
+            day: string;
+            excuseGaveWay: boolean;
+            /** Format: int32 */
+            refusedMinutes: number;
+        };
+        RefusedHoursResponse: {
+            attachment: null | components["schemas"]["FileResponse"];
+            /** Format: date */
+            day: string;
+            description: string;
+            /** Format: date-time */
+            endedAt: string;
+            /** Format: int64 */
+            id: number;
+            /** Format: date-time */
+            logEndedAt: string;
+            /** Format: date-time */
+            logStartedAt: string;
+            /** Format: int32 */
+            minutes: number;
+            person: components["schemas"]["WorkEntryPersonResponse"];
+            project: components["schemas"]["WorkEntryProjectResponse"];
+            reason: string;
+            /** Format: date-time */
+            refusedAt: string;
+            refusedBy: components["schemas"]["WorkEntryPersonResponse"];
+            relogOpen: boolean;
+            /** Format: date-time */
+            startedAt: string;
+        };
+        RefusedLogRequest: {
+            /** Format: date-time */
+            endedAt?: string;
+            /** Format: int64 */
+            entryId?: number;
+            parts?: components["schemas"]["RefusedPartRequest"][];
+            /** Format: date-time */
+            startedAt?: string;
+        };
+        RefusedPartRequest: {
+            /** Format: date-time */
+            endedAt?: string;
+            /** Format: date-time */
+            startedAt?: string;
+        };
+        RefuseHoursRequest: {
+            allowRelog?: boolean;
+            logs?: components["schemas"]["RefusedLogRequest"][];
+            reason?: string;
+            /** Format: int64 */
+            userId?: number;
         };
         RegisterDeviceRequest: {
             appVersion?: null | string;
