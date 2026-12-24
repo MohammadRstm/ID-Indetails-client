@@ -1492,7 +1492,7 @@ button.pc-comments { border: 0; cursor: pointer; }
 /* over a picture, the three dots need a backing to be seen */
 .msg-bubble:has(> .msg-att) .msg-more .icon-btn { background: rgba(9, 15, 16, .5); color: #fff; }
 
-/* A Design project's BOA tab: the sheet's columns, rows typed in place, months as bands */
+/* A Design project's CPM tab: the sheet's columns, rows typed in place, months as bands */
 .boa-tools { gap: 8px; justify-content: flex-end; }
 .boa-period { gap: 6px; }
 .boa-period .input { width: 138px; }

@@ -41,10 +41,12 @@ afterEach(() => vi.useRealTimers());
 
 const table = async () => screen.findByRole("table");
 
-describe("a Design project's BOA tab", () => {
+describe("a Design project's CPM tab", () => {
     it("lists the rows by day under their months, those outside the scope marked", async () => {
         renderApp(path, rana, http.get("/api/projects/:id/boa", () => HttpResponse.json(boa(rows))), ...projectWorkHandlers);
         const grid = await table();
+        expect(screen.getByRole("tab", { name: "CPM" })).toBeInTheDocument();
+        expect(screen.getByText("Construction Progress Monitoring (CPM)")).toBeInTheDocument();
         expect(within(grid).getByText("August 2026")).toBeInTheDocument();
         expect(within(grid).getByText("September 2026")).toBeInTheDocument();
         expect(within(grid).getByText(/Request to add a server room/)).toBeInTheDocument();
@@ -138,6 +140,6 @@ describe("a Design project's BOA tab", () => {
     it("is no tab for an admin without boa:manage", async () => {
         renderApp(`/design/projects/${project.id}`, personas.designAdmin, ...projectWorkHandlers);
         await screen.findAllByRole("tablist");
-        expect(screen.queryByRole("tab", { name: "BOA" })).toBeNull();
+        expect(screen.queryByRole("tab", { name: "CPM" })).toBeNull();
     });
 });

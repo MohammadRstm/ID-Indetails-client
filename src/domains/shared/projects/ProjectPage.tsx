@@ -83,7 +83,7 @@ export type ProjectPanels = {
     vos?: (project: Project) => ReactNode;
     /** Design only: the client portal's files (client_portal:manage, or client_access:manage to look) and who of the client's contacts can follow it (client_access:manage). */
     portal?: (project: Project) => ReactNode;
-    /** Design only: the BOA, the dated record for the client of requests, submissions, meetings and comments (boa:manage). */
+    /** Design only: the CPM (Construction Progress Monitoring), the dated record for the client of requests, submissions, meetings and comments (boa:manage). */
     boa?: (project: Project) => ReactNode;
     timeline?: (project: Project) => ReactNode;
     /** Beside the project's own buttons, such as Log work. */
@@ -374,7 +374,7 @@ function ProjectView({ project, panels }: { project: Project; panels: ProjectPan
                 { key: "meetings" as TabKey, label: "Meetings", icon: "calendar" as const, count: meetings.data?.length },
                 ...(allowed.files ? [{ key: "files" as TabKey, label: "Project files", icon: "folder" as const }] : []),
                 ...(allowed.portal ? [{ key: "portal" as TabKey, label: "Client portal", icon: "browser" as const }] : []),
-                ...(allowed.boa ? [{ key: "boa" as TabKey, label: "BOA", icon: "list" as const }] : []),
+                ...(allowed.boa ? [{ key: "boa" as TabKey, label: "CPM", icon: "list" as const }] : []),
             ]} />
 
             {waitingForPortal ? <SkeletonLines lines={6} />

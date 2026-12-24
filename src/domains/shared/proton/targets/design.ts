@@ -8,7 +8,7 @@ const asAsk = (a: RecordAsk): Ask => ({ p: a.p, domain: a.domain, current: a.cur
 const ofProject: PageQueryFn = (a) => (a.parentId != null ? `project=${a.parentId}` : null);
 
 /**
- * Design's own windows and records: time off, departments, planned hours, a contributor, the BOA, a work entry, a
+ * Design's own windows and records: time off, departments, planned hours, a contributor, the CPM, a work entry, a
  * requirement, a meeting, a variation order. Each opens on the page that shows it, by a flag in its link that the
  * page reads (departments=, department=, contributor=, boa=, view=, meeting=, requirement=, entry=).
  */
@@ -24,7 +24,7 @@ export const DESIGN_TARGETS = {
                 : onDesignProject(a, "tab=analytics&departments=plan", a.p.has(P.WORK_ENTRY_VIEW_ALL)),
         department_cost: (a) => a.itemId != null ? onDesignProject(a, `tab=financials&department=${a.itemId}`, a.p.has(P.FINANCIAL_VIEW)) : null,
         project_contributor: (a) => a.itemId != null ? onDesignProject(a, `tab=contributors&contributor=${a.itemId}`, a.p.has(P.WORK_ENTRY_VIEW_ALL)) : null,
-        // a new row, or the row named: the BOA tab opens its editor
+        // a new row, or the row named: the CPM tab opens its editor
         boa_entry: (a) => onDesignProject(a, `tab=boa&boa=${a.itemId ?? "new"}`, a.p.has(P.BOA_MANAGE)),
         // a Design project file's name, on its files tab
         rename_project_file: (a) => a.itemId != null ? onDesignProject(a, `tab=files&rename=${a.itemId}`, a.p.has(P.PROJECT_VIEW)) : null,
