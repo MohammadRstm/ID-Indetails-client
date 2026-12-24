@@ -142,8 +142,9 @@ describe("Someone's own refused hours", () => {
         const refused = refusedHours({ day: work.day.date, startedAt: "2026-09-28T12:45:00Z", endedAt: "2026-09-28T13:30:00Z", minutes: 45 });
         renderApp("/design/log-hours", sarah, http.get("/api/me/day", () => HttpResponse.json({ ...work.day, refused: [refused] })), ...workHandlers);
         await userEvent.click((await screen.findAllByRole("button", { name: "Log work" }))[0]);
-        const dialog = await screen.findByRole("dialog", { name: /log work/i });
-        expect(await within(dialog).findByText(/was refused: You were on site that hour/)).toBeInTheDocument();
+        // the window is drawn anew once the day has loaded, so its note is waited for on the screen
+        const note = await screen.findByText(/was refused: You were on site that hour/);
+        const dialog = note.closest("[role=dialog]") as HTMLElement;
         const start = within(dialog).getByLabelText("Start time");
         await userEvent.clear(start);
         await userEvent.type(start, "3:45 PM");
