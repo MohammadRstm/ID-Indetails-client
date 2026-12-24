@@ -38,6 +38,8 @@ import EntryActions from "../work/EntryActions";
 import { useDeleteWithUndo } from "../work/useDeleteWithUndo";
 import EntryRow from "../work/EntryRow";
 import OvertimePanel from "../work/OvertimePanel";
+import { RefusedHoursPanel } from "../work/RefusedHours";
+import RefuseHours from "../work/RefuseHours";
 import type { WorkEntry } from "../work/workApi";
 import { SiteLogBrowser } from "../../execution/staff/SiteLogs";
 import SiteWork from "../../execution/staff/SiteWork";
@@ -218,6 +220,10 @@ function DesignWork({ userId, first, self }: { userId: number | null; first: str
     const pickDay = (value: string) => { setDay(value); setPage(1); };
     const entries = usePersonEntries(userId, page, ENTRIES_PER_PAGE, day || null);
     const recentRef = useRef<HTMLDivElement>(null);
+    // nobody refuses their own hours
+    const me = useCurrentUser();
+    const canRefuse = userId != null && userId !== me.id && permissions.has(P.WORK_ENTRY_REFUSE);
+    const [refusing, setRefusing] = useState<{ day: string; person: { id: number; name: string } } | null>(null);
     // their own entries change here as on My work, while each one's edit window lasts
     const canChange = self && permissions.has(P.WORK_ENTRY_CREATE);
     const deleteEntry = useDeleteWithUndo();
@@ -296,6 +302,9 @@ function DesignWork({ userId, first, self }: { userId: number | null; first: str
                 </Figure>
             </div>
 
+            <RefusedHoursPanel userId={userId} first={first} />
+            {refusing && <RefuseHours person={refusing.person} day={refusing.day} onClose={() => setRefusing(null)} />}
+
             <div className="grid g-7-5 mt">
                 <div className="panel" ref={recentRef} {...spotProps(self ? "profile_recent_work" : "person_recent_work")}>
                     <div className="panel-head">
@@ -314,6 +323,7 @@ function DesignWork({ userId, first, self }: { userId: number | null; first: str
                                             <h4>{relDay(g.key)}</h4>
                                             <span className="muted" style={{ fontSize: "11.5px" }}>{fmtDayDateY(g.key)}</span>
                                             <span className="day-total mono">{fmtDur(g.minutes)}</span>
+                                            {canRefuse && <button type="button" className="btn btn-sm" onClick={() => setRefusing({ day: g.key, person: g.items[0].person })}>Refuse hours</button>}
                                         </div>
                                         <DayRuler blocks={g.items.map((e) => ({ start: e.startedAt, end: e.endedAt, color: e.project.tint ?? undefined }))} scale={false} />
                                         <div style={{ marginTop: 6 }}>

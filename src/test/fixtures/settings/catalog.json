@@ -434,6 +434,14 @@
     ]
   },
   {
+    "code": "work_entry:refuse",
+    "description": "Refuse hours people logged, undo it, or let them log the time again",
+    "domain": "design",
+    "defaultFor": [
+      "super_admin"
+    ]
+  },
+  {
     "code": "work_entry:view_all",
     "description": "View everyone's work entries",
     "domain": "design",

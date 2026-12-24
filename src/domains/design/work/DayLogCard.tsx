@@ -12,6 +12,8 @@ import EntryActions from "./EntryActions";
 import EntryRow, { EntryCommentsModal } from "./EntryRow";
 import { openLogWork } from "./logWorkStore";
 import { ShortDayHours } from "./MadeUp";
+import { RefusedRow } from "./RefusedHours";
+import type { RefusedHours } from "./refusalApi";
 import { useDeleteEntry, useRestoreEntry, type MyShortDay, type WorkEntry } from "./workApi";
 
 /**
@@ -20,11 +22,13 @@ import { useDeleteEntry, useRestoreEntry, type MyShortDay, type WorkEntry } from
  * the day is short of its hours, a bar says how much was made up. While any of its logs can still change, a menu by
  * the total edits the day in Log work or deletes its logs (with Undo).
  */
-export default function DayLogCard({ day, entries, short, canLog, onDelete }: {
+export default function DayLogCard({ day, entries, short, refused = [], canLog, onDelete }: {
     day: string;
     entries: WorkEntry[];
     /** The day, when it is short of its hours. */
     short?: MyShortDay;
+    /** The day's hours a super admin refused, shown under what counts. */
+    refused?: RefusedHours[];
     canLog: boolean;
     onDelete: (entry: WorkEntry) => void;
 }) {
@@ -81,6 +85,7 @@ export default function DayLogCard({ day, entries, short, canLog, onDelete }: {
                     <EntryRow key={e.id} entry={e} variant="day" showProject={!single} canAttach
                         right={canLog ? <EntryActions entry={e} onDelete={onDelete} /> : null} />
                 ))}
+                {refused.map((r) => <RefusedRow key={`r${r.id}`} refused={r} mine />)}
             </div>
             {viewing && (
                 <EntryCommentsModal entry={viewing} onClose={() => setViewing(null)}

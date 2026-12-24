@@ -7,6 +7,8 @@ import { clickable } from "@/shared/utils/clickable";
 import { cx } from "@/shared/utils/cx";
 import EntryModal from "../projects/EntryModal";
 import { openLogWork } from "./logWorkStore";
+import { RefusedRow } from "./RefusedHours";
+import type { RefusedHours } from "./refusalApi";
 import { shortDayWords } from "./shortDays";
 import type { MyShortDay } from "./workApi";
 
@@ -58,7 +60,7 @@ export function ShortDayOutcome({ day: d }: { day: MyShortDay }) {
 }
 
 /** A day with nothing logged whose hours were made up by other days: a card of its own among the days of My work. */
-export function MadeUpDayCard({ day: d }: { day: MyShortDay }) {
+export function MadeUpDayCard({ day: d, refused = [] }: { day: MyShortDay; refused?: RefusedHours[] }) {
     return (
         <div className="panel day-card">
             <div className="day-card-head">
@@ -68,6 +70,7 @@ export function MadeUpDayCard({ day: d }: { day: MyShortDay }) {
                 </div>
             </div>
             <ShortDayHours day={d} empty />
+            {refused.length > 0 && <div className="day-card-entries">{refused.map((r) => <RefusedRow key={r.id} refused={r} mine />)}</div>}
         </div>
     );
 }
