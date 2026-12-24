@@ -17,11 +17,13 @@ import FilledNote from "@/domains/shared/proton/FilledNote";
 import { fillEmpty, useProtonForm } from "@/domains/shared/proton/formFill";
 import { useAttachment } from "./attachments";
 import { AttachmentField } from "./AttachmentField";
-import { checkLog, companyNow, DAY, DEFAULT_START, DESCRIPTION_MAX, defaultSlot, isoAt, movesFor, restoreOf, spanOn, workHoursOf, type Moves } from "./day";
+import { blockedHours, checkLog, companyNow, DAY, DEFAULT_START, DESCRIPTION_MAX, defaultSlot, isoAt, movesFor, restoreOf, spanOn, workHoursOf, type Moves } from "./day";
 import DayChips from "./DayChips";
 import DragDay from "./DragDay";
 import { closeLogWork, type LogWorkOptions } from "./logWorkStore";
+import { RefusedNote } from "./RefusedHours";
 import { ScopeCheck } from "./Scope";
+import type { RefusedHours } from "./refusalApi";
 import TimeRange from "./TimeRange";
 import { startTimer } from "./timer";
 import {
@@ -55,7 +57,7 @@ export default function LogWorkModal({ options }: { options: LogWorkOptions }) {
         );
     }
     const hours = workHoursOf(schedule.data.day);
-    return <LogWorkForm options={options} firstDay={firstDay} projects={projects.data} settings={settings.data} dayEntries={day.data.entries}
+    return <LogWorkForm options={options} firstDay={firstDay} projects={projects.data} settings={settings.data} dayEntries={day.data.entries} dayRefused={blockedHours(day.data)}
         dayStart={hours?.s ?? DEFAULT_START} dayEnd={hours?.e ?? null} />;
 }
 
@@ -65,6 +67,8 @@ type FormProps = {
     projects: MyProject[];
     settings: DomainSettings;
     dayEntries: WorkEntry[];
+    /** The day's refused hours that can't be logged again. */
+    dayRefused: RefusedHours[];
     /** When the working day starts: an empty day's first log starts there. 9 AM on a day off. */
     dayStart: number;
     /** When the working day ends ("Log overtime" starts there); null on a day off. */
@@ -72,12 +76,12 @@ type FormProps = {
 };
 
 /** The window itself (the prototype's P.LogWork): what was done, when, and on which project. */
-function LogWorkForm({ options, firstDay, projects, settings, dayEntries, dayStart, dayEnd }: FormProps) {
+function LogWorkForm({ options, firstDay, projects, settings, dayEntries, dayRefused, dayStart, dayEnd }: FormProps) {
     const me = useCurrentUser();
     const { today, minute: nowMin } = companyNow();
     const ed = options.edit ?? null;
     const choices = loggableProjects(projects, ed?.project.id);
-    const [initial] = useState(() => firstSlot(options, firstDay, dayEntries, dayStart, dayEnd, today, nowMin));
+    const [initial] = useState(() => firstSlot(options, firstDay, [...dayEntries, ...dayRefused], dayStart, dayEnd, today, nowMin));
     const [projectId, setProjectId] = useState<number | null>(ed ? ed.project.id : options.projectId ?? choices[0]?.id ?? null);
     const [date, setDate] = useState(firstDay);
     const [startMin, setStartMin] = useState(initial.s);
@@ -129,14 +133,17 @@ function LogWorkForm({ options, firstDay, projects, settings, dayEntries, daySta
     });
 
     if (slotFor && slotFor === date && day.data && !day.isPlaceholderData && day.data.date.slice(0, 10) === date) {
-        // hours waiting for approval hold their time too
-        const taken = [...day.data.entries, ...(day.data.waiting ?? [])].map((e) => spanOn(e, date));
+        // hours waiting for approval hold their time too, and so do refused ones
+        const taken = [...day.data.entries, ...(day.data.waiting ?? []), ...blockedHours(day.data)].map((e) => spanOn(e, date));
         const sl = defaultSlot(taken, workHoursOf(schedule.data?.day)?.s ?? DEFAULT_START, date === today, nowMin);
         setSlotFor(null);
         setStartMin(sl.s);
         setDuration(sl.d);
     }
 
+    // while another day loads, the one before is still here
+    const dayNow = day.data?.date.slice(0, 10) === date ? day.data : undefined;
+    const blockedTime = blockedHours(dayNow);
     const list = (day.data?.entries ?? []).filter((e) => e.id !== ed?.id && !deletes.includes(e.id));
     const startAt = isoAt(date, startMin), endAt = isoAt(date, startMin + duration);
     const nextDay = startMin + duration >= DAY;
@@ -146,7 +153,7 @@ function LogWorkForm({ options, firstDay, projects, settings, dayEntries, daySta
     const ot = preview?.overtimeMinutes ?? 0;
     const error = checkLog({
         projectId, day: date, startMin, duration, others: list, moves: swaps, ignoreId: ed?.id,
-        allowFuture: settings.allowFutureEntries, allowOverlap: settings.allowOverlap,
+        allowFuture: settings.allowFutureEntries, allowOverlap: settings.allowOverlap, refused: blockedTime,
     }) ?? (settings.requireDescription && !desc.trim() && touched ? "Say what you worked on." : null);
     // a project that stopped taking work (the timer ran on it) has to be picked again from the list
     const unlisted = !ed && !choices.some((c) => c.id === projectId);
@@ -227,7 +234,7 @@ function LogWorkForm({ options, firstDay, projects, settings, dayEntries, daySta
         const title = project?.title ?? "the project";
         // a new log leaves the window open, ready for the next: same project and day, starting where this one ends
         function next(note: string, taken?: { startedAt: string; endedAt: string }) {
-            const spans = list.map((e) => spanOn(e, date));
+            const spans = [...list, ...blockedTime].map((e) => spanOn(e, date));
             if (taken) spans.push(spanOn(taken, date));
             const slot = defaultSlot(spans, workHoursOf(schedule.data?.day)?.s ?? DEFAULT_START, date === today, nowMin);
             setStartMin(slot.s);
@@ -301,7 +308,8 @@ function LogWorkForm({ options, firstDay, projects, settings, dayEntries, daySta
                         <Icon name="checkCircle" /><div className="grow">{justLogged} Log another below, or close the window when you're done.</div>
                     </div>
                 )}
-                {!ed && <ExcuseNote excuse={day.data?.date.slice(0, 10) === date ? day.data?.excuse : null} />}
+                {!ed && <ExcuseNote excuse={dayNow?.excuse} />}
+                <RefusedNote refused={dayNow?.refused ?? []} />
                 {schedule.data?.day.holiday && (
                     <div className="banner" role="note"><Icon name="info" /><div className="grow">{schedule.data.day.holiday} is a company holiday: a paid day off. Hours you log on it wait for a super admin's approval.</div></div>
                 )}
@@ -373,7 +381,7 @@ function LogWorkForm({ options, firstDay, projects, settings, dayEntries, daySta
  * Where the window opens (the prototype's rules): an edited entry where it is; overtime from the end of
  * the working day up to now; given times as given; otherwise the day's first free time.
  */
-function firstSlot(o: LogWorkOptions, day: string, entries: WorkEntry[], dayStart: number, dayEnd: number | null, today: string, nowMin: number): { s: number; d: number } {
+function firstSlot(o: LogWorkOptions, day: string, entries: { startedAt: string; endedAt: string }[], dayStart: number, dayEnd: number | null, today: string, nowMin: number): { s: number; d: number } {
     if (o.edit) return { s: minutesOfDay(o.edit.startedAt), d: o.edit.minutes };
     const isToday = day === today;
     // a day off is all overtime, and today's overtime can't start before the working day ends: the usual slot

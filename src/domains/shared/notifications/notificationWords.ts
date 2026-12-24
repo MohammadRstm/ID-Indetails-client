@@ -166,6 +166,22 @@ export function describe(note: Notification, reader: Reader): NotificationView {
                 text: `Weekly summary: you logged ${fmtDur(n(p.minutes))} last week`,
                 sub: `Across ${plural(n(p.projects), "project")} · ${plural(n(p.entries), "entry", "entries")}`, icon: "reports", route: "/design/my-work",
             };
+        // a super admin refused hours they logged, took it back, or lets them log the time again
+        case "hours_refused":
+            return {
+                text: `${fmtDur(n(p.minutes))} you logged on ${fmtDate(s(p.day))} ${n(p.minutes) === 1 ? "was" : "were"} refused${p.reason ? `: ${s(p.reason)}` : ""}`,
+                sub: p.relogOpen === true ? "You can log that time again" : "It can't be logged again unless a super admin allows it",
+                icon: "x", route: "/design/my-work",
+            };
+        case "hours_refusal_changed":
+            return p.change === "undone"
+                ? { text: `${fmtDur(n(p.minutes))} refused on ${fmtDate(s(p.day))} count again`, sub: "The refusal was undone: don't log them again", icon: "checkCircle", route: "/design/my-work" }
+                : { text: `You can log the time refused on ${fmtDate(s(p.day))} again`, sub: fmtDur(n(p.minutes)), icon: "clock", route: "/design/my-work" };
+        case "refused_hours_logged":
+            return {
+                text: `${s(p.name) || who} logged time again that was refused on ${fmtDate(s(p.day))}`,
+                sub: `${fmtDur(n(p.minutes))}: it counts now, and you can refuse it again`, icon: "clock", route: `/design/people/${n(p.userId)}`,
+            };
         // the morning after a working day logged short: a reminder, as logging stays open all month
         case "hours_missed":
             return {

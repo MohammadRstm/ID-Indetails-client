@@ -119,6 +119,17 @@ group("A notification's words", () => {
         expect(describe(edited, { ...designer, domain: "execution" })).toMatchObject({ route: "/execution/boq-sites/7?boq=51" });
     });
 
+    it("tell someone their hours were refused, and a super admin that they were logged again", () => {
+        const refused = { day: "2026-09-29", minutes: 60, reason: "You were on site that hour" };
+        expect(describe(note("hours_refused", { ...refused, relogOpen: false }), designer))
+            .toMatchObject({ text: "1h 00m you logged on Sep 29 were refused: You were on site that hour", sub: "It can't be logged again unless a super admin allows it", route: "/design/my-work" });
+        expect(describe(note("hours_refused", { ...refused, relogOpen: true }), designer).sub).toBe("You can log that time again");
+        expect(describe(note("hours_refusal_changed", { day: "2026-09-29", minutes: 60, change: "undone" }), designer).text).toBe("1h 00m refused on Sep 29 count again");
+        expect(describe(note("hours_refusal_changed", { day: "2026-09-29", minutes: 60, change: "opened" }), designer).text).toBe("You can log the time refused on Sep 29 again");
+        expect(describe(note("refused_hours_logged", { userId: 4, name: "Sarah Haddad", day: "2026-09-29", minutes: 60 }), { ...admin, isSuperAdmin: true }))
+            .toMatchObject({ text: "Sarah Haddad logged time again that was refused on Sep 29", route: "/design/people/4" });
+    });
+
     it("tell all staff about company holidays, and open them where each reader sees them", () => {
         const sup: Reader = { ...admin, isSuperAdmin: true };
         const added = note("holiday_added", { name: "Christmas", days: ["2026-12-25"], firstDay: "2026-12-25", lastDay: "2026-12-25" }, { actor: nadia, subjectType: "holiday", subjectId: 4 });

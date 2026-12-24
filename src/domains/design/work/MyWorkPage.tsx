@@ -22,6 +22,8 @@ import DayLogCard from "./DayLogCard";
 import { useDeleteWithUndo } from "./useDeleteWithUndo";
 import { openLogWork } from "./logWorkStore";
 import { MadeUpDayCard } from "./MadeUp";
+import { RefusedDayCard } from "./RefusedHours";
+import { useRefusedHours, type RefusedHours } from "./refusalApi";
 import ReopenedMonthsBanner from "./ReopenedMonthsBanner";
 import { useMyEntries, useMyProjects, useMyShortDaysIn, useMyWorkSummary, type WorkEntry } from "./workApi";
 import { loadFailed } from "@/api/queryState";
@@ -79,7 +81,14 @@ export default function MyWorkPage() {
     const since = (cut ? oldest : range.from ?? oldest) ?? today;
     const logged = new Set(groups.map((g) => g.key));
     const empty = entries.data ? [...shortDays.values()].filter((d) => d.madeUpMinutes > 0 && d.date >= since && !logged.has(d.date)) : [];
-    const cards = [...shown.map((g) => ({ key: g.key, items: g.items })), ...empty.map((d) => ({ key: d.date, items: null }))]
+    // refused hours, on their days; a day where nothing else was logged gets a card of its own. The API gives a year at most
+    const yearAgo = addDays(today, -365);
+    const refusedFrom = (cut ? oldest : range.from) ?? yearAgo;
+    const refusals = useRefusedHours(null, refusedFrom > yearAgo ? refusedFrom : yearAgo, today, wholeDays && !!entries.data);
+    const refused = new Map<string, RefusedHours[]>();
+    if (wholeDays) for (const r of refusals.data ?? []) refused.set(r.day, [...(refused.get(r.day) ?? []), r]);
+    const bare = [...new Set([...empty.map((d) => d.date), ...refused.keys()])].filter((d) => !logged.has(d));
+    const cards = [...shown.map((g) => ({ key: g.key, items: g.items })), ...bare.map((d) => ({ key: d, items: null }))]
         .sort((a, b) => b.key.localeCompare(a.key));
     const daily = new Map((s?.daily ?? []).map((d) => [d.day, d]));
     const halfYearAgo = addDays(today, -180);
@@ -143,8 +152,9 @@ export default function MyWorkPage() {
                         : !entries.data ? <div className="panel"><div className="panel-body"><SkeletonLines lines={6} /></div></div>
                             : cards.map(({ key, items }) => {
                                 const short = shortDays.get(key);
-                                if (items) return <DayLogCard key={key} day={key} entries={items} short={short} canLog={canLog} onDelete={del} />;
-                                return short && <MadeUpDayCard key={key} day={short} />;
+                                if (items) return <DayLogCard key={key} day={key} entries={items} short={short} refused={refused.get(key)} canLog={canLog} onDelete={del} />;
+                                if (short && short.madeUpMinutes > 0) return <MadeUpDayCard key={key} day={short} refused={refused.get(key)} />;
+                                return <RefusedDayCard key={key} day={key} refused={refused.get(key) ?? []} />;
                             })}
                     {entries.data && cards.length === 0 && (
                         <div className="panel">

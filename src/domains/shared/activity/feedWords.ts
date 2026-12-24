@@ -76,6 +76,9 @@ const WORDS: Record<string, Words> = {
     work_entry_updated: { icon: "edit", text: (e, p) => `edited ${entryLength(p)} on ${project(e)}` },
     work_entry_deleted: { icon: "trash", text: (e, p) => `deleted ${entryLength(p)} on ${project(e)}` },
     work_entry_restored: { icon: "refresh", text: (e, p) => `restored ${entryLength(p)} on ${project(e)}` },
+    work_entry_refused: { icon: "x", text: (e, p) => `refused ${num(p.minutes) != null ? fmtDur(num(p.minutes)!) : "hours"} logged on ${project(e)}` },
+    work_entry_refusal_undone: { icon: "refresh", text: (e, p) => `undid the refusal of ${num(p.minutes) != null ? fmtDur(num(p.minutes)!) : "hours"} on ${project(e)}` },
+    work_entry_refusal_opened: { icon: "clock", text: (e, p) => `let ${num(p.minutes) != null ? fmtDur(num(p.minutes)!) : "hours"} refused on ${project(e)} be logged again` },
     work_entry_commented: { icon: "chat", text: (e) => `commented on work on ${project(e)}` },
 
     // time off (the person is the subject; only those who decide it see these)

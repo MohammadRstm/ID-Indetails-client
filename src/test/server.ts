@@ -4,13 +4,14 @@ import { STARTING_CATEGORIES, type CategoryDomain } from "@/domains/shared/finan
 
 /**
  * The mock API every test talks to. Tests add their own handlers with `server.use(...)`, which come first. The few here
- * answer what many pages ask in passing: no month is reopened for logging unless a test says so, each business has
+ * answer what many pages ask in passing: no month is reopened for logging and nobody's hours are refused unless a test says so, each business has
  * the expense categories it started with, the company's cash book has nothing in it (Settings › Finance), Higgsfield
  * isn't set up for the Library, and this is not the demo server (its address doesn't exist, as in production).
  */
 export const server = setupServer(
     http.get("/api/demo", () => HttpResponse.json({ type: "not_found", code: "not_found", message: "Not found." }, { status: 404 })),
     http.get("/api/reopened-months", () => HttpResponse.json([])),
+    http.get("/api/work-entries/refusals", () => HttpResponse.json([])),
     // the Accounts page asks which figures the platforms give: never asked, unless a test says otherwise
     http.get("/api/social/analytics/metric-checks", () => HttpResponse.json({ configured: true, checkedAt: null, metrics: [] })),
     // the Library asks what Higgsfield is making: it isn't set up, unless a test says otherwise
