@@ -68,14 +68,14 @@ export const work: Article[] = [
         title: "Company holidays",
         category: "work",
         who: hasAny(P.PROJECT_VIEW, P.COMPANY_VIEW),
-        summary: "Days the whole company has off with pay. They show on your Calendar and on the company calendar, and you're told when one is added, changed or removed.",
+        summary: "Days the whole company has off with pay. They show on your Calendar and on the company calendar, and you're told when one is added, changed or removed, and reminded before it.",
         ask: ["holiday", "holidays", "company holidays", "public holidays", "bank holiday", "office closed", "day off for everyone", "next holiday", "add holiday", "remove holiday"],
         blocks: [
             list(
                 "A holiday is a paid day off for every Design employee who works that day: nothing is expected, and the day doesn't count as time off.",
                 "A holiday on a weekend or on your own day off changes nothing. Admins, super admins and site staff are on a fixed salary, so a holiday changes nothing for their pay either.",
                 "Hours logged on a holiday wait for a super admin, who approves them as overtime or as normal hours, or declines them; you're told which.",
-                "Everyone is told when a holiday is added, changed or removed. Clients never see holidays.",
+                "Everyone is told when a holiday is added, changed or removed, and reminded 5 days and 1 day before it. Clients never see holidays.",
             ),
             // the company calendar's readers are sent there; everyone else to their own Calendar, which shows holidays too
             only(and(has(P.PROJECT_VIEW), not(has(P.COMPANY_VIEW))), links(link("Open your calendar", { business: "calendar" }))),
