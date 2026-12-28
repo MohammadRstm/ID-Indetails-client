@@ -7,7 +7,6 @@ import { describe as words, type Reader } from "@/domains/shared/notifications/n
 import { money } from "@/shared/format/money";
 import { note } from "@/test/fixtures/notifications";
 import { projectWork, projectWorkHandlers } from "@/test/fixtures/project";
-import { work } from "@/test/fixtures/work";
 import { personas, withPermissions } from "@/test/personas";
 import { renderApp } from "@/test/renderApp";
 import { splitEqually } from "./departmentsApi";
