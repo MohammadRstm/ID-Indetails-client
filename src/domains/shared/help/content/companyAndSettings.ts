@@ -107,7 +107,9 @@ export const company: Article[] = [
         blocks: [
             list(
                 "Pick the period at the top: a month, a quarter or a year.",
-                "**What the company keeps**: each business's profit, then company expenses, fixed salaries, paid leave and the overtime premium, then the company's net profit.",
+                "**Company net profit** comes first: what the company keeps after its expenses, and how much of those expenses the two businesses' profit covers.",
+                "**Where the money went** draws it: each business's profit, then what each kind of expense took. Open **Expenses** under it for every line.",
+                "Each colour means one thing: Design and Execution each have their own, everything spent shares one, red is a loss and amber is money clients still owe.",
                 "Each business's card has **Manage**, to step into it.",
                 "**People** and **Departments** tabs cover both businesses.",
             ),

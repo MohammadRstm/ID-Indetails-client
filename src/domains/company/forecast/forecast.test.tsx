@@ -74,7 +74,7 @@ describe("The company's forecast", () => {
         renderApp("/company/overview?tab=forecast", noMoney,
             http.get(forecastAt, () => { asked.push("forecast"); return HttpResponse.json(forecast); }), ...companyHandlers);
 
-        expect(await screen.findByText("What the company keeps")).toBeInTheDocument();
+        expect(await screen.findByText("Company net profit")).toBeInTheDocument();
         expect(screen.queryByRole("tab", { name: "Forecast" })).not.toBeInTheDocument();
         expect(asked).toEqual([]);
     });

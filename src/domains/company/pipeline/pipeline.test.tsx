@@ -64,7 +64,7 @@ describe("The company's pipeline", () => {
         renderApp("/company/overview?tab=pipeline", noMoney,
             http.get(pipelineAt, () => { asked.push("pipeline"); return HttpResponse.json(pipeline); }), ...companyHandlers);
 
-        expect(await screen.findByText("What the company keeps")).toBeInTheDocument();
+        expect(await screen.findByText("Company net profit")).toBeInTheDocument();
         expect(screen.queryByRole("tab", { name: "Pipeline" })).not.toBeInTheDocument();
         expect(asked).toEqual([]);
     });
