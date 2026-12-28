@@ -1,5 +1,5 @@
 import type { Permissions } from "@/app/permissions/permissions";
-import { areasOf } from "@/app/routing/areas";
+import { areasOf, switchesBusiness } from "@/app/routing/areas";
 import { homePath } from "@/app/routing/home";
 import { domainNav, leadsNav, socialNav, talentNav, websiteNav } from "@/app/routing/routeTable";
 import type { IconName } from "@/shared/icons/icons";
@@ -18,10 +18,11 @@ export type BarTab = {
 /**
  * The page a person's bar keeps one tap away besides Home: an admin's Projects (the website's Analytics, social media's Accounts, Lead Search's Leads,
  * talent's Applicants), an employee's
- * My work, site staff's My sites. People who reach several areas start on the launcher and have no such tab.
+ * My work, site staff's My sites. A hybrid employee's is the one of the business they are in. People who reach several
+ * areas start on the launcher and have no such tab.
  */
-function pageTab(p: Permissions): BarTab | null {
-    const areas = areasOf(p);
+function pageTab(p: Permissions, area: ShellArea): BarTab | null {
+    const areas = switchesBusiness(p) ? [area.kind === "domain" ? area.domain : "design" as const] : areasOf(p);
     if (areas.length !== 1) return null;
     const [only] = areas;
     if (only === "company") return null;
@@ -37,7 +38,7 @@ export function barTabs(p: Permissions, area: ShellArea): BarTab[] {
     const home = homePath(p);
     if (home === "/no-access") return [];
     const base = areaBase(area);
-    const page = pageTab(p);
+    const page = pageTab(p, area);
     return [
         { key: "home", label: "Home", icon: "home", path: home, section: null },
         { key: "search", label: "Search", icon: "search", path: null, section: null },

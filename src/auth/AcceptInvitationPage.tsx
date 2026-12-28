@@ -10,6 +10,7 @@ import LoadError from "@/shared/components/Feedback/LoadError";
 import Field, { FieldError } from "@/shared/components/Forms/Field";
 import PhoneField from "@/shared/components/Forms/PhoneField";
 import { useForm } from "@/shared/components/Forms/useForm";
+import { worksIn } from "@/shared/format/labels";
 import { fmtDateY } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import AuthLayout from "./AuthLayout";
@@ -97,7 +98,7 @@ export default function AcceptInvitationPage() {
     }
 
     const invite = preview.data;
-    const joining = [ROLE_LABEL[invite.role] ?? invite.role, invite.domain && `in ${invite.domain === "design" ? "Design" : "Execution"}`]
+    const joining = [ROLE_LABEL[invite.role] ?? invite.role, invite.domain && `in ${worksIn(invite.domain, invite.isHybrid)}`]
         .filter(Boolean)
         .join(" ");
 

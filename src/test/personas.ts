@@ -2,7 +2,7 @@ import type { CurrentUser } from "@/api/types";
 import { P, type PermissionCode } from "@/app/permissions/codes";
 
 /*
- * The six kinds of people, with exactly the permissions the API gives each role by default
+ * The kinds of people, with exactly the permissions the API gives each role by default
  * (PermissionCatalog + EffectivePermissions.RoleDefaults). Tests render pages as each of them.
  */
 
@@ -50,7 +50,7 @@ const OWN_WORK: PermissionCode[] = [P.WORK_ENTRY_CREATE, P.WORK_ENTRY_VIEW_OWN, 
 
 const without = (codes: PermissionCode[], ...remove: PermissionCode[][]) => codes.filter((c) => !remove.flat().includes(c));
 
-export type PersonaName = "superAdmin" | "designAdmin" | "executionAdmin" | "designEmployee" | "executionEmployee" | "websiteAdmin" | "socialAdmin" | "talentAdmin";
+export type PersonaName = "superAdmin" | "designAdmin" | "executionAdmin" | "designEmployee" | "executionEmployee" | "hybridEmployee" | "websiteAdmin" | "socialAdmin" | "talentAdmin";
 
 function user(id: number, first: string, role: string, domain: string | null, permissions: PermissionCode[], position: string | null): CurrentUser {
     return {
@@ -67,6 +67,7 @@ function user(id: number, first: string, role: string, domain: string | null, pe
         photoFileId: null,
         mustChangePassword: false,
         permissions: [...permissions].sort(),
+        isHybrid: false,
         isJoker: false,
         visibleDomains: domain ? [domain] : ["design", "execution", "website", "social", "leads", "talent"],
         protonReplySuggestions: true,
@@ -74,14 +75,24 @@ function user(id: number, first: string, role: string, domain: string | null, pe
     };
 }
 
+const DESIGN_EMPLOYEE: PermissionCode[] = [
+    P.PROJECT_VIEW, P.REQUIREMENT_VIEW, P.REQUIREMENT_COMPLETE_OWN, P.MEETING_CREATE, P.WORK_ENTRY_CREATE, P.WORK_ENTRY_VIEW_OWN, P.TIME_OFF_REQUEST, P.PROTON_USE,
+];
+const EXECUTION_EMPLOYEE: PermissionCode[] = [
+    P.PROJECT_VIEW, P.REQUIREMENT_VIEW, P.REQUIREMENT_COMPLETE_OWN, P.MEETING_CREATE, P.LABOUR_REPORT_CREATE, P.SITE_LOG_CREATE, P.SUPPLIER_ORDER_CREATE, P.PROTON_USE,
+];
+
 export const personas: Record<PersonaName, CurrentUser> = {
     superAdmin: user(1, "Rana", "super_admin", null, without(ALL, OWN_WORK), "Managing director"),
     designAdmin: user(2, "Nadia", "admin", "design", without(ALL, COMPANY_ONLY, SUPER_ADMIN_ONLY, EXECUTION_ONLY, OWN_WORK, CLIENT_PORTAL, WEBSITE, SOCIAL, SOCIAL_ANALYTICS, SOCIAL_ADS, LEAD_SEARCH, TALENT), "Design director"),
     executionAdmin: user(3, "Karim", "admin", "execution", without(ALL, COMPANY_ONLY, SUPER_ADMIN_ONLY, DESIGN_ONLY, WEBSITE, SOCIAL, SOCIAL_ANALYTICS, SOCIAL_ADS, LEAD_SEARCH, TALENT), "Operations manager"),
-    designEmployee: user(4, "Sarah", "employee", "design",
-        [P.PROJECT_VIEW, P.REQUIREMENT_VIEW, P.REQUIREMENT_COMPLETE_OWN, P.MEETING_CREATE, P.WORK_ENTRY_CREATE, P.WORK_ENTRY_VIEW_OWN, P.TIME_OFF_REQUEST, P.PROTON_USE], "Interior designer"),
-    executionEmployee: user(5, "Tarek", "employee", "execution",
-        [P.PROJECT_VIEW, P.REQUIREMENT_VIEW, P.REQUIREMENT_COMPLETE_OWN, P.MEETING_CREATE, P.LABOUR_REPORT_CREATE, P.SITE_LOG_CREATE, P.SUPPLIER_ORDER_CREATE, P.PROTON_USE], "Site engineer"),
+    designEmployee: user(4, "Sarah", "employee", "design", DESIGN_EMPLOYEE, "Interior designer"),
+    executionEmployee: user(5, "Tarek", "employee", "execution", EXECUTION_EMPLOYEE, "Site engineer"),
+    // a Design employee who also works in Execution: what an employee of each has, and both businesses open
+    hybridEmployee: {
+        ...user(10, "Jad", "employee", "design", [...new Set([...DESIGN_EMPLOYEE, ...EXECUTION_EMPLOYEE])], "Interior architect"),
+        isHybrid: true, visibleDomains: ["design", "execution"],
+    },
     // the website's staff: admins with the website's permissions and nothing else
     websiteAdmin: user(6, "Lea", "admin", "website", WEBSITE, "Web editor"),
     // social media's staff: admins who view, draft and see how their posts do, but cannot publish or change the settings unless it is given them.

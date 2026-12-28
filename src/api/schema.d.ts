@@ -3965,6 +3965,51 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/employees/{userId}/hybrid": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    userId: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["SetHybridRequest"];
+                    "application/json": components["schemas"]["SetHybridRequest"];
+                    "text/json": components["schemas"]["SetHybridRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["EmployeeResponse"];
+                        "text/json": components["schemas"]["EmployeeResponse"];
+                        "text/plain": components["schemas"]["EmployeeResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/employees/{userId}/labour-cost": {
         parameters: {
             query?: never;
@@ -24474,6 +24519,7 @@ export interface components {
         CreateInvitationRequest: {
             domainCode?: null | string;
             email?: string;
+            isHybrid?: boolean;
             pay?: null | components["schemas"]["InvitationPayRequest"];
             position?: null | string;
             role?: string;
@@ -24571,6 +24617,7 @@ export interface components {
             firstName: string;
             /** Format: int64 */
             id: number;
+            isHybrid: boolean;
             isJoker: boolean;
             /** Format: date */
             joinedOn: null | string;
@@ -24899,6 +24946,7 @@ export interface components {
             fixedPayFrom: null | string;
             /** Format: int64 */
             id: number;
+            isHybrid: boolean;
             isJoker: boolean;
             /** Format: date */
             joinedOn: null | string;
@@ -24924,6 +24972,7 @@ export interface components {
             firstName: null | string;
             /** Format: int64 */
             id: number;
+            isHybrid: boolean;
             isJoker: boolean;
             /** Format: date */
             joinedOn: null | string;
@@ -25539,6 +25588,7 @@ export interface components {
             email: string;
             /** Format: date-time */
             expiresAt: string;
+            isHybrid: boolean;
             position: null | string;
             role: string;
             team: null | string;
@@ -30410,6 +30460,9 @@ export interface components {
             amountUsd?: number;
             note?: null | string;
         };
+        SetHybridRequest: {
+            isHybrid?: boolean;
+        };
         SetLabourDefaultsRequest: {
             /** Format: double */
             dailyPay?: number;
@@ -33028,6 +33081,7 @@ export interface components {
             domain: null | string;
             /** Format: date */
             fixedPayFrom: null | string;
+            isHybrid: boolean;
             isJoker: boolean;
             isLocked: boolean;
             overrides: components["schemas"]["PermissionOverrideResponse"][];

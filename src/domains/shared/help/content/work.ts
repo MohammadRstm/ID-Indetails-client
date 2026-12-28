@@ -380,7 +380,7 @@ export const work: Article[] = [
         title: "Writing the daily log",
         category: "work",
         who: executionEmployee,
-        summary: "Daily log is your home: write what happened on a site as it happens, one log at a time, and find any earlier one by its site, day or words.",
+        summary: "Write what happened on a site as it happens, one log at a time, and find any earlier one by its site, day or words.",
         ask: ["daily log", "log", "summary", "what happened", "site diary", "delivery", "missing", "delay", "my sites"],
         blocks: [
             steps(

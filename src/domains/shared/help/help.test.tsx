@@ -22,6 +22,7 @@ const HOME: Record<PersonaName, ShellArea> = {
     executionAdmin: { kind: "domain", domain: "execution", section: "help" },
     designEmployee: { kind: "domain", domain: "design", section: "help" },
     executionEmployee: { kind: "domain", domain: "execution", section: "help" },
+    hybridEmployee: { kind: "domain", domain: "design", section: "help" },
     websiteAdmin: { kind: "website", section: "help" },
     socialAdmin: { kind: "social", section: "help" },
     talentAdmin: { kind: "talent", section: "help" },
@@ -101,6 +102,20 @@ describe("Help's content", () => {
         for (const admin of [sa, da, xa]) for (const id of ["log-work", "timer", "my-pay"]) expect(admin, id).not.toContain(id);
         // everyone reads the basics
         for (const list of [sa, da, xa, de, xe]) expect(list).toEqual(expect.arrayContaining(["sign-in", "change-password", "privacy", "roles", "report-bug"]));
+    });
+
+    it("gives a hybrid employee both businesses' guides, and how to go from one to the other", () => {
+        const he = readable(ctxOf("hybridEmployee"));
+        expect(he).toEqual(expect.arrayContaining(["log-work", "hours-balance", "daily-log", "labour-week", "both-businesses"]));
+        expect(he).not.toContain("areas");
+        const link = linksOf(ARTICLE_BY_ID.get("both-businesses")!.blocks, ctxOf("hybridEmployee")).flatMap((l) => resolveLink(l, ctxOf("hybridEmployee"), 10));
+        expect(link.map((l) => l.path)).toEqual(["/execution/sites"]);
+        expect(top(ctxOf("hybridEmployee"), "switch to execution")[0]).toBe("both-businesses");
+        for (const other of ["superAdmin", "designEmployee", "executionEmployee"] as const) expect(readable(ctxOf(other)), other).not.toContain("both-businesses");
+        // letting someone work in both is explained to those who see both
+        expect(readable(ctxOf("superAdmin"))).toContain("work-in-both");
+        for (const other of ["designAdmin", "executionAdmin", "hybridEmployee"] as const) expect(readable(ctxOf(other)), other).not.toContain("work-in-both");
+        expect(top(ctxOf("superAdmin"), "hybrid employee")[0]).toBe("work-in-both");
     });
 
     it("gives the website's staff the website's guides and none of the businesses'", () => {

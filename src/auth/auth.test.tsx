@@ -51,6 +51,30 @@ describe("signing in", () => {
     });
 });
 
+describe("an invitation", () => {
+    const invitation = (extra: object) => http.post("/api/invitations/validate", () => HttpResponse.json({
+        email: "jad@hourline.test", role: "employee", domain: "design", team: "Interiors", position: null, expiresAt: "2030-01-01T00:00:00Z", isHybrid: false, ...extra,
+    }));
+
+    it("says which business they join", async () => {
+        server.use(invitation({}));
+        renderApp("/accept-invitation?token=abc", null);
+        expect(await screen.findByText(/You're joining as employee in Design · Interiors\./)).toBeInTheDocument();
+    });
+
+    it("says that they'll work in both businesses", async () => {
+        server.use(invitation({ isHybrid: true }));
+        renderApp("/accept-invitation?token=abc", null);
+        expect(await screen.findByText(/You're joining as employee in Design and Execution · Interiors\./)).toBeInTheDocument();
+    });
+
+    it("names the service its staff join", async () => {
+        server.use(invitation({ role: "admin", domain: "website", team: null }));
+        renderApp("/accept-invitation?token=abc", null);
+        expect(await screen.findByText(/You're joining as admin in Website\./)).toBeInTheDocument();
+    });
+});
+
 describe("coming back", () => {
     it("restores the session after a moment when the server was briefly unavailable", async () => {
         renderApp("/design/log-hours", personas.designEmployee,

@@ -36,6 +36,8 @@ export type ProfilePerson = {
     position: string | null;
     team: { id: number; name: string } | null;
     domain: string | null;
+    /** A Design employee who also works in Execution. */
+    isHybrid?: boolean;
     /** A super admin's pay is always a monthly salary. */
     role?: string;
     status?: string;

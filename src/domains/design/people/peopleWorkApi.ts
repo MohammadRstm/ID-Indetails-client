@@ -181,6 +181,15 @@ export function useMoveEmployee(userId: number) {
     });
 }
 
+/** Whether a Design employee also works in Execution; turned off, they come off their sites (employee:manage, seeing both businesses). */
+export function useSetHybrid(userId: number) {
+    const changed = useAccountChanged();
+    return useMutation({
+        mutationFn: async (isHybrid: boolean) => (await http.put<Employee>(`/employees/${userId}/hybrid`, { isHybrid })).data,
+        onSuccess: changed,
+    });
+}
+
 /** Emails a fresh sign-up link; the old one stops working (employee:invite). */
 export function useResendInvitation(userId: number) {
     return useMutation({

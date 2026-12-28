@@ -1,8 +1,9 @@
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { P } from "@/app/permissions/codes";
 import { companyHandlers } from "@/test/fixtures/company";
+import { siteHandlers } from "@/test/fixtures/site";
 import { personas, withPermissions } from "@/test/personas";
 import { renderApp } from "@/test/renderApp";
 
@@ -37,5 +38,30 @@ describe("The launcher", () => {
         await userEvent.click(await screen.findByRole("button", { name: "Settings" }));
         expect(await screen.findByRole("heading", { name: "Settings" })).toBeInTheDocument();
         expect(window.location.pathname).toBe("/design/settings");
+    });
+});
+
+describe("a hybrid employee", () => {
+    it("goes from one business to the other with a button in the sidebar, and never meets the launcher", async () => {
+        renderApp("/company", personas.hybridEmployee, ...siteHandlers);
+        // sent to Design's Home, where they start
+        await userEvent.click(await screen.findByRole("button", { name: "Go to Execution" }));
+        expect(await screen.findByRole("heading", { name: "Daily log" })).toBeInTheDocument();
+        expect(window.location.pathname).toBe("/execution/daily-log");
+        await userEvent.click(screen.getByRole("button", { name: "Go to Design" }));
+        await waitFor(() => expect(window.location.pathname).toBe("/design/log-hours"));
+        expect(await screen.findByRole("button", { name: "Go to Execution" })).toBeInTheDocument();
+    });
+
+    it("has the launcher instead once they reach a third area", async () => {
+        renderApp("/design/help", withPermissions(personas.hybridEmployee, { grant: [P.WEBSITE_VIEW] }));
+        expect(await screen.findByRole("button", { name: "Help" })).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: /^Go to / })).not.toBeInTheDocument();
+    });
+
+    it("is offered to nobody else", async () => {
+        renderApp("/design/help", personas.designEmployee);
+        expect(await screen.findByRole("button", { name: "Help" })).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: /^Go to / })).not.toBeInTheDocument();
     });
 });

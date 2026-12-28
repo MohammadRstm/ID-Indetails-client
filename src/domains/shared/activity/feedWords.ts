@@ -278,6 +278,7 @@ const WORDS: Record<string, Words> = {
     employee_email_changed: { icon: "mail", text: (e, _p, names) => (e.subjectId === e.actor?.id ? "changed their sign-in address" : `changed ${subject(e, names)}'s sign-in address`) },
     role_changed: { icon: "shield", text: (e, p, names) => `changed ${subject(e, names)}'s access${str(p.to) ? ` to ${str(p.to)!.replace("_", " ")}` : ""}` },
     employee_moved: { icon: "arrowRight", text: (e, p, names) => `moved ${subject(e, names)} to ${DOMAIN_LABEL[str(p.to) ?? ""] ?? "another business"}` },
+    employee_hybrid_changed: { icon: "building", text: (e, p, names) => (p.isHybrid === true ? `let ${subject(e, names)} work in Execution too` : `set ${subject(e, names)} to work in Design only`) },
     pay_changed: { icon: "card", text: (e, p, names) => `changed ${subject(e, names)}'s pay${str(p.effectiveFrom) ? ` from ${fmtDate(str(p.effectiveFrom)!)}` : ""}` },
     team_created: { icon: "people", text: (_e, p) => `created the ${str(p.name) ?? "new"} department` },
     team_renamed: { icon: "edit", text: (_e, p) => `renamed the ${str(p.from) ?? ""} department to ${str(p.to) ?? "a new name"}` },

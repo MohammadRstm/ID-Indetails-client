@@ -13,7 +13,7 @@ import { SkeletonLines } from "@/shared/components/Feedback/Skeleton";
 import { ChipGroup, SearchInput } from "@/shared/components/Forms/Filters";
 import Select from "@/shared/components/Forms/Select";
 import { PersonLine } from "@/shared/components/Identity/People";
-import { DOMAIN_LABEL } from "@/shared/format/labels";
+import { worksIn } from "@/shared/format/labels";
 import { fmtDateY } from "@/shared/format/time";
 import useDebounce from "@/shared/hooks/useDebounce";
 import Icon from "@/shared/icons/Icon";
@@ -143,7 +143,7 @@ function PersonRow({ person: p, business, team }: { person: EmployeeSummary; bus
         <tr>
             <td><PersonLine person={{ id: p.id, name, photoFileId: p.photoFileId, online: p.online, domain: p.domain }} size={30} presence={!staff} link={!staff} sub={p.position || (!staff && name !== p.email && p.email)} /></td>
             <td className="nowrap">{ROLE[p.role] ?? p.role}{p.isJoker && <span className="badge" style={{ marginLeft: 6 }} title="Holds a different set of permissions from the role's">Custom</span>}</td>
-            {business && <td className="muted nowrap">{p.domain ? DOMAIN_LABEL[p.domain] ?? p.domain : "Company"}</td>}
+            {business && <td className="muted nowrap">{p.domain ? worksIn(p.domain, p.isHybrid) : "Company"}</td>}
             {team && <td className="muted nowrap">{p.team?.name ?? "-"}</td>}
             <td className="nowrap">
                 {p.status === "invited" ? <StatusBadge status="invited" />
@@ -152,7 +152,7 @@ function PersonRow({ person: p, business, team }: { person: EmployeeSummary; bus
                             : <span className="row wrap" style={{ gap: 6 }}>{staff ? <span className="muted">No account</span> : <Presence online={p.online} lastSeenAt={p.lastSeenAt} />}<OffBadge userId={p.id} /></span>}
             </td>
             <td className="muted nowrap">{p.joinedOn ? fmtDateY(p.joinedOn) : "-"}</td>
-            <td className="r"><PersonActions account={{ id: p.id, name, role: p.role, domain: p.domain, status: p.status, leftOn: p.leftOn, sessionsRevokedAt: p.sessionsRevokedAt }} /></td>
+            <td className="r"><PersonActions account={{ id: p.id, name, role: p.role, domain: p.domain, isHybrid: p.isHybrid, status: p.status, leftOn: p.leftOn, sessionsRevokedAt: p.sessionsRevokedAt }} /></td>
         </tr>
     );
 }

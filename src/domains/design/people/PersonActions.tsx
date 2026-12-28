@@ -22,20 +22,22 @@ import LoadError from "@/shared/components/Feedback/LoadError";
 import { SkeletonLines } from "@/shared/components/Feedback/Skeleton";
 import EditProfileModal from "./EditProfileModal";
 import StaffTimeOffModal from "./StaffTimeOffModal";
-import { useChangeRole, useDeactivate, useEmployee, useEndSessions, useMoveEmployee, useReactivate, useResendInvitation, useRestoreSignIn, useTeams } from "./peopleWorkApi";
+import { useChangeRole, useDeactivate, useEmployee, useEndSessions, useMoveEmployee, useReactivate, useResendInvitation, useRestoreSignIn, useSetHybrid, useTeams } from "./peopleWorkApi";
 
 export type Account = {
     id: number;
     name: string;
     role: string;
     domain: string | null;
+    /** A Design employee who also works in Execution. */
+    isHybrid?: boolean;
     status: string;
     leftOn: string | null;
     /** When a super admin ended their sessions; they can't sign in until it is restored. */
     sessionsRevokedAt?: string | null;
 };
 
-type Dialog = "profile" | "role" | "move" | "deactivate" | "reactivate" | "end-sessions" | "restore-sign-in" | "time-off" | null;
+type Dialog = "profile" | "role" | "move" | "hybrid" | "deactivate" | "reactivate" | "end-sessions" | "restore-sign-in" | "time-off" | null;
 
 const ROLES = [{ value: "employee", label: "Employee" }, { value: "admin", label: "Admin" }, { value: "super_admin", label: "Super admin" }] as const;
 const other = (d: string | null): Domain => (d === "design" ? "execution" : "design");
@@ -53,16 +55,18 @@ function Foot({ error, busy, label, danger, disabled, onCancel, onGo }: { error:
 /**
  * What an admin can do to someone's account beyond their details: their role, their business, ending and
  * restarting their employment, and a fresh invitation. The prototype had none of these; they follow the API's
- * rules (nobody changes their own account, a super admin's needs employee:invite_super_admin, and only
- * someone who sees both businesses moves people between them).
+ * rules (nobody changes their own account, a super admin's needs employee:invite_super_admin, only someone who
+ * sees both businesses moves people between them or lets them work in both, and Execution's admins don't change
+ * the account of a hybrid employee, who belongs to Design).
  */
 export default function PersonActions({ account }: { account: Account }) {
     const permissions = usePermissions();
     const me = useCurrentUser();
     const [dialog, setDialog] = useState<Dialog>(null);
     const resend = useResendInvitation(account.id);
+    const seesHome = !account.isHybrid || permissions.canSeeDomain(account.domain);
     // a super admin's account needs employee:invite_super_admin for any change
-    const guarded = account.role !== "super_admin" || permissions.has(P.EMPLOYEE_INVITE_SUPER_ADMIN);
+    const guarded = seesHome && (account.role !== "super_admin" || permissions.has(P.EMPLOYEE_INVITE_SUPER_ADMIN));
     const manage = permissions.has(P.EMPLOYEE_MANAGE) && guarded;
     const deactivated = account.status === "deactivated";
     const invited = account.status === "invited";
@@ -71,7 +75,8 @@ export default function PersonActions({ account }: { account: Account }) {
     // between the two businesses only: a service's staff stay with their service
     const canMove = manage && !deactivated && !staff && account.role !== "super_admin" && account.domain !== "website" && account.domain !== "social" && account.domain !== "talent"
         && permissions.canSeeDomain("design") && permissions.canSeeDomain("execution");
-    const canResend = invited && permissions.hasAny(P.EMPLOYEE_INVITE, P.EMPLOYEE_INVITE_SUPER_ADMIN);
+    const canSetHybrid = canMove && account.role === "employee" && account.domain === "design";
+    const canResend = invited && seesHome && permissions.hasAny(P.EMPLOYEE_INVITE, P.EMPLOYEE_INVITE_SUPER_ADMIN);
     const suspended = !!account.sessionsRevokedAt;
     const sessions = permissions.has(P.SESSION_MANAGE) && guarded && !staff;
     const canEndSessions = sessions && account.status === "active" && !suspended;
@@ -100,6 +105,7 @@ export default function PersonActions({ account }: { account: Account }) {
                         {canRecordTimeOff && <button className="pop-item" onClick={() => { close(); setDialog("time-off"); }}><Icon name="calendar" />Record time off…</button>}
                         {manage && !deactivated && !invited && !staff && <button className="pop-item" onClick={() => { close(); setDialog("role"); }}><Icon name="shield" />Change role…</button>}
                         {canMove && <button className="pop-item" onClick={() => { close(); setDialog("move"); }}><Icon name="arrowRight" />Move to {AREAS[other(account.domain)].label}…</button>}
+                        {canSetHybrid && <button className="pop-item" onClick={() => { close(); setDialog("hybrid"); }}><Icon name="building" />{account.isHybrid ? "Work in Design only…" : "Also work in Execution…"}</button>}
                         {canEndSessions && <button className="pop-item" onClick={() => { close(); setDialog("end-sessions"); }}><Icon name="logout" />End all sessions…</button>}
                         {canRestore && <button className="pop-item" onClick={() => { close(); setDialog("restore-sign-in"); }}><Icon name="refresh" />Restore sign-in…</button>}
                         {manage && !deactivated && <button className="pop-item" onClick={() => { close(); setDialog("deactivate"); }}><Icon name="lock" />Deactivate…</button>}
@@ -110,6 +116,7 @@ export default function PersonActions({ account }: { account: Account }) {
             {dialog === "profile" && <SuperAdminProfile account={account} onClose={() => setDialog(null)} />}
             {dialog === "role" && <RoleModal account={account} onClose={() => setDialog(null)} />}
             {dialog === "move" && <MoveModal account={account} onClose={() => setDialog(null)} />}
+            {dialog === "hybrid" && <HybridModal account={account} onClose={() => setDialog(null)} />}
             {dialog === "deactivate" && <DeactivateModal account={account} onClose={() => setDialog(null)} />}
             {dialog === "reactivate" && <ReactivateModal account={account} onClose={() => setDialog(null)} />}
             {dialog === "end-sessions" && <EndSessionsModal account={account} onClose={() => setDialog(null)} />}
@@ -203,6 +210,7 @@ function RoleModal({ account, onClose }: { account: Account; onClose: () => void
             <p className="hint mt">
                 {role === "super_admin" ? "A super admin sees both businesses and the company area, and belongs to neither. " : ""}
                 They get the new role's permissions; anything set just for them is cleared, and they're told.
+                {account.isHybrid ? " They no longer work in Execution too, and come off their sites." : ""}
             </p>
         </Modal>
     );
@@ -237,7 +245,40 @@ function MoveModal({ account, onClose }: { account: Account; onClose: () => void
             <p className="hint mt">
                 They keep their role and their history. They leave {AREAS[other(to)].label}'s projects and chats and see {AREAS[to].label}'s instead;
                 anything set just for them in permissions is cleared.
+                {account.isHybrid ? " They no longer work in both businesses, and come off their sites: add them again where they're needed." : ""}
             </p>
+        </Modal>
+    );
+}
+
+/** Lets a Design employee work in Execution too, or in Design only again. */
+function HybridModal({ account, onClose }: { account: Account; onClose: () => void }) {
+    const setHybrid = useSetHybrid(account.id);
+    const first = account.name.split(" ")[0];
+    const adding = !account.isHybrid;
+    const title = adding ? "Also work in Execution" : "Work in Design only";
+
+    function go() {
+        setHybrid.mutate(adding, {
+            onSuccess: () => {
+                toast({
+                    text: adding ? `${account.name} now works in Execution too` : `${account.name} now works in Design only`,
+                    sub: adding ? "Put them on a site from the site's page." : "They're off their sites. What they recorded there stays.", icon: "building",
+                });
+                onClose();
+            },
+        });
+    }
+
+    return (
+        <Modal title={title} sub={account.name} onClose={onClose}
+            foot={<Foot error={setHybrid.error} busy={setHybrid.isPending} label={title} onCancel={onClose} onGo={go} />}>
+            <p>
+                {adding
+                    ? `${first} keeps their Design work and gets what site staff have in Execution: the sites they're put on, with their daily logs and labour reports, and supplier orders.`
+                    : `${first} no longer sees Execution, and comes off the sites they look after. Their daily logs and everything they recorded there stay.`}
+            </p>
+            <p className="hint mt">Their department, pay, working hours and time off stay Design's, and permissions set just for them stay too. They're told.</p>
         </Modal>
     );
 }

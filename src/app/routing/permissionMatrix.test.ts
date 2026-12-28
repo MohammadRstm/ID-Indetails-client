@@ -44,6 +44,8 @@ const MATRIX: Record<PersonaName, Record<Domain, string>> = {
     designEmployee:    { design: "doodddddoooddoooooo dddd o dd o oo d d d dd", execution: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h h h hh" },
     // site staff: their daily log and their sites, which open from My sites, not the project list
     executionEmployee: { design: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h h h hh", execution: "ddodddddddoddoooooo oodd d dd o dd d d d oo" },
+    // a hybrid employee gets a Design employee's pages in Design and site staff's in Execution, never one of them in the other
+    hybridEmployee:    { design: "doodddddoooddoooooo dddd o dd o oo d d d dd", execution: "ddodddddddoddoooooo oodd d dd o dd d d d oo" },
     // the website's staff belong to no business
     websiteAdmin:      { design: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h h h hh", execution: "hhhhhhhhhhhhhhhhhhh hhhh h hh h hh h h h hh" },
     // so do social media's
@@ -96,7 +98,7 @@ describe("the permission matrix", () => {
             profile: "open", advances: "open", notifications: "open", messages: "open", "assistant/:chatId?": "open", help: "open",
         };
         expect(company("superAdmin")).toEqual({ ...onlyInbox, overview: "open", calendar: "open", reports: "open", overhead: "open", salaries: "open", "project-pay": "open", schedules: "open", "time-off": "open", proton: "open", higgsfield: "open", settings: "open" });
-        for (const name of ["designAdmin", "executionAdmin", "designEmployee", "executionEmployee"] as PersonaName[]) {
+        for (const name of ["designAdmin", "executionAdmin", "designEmployee", "executionEmployee", "hybridEmployee"] as PersonaName[]) {
             expect(company(name), name).toEqual(onlyInbox);
         }
         // no Proton for the website's staff; social media's hold it by default

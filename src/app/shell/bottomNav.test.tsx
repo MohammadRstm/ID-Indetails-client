@@ -64,6 +64,14 @@ describe("what each kind of person has in the bottom bar", () => {
         expect(tabs("talentAdmin")[0].path).toBe("/talent/jobs");
     });
 
+    it("gives a hybrid employee the page of the business they are in", () => {
+        const execution: ShellArea = { kind: "domain", domain: "execution", section: "sites" };
+        expect(labels("hybridEmployee")).toEqual(["Home", "Search", "My work", "Alerts", "Chat"]);
+        expect(labels("hybridEmployee", execution)).toEqual(["Home", "Search", "My sites", "Alerts", "Chat"]);
+        // Home stays Design's, where they start
+        expect(tabs("hybridEmployee", execution)[0].path).toBe("/design/log-hours");
+    });
+
     it("sends Alerts and Chat to the area being read", () => {
         const paths = (area: ShellArea) => tabs("superAdmin", area).filter((t) => t.key === "alerts" || t.key === "chat").map((t) => t.path);
         expect(paths(company)).toEqual(["/company/notifications", "/company/messages"]);
@@ -105,6 +113,7 @@ describe("the bottom bar on a phone", () => {
     it.each<[PersonaName, string, string[]]>([
         ["designEmployee", "/design/notifications", ["Home", "Search", "My work", "Alerts", "Chat"]],
         ["executionEmployee", "/execution/notifications", ["Home", "Search", "My sites", "Alerts", "Chat"]],
+        ["hybridEmployee", "/execution/notifications", ["Home", "Search", "My sites", "Alerts", "Chat"]],
         ["designAdmin", "/design/notifications", ["Home", "Search", "Projects", "Alerts", "Chat"]],
         ["executionAdmin", "/execution/notifications", ["Home", "Search", "Projects", "Alerts", "Chat"]],
         ["websiteAdmin", "/website/notifications", ["Home", "Search", "Analytics", "Alerts", "Chat"]],

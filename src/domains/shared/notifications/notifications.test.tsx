@@ -77,6 +77,9 @@ group("A notification's words", () => {
     it("tell people about their own account", () => {
         expect(describe(note("role_changed", { from: "employee", to: "admin", domain: "design", automatic: true }, { actor: nadia }), designer))
             .toMatchObject({ text: "You're now an admin", sub: "After a change to your permissions", route: "/design/profile" });
+        expect(describe(note("hybrid_changed", { isHybrid: true }, { actor: nadia }), designer))
+            .toMatchObject({ text: "You now work in Execution too", sub: "By Nadia Karam", route: "/execution" });
+        expect(describe(note("hybrid_changed", { isHybrid: false }, { actor: nadia }), designer)).toMatchObject({ text: "You now work in Design only", route: "/design" });
         expect(describe(note("hours_excused", { month: "2026-09", kind: 1, minutes: null, days: ["2026-09-03", "2026-09-04"], isPaid: false }, { actor: nadia }), designer))
             .toMatchObject({ text: "2 unpaid days off in September 2026", route: "/design/projects" });
         expect(describe(note("hours_excused", { month: "2026-08", kind: 2, minutes: null, days: [], isPaid: true }), designer).text).toBe("August 2026 excused as a whole");

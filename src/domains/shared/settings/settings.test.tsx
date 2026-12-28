@@ -527,6 +527,16 @@ describe("admins and access", () => {
         expect(await screen.findByText("Nadia Karam's permissions updated")).toBeInTheDocument();
     });
 
+    it("list both businesses' permissions for someone who works in both", async () => {
+        const hybrid = http.get("/api/users/:id/permissions", () => HttpResponse.json({ ...settings.nadiaPermissions, role: "employee", isHybrid: true }));
+        renderApp(page("admins"), rana, hybrid, ...settingsHandlers);
+        const row = (await screen.findByText("Nadia Karam")).closest("tr") as HTMLElement;
+        await userEvent.click(within(row).getByRole("button", { name: "Permissions" }));
+        const dialog = await screen.findByRole("dialog", { name: "Nadia Karam's permissions" });
+        expect(await within(dialog).findByText(/· Design and Execution/)).toBeInTheDocument();
+        expect(within(dialog).getByRole("button", { name: "Show Site work" })).toBeInTheDocument();
+    });
+
     it("grant what an action needs to be usable with it, and say so", async () => {
         const put = recorder("put", "/api/users/:id/permissions", { ...settings.nadiaPermissions, isJoker: true });
         renderApp(page("admins"), rana, put.handler, ...settingsHandlers);

@@ -361,6 +361,8 @@ export function describe(note: Notification, reader: Reader): NotificationView {
             return { text: `You're now ${/^[aeiou]/.test(ROLE[s(p.to)] ?? "") ? "an" : "a"} ${ROLE[s(p.to)] ?? s(p.to)}`, sub: p.automatic ? "After a change to your permissions" : by, icon: "shield", route: mine };
         case "domain_changed":
             return { text: `You were moved to ${areaLabel(p.to) || "another business"}`, sub: by, icon: "shield", route: p.to ? `/${s(p.to)}` : undefined };
+        case "hybrid_changed":
+            return { text: p.isHybrid ? "You now work in Execution too" : "You now work in Design only", sub: by, icon: "shield", route: p.isHybrid ? "/execution" : "/design" };
         case "team_changed":
             return { text: p.teamId == null ? "You were taken out of your department" : "You were moved to another department", sub: by, icon: "people", route: mine };
         case "permissions_changed": {

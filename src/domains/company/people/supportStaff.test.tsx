@@ -21,7 +21,7 @@ afterEach(() => vi.useRealTimers());
 const [karim] = settings.admins;
 const yasmine: Row = {
     ...karim, id: 50, email: "support-staff-1@support-staff.invalid", firstName: "Yasmine", lastName: "Nasser", role: "staff", domain: null,
-    team: null, position: "Cleaner", status: "active", online: false, lastSeenAt: null, sessionsRevokedAt: null, isJoker: false,
+    team: null, position: "Cleaner", status: "active", online: false, lastSeenAt: null, sessionsRevokedAt: null, isHybrid: false, isJoker: false,
 };
 
 function api() {

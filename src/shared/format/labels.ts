@@ -11,4 +11,7 @@ export const CLIENT_LABELS = ["Client", "Key account", "Retainer", "Agency", "Le
 
 export const DOMAIN_LABEL: Record<string, string> = { design: "Design", execution: "Execution", website: "Website", social: "Social media", leads: "Lead Search", talent: "Talent" };
 
+/** The business or service someone works in; a hybrid employee works in both businesses. */
+export const worksIn = (domain: string, isHybrid = false) => (isHybrid ? "Design and Execution" : DOMAIN_LABEL[domain] ?? domain);
+
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
