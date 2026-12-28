@@ -200,6 +200,16 @@
             "spot": "project_timeline_calendar"
         }
     },
+    "site_work_types": {
+        "open": {
+            "type": "open_project",
+            "label": "the site's work types",
+            "id": 1,
+            "domain": "execution",
+            "section": "timeline",
+            "spot": "site_work_types"
+        }
+    },
     "project_meetings": {
         "open": {
             "type": "open_project",

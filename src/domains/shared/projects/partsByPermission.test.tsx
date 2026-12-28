@@ -164,7 +164,7 @@ describe("an Execution site, by permission", () => {
         // a site has no Overview tab: its labour is in the Financials tab, open to everyone who sees the site
         expect(await screen.findByText("Weekly labour")).toBeInTheDocument();
         expect(screen.queryByText("Expenses", { selector: ".kpi-label" })).toBeNull();
-        expect(tabs()).toEqual(["Financials", "Requirements", "Meetings"]);
+        expect(tabs()).toEqual(["Financials", "Requirements", "Timeline", "Meetings"]);
         for (const name of ["Mark as done", "More actions"]) expect(screen.queryByRole("button", { name })).toBeNull();
         // its team is among the site's details
         await userEvent.click(screen.getByRole("button", { name: "Details" }));

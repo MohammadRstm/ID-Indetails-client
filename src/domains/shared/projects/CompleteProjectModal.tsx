@@ -74,7 +74,7 @@ export default function CompleteProjectModal({ project, openRequirements, contri
     }
 
     const rows: [IconName, string, string][] = [
-        ["checkCircle", "Status becomes Completed", `Completion date ${fmtDayDateY(companyToday())} · every requirement marked done, so progress is 100%.`],
+        ["checkCircle", "Status becomes Completed", `Completion date ${fmtDayDateY(companyToday())} · every requirement marked done, and progress is 100%.`],
         ["lock", execution ? "Price is locked" : "Payment is locked", internal ? "Internal projects carry no payment." : unpriced ? `No ${execution ? "BOQ was ever agreed" : "price was ever set"} - there is nothing to lock.`
             : execution ? `${m ? `${money.fmt(revenue)}, the work price and supervision, ` : "The work price "}can no longer change while the project stays closed: no BOQ or VO can be agreed or withdrawn.`
                 : m ? `${money.fmt(revenue)} can no longer be changed while the project stays closed.` : "The agreed amount can no longer be changed while the project stays closed."],
@@ -110,7 +110,7 @@ export default function CompleteProjectModal({ project, openRequirements, contri
                     <Icon name="alert" />
                     <div className="grow">
                         <b>{openRequirements} requirement{openRequirements === 1 ? " is" : "s are"} still open.</b> Completing the project marks{" "}
-                        {openRequirements === 1 ? "it" : "all of them"} as done, so progress becomes 100%. Reopening the project later puts{" "}
+                        {openRequirements === 1 ? "it" : "all of them"} as done, and progress becomes 100%. Reopening the project later puts{" "}
                         {openRequirements === 1 ? "it" : "them"} back as open.
                     </div>
                 </div>

@@ -20,6 +20,17 @@ describe("what the activity feed says", () => {
         expect(say(event("progress_set"))).toBe("updated Beit Misk show apartment's progress");
     });
 
+    it("says what changed in a site's work types and their progress", () => {
+        expect(say(event("work_items_set", { payload: { items: 3, added: ["Paint", "HVAC"], removed: ["Furniture"] } })))
+            .toBe("set the work types of Beit Misk show apartment - added Paint, HVAC; took off Furniture");
+        expect(say(event("work_items_set", { payload: { items: 3, added: [], removed: [] } }))).toBe("set the work types of Beit Misk show apartment");
+        expect(say(event("work_item_progress_set", { payload: { name: "Paint", progressPct: 40, previousPct: 60, reason: "Two rooms are open." } })))
+            .toBe("corrected Paint on Beit Misk show apartment to 40% (was 60%) - Two rooms are open.");
+        expect(say(event("work_item_progress_set"))).toBe("corrected a work type on Beit Misk show apartment");
+        expect(say(event("work_type_changed", { project: null, payload: { change: "archived", name: "Paint" } }))).toBe("archived the work type “Paint”");
+        expect(say(event("work_type_changed", { project: null, payload: { change: "reordered", name: null } }))).toBe("reordered the work types");
+    });
+
     it("says which budget version was set", () => {
         expect(say(event("budget_set", { amount: 12000, payload: { version: 2 } }))).toBe("set budget version 2 for Beit Misk show apartment - $12k");
         expect(say(event("budget_set", { payload: { version: 1 } }))).toBe("set budget version 1 for Beit Misk show apartment");

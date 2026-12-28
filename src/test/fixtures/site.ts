@@ -5,6 +5,7 @@ import { accountFigures, accountHandlers } from "./account";
 import { billing } from "./billing";
 import { boqHandlers } from "./boqs";
 import { nextCodeHandler } from "./index";
+import { siteProgressHandlers } from "./siteProgress";
 import invoicesJson from "./site/invoices.json";
 import labourDefaultsJson from "./site/labourDefaults.json";
 import labourWeekJson from "./site/labourWeek.json";
@@ -94,6 +95,8 @@ export const siteHandlers = [
     http.get("/api/site-logs", () => HttpResponse.json({ items: [], page: 1, pageSize: 25, totalCount: 0 })),
     // a client with an email and a WhatsApp number, to send to
     http.get("/api/clients/:id", () => HttpResponse.json(billing.client)),
+    // its Timeline tab: how far along each of its work types is
+    ...siteProgressHandlers,
     // the lobby's BOQs: the client BOQ agreed, a draft not chosen, a VO and two internal drafts
     ...boqHandlers,
 ];

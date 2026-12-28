@@ -22,6 +22,9 @@ export const keys = {
         scenario: (id: number, levers: object) => ["projects", "detail", id, "insights", "scenario", levers] as const,
         /** Its cost budget, each line against what it has cost: under the project, so every change to its costs refreshes it. */
         budget: (id: number) => ["projects", "detail", id, "budget"] as const,
+        /** A site's work types with how far along each is, and how they moved: under the project, so every change to it refreshes them. */
+        workItems: (id: number) => ["projects", "detail", id, "work-items"] as const,
+        workItemHistory: (id: number) => ["projects", "detail", id, "work-items", "history"] as const,
     },
     /** Orders to suppliers, kept under Execution projects: the caller's own, or everyone's with supplier_order:manage. */
     supplierOrders: {
@@ -138,6 +141,11 @@ export const keys = {
     projectTypes: {
         all: ["project-types"] as const,
         list: (includeArchived: boolean) => ["project-types", includeArchived] as const,
+    },
+    /** The kinds of work an Execution site may have (HVAC, Paint…), with or without the archived ones. */
+    workTypes: {
+        all: ["work-types"] as const,
+        list: (includeArchived: boolean) => ["work-types", includeArchived] as const,
     },
     activity: { all: ["activity"] as const },
     dashboard: {

@@ -85,6 +85,7 @@ export type ProjectPanels = {
     portal?: (project: Project) => ReactNode;
     /** Design only: the BOA, the dated record for the client of requests, submissions, meetings and comments (boa:manage). */
     boa?: (project: Project) => ReactNode;
+    /** Its own tab. Design: the project's life day by day, for those who see everyone's work. Execution: a site's progress by work type, for everyone who sees it. */
     timeline?: (project: Project) => ReactNode;
     /** Beside the project's own buttons, such as Log work. */
     actions?: (project: Project) => ReactNode;
@@ -158,7 +159,7 @@ function ProjectView({ project, panels }: { project: Project; panels: ProjectPan
     const canReport = !site && permissions.has(P.FINANCIAL_VIEW) && permissions.has(P.WORK_ENTRY_VIEW_ALL);
     const canChangeStatus = permissions.has(P.PROJECT_CHANGE_STATUS);
     const seesMoney = permissions.has(P.FINANCIAL_VIEW);
-    const timelineTab = !site && permissions.has(P.WORK_ENTRY_VIEW_ALL) && panels.timeline != null;
+    const timelineTab = panels.timeline != null && (site || permissions.has(P.WORK_ENTRY_VIEW_ALL));
     const requested = params.get("tab") as TabKey | null;
     // a link to a tab that became a part of the Financials tab (a site's old BOQs tab, say) opens that part instead
     const movedPart = requested ? panels.movedTabs?.[requested] : undefined;
@@ -223,6 +224,8 @@ function ProjectView({ project, panels }: { project: Project; panels: ProjectPan
     const moneyItems = canAddExpense || canEditBilling || canEditPricing || canNewInvoice || canRecordPayment || canUsePocket;
     // name, description, location and target date, while the project is open
     const canEditDetails = permissions.has(P.PROJECT_EDIT) && project.status !== "completed" && project.status !== "archived";
+    // a site's progress comes from its work types, which its Timeline tab corrects one by one
+    const canSetProgress = canEditDetails && !site;
     // a Design client project's departments, opened from the menu, the Financials tab or the alert of hours waiting (?departments=edit)
     const canEditDepartments = canEditDetails && !site && project.billingType === "client" && !project.finalizedAt;
     const closeDepartments = () => { params.delete("departments"); setParams(params, { replace: true }); };
@@ -303,7 +306,7 @@ function ProjectView({ project, panels }: { project: Project; panels: ProjectPan
                             {(close) => (
                                 <div>
                                     {canEditDetails && <button className="pop-item" onClick={() => { close(); setEditing(true); }}><Icon name="edit" />Edit details</button>}
-                                    {canEditDetails && <button className="pop-item" onClick={() => { close(); setSettingProgress(true); }}><Icon name="target" />Progress</button>}
+                                    {canSetProgress && <button className="pop-item" onClick={() => { close(); setSettingProgress(true); }}><Icon name="target" />Progress</button>}
                                     {canEditDepartments && (
                                         <button className="pop-item" onClick={() => { close(); params.set("departments", "edit"); setParams(params); }}><Icon name="people" />Departments</button>
                                     )}
@@ -408,7 +411,7 @@ function ProjectView({ project, panels }: { project: Project; panels: ProjectPan
             {showReport && canReport && <ReportModal project={project} onClose={() => setShowReport(false)} />}
             {deleting && <DeleteProjectModal project={project} onClose={() => setDeleting(false)} />}
             {editing && canEditDetails && <EditProjectModal project={project} onClose={() => setEditing(false)} />}
-            {settingProgress && canEditDetails && <ProgressModal project={project} onClose={() => setSettingProgress(false)} />}
+            {settingProgress && canSetProgress && <ProgressModal project={project} onClose={() => setSettingProgress(false)} />}
             {about && (
                 <ProjectDetailsModal project={project} panels={panels} days={days} onClose={() => setAbout(false)}
                     onEdit={canEditDetails ? () => { params.delete("about"); params.set("details", "1"); setParams(params); } : null} />

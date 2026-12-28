@@ -221,6 +221,8 @@ export function ProjectRequirementsTab({ project }: { project: { id: number; dom
     // ?requirement={id} opens that one's edit window (Proton fills it there)
     const [params, setParams] = useSearchParams();
     const locked = project.status === "completed" || project.status === "archived";
+    // a site's requirements are a checklist: its progress comes from its work types
+    const site = project.domain === "execution";
     const canManage = permissions.has(P.REQUIREMENT_MANAGE) && !locked;
     const canTickOwn = permissions.has(P.REQUIREMENT_COMPLETE_OWN) && !locked;
 
@@ -256,8 +258,8 @@ export function ProjectRequirementsTab({ project }: { project: { id: number; dom
     return (
         <div>
             <div className="kpis">
-                <Kpi label="Progress" value={data ? `${data.progressPct}%` : "-"} sub={<div style={{ width: 88 }}><Bar value={data?.progressPct ?? 0} hideValue /></div>} />
-                <Kpi label="Requirements done" value={data ? `${data.done} of ${data.total}` : "-"} sub={<span>progress = done ÷ total</span>} />
+                {!site && <Kpi label="Progress" value={data ? `${data.progressPct}%` : "-"} sub={<div style={{ width: 88 }}><Bar value={data?.progressPct ?? 0} hideValue /></div>} />}
+                <Kpi label="Requirements done" value={data ? `${data.done} of ${data.total}` : "-"} sub={!site && <span>progress = done ÷ total</span>} />
                 <Kpi label="Still open" value={data ? open : "-"} />
                 <Kpi label="Overdue" value={data?.overdue ?? "-"} sub={<span className={data?.overdue ? "down" : "muted"}>{data?.overdue ? "past their deadline" : "nothing late"}</span>} />
             </div>
@@ -278,7 +280,8 @@ export function ProjectRequirementsTab({ project }: { project: { id: number; dom
             )}
 
             <Panel className="mt" bodyStyle={{ paddingTop: 2 }} title="Requirements"
-                sub={`${canManage || canTickOwn ? "Tick one when it is achieved - the project's progress follows." : "The project's progress is worked out from how many are done."}${mineOpen ? ` ${mineOpen} open assigned to you.` : ""}`}
+                sub={`${site ? `${canManage || canTickOwn ? "Tick one when it is achieved. " : ""}The site's progress comes from its work types, on its Timeline.`
+                    : canManage || canTickOwn ? "Tick one when it is achieved - the project's progress follows." : "The project's progress is worked out from how many are done."}${mineOpen ? ` ${mineOpen} open assigned to you.` : ""}`}
                 tools={data && (
                     <Segmented value={show} onChange={setShow} options={[
                         { value: "all", label: `All ${data.total}` }, { value: "open", label: `Open ${open}` }, { value: "done", label: `Done ${data.done}` },
@@ -291,7 +294,7 @@ export function ProjectRequirementsTab({ project }: { project: { id: number; dom
                                     onToggle={onToggle} onEdit={setEditing} onDelete={onDelete} pointedAt={pointedAt} />
                             ) : (
                                 <Empty art="done" title={data?.total ? "Nothing here" : "No requirements yet"}
-                                    text={data?.total ? "Try another filter." : "Add what this project has to achieve. Progress is worked out from how many are done."} />
+                                    text={data?.total ? "Try another filter." : `Add what this project has to achieve.${site ? "" : " Progress is worked out from how many are done."}`} />
                             )}
             </Panel>
 

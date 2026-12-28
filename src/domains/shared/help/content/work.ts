@@ -210,7 +210,7 @@ export const work: Article[] = [
             only(designEmployee, para("**Requirements** in the sidebar lists the ones assigned to you, soonest deadline first, and narrows them to one project.")),
             only(has(P.REQUIREMENT_MANAGE), para("You may tick, untick, add, edit, assign and remove any requirement.")),
             only(and(has(P.REQUIREMENT_COMPLETE_OWN), (ctx) => !ctx.p.has(P.REQUIREMENT_MANAGE)), para("You can tick the requirements assigned to you, and untick the ones you ticked.")),
-            para("Ticking requirements moves the project's progress."),
+            only(sees("design"), para("Ticking requirements moves a Design project's progress.")),
         ],
         related: ["progress"],
     },

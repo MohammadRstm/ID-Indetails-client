@@ -8,7 +8,8 @@ const MANAGED_BY: Record<SettingsSection, PermissionCode[] | null> = {
     general: null,
     time: [P.DOMAIN_SETTINGS_MANAGE, P.WORKING_TIME_MANAGE],
     finance: [P.BILLING_SETTINGS_MANAGE, P.EXCHANGE_RATE_MANAGE, P.COMPANY_SETTINGS_MANAGE, P.WORKING_TIME_MANAGE],
-    projects: [P.DOMAIN_SETTINGS_MANAGE],
+    // on Execution it also has the sites' work types
+    projects: [P.DOMAIN_SETTINGS_MANAGE, P.SITE_PROGRESS_MANAGE],
     notifications: [P.DOMAIN_SETTINGS_MANAGE],
     teams: [P.TEAM_MANAGE],
     labels: [P.COMPANY_SETTINGS_MANAGE],
