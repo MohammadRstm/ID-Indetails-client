@@ -306,7 +306,7 @@ export const PLACES: Place[] = [
     },
     {
         key: "project-settings", icon: "projects", label: "Project settings",
-        words: ["project settings", "auto archive", "archiving", "archive projects", "logging on hold", "hold logging", "project rules"],
+        words: ["project settings", "auto archive", "archiving", "archive projects", "logging on hold", "hold logging", "project rules", "work types"],
         targets: (ctx) => settings(ctx, "projects"),
     },
     {

@@ -23,6 +23,7 @@ import ExpenseCategoriesPanel from "./ExpenseCategoriesPanel";
 import { seesSettingsSection, type SettingsSection as Section } from "./settingsSections";
 import TeamsSettings from "./TeamsSettings";
 import TimeSettings from "./TimeSettings";
+import WorkTypesSettings from "../../execution/progress/WorkTypesSettings";
 import BrandingSettings from "../../social/BrandingSettings";
 import MediaStorageSettings from "../../social/MediaStorageSettings";
 
@@ -132,7 +133,8 @@ function Settings({ domain, choice, only }: { domain: Domain | null; choice?: Ch
                     {domain && section === "finance" && <FinanceSettings domain={domain} />}
                     {(domain === "design" || domain === "execution") && section === "finance" && permissions.has(P.FINANCIAL_WRITE) && <ExpenseCategoriesPanel domain={domain} />}
                     {section === "finance" && permissions.has(P.COMPANY_VIEW) && permissions.has(P.FINANCIAL_VIEW) && <CompanyCashPanel />}
-                    {domain && section === "projects" && <ProjectSettings domain={domain} />}
+                    {domain && section === "projects" && permissions.has(P.DOMAIN_SETTINGS_MANAGE) && <ProjectSettings domain={domain} />}
+                    {domain === "execution" && section === "projects" && permissions.has(P.SITE_PROGRESS_MANAGE) && <WorkTypesSettings />}
                     {domain && section === "notifications" && <NotificationSettings domain={domain} />}
                     {domain && section === "teams" && <TeamsSettings domain={domain} />}
                     {section === "labels" && <AccountLabelsSettings />}

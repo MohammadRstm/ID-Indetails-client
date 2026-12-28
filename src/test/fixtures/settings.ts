@@ -1,6 +1,7 @@
 import { http, HttpResponse } from "msw";
 import type { Schemas } from "@/api/types";
 import { billing } from "./billing";
+import { workTypesHandler } from "./siteProgress";
 import adminsJson from "./settings/admins.json";
 import catalogJson from "./settings/catalog.json";
 import companyJson from "./settings/company.json";
@@ -37,6 +38,8 @@ export const settingsHandlers = [
     http.get("/api/exchange-rates", () => HttpResponse.json(billing.rates)),
     http.get("/api/teams", () => HttpResponse.json(settings.teams)),
     http.get("/api/permissions", () => HttpResponse.json(settings.catalog)),
+    // Execution's Projects section also has the sites' work types
+    workTypesHandler,
     http.get("/api/users/:id/permissions", () => HttpResponse.json(settings.nadiaPermissions)),
     http.get("/api/proton/company-facts", () => HttpResponse.json({ facts: [], maxFacts: 40, maxChars: 6000, usedChars: 0, canManage: true })),
     http.get("/api/employees", ({ request }) => {

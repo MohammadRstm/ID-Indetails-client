@@ -113,6 +113,8 @@ describe("Proton's UI commands", () => {
         expect(go({ surface: "auto_invoice" })).toMatchObject({ path: "/design/projects/4?invoice=auto" });
         expect(go({ surface: "blocked_change", itemId: 8 })).toMatchObject({ path: "/design/projects/4?blocked=8" });
         expect(go({ surface: "project_progress" })).toMatchObject({ path: "/design/projects/4?progress=1" });
+        // a site's progress comes from its work types: nothing sets it by hand
+        expect(go({ surface: "project_progress", domain: "execution" })).toBeNull();
         expect(go({ surface: "project_about" })).toMatchObject({ path: "/design/projects/4?about=1" });
         expect(go({ surface: "payment_history" })).toMatchObject({ path: "/design/projects/4?money=history" });
         expect(go({ surface: "project_client" })).toMatchObject({ path: "/design/projects/4?money=client" });

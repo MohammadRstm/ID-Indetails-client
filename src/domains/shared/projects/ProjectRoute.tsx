@@ -9,13 +9,14 @@ import ProjectFilesTab from "../../design/projects/portal/ProjectFilesTab";
 import ProjectHistoryTab from "../../design/projects/history/ProjectHistoryTab";
 import DesignVosTab from "../../design/projects/vos/DesignVosTab";
 import { LogWorkAction, MyProjectWork, MyTeamLine } from "../../design/work/MyProjectWork";
+import SiteTimelineTab from "../../execution/progress/SiteTimelineTab";
 import { ExecutionFinancials, SiteTeamLine } from "../../execution/projects/ExecutionOverview";
 import BillingBand from "../billing/BillingBand";
 import ProjectPayments from "../billing/ProjectPayments";
 import ProjectPage, { type ProjectPanels } from "./ProjectPage";
 import type { Project } from "./projectsApi";
 
-/** Each domain's parts of a project page. Execution sites have no work timeline: nobody logs hours on them. */
+/** Each domain's parts of a project page. */
 const PANELS: Record<Domain, ProjectPanels> = {
     design: {
         overview: (project) => <DesignProjectOverview project={project} />,
@@ -41,6 +42,7 @@ const PANELS: Record<Domain, ProjectPanels> = {
         financials: (project) => <ExecutionFinancials project={project} />,
         financialsForAll: true,
         movedTabs: { overview: "expenses", boqs: "boqs", supervision: "supervision" },
+        timeline: (project) => <SiteTimelineTab project={project} />,
         meta: (project) => <SiteTeamLine project={project} />,
     },
 };

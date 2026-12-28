@@ -71,14 +71,14 @@ export function DailyLogPage() {
     );
 }
 
-/** The sites a staff member oversees, newest first: each opens its page, where its weekly labour is reported and its progress recorded. */
+/** The sites a staff member oversees, newest first: each opens its page, where its weekly labour is reported and its progress shown. */
 export function MySitesPage() {
     const sites = useMySites();
     const navigate = useNavigate();
 
     return (
         <div className="page">
-            <PageHead title="My sites" sub="The sites you oversee. Open one to report its weekly ground labour, or, under Site staff, to write its logs and record its progress." />
+            <PageHead title="My sites" sub="The sites you oversee. Open one to report its weekly ground labour, or, under Site staff, to write its logs. Its Timeline shows how far along the work is." />
             {loadFailed(sites) ? <LoadError error={sites.error} retry={() => sites.refetch()} what="your sites" />
                 : !sites.data ? <SkeletonLines lines={4} />
                     : sites.data.length === 0 ? <Empty art="search" title="You oversee no site yet" text="An admin puts you on a site when it starts." />

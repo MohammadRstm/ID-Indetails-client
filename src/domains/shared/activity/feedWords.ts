@@ -61,6 +61,13 @@ const relabelled = (p: Payload, amount: number | null) => {
             : was ? `cleared the ${was} label from ${payment}`
                 : `changed the label of ${payment}`;
 };
+const listed = (v: unknown) => (Array.isArray(v) ? v.filter((n) => typeof n === "string").join(", ") : "");
+/** What setting a site's work types changed: " - added Paint, HVAC; took off Furniture", or nothing when only dates or weights moved. */
+const itemsChanged = (p: Payload) => {
+    const added = listed(p.added), removed = listed(p.removed);
+    const said = [added && `added ${added}`, removed && `took off ${removed}`].filter(Boolean);
+    return said.length > 0 ? ` - ${said.join("; ")}` : "";
+};
 /** " on Sep 20" for the day supervision was taken, when the event carries it (not without financial:view). */
 const takenOn = (p: Payload) => (str(p.takenOn) ? ` on ${fmtDate(str(p.takenOn)!)}` : "");
 /** A company expense's name, and the details its event carries. */
@@ -140,6 +147,13 @@ const WORDS: Record<string, Words> = {
         text: (e) => (e.amount == null ? `updated ${project(e)}'s progress`
             : `set ${project(e)} progress to ${e.amount}%${e.prevAmount != null ? ` (was ${e.prevAmount}%)` : ""}`),
     },
+    work_items_set: { icon: "list", text: (e, p) => `set the work types of ${project(e)}${itemsChanged(p)}` },
+    work_item_progress_set: {
+        icon: "trendUp",
+        text: (e, p) => `corrected ${str(p.name) ?? "a work type"} on ${project(e)}${num(p.progressPct) != null ? ` to ${num(p.progressPct)}%` : ""}`
+            + `${num(p.previousPct) != null ? ` (was ${num(p.previousPct)}%)` : ""}${str(p.reason) ? ` - ${str(p.reason)}` : ""}`,
+    },
+    work_type_changed: { icon: "list", text: (_, p) => (str(p.name) ? `${str(p.change) ?? "changed"} the work type${quoted(p.name)}` : "reordered the work types") },
     requirement_added: { icon: "plus", text: (e, p) => `added${quoted(p.text)} to ${project(e)}'s requirements` },
     requirement_updated: { icon: "edit", text: (e, p) => `edited${quoted(p.text) || " a requirement"} on ${project(e)}` },
     requirement_done: { icon: "checkCircle", text: (e, p) => `completed${quoted(p.text) || " a requirement"} on ${project(e)}` },

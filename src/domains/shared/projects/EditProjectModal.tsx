@@ -64,8 +64,11 @@ export default function EditProjectModal({ project, onClose }: { project: Projec
     const startRefused = failure.fieldErrors.startDate;
     // so is a code another project has taken since
     const codeRefused = failure.code === "project_code_taken" ? failure.message : failure.fieldErrors.projectCode;
+    // and a site's deadline while some of its work types end after it, which can move with it
+    const itemsPast = failure.code === "work_items_past_deadline" ? failure.message : undefined;
+    const targetRefused = itemsPast ?? failure.fieldErrors.targetDate;
 
-    function submit(e?: FormEvent) {
+    function submit(e?: FormEvent, moveWorkItems = false) {
         e?.preventDefault();
         if (update.isPending) return;
         if (titleError || codeError || buildingError || startError) {
@@ -81,6 +84,7 @@ export default function EditProjectModal({ project, onClose }: { project: Projec
             projectTypeId: typeId ?? 0, areaM2: Number(area) > 0 ? Number(area) : 0,
             // 0 clears it
             ...(seesMoney ? { cfaPrice } : {}),
+            ...(moveWorkItems ? { moveWorkItems } : {}),
         }).then(
             () => {
                 toast({ text: `${title.trim()} updated`, icon: "checkCircle" });
@@ -94,7 +98,7 @@ export default function EditProjectModal({ project, onClose }: { project: Projec
         <Modal surfaceId="edit_project" title="Edit project details" sub={project.title} onClose={onClose}
             foot={
                 <>
-                    <div className="grow">{update.error && !startRefused && !codeRefused ? <FieldError message={errorMessage(update.error)} /> : null}</div>
+                    <div className="grow">{update.error && !startRefused && !codeRefused && !targetRefused ? <FieldError message={errorMessage(update.error)} /> : null}</div>
                     <button className="btn" onClick={onClose}>Cancel</button>
                     <button className="btn btn-primary" disabled={update.isPending} onClick={() => submit()}>{update.isPending ? "Saving…" : "Save"}</button>
                 </>
@@ -148,7 +152,10 @@ export default function EditProjectModal({ project, onClose }: { project: Projec
                         </div>
                         <div className="field">
                             <label className="label" htmlFor="ep-target">Target completion</label>
-                            <DateInput id="ep-target" className="input mono" value={target} placeholder="Optional" onChange={setTarget} />
+                            <DateInput id="ep-target" className="input mono" value={target} placeholder="Optional"
+                                onChange={(v) => { if (update.error) update.reset(); setTarget(v); }} />
+                            <FieldError message={targetRefused} />
+                            {itemsPast && <button type="button" className="btn btn-sm mt-s" disabled={update.isPending} onClick={() => submit(undefined, true)}>Move them too</button>}
                         </div>
                     </div>
                     <div className="field mt">

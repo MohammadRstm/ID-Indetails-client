@@ -717,6 +717,7 @@ export const settings: Article[] = [
                 "**Logging on hold**: whether work can be logged on a project on hold.",
                 "**Auto-archive**: completed projects are archived once finished for 90 days with nothing new on them.",
             ),
+            only(and(sees("execution"), has(P.SITE_PROGRESS_MANAGE)), para("Execution's also has the **work types** its sites are made of (HVAC, Paint…). One a site has can be archived but not deleted, and a new name shows everywhere.")),
             links(link("Project settings", { settings: "projects" })),
         ],
         related: ["project-status"],

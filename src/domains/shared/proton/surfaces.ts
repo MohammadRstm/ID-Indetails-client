@@ -106,7 +106,8 @@ export const SURFACES: Record<ProtonSurface, SurfaceFn> = {
     // a Design client project's departments window: the page shows it while the project is open to whoever may edit it
     project_departments: (a) => onDesignProject(a, "departments=edit", a.p.has(P.PROJECT_EDIT)),
     // a project's windows that have their own link: the page shows each to whoever it offers it to
-    project_progress: (a) => onRecord(a, "projects", "progress=1", a.p.has(P.PROJECT_EDIT)),
+    // a site's progress comes from its work types, so only a Design project's is set by hand
+    project_progress: (a) => onRecord(a, "projects", "progress=1", a.domain === "design" && a.p.has(P.PROJECT_EDIT)),
     payment_history: (a) => onRecord(a, "projects", "money=history", a.p.has(P.FINANCIAL_VIEW)),
     project_client: (a) => onRecord(a, "projects", "money=client", a.domain === "design" && a.p.hasAll(P.FINANCIAL_VIEW, P.PROJECT_EDIT)),
     blocked_change: (a) => (a.itemId != null ? onRecord(a, "projects", `blocked=${a.itemId}`, a.p.has(P.FINANCIAL_VIEW)) : null),
