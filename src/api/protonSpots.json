@@ -279,17 +279,6 @@
             "spot": "site_account_labels"
         }
     },
-    "site_boq_progress": {
-        "open": {
-            "type": "open_project",
-            "label": "the progress by value",
-            "id": 1,
-            "domain": "execution",
-            "section": "financials",
-            "part": "boqs",
-            "spot": "site_boq_progress"
-        }
-    },
     "site_supervision_taken": {
         "open": {
             "type": "open_project",
