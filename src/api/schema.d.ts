@@ -10769,51 +10769,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/projects/{projectId}/departments/plan": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    projectId: number;
-                };
-                cookie?: never;
-            };
-            requestBody: {
-                content: {
-                    "application/*+json": components["schemas"]["SetDepartmentPlanRequest"];
-                    "application/json": components["schemas"]["SetDepartmentPlanRequest"];
-                    "text/json": components["schemas"]["SetDepartmentPlanRequest"];
-                };
-            };
-            responses: {
-                /** @description OK */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["ProjectDepartmentsResponse"];
-                        "text/json": components["schemas"]["ProjectDepartmentsResponse"];
-                        "text/plain": components["schemas"]["ProjectDepartmentsResponse"];
-                    };
-                };
-            };
-        };
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/projects/{projectId}/departments/shares": {
         parameters: {
             query?: never;
@@ -24701,10 +24656,6 @@ export interface components {
             /** Format: int32 */
             minutes: number;
             name: string;
-            /** Format: int32 */
-            plannedMinutes: null | number;
-            /** Format: double */
-            progress: null | number;
             /** Format: double */
             share: null | number;
             unconverted: components["schemas"]["CurrencyAmountResponse"][];
@@ -24738,12 +24689,6 @@ export interface components {
             minutes: number;
             months: components["schemas"]["DepartmentMonthResponse"][];
             person: components["schemas"]["PersonRefResponse"];
-        };
-        DepartmentPlanRequest: {
-            /** Format: double */
-            plannedHours: null | number;
-            /** Format: int64 */
-            teamId: number;
         };
         DepartmentShareRequest: {
             /** Format: int64 */
@@ -28276,14 +28221,8 @@ export interface components {
         ProjectDepartmentResponse: {
             /** Format: int64 */
             id: number;
-            /** Format: int32 */
-            loggedMinutes: null | number;
             money: null | components["schemas"]["DepartmentMoneyResponse"];
             name: string;
-            /** Format: int32 */
-            plannedMinutes: null | number;
-            /** Format: double */
-            progress: null | number;
             /** Format: double */
             share: null | number;
         };
@@ -29362,7 +29301,7 @@ export interface components {
             text: string;
         };
         /** @enum {unknown} */
-        ProtonSurface: "new_project" | "new_client" | "invite_person" | "edit_project" | "edit_client" | "project_report" | "project_payment_terms" | "add_project_expense" | "site_pricing" | "new_invoice" | "record_payment" | "new_meeting" | "add_company_expense" | "message_person" | "message_team" | "log_work" | "report_bug" | "settings_section" | "company_overview_tab" | "new_website_project" | "edit_website_project" | "file_comments" | "portal_discussion" | "portal_preview" | "invite_website_staff" | "view_project_file" | "view_boq" | "to_pocket" | "ask_pocket" | "project_departments" | "holidays" | "project_progress" | "payment_history" | "project_client" | "blocked_change" | "project_about" | "view_invoice" | "send_invoice" | "auto_invoice" | "view_receipt" | "message_group" | "announcements" | "new_social_post" | "project_budget" | "budget_history" | "new_design_vo" | "send_design_vo" | "supervision_taken" | "my_access" | "edit_my_profile" | "new_chat_group" | "all_chat_groups" | "manage_chat_group" | "rename_project_file" | "request_time_off" | "department_shares" | "departments_history" | "plan_hours" | "department_cost" | "project_contributor" | "boa_entry" | "new_site_expense" | "labour_week" | "site_staff" | "new_boq_draft" | "new_client_boq" | "new_site_vo" | "send_boq" | "edit_invoice" | "add_support_staff" | "record_staff_time_off" | "give_salary_advance" | "add_company_one_off_expense" | "new_website_service" | "new_website_location" | "new_website_social_link" | "new_social_campaign" | "edit_social_campaign" | "plan_social_posts" | "boost_social_post" | "social_ad_caps" | "social_tagged_links" | "social_consent_letter" | "bring_website_pictures" | "add_project_pictures" | "make_social_media" | "invite_social_staff" | "new_talent_job" | "edit_talent_job" | "talent_cv" | "add_talent_applicant" | "invite_talent_staff" | "start_lead_search" | "lead_deeper_look" | "edit_lead_profile" | "new_lead_search_objective" | null;
+        ProtonSurface: "new_project" | "new_client" | "invite_person" | "edit_project" | "edit_client" | "project_report" | "project_payment_terms" | "add_project_expense" | "site_pricing" | "new_invoice" | "record_payment" | "new_meeting" | "add_company_expense" | "message_person" | "message_team" | "log_work" | "report_bug" | "settings_section" | "company_overview_tab" | "new_website_project" | "edit_website_project" | "file_comments" | "portal_discussion" | "portal_preview" | "invite_website_staff" | "view_project_file" | "view_boq" | "to_pocket" | "ask_pocket" | "project_departments" | "holidays" | "project_progress" | "payment_history" | "project_client" | "blocked_change" | "project_about" | "view_invoice" | "send_invoice" | "auto_invoice" | "view_receipt" | "message_group" | "announcements" | "new_social_post" | "project_budget" | "budget_history" | "new_design_vo" | "send_design_vo" | "supervision_taken" | "my_access" | "edit_my_profile" | "new_chat_group" | "all_chat_groups" | "manage_chat_group" | "rename_project_file" | "request_time_off" | "department_shares" | "departments_history" | "department_cost" | "project_contributor" | "boa_entry" | "new_site_expense" | "labour_week" | "site_staff" | "new_boq_draft" | "new_client_boq" | "new_site_vo" | "send_boq" | "edit_invoice" | "add_support_staff" | "record_staff_time_off" | "give_salary_advance" | "add_company_one_off_expense" | "new_website_service" | "new_website_location" | "new_website_social_link" | "new_social_campaign" | "edit_social_campaign" | "plan_social_posts" | "boost_social_post" | "social_ad_caps" | "social_tagged_links" | "social_consent_letter" | "bring_website_pictures" | "add_project_pictures" | "make_social_media" | "invite_social_staff" | "new_talent_job" | "edit_talent_job" | "talent_cv" | "add_talent_applicant" | "invite_talent_staff" | "start_lead_search" | "lead_deeper_look" | "edit_lead_profile" | "new_lead_search_objective" | null;
         ProtonTableBlock: {
             columns: components["schemas"]["ProtonColumn"][];
             rows: components["schemas"]["ProtonDataRow"][];
@@ -30442,9 +30381,6 @@ export interface components {
             attachmentIds?: number[];
             body?: string;
             mentionIds?: number[];
-        };
-        SetDepartmentPlanRequest: {
-            departments?: components["schemas"]["DepartmentPlanRequest"][];
         };
         SendSocialPermissionLetterRequest: {
             letter?: components["schemas"]["SocialPermissionLetterRequest"];

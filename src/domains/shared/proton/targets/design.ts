@@ -8,7 +8,7 @@ const asAsk = (a: RecordAsk): Ask => ({ p: a.p, domain: a.domain, current: a.cur
 const ofProject: PageQueryFn = (a) => (a.parentId != null ? `project=${a.parentId}` : null);
 
 /**
- * Design's own windows and records: time off, departments, planned hours, a contributor, the BOA, a work entry, a
+ * Design's own windows and records: time off, departments, a contributor, the BOA, a work entry, a
  * requirement, a meeting, a variation order. Each opens on the page that shows it, by a flag in its link that the
  * page reads (departments=, department=, contributor=, boa=, view=, meeting=, requirement=, entry=).
  */
@@ -18,10 +18,6 @@ export const DESIGN_TARGETS = {
         // the departments' windows are on a client project's Financials tab, for those who see its money
         department_shares: (a) => onDesignProject(a, "tab=financials&departments=shares", a.p.has(P.FINANCIAL_VIEW) && a.p.has(P.FINANCIAL_WRITE)),
         departments_history: (a) => onDesignProject(a, "tab=financials&departments=history", a.p.has(P.FINANCIAL_VIEW)),
-        // planned hours are hours, not money: those who don't see the money plan them on the Analytics tab
-        plan_hours: (a) => !a.p.has(P.PROJECT_EDIT) ? null
-            : a.p.has(P.FINANCIAL_VIEW) ? onDesignProject(a, "tab=financials&departments=plan")
-                : onDesignProject(a, "tab=analytics&departments=plan", a.p.has(P.WORK_ENTRY_VIEW_ALL)),
         department_cost: (a) => a.itemId != null ? onDesignProject(a, `tab=financials&department=${a.itemId}`, a.p.has(P.FINANCIAL_VIEW)) : null,
         project_contributor: (a) => a.itemId != null ? onDesignProject(a, `tab=contributors&contributor=${a.itemId}`, a.p.has(P.WORK_ENTRY_VIEW_ALL)) : null,
         // a new row, or the row named: the BOA tab opens its editor
