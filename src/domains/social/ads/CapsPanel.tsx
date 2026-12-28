@@ -17,7 +17,7 @@ export default function CapsPanel({ caps }: { caps: AdCaps }) {
     const [askedCaps, clearCaps] = useAskedWindow("caps", true);
     const cap = (value: number | null) => (value == null ? "No cap" : fmtAdMoney(value, caps.currency));
     return (
-        <Panel title="Spending caps" sub="A boost that would plan past either cap is refused. Failed and refused boosts don't count."
+        <Panel spot="ads_caps" title="Spending caps" sub="A boost that would plan past either cap is refused. Failed and refused boosts don't count."
             tools={<button type="button" className="btn btn-sm" onClick={() => setEditing(true)}><Icon name="edit" />Change caps</button>}>
             <dl className="sa-facts" style={{ flexWrap: "wrap" }} aria-label="Spending caps">
                 <div><dt>Per boost</dt><dd>{cap(caps.perBoost)}</dd></div>

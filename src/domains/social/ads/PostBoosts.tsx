@@ -23,7 +23,7 @@ export default function PostBoosts({ post }: { post: SocialPost }) {
     // ?boost=1 (from Proton) opens the boost window, once the post has a place that can be boosted, as the Boost button does
     const [askedBoost, clearBoost] = useAskedWindow("boost", targets.length > 0 && !!data);
     return (
-        <Panel title="Boosts" sub="Ads that show this post to more people, with what each spent and brought in the last 30 days. Ad spend is a company expense."
+        <Panel spot="post_boosts" title="Boosts" sub="Ads that show this post to more people, with what each spent and brought in the last 30 days. Ad spend is a company expense."
             tools={targets.length > 0 && data ? <button type="button" className="btn btn-sm btn-primary" onClick={() => setBoosting(true)}><Icon name="trendUp" />Boost</button> : undefined}>
             {query.isError && !data ? <LoadError error={query.error} retry={() => query.refetch()} what="the boosts" />
                 : !data ? <SkeletonLines lines={2} />

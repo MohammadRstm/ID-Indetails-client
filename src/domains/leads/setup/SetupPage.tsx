@@ -10,6 +10,7 @@ import { fmtDateY } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import type { IconName } from "@/shared/icons/icons";
 import { clickable } from "@/shared/utils/clickable";
+import { rowProps } from "@/shared/utils/protonSpot";
 import {
     LEAD_INTENT, languageName, pairName, useCancelSearch, useLeadSearchProfile, useObjectives, useRunningDraft,
     type Objective, type Profile, type Search,
@@ -170,7 +171,7 @@ function ObjectivesPanel({ profile, added, onDismissAdded }: { profile: Profile;
     const listed = items.filter((o) => shows(o, show));
 
     return (
-        <Panel className="mt" title="Objectives" sub="What a search looks for: one kind of opportunity in one market and language, with its queries."
+        <Panel className="mt" title="Objectives" spot="setup_objectives" sub="What a search looks for: one kind of opportunity in one market and language, with its queries."
             tools={canEdit && (
                 <span className="row wrap" style={{ gap: 6 }}>
                     <button type="button" className="btn btn-sm" disabled={running != null} onClick={() => setDrafting("gaps")}><Icon name="target" />Suggest objectives</button>
@@ -216,7 +217,7 @@ function ObjectivesPanel({ profile, added, onDismissAdded }: { profile: Profile;
                                     </thead>
                                     <tbody>
                                         {listed.map((o) => (
-                                            <tr key={o.id} className="click" {...clickable(() => setOpen(o))}>
+                                            <tr key={o.id} className="click" {...clickable(() => setOpen(o))} {...rowProps("lead_search_objective", o.id)}>
                                                 <td className="nowrap"><b>{o.code}</b></td>
                                                 <td className="nowrap">{o.market}{o.city && <span className="muted"> · {o.city}</span>}</td>
                                                 <td className="nowrap">{languageName(o.language)}{o.dialect && <span className="muted"> · dialect</span>}</td>

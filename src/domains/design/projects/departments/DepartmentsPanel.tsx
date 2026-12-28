@@ -30,6 +30,7 @@ import {
     sharePct, splitEqually, useDepartmentHistory, useProjectDepartments, useSetDepartments, useSetShares,
     type DepartmentChange, type DepartmentMoney, type ProjectDepartment,
 } from "./departmentsApi";
+import { spotProps } from "@/shared/utils/protonSpot";
 
 const REASON_MAX = 500;
 
@@ -69,7 +70,7 @@ export default function DepartmentsPanel({ project, locked, onEditDepartments }:
     };
 
     return (
-        <div className="panel mt" role="region" aria-label="Departments">
+        <div className="panel mt" role="region" aria-label="Departments" {...spotProps("project_departments")}>
             <div className="panel-head">
                 <div className="grow">
                     <div className="panel-title">

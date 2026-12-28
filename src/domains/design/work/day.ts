@@ -1,7 +1,8 @@
 import type { Schemas } from "@/api/types";
 import { companyTimeToUtc, companyToday, dayKey, fmtH, fmtHourLabel, fmtMinutes, fmtRange, fmtTime, minutesOfDay } from "@/shared/format/time";
 import type { TrackEntry } from "./DayTrack";
-import { entryBody, type EntryMove, type SaveEntryBody, type WorkEntry } from "./workApi";
+import type { RefusedHours } from "./refusalApi";
+import { entryBody, type EntryMove, type MyDay, type SaveEntryBody, type WorkEntry } from "./workApi";
 
 /*
  * A working day as minutes after midnight, in company time (the prototype's 72-workday.js). What counts
@@ -27,6 +28,9 @@ export const snap = (m: number, step = 5) => Math.round(m / step) * step;
 export const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 type Timed = { startedAt: string; endedAt: string };
+
+/** The day's refused hours the person can't log again. */
+export const blockedHours = (day: MyDay | undefined): RefusedHours[] => (day?.refused ?? []).filter((r) => !r.relogOpen);
 
 /** An entry as minutes of `day`, clipped to it. */
 export function spanOn(entry: Timed, day: string): Span {
@@ -112,6 +116,8 @@ type LogCheck = {
     ignoreId?: number | null;
     allowFuture: boolean;
     allowOverlap: boolean;
+    /** Refused hours that can't be logged again: they block even where entries may overlap. */
+    refused?: Timed[];
 };
 
 /** What stops a log from being saved, said the prototype's way (the API checks it all again). */
@@ -121,6 +127,8 @@ export function checkLog(o: LogCheck): string | null {
     if (!o.projectId) return "Pick a project.";
     if (o.duration < MIN_ENTRY) return `An entry needs to be at least ${MIN_ENTRY} minutes.`;
     if (end > new Date() && !o.allowFuture) return `That ends in the future - work can only be logged up to ${fmtTime(new Date())} today.`;
+    const blocked = o.refused?.find((r) => new Date(r.startedAt) < end && new Date(r.endedAt) > start);
+    if (blocked) return `${fmtRange(blocked.startedAt, blocked.endedAt)} was refused. A super admin has to allow it before you can log it again.`;
     if (o.allowOverlap) return null;
     const clash = o.others
         .filter((e) => e.id !== o.ignoreId)

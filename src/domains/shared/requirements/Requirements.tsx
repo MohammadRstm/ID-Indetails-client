@@ -29,6 +29,7 @@ import {
 import { loadFailed } from "@/api/queryState";
 import FilledNote from "@/domains/shared/proton/FilledNote";
 import { fillChange, fillEmpty, useProtonForm } from "@/domains/shared/proton/formFill";
+import { rowProps } from "@/shared/utils/protonSpot";
 
 type Person = { id: number; name: string };
 
@@ -154,7 +155,7 @@ function ReqRow({ r, me, canManage, canTickOwn, onToggle, onEdit, onDelete, poin
     const canTick = canManage || (canTickOwn && mine && (!r.isDone || r.doneBy?.id === me));
     return (
         <div ref={row} className={cx("req", r.isDone && "done", mine && "mine")} aria-current={here ? "true" : undefined}
-            style={here ? { background: "var(--accent-soft)" } : undefined}>
+            style={here ? { background: "var(--accent-soft)" } : undefined} {...rowProps("requirement", r.id)}>
             {canTick
                 ? <input type="checkbox" className="req-check" checked={r.isDone} aria-label="Done" onChange={(e) => onToggle(r, e.target.checked)} />
                 : <span className={cx("req-dot", r.isDone && "on")}>{r.isDone && <Icon name="check" />}</span>}
@@ -282,7 +283,7 @@ export function ProjectRequirementsTab({ project }: { project: { id: number; dom
                     <Segmented value={show} onChange={setShow} options={[
                         { value: "all", label: `All ${data.total}` }, { value: "open", label: `Open ${open}` }, { value: "done", label: `Done ${data.done}` },
                     ]} />
-                )}>
+                )} spot="project_requirements">
                 {query.isPending ? <SkeletonLines lines={4} />
                         : loadFailed(query) ? <LoadError error={query.error} retry={() => query.refetch()} what="the requirements" />
                             : shown.length ? (

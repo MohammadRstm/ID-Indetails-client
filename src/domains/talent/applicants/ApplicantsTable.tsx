@@ -8,6 +8,7 @@ import { ChipGroup } from "@/shared/components/Forms/Filters";
 import { fmtDateY } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import { clickable } from "@/shared/utils/clickable";
+import { rowProps, type ProtonSpot } from "@/shared/utils/protonSpot";
 import { useApplications, type Application, type ApplicationStatus } from "../talentApi";
 import { APPLICATION_STATUS, sourceLabel } from "../talentLabels";
 import AddApplicantModal from "./AddApplicantModal";
@@ -18,13 +19,14 @@ type ApplicantsTableProps = {
     /** The job whose applicants these are; null for the general pool. */
     jobId: number | null;
     jobTitle: string | null;
+    spot?: ProtonSpot;
 };
 
 /**
  * The people who applied to one job, or to the general pool, newest first: how many are at each step and where they
  * came from, and each one's window. It never ranks anyone: the order is when they applied.
  */
-export default function ApplicantsTable({ jobId, jobTitle }: ApplicantsTableProps) {
+export default function ApplicantsTable({ jobId, jobTitle, spot }: ApplicantsTableProps) {
     const query = useApplications(jobId);
     const data = query.data;
     const [status, setStatus] = useState<ApplicationStatus | "all">("all");
@@ -60,7 +62,7 @@ export default function ApplicantsTable({ jobId, jobTitle }: ApplicantsTableProp
         .sort((x, y) => y[1] - x[1]);
 
     return (
-        <Panel title="People who applied" sub={data && sources.length > 0 ? `From ${sources.map(([from, n]) => `${from} ${n}`).join(" · ")}` : undefined}
+        <Panel title="People who applied" spot={spot} sub={data && sources.length > 0 ? `From ${sources.map(([from, n]) => `${from} ${n}`).join(" · ")}` : undefined}
             tools={data?.canManage && <button className="btn btn-sm" onClick={() => setAdding(true)}><Icon name="userPlus" />Add someone</button>}>
             {all.length > 0 && (
                 <div className="filters">
@@ -95,7 +97,7 @@ export default function ApplicantsTable({ jobId, jobTitle }: ApplicantsTableProp
 function Row({ a, onOpen }: { a: Application; onOpen: () => void }) {
     const status = APPLICATION_STATUS[a.status];
     return (
-        <tr className="click" {...clickable(onOpen)}>
+        <tr className="click" {...clickable(onOpen)} {...rowProps("talent_application", a.id)}>
             <td>
                 {a.name}
                 {a.note && <span title="Has a note" aria-label="Has a note"> <Icon name="chat" /></span>}

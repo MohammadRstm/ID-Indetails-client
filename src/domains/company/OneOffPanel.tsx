@@ -8,6 +8,7 @@ import MenuButton from "@/shared/components/Overlays/MenuButton";
 import { money } from "@/shared/format/money";
 import { addMonths, companyToday, fmtDateY, fmtMonthY } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
+import { spotProps, rowProps } from "@/shared/utils/protonSpot";
 import { useOneOffs, useRemoveOneOff, type OneOff } from "./companyApi";
 
 /** How far back the stepper goes. */
@@ -44,7 +45,7 @@ export default function OneOffPanel({ onEdit, linked, onLinked }: { onEdit: (ite
     }
 
     return (
-        <div className="panel mt">
+        <div className="panel mt" {...spotProps("expenses_one_off")}>
             <div className="panel-head">
                 <div>
                     <div className="panel-title">One-off expenses</div>
@@ -64,7 +65,7 @@ export default function OneOffPanel({ onEdit, linked, onLinked }: { onEdit: (ite
                                 <thead><tr><th>Name</th><th>Category</th><th>Day</th><th className="r">Amount</th>{data.items.some((i) => i.canEdit) && <th />}</tr></thead>
                                 <tbody>
                                     {data.items.map((item) => (
-                                        <tr key={item.id}>
+                                        <tr key={item.id} {...rowProps("company_one_off_expense", item.id)}>
                                             <td><b>{item.name}</b></td>
                                             <td className="muted">{item.group.name}</td>
                                             <td className="muted nowrap">{fmtDateY(item.spentOn)}</td>

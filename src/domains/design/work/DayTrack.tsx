@@ -21,6 +21,8 @@ export type TrackEntry = Span & {
     pending?: boolean;
     /** Why they wait, for the tooltip. */
     pendingWhy?: string;
+    /** Why these hours were refused: drawn like waiting ones, and nothing goes in their place. */
+    refused?: string;
 };
 
 export type TrackMeeting = Span & { id: number; topic: string | null; projectTitle: string; setBy: string | null; range: string; editable: boolean };
@@ -91,12 +93,13 @@ export default function DayTrack({
                     const canEdit = editable && !e.locked;
                     return (
                         <i key={e.id} data-eid={canEdit ? e.id : undefined}
-                            className={cx("dt-e", e.tint && "pc", e.isNew && "new", e.moved && "moved", canEdit && "grab", editable && e.locked && "locked", e.pending && "pending", canEdit && selected === e.id && "selected")}
+                            className={cx("dt-e", e.tint && "pc", e.isNew && "new", e.moved && "moved", canEdit && "grab", editable && e.locked && "locked", (e.pending || e.refused) && "pending", canEdit && selected === e.id && "selected")}
                             style={{ left: `${pct(e.s)}%`, width: `${Math.max(0.6, pct(e.e) - pct(e.s))}%`, ...tintVars(e.tint) }}
                             tabIndex={canEdit ? 0 : undefined} role={canEdit ? "button" : undefined}
                             aria-pressed={canEdit ? selected === e.id : undefined}
                             aria-label={canEdit ? `${e.description}, ${e.range}. Left and right arrows move it; Shift with an arrow changes its end, Alt its start; Enter selects it and Delete then removes it.` : undefined}
                             onMouseMove={(ev) => tip.show(ev, [{ big: e.description }, e.pending ? { k: "Status", v: e.pendingWhy ? `Pending approval: ${e.pendingWhy}` : "Pending approval" } : null,
+                                e.refused ? { k: "Status", v: `Refused: ${e.refused}` } : null,
                                 { k: "Project", v: e.projectTitle }, { k: "Time", v: e.range }, e.overtime ? { k: "Overtime", v: fmtDur(e.overtime) } : null])}
                             onMouseLeave={tip.hide}>
                             {big && pct(e.e) - pct(e.s) > 9 && <span className="trunc">{e.description}</span>}

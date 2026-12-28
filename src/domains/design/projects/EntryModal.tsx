@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { P } from "@/app/permissions/codes";
 import { usePermissions } from "@/app/permissions/usePermissions";
+import { useCurrentUser } from "@/app/session/useSession";
 import DayRuler from "@/shared/components/Charts/DayRuler";
 import { ProjectTile } from "@/shared/components/Data/Bits";
 import LoadError from "@/shared/components/Feedback/LoadError";
@@ -8,10 +9,11 @@ import { SkeletonLines } from "@/shared/components/Feedback/Skeleton";
 import { PersonAvatar, PersonName } from "@/shared/components/Identity/People";
 import MediaLightbox from "@/shared/components/Overlays/MediaLightbox";
 import Modal from "@/shared/components/Overlays/Modal";
-import { fmtDayDateY, fmtDur, fmtRange, relTime } from "@/shared/format/time";
+import { dayKey, fmtDayDateY, fmtDur, fmtRange, relTime } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import { ErrorMessage } from "@/shared/components/Feedback/ErrorText";
 import EntryComments from "../work/EntryComments";
+import RefuseHours from "../work/RefuseHours";
 import { ScopeCheck, ScopeTag } from "../work/Scope";
 import { useSetEntryScope } from "../work/workApi";
 import { useEmployeeTeam, useEntryDetail } from "./projectWorkApi";
@@ -26,6 +28,8 @@ type EntryModalProps = {
 
 /** One work entry, with the person's other work that day and the comments (the prototype's EntryModal). */
 export default function EntryModal({ entryId, onClose, overDrawer }: EntryModalProps) {
+    const me = useCurrentUser();
+    const [refusing, setRefusing] = useState(false);
     const permissions = usePermissions();
     const detail = useEntryDetail(entryId);
     const [viewing, setViewing] = useState(false);
@@ -36,12 +40,20 @@ export default function EntryModal({ entryId, onClose, overDrawer }: EntryModalP
     // admins who see everyone's work correct it on anyone's entry, past the edit window too
     const canSetScope = permissions.has(P.WORK_ENTRY_VIEW_ALL);
 
+    if (refusing && e) {
+        return <RefuseHours person={e.person} day={dayKey(e.startedAt)} entryId={e.id} scrimClass={overDrawer ? "scrim-over-drawer" : undefined}
+            onClose={() => setRefusing(false)} onRefused={onClose} />;
+    }
+
     return (
         <Modal title="Work entry" scrimClass={overDrawer ? "scrim-over-drawer" : undefined} onClose={onClose}
             foot={
                 <>
                     <div className="grow muted">{e ? `Logged ${relTime(e.createdAt)} · entry ${e.id}` : ""}</div>
                     {e?.attachment && <button className="btn" onClick={() => setViewing(true)}><Icon name="file" />View file</button>}
+                    {e && e.person.id !== me.id && permissions.has(P.WORK_ENTRY_REFUSE) && (
+                        <button className="btn btn-danger" onClick={() => setRefusing(true)}>Refuse hours</button>
+                    )}
                     <button className="btn" onClick={onClose}>Close</button>
                 </>
             }>

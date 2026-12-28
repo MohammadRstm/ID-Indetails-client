@@ -14310,6 +14310,51 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/projects/{projectId}/supplier-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    projectId: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["CreateSupplierOrderRequest"];
+                    "application/json": components["schemas"]["CreateSupplierOrderRequest"];
+                    "text/json": components["schemas"]["CreateSupplierOrderRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupplierOrderResponse"];
+                        "text/json": components["schemas"]["SupplierOrderResponse"];
+                        "text/plain": components["schemas"]["SupplierOrderResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/projects/{projectId}/timeline": {
         parameters: {
             query?: never;
@@ -20245,6 +20290,285 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/supplier-orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    Page?: number;
+                    PageSize?: number;
+                    ProjectId?: number;
+                    Search?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PagedResponseOfSupplierOrderSummaryResponse"];
+                        "text/json": components["schemas"]["PagedResponseOfSupplierOrderSummaryResponse"];
+                        "text/plain": components["schemas"]["PagedResponseOfSupplierOrderSummaryResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/supplier-orders/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupplierOrderProjectResponse"][];
+                        "text/json": components["schemas"]["SupplierOrderProjectResponse"][];
+                        "text/plain": components["schemas"]["SupplierOrderProjectResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/supplier-orders/rate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    Date?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupplierOrderRateResponse"];
+                        "text/json": components["schemas"]["SupplierOrderRateResponse"];
+                        "text/plain": components["schemas"]["SupplierOrderRateResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/supplier-orders/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupplierOrderResponse"];
+                        "text/json": components["schemas"]["SupplierOrderResponse"];
+                        "text/plain": components["schemas"]["SupplierOrderResponse"];
+                    };
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["SaveSupplierOrderRequest"];
+                    "application/json": components["schemas"]["SaveSupplierOrderRequest"];
+                    "text/json": components["schemas"]["SaveSupplierOrderRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupplierOrderResponse"];
+                        "text/json": components["schemas"]["SupplierOrderResponse"];
+                        "text/plain": components["schemas"]["SupplierOrderResponse"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/supplier-orders/{id}/duplicate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupplierOrderResponse"];
+                        "text/json": components["schemas"]["SupplierOrderResponse"];
+                        "text/plain": components["schemas"]["SupplierOrderResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/supplier-orders/{id}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/talent/applicants/{applicantId}": {
         parameters: {
             query?: never;
@@ -22845,6 +23169,195 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/work-entries/refusals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    From?: string;
+                    To?: string;
+                    UserId?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RefusedHoursResponse"][];
+                        "text/json": components["schemas"]["RefusedHoursResponse"][];
+                        "text/plain": components["schemas"]["RefusedHoursResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["RefuseHoursRequest"];
+                    "application/json": components["schemas"]["RefuseHoursRequest"];
+                    "text/json": components["schemas"]["RefuseHoursRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RefusedHoursResponse"][];
+                        "text/json": components["schemas"]["RefusedHoursResponse"][];
+                        "text/plain": components["schemas"]["RefusedHoursResponse"][];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/work-entries/refusals/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/work-entries/refusals/open": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["OpenRefusedDayRequest"];
+                    "application/json": components["schemas"]["OpenRefusedDayRequest"];
+                    "text/json": components["schemas"]["OpenRefusedDayRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RefusedHoursResponse"][];
+                        "text/json": components["schemas"]["RefusedHoursResponse"][];
+                        "text/plain": components["schemas"]["RefusedHoursResponse"][];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/work-entries/refusals/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["RefusalPreviewRequest"];
+                    "application/json": components["schemas"]["RefusalPreviewRequest"];
+                    "text/json": components["schemas"]["RefusalPreviewRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["RefusalPreviewResponse"];
+                        "text/json": components["schemas"]["RefusalPreviewResponse"];
+                        "text/plain": components["schemas"]["RefusalPreviewResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/work/people": {
         parameters: {
             query?: never;
@@ -23082,6 +23595,10 @@ export interface components {
             fromDays: number;
             /** Format: int32 */
             toDays: null | number;
+        };
+        AmountInWordsResponse: {
+            arabic: string;
+            english: string;
         };
         ApplicationNoteRequest: {
             note?: null | string;
@@ -24301,6 +24818,11 @@ export interface components {
             kind?: null | components["schemas"]["SocialGenerationKind"];
             name?: string;
             text?: string;
+        };
+        CreateSupplierOrderRequest: {
+            currency?: null | string;
+            /** Format: date */
+            orderDate?: null | string;
         };
         CreateTeamRequest: {
             domainCode?: null | string;
@@ -26084,6 +26606,20 @@ export interface components {
              */
             startMinute: null | number;
         };
+        MadeUpByResponse: {
+            description: string;
+            /** Format: date-time */
+            endedAt: string;
+            /** Format: int32 */
+            minutes: number;
+            projectIcon: null | string;
+            projectTint: null | string;
+            projectTitle: string;
+            /** Format: date-time */
+            startedAt: string;
+            /** Format: int64 */
+            workEntryId: number;
+        };
         MaterialRowFill: {
             note: null | string;
             /** Format: double */
@@ -26199,6 +26735,27 @@ export interface components {
             notReceived: components["schemas"]["ReceiptPersonResponse"][];
             seen: components["schemas"]["ReceiptPersonResponse"][];
             summary: components["schemas"]["MessageReceiptResponse"];
+        };
+        OvertimeBalanceResponse: {
+            allTime: components["schemas"]["OvertimeFiguresResponse"];
+            thisMonth: components["schemas"]["OvertimeFiguresResponse"];
+        };
+        OvertimeFiguresResponse: {
+            /** Format: int32 */
+            loggedMinutes: number;
+            /** Format: int32 */
+            madeUpMinutes: number;
+            /** Format: int32 */
+            realMinutes: number;
+        };
+        PagedResponseOfSupplierOrderSummaryResponse: {
+            items: components["schemas"]["SupplierOrderSummaryResponse"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            totalCount: number;
         };
         PipelineAgreedResponse: {
             /** Format: int32 */
@@ -26441,6 +26998,7 @@ export interface components {
             meetings: components["schemas"]["MeetingResponse"][];
             /** Format: int32 */
             overtimeMinutes: number;
+            refused: null | components["schemas"]["RefusedHoursResponse"][];
             waiting: components["schemas"]["WaitingHoursResponse"][];
             excuse?: null | components["schemas"]["DayExcuseResponse"];
         };
@@ -26709,7 +27267,14 @@ export interface components {
             /** Format: date */
             date: string;
             /** Format: int32 */
+            excusedMinutes: number;
+            /** Format: int32 */
             expectedMinutes: number;
+            madeUpBy: components["schemas"]["MadeUpByResponse"][];
+            /** Format: int32 */
+            madeUpMinutes: number;
+            /** Format: int32 */
+            missingMinutes: number;
             /** Format: int32 */
             shortMinutes: number;
             /** Format: int32 */
@@ -26719,6 +27284,12 @@ export interface components {
             applies: boolean;
             days: components["schemas"]["MyShortDayResponse"][];
             inProgress: boolean;
+            /** Format: int32 */
+            madeUpDays: number;
+            /** Format: int32 */
+            missingDays: number;
+            /** Format: int32 */
+            missingMinutes: number;
             /** Format: date */
             month: string;
         };
@@ -26844,6 +27415,12 @@ export interface components {
             /** Format: int64 */
             projectId: number;
             projectTitle: string;
+        };
+        OpenRefusedDayRequest: {
+            /** Format: date */
+            day?: string;
+            /** Format: int64 */
+            userId?: number;
         };
         OneOffExpenseListResponse: {
             isOpen: boolean;
@@ -29000,6 +29577,12 @@ export interface components {
             text: null | string;
             unavailable: null | string;
         };
+        ProtonRow: {
+            /** Format: int64 */
+            id: number;
+            kind: components["schemas"]["ProtonRefType"];
+            opens: components["schemas"]["ProtonUiCommand"];
+        };
         ProtonScheduledChangeResponse: {
             changes: components["schemas"]["ProtonChange"][];
             /** Format: date-time */
@@ -29026,6 +29609,8 @@ export interface components {
             period: null | string;
             scope: null | string;
         };
+        /** @enum {unknown} */
+        ProtonSpot: "clients_figures" | "clients_charts" | "clients_list" | "projects_totals" | "projects_list" | "project_profit" | "project_departments" | "project_budget" | "project_breakdown" | "project_invoices" | "project_payments_received" | "project_vos" | "project_insight_departments" | "project_what_if" | "project_recent_work" | "project_work_charts" | "project_cost_charts" | "project_contributors" | "project_requirements" | "project_timeline_calendar" | "project_meetings" | "site_money" | "site_budget" | "site_invoices" | "site_payments_received" | "site_spending" | "site_account_labels" | "site_boq_progress" | "site_supervision_taken" | "site_labour_weeks" | "site_staff" | "site_daily_logs" | "financials_figures" | "financials_trend" | "financials_project_profit" | "financials_cost_composition" | "financials_projects_table" | "financials_clients_ledger" | "financials_billing_trend" | "financials_who_owes" | "financials_invoices" | "financials_payments" | "financials_cost_charts" | "financials_biggest_costs" | "financials_risks" | "financials_spending" | "financials_unusual_spending" | "financials_labour" | "company_keeps" | "company_across" | "company_design" | "company_execution" | "posts_list" | "campaigns_list" | "campaign_brief" | "campaign_posts" | "dashboard_hours" | "dashboard_needs_attention" | "dashboard_time_by_project" | "dashboard_projects_by_status" | "dashboard_revenue_cost" | "dashboard_profit_by_project" | "dashboard_invoiced_collected" | "dashboard_money_owed" | "dashboard_top_clients" | "client_profit" | "client_billing" | "client_projects" | "client_work_per_month" | "client_people" | "people_charts" | "people_list" | "person_overtime" | "person_hours_balance" | "person_cost" | "person_activity" | "person_hours_charts" | "person_recent_work" | "person_projects" | "person_site_activity" | "person_site_projects" | "person_daily_logs" | "profile_hours_balance" | "profile_activity" | "profile_charts" | "profile_recent_work" | "profile_projects" | "meetings_upcoming" | "meetings_earlier" | "activity_feed" | "activity_today" | "activity_online" | "reports_hours_per_week" | "reports_breakdown" | "reports_completed" | "reports_utilization_departments" | "reports_utilization_people" | "reports_money_charts" | "reports_profit_and_labour" | "workload_people" | "handed_out_late" | "handed_out_due_soon" | "handed_out_open" | "handed_out_done" | "my_work_activity" | "my_work_entries" | "log_hours_short_days" | "log_hours_requirements" | "pocket_contributions" | "pocket_requests" | "daily_log_logs" | "expenses_charts" | "expenses_recurring" | "expenses_one_off" | "salaries_employees" | "salaries_advances_waiting" | "salaries_advances_repaying" | "salaries_advances_closed" | "project_pay_projects" | "proton_budget_by_person" | "proton_budget_by_day" | "proton_budget_by_tool" | "proton_budget_conversations" | "proton_budget_changes" | "proton_budget_top_up" | "higgsfield_making" | "higgsfield_by_person" | "higgsfield_plan_runs" | "higgsfield_months" | "higgsfield_caps" | "website_strip" | "website_traffic" | "website_live_visitors" | "website_sources" | "website_top_pages" | "website_regions" | "website_audience" | "website_key_actions" | "website_social_links" | "website_favicon" | "website_picture_check" | "social_platform_data" | "social_findings" | "social_best_and_weakest" | "social_post_results" | "social_discovery" | "social_consistency" | "social_campaign_posts" | "social_outcomes" | "social_ad_goals" | "social_ad_campaigns" | "social_ad_splits" | "social_boosted_posts" | "ads_worth_boosting" | "ads_campaigns" | "ads_caps" | "post_preview" | "post_checks" | "post_outcome" | "post_figures" | "post_boosts" | "searches_list" | "setup_objectives" | "lead_deeper_look" | "lead_details" | "lead_note" | "jobs_list" | "job_applicants" | "job_careers_page" | null;
         ProtonStoredCardResponse: {
             card: components["schemas"]["ProtonPendingAction"];
             message: null | string;
@@ -29098,9 +29683,11 @@ export interface components {
             /** Format: int64 */
             parentId: null | number;
             part: null | components["schemas"]["ProtonProjectPart"];
+            row: null | components["schemas"]["ProtonRow"];
             section: null | components["schemas"]["ProtonProjectSection"];
             settingsSection: null | components["schemas"]["ProtonSettingsSection"];
             sounds: null | boolean;
+            spot: null | components["schemas"]["ProtonSpot"];
             surface: null | components["schemas"]["ProtonSurface"];
             tab: null | components["schemas"]["ProtonPageTab"];
             theme: null | components["schemas"]["ProtonTheme"];
@@ -29109,7 +29696,7 @@ export interface components {
             year: null | number;
         };
         /** @enum {unknown} */
-        ProtonUiCommandType: "open_project" | "open_client" | "open_person" | "open_page" | "open_surface" | "fill_form" | "set_preference" | "refresh" | "open_record";
+        ProtonUiCommandType: "open_project" | "open_client" | "open_person" | "open_page" | "open_surface" | "fill_form" | "set_preference" | "refresh" | "open_record" | "show_spot";
         /** @enum {unknown} */
         ProtonUnit: "hours" | "usd" | "count" | "percent" | "days";
         ProtonUsageResponse: {
@@ -29319,6 +29906,76 @@ export interface components {
         };
         RefreshRequest: {
             installedApp?: boolean;
+        };
+        RefusalFiguresResponse: {
+            currency: null | string;
+            /** Format: int32 */
+            dayMinutes: number;
+            /** Format: double */
+            pay: null | number;
+            /** Format: int32 */
+            shortMinutes: null | number;
+        };
+        RefusalPreviewRequest: {
+            logs?: components["schemas"]["RefusedLogRequest"][];
+            /** Format: int64 */
+            userId?: number;
+        };
+        RefusalPreviewResponse: {
+            after: components["schemas"]["RefusalFiguresResponse"];
+            before: components["schemas"]["RefusalFiguresResponse"];
+            /** Format: date */
+            day: string;
+            excuseGaveWay: boolean;
+            /** Format: int32 */
+            refusedMinutes: number;
+        };
+        RefusedHoursResponse: {
+            attachment: null | components["schemas"]["FileResponse"];
+            /** Format: date */
+            day: string;
+            description: string;
+            /** Format: date-time */
+            endedAt: string;
+            /** Format: int64 */
+            id: number;
+            /** Format: date-time */
+            logEndedAt: string;
+            /** Format: date-time */
+            logStartedAt: string;
+            /** Format: int32 */
+            minutes: number;
+            person: components["schemas"]["WorkEntryPersonResponse"];
+            project: components["schemas"]["WorkEntryProjectResponse"];
+            reason: string;
+            /** Format: date-time */
+            refusedAt: string;
+            refusedBy: components["schemas"]["WorkEntryPersonResponse"];
+            relogOpen: boolean;
+            /** Format: date-time */
+            startedAt: string;
+        };
+        RefusedLogRequest: {
+            /** Format: date-time */
+            endedAt?: string;
+            /** Format: int64 */
+            entryId?: number;
+            parts?: components["schemas"]["RefusedPartRequest"][];
+            /** Format: date-time */
+            startedAt?: string;
+        };
+        RefusedPartRequest: {
+            /** Format: date-time */
+            endedAt?: string;
+            /** Format: date-time */
+            startedAt?: string;
+        };
+        RefuseHoursRequest: {
+            allowRelog?: boolean;
+            logs?: components["schemas"]["RefusedLogRequest"][];
+            reason?: string;
+            /** Format: int64 */
+            userId?: number;
         };
         RegisterDeviceRequest: {
             appVersion?: null | string;
@@ -29936,6 +30593,15 @@ export interface components {
             photoIds?: null | number[];
             /** Format: int64 */
             voiceFileId?: null | number;
+        };
+        SaveSupplierOrderRequest: {
+            content: components["schemas"]["SupplierOrderContent"];
+            currency: string;
+            /** Format: date */
+            orderDate: string;
+            supplierName?: null | string;
+            /** Format: date-time */
+            updatedAt?: null | string;
         };
         SaveWorkEntryRequest: {
             /** Format: int64 */
@@ -32149,6 +32815,128 @@ export interface components {
             /** Format: date-time */
             scheduledAt?: null | string;
         };
+        SupplierOrderColumn: {
+            direction: components["schemas"]["TextDirection"];
+            id: string;
+            kind: components["schemas"]["SupplierOrderColumnKind"];
+            labelAr: null | string;
+            labelEn: null | string;
+            /**
+             * Format: double
+             * @default 1
+             */
+            width: number;
+        };
+        /** @enum {unknown} */
+        SupplierOrderColumnKind: "text" | "number" | "quantity" | "unit_price" | "discount" | "amount";
+        SupplierOrderContent: {
+            columns: components["schemas"]["SupplierOrderColumn"][];
+            /** Format: double */
+            discount: number;
+            fields: components["schemas"]["SupplierOrderField"][];
+            note: null | string;
+            rows: components["schemas"]["SupplierOrderRow"][];
+            /** Format: double */
+            tax: number;
+        };
+        SupplierOrderField: {
+            direction: components["schemas"]["TextDirection"];
+            labelAr: null | string;
+            labelEn: null | string;
+            value: null | string;
+        };
+        SupplierOrderProjectResponse: {
+            code: string;
+            icon: null | string;
+            /** Format: int64 */
+            id: number;
+            isOpen: boolean;
+            location: null | string;
+            /** Format: int64 */
+            photoFileId: null | number;
+            status: components["schemas"]["ProjectStatus"];
+            tint: null | string;
+            title: string;
+        };
+        SupplierOrderRateResponse: {
+            /** Format: date */
+            date: string;
+            /** Format: date */
+            effectiveFrom: null | string;
+            /** Format: double */
+            lbpPerUsd: null | number;
+        };
+        SupplierOrderResponse: {
+            amountInWords: components["schemas"]["AmountInWordsResponse"];
+            canEdit: boolean;
+            content: components["schemas"]["SupplierOrderContent"];
+            /** Format: date-time */
+            createdAt: string;
+            createdBy: components["schemas"]["PersonRefResponse"];
+            currency: string;
+            /** Format: int64 */
+            id: number;
+            number: string;
+            /** Format: date */
+            orderDate: string;
+            project: components["schemas"]["SupplierOrderProjectResponse"];
+            supplierName: null | string;
+            totals: components["schemas"]["SupplierOrderTotalsResponse"];
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        SupplierOrderRow: {
+            /** Format: double */
+            amount: null | number;
+            cells: {
+                [key: string]: string;
+            };
+            /** Format: double */
+            discount: null | number;
+            /** Format: double */
+            quantity: null | number;
+            /** Format: double */
+            unitPrice: null | number;
+        };
+        SupplierOrderSummaryResponse: {
+            canEdit: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            createdBy: components["schemas"]["PersonRefResponse"];
+            currency: string;
+            /** Format: int64 */
+            id: number;
+            lastEdited: boolean;
+            number: string;
+            /** Format: date */
+            orderDate: string;
+            project: components["schemas"]["SupplierOrderProjectResponse"];
+            /** Format: double */
+            total: number;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        SupplierOrderTotalsResponse: {
+            /** Format: double */
+            discount: number;
+            /** Format: double */
+            itemCount: number;
+            /** Format: double */
+            lbpPerUsd: null | number;
+            otherCurrency: string;
+            /** Format: double */
+            otherTotal: null | number;
+            /** Format: date */
+            rateFrom: null | string;
+            /** Format: int32 */
+            rows: number;
+            /** Format: double */
+            sum: number;
+            /** Format: double */
+            tax: number;
+            /** Format: double */
+            total: number;
+        };
         SwapProjectColorRequest: {
             /** Format: int64 */
             otherProjectId?: number;
@@ -32223,6 +33011,7 @@ export interface components {
             id: number;
             name: string;
         };
+        TextDirection: "auto" | "rtl" | "ltr";
         TimelineDayResponse: {
             /** Format: date */
             day: string;
@@ -33239,6 +34028,7 @@ export interface components {
             lastWeekMinutes: number;
             /** Format: int32 */
             longestStreakLastYear: number;
+            overtime: null | components["schemas"]["OvertimeBalanceResponse"];
             person: components["schemas"]["WorkEntryPersonResponse"];
             /** Format: int32 */
             projectCount: number;

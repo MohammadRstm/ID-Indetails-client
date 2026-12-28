@@ -68,7 +68,7 @@ function LeadView({ lead }: { lead: Lead }) {
                     <DeeperLook lead={lead} canRun={canRun} />
                 </div>
                 <div className="post-side">
-                    <Panel title="The lead">
+                    <Panel title="The lead" spot="lead_details">
                         <dl className="stack" style={{ gap: 8 }}>
                             <div>
                                 <dt className="muted">Page</dt>
@@ -196,14 +196,14 @@ function Note({ lead, canRun }: { lead: Lead; canRun: boolean }) {
         : null;
     if (!canRun) {
         return (
-            <Panel title="Note">
+            <Panel title="Note" spot="lead_note">
                 {lead.note ? <p style={{ whiteSpace: "pre-wrap", margin: 0 }}>{lead.note}</p> : <p className="muted">No note.</p>}
                 {decided}
             </Panel>
         );
     }
     return (
-        <Panel title="Note"
+        <Panel title="Note" spot="lead_note"
             foot={
                 <>
                     <div className="grow">{update.error ? <span className="err" role="alert"><Icon name="alert" /><ErrorMessage error={update.error} /></span> : null}</div>
@@ -244,7 +244,7 @@ function DeeperLook({ lead, canRun }: { lead: Lead; canRun: boolean }) {
             : null;
 
     return (
-        <Panel title="Deeper look"
+        <Panel title="Deeper look" spot="lead_deeper_look"
             sub={lead.lookedIntoAt ? `Looked into ${fmtDateY(lead.lookedIntoAt)}. Its quotes are among the fields above.` : "A search around this opportunity, for what its page doesn't say."}
             tools={lead.canLookDeeper && !(run && isRunning(run)) && (
                 <button type="button" className="btn btn-sm" onClick={() => setAsking(true)}><Icon name="search" />{lead.lookedIntoAt ? "Look deeper again" : "Look deeper"}</button>

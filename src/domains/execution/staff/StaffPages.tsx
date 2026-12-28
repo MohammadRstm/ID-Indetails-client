@@ -28,6 +28,7 @@ import { useProjects } from "../../shared/projects/projectsApi";
 import BoqProgressPanel from "../boqs/BoqProgressPanel";
 import { SiteLogBrowser, WriteSiteLog } from "./SiteLogs";
 import { useMySites, useSetSiteStaff } from "./siteLogsApi";
+import { rowProps, spotProps } from "@/shared/utils/protonSpot";
 
 /** Pick the Execution employees who oversee a site: each one a chip, on or off. */
 export function StaffPicker({ value, onChange }: { value: number[]; onChange: (ids: number[]) => void }) {
@@ -66,7 +67,7 @@ export function DailyLogPage() {
                 : !sites.data ? <SkeletonLines lines={4} />
                     : open.length === 0 ? <Empty art="search" title="You oversee no open site" text="An admin puts you on a site when it starts. Completed and archived sites take no new logs." />
                         : <WriteSiteLog sites={options} />}
-            <SiteLogBrowser mine title="Your logs" sites={(sites.data ?? []).map((s) => ({ value: String(s.id), label: s.title }))} />
+            <SiteLogBrowser mine title="Your logs" sites={(sites.data ?? []).map((s) => ({ value: String(s.id), label: s.title }))} spot="daily_log_logs" />
         </div>
     );
 }
@@ -142,7 +143,7 @@ function StaffRow({ person }: { person: { id: number; name: string } }) {
         </span>
     );
     return (
-        <tr>
+        <tr {...rowProps("person", person.id)}>
             <td>{profile ? <Link to={profile} className="link-plain" title={`Open ${person.name}'s profile`}>{who}</Link> : who}</td>
             <td className="muted trunc">{employee?.email ?? "-"}</td>
             <td className="r mono nowrap">{pay ? `${money.exact(pay.amount, pay.currency)} / month` : <span className="muted">-</span>}</td>
@@ -170,7 +171,7 @@ export function SiteStaffPanels({ project, progress = false }: { project: Projec
 
     return (
         <>
-            <div className="panel mt" aria-label="Site staff">
+            <div className="panel mt" aria-label="Site staff" {...spotProps("site_staff")}>
                 <div className="panel-head">
                     <div className="grow">
                         <div className="panel-title">Site staff</div>
@@ -194,7 +195,7 @@ export function SiteStaffPanels({ project, progress = false }: { project: Projec
             </div>
             {onTeam && open && permissions.has(P.SITE_LOG_CREATE) && <div className="mt"><WriteSiteLog sites={[]} fixedSiteId={project.id} /></div>}
             {progress && <BoqProgressPanel project={project} />}
-            {(readsAll || onTeam) && <SiteLogBrowser mine={!readsAll} projectId={project.id} title="Daily logs" />}
+            {(readsAll || onTeam) && <SiteLogBrowser mine={!readsAll} projectId={project.id} title="Daily logs" spot="site_daily_logs" />}
             {(changing || linked) && <SiteStaffModal project={project} onClose={closeChanging} />}
         </>
     );

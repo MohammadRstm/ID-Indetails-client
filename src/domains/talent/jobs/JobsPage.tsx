@@ -8,6 +8,7 @@ import { ChipGroup } from "@/shared/components/Forms/Filters";
 import { fmtDateY } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import { clickable } from "@/shared/utils/clickable";
+import { rowProps } from "@/shared/utils/protonSpot";
 import { useJobs, type JobStatus, type JobSummary } from "../talentApi";
 import { CONTRACT, jobState, placeOf } from "../talentLabels";
 import JobEditor from "./JobEditor";
@@ -54,7 +55,7 @@ export default function JobsPage() {
                     <Icon name="chevronRight" />
                 </Link>
             )}
-            <Panel>
+            <Panel spot="jobs_list">
                 <div className="filters">
                     <ChipGroup value={shown} onChange={setShown} aria-label="Status"
                         options={SHOWN.map((s) => ({ value: s, label: SHOWN_LABEL[s], count: count(s) }))} />
@@ -83,7 +84,7 @@ export default function JobsPage() {
 function Row({ job, onOpen }: { job: JobSummary; onOpen: () => void }) {
     const state = jobState(job);
     return (
-        <tr className="click" {...clickable(onOpen)}>
+        <tr className="click" {...clickable(onOpen)} {...rowProps("talent_job", job.id)}>
             <td>
                 <div style={{ fontWeight: 600 }}>{job.title}</div>
                 <div className="sec" style={{ fontSize: 12 }}>{placeOf(job)} · {CONTRACT[job.contractType]}</div>

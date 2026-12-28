@@ -8,7 +8,7 @@ import Icon from "@/shared/icons/Icon";
 import { cx } from "@/shared/utils/cx";
 import { touchScreen } from "@/shared/utils/touchScreen";
 import { useCanChangeMeeting } from "../../shared/meetings/meetingsApi";
-import { checkLog, clamp, companyNow, DAY, DAY_OFF_HOURS, isoAt, movesFor, rangeFor, spanOn, wholeOn, workHoursOf, type Moves, type Span } from "./day";
+import { blockedHours, checkLog, clamp, companyNow, DAY, DAY_OFF_HOURS, isoAt, movesFor, rangeFor, spanOn, wholeOn, workHoursOf, type Moves, type Span } from "./day";
 import DayTrack, { type TrackEntry, type TrackMeeting } from "./DayTrack";
 import { BOX, dayModel, type Block, type DayTask, type Stuck } from "./dragModel";
 import { useDomainSettings, useMyDay, useMyProjects, useMySchedule, useOvertimeFor, useResizeMeeting } from "./workApi";
@@ -18,6 +18,9 @@ type Mode = "draw" | "l" | "r" | "move" | "task-press" | "task" | "task-l" | "ta
 /** How long a finger rests on a logged task before Delete is offered, and how far it may wander meanwhile (px). */
 const HOLD_MS = 500;
 const HOLD_SLACK = 8;
+
+/** A refusal's id on the track: apart from the entries' and from the waiting hours' (negative too). */
+const refusedId = (r: { id: number }) => -1e9 - r.id;
 
 /** What is being dragged, and where it is so far. */
 type Drag = {
@@ -115,9 +118,12 @@ export default function DragDay({ date, startMin, duration, projectId, ignoreId,
     // their time, faded and locked;
     // their ids are negative so they never stand for an entry
     const waiting = day.data?.waiting ?? [];
+    // refused hours that can't be logged again hold their time the same way
+    const refused = blockedHours(day.data);
     const tasks: DayTask[] = [
         ...list.map((e) => ({ id: e.id, span: spanOn(e, date), whole: wholeOn(e, date), locked: !e.canEdit })),
         ...waiting.map((w) => ({ id: -w.id, span: spanOn(w, date), whole: wholeOn(w, date), locked: true })),
+        ...refused.map((r) => ({ id: refusedId(r), span: spanOn(r, date), whole: wholeOn(r, date), locked: true })),
     ];
 
     const taskMode = drag != null && (drag.mode === "task" || drag.mode === "task-l" || drag.mode === "task-r");
@@ -485,7 +491,7 @@ export default function DragDay({ date, startMin, duration, projectId, ignoreId,
     const ot = preview?.overtimeMinutes ?? 0;
     const bad = !drag && !!checkLog({
         projectId: projectId ?? -1, day: date, startMin: sel.s, duration: sel.e - sel.s, others: list, moves: swaps, ignoreId,
-        allowFuture: !!settings?.allowFutureEntries, allowOverlap: !!settings?.allowOverlap,
+        allowFuture: !!settings?.allowFutureEntries, allowOverlap: !!settings?.allowOverlap, refused,
     });
     const nSwapped = Object.keys(live).length;
 
@@ -511,6 +517,11 @@ export default function DragDay({ date, startMin, duration, projectId, ignoreId,
         const sp = spanOn(w, date);
         shown.push({ id: -w.id, s: sp.s, e: sp.e, description: w.description || "Hours waiting", projectTitle: w.projectTitle, locked: true, pending: true,
             pendingWhy: w.dayOff ? "a day of your time off" : "your department isn't on the project", range: fmtRange(w.startedAt, w.endedAt), overtime: 0 });
+    }
+    for (const r of refused) {
+        const sp = spanOn(r, date);
+        shown.push({ id: refusedId(r), s: sp.s, e: sp.e, description: r.description || r.project.title, projectTitle: r.project.title, locked: true,
+            refused: r.reason, range: fmtRange(r.startedAt, r.endedAt), overtime: 0 });
     }
     // a phone has no right-click and usually no keyboard: it holds to delete, and the keyboard's help is left out
     const touch = touchScreen();

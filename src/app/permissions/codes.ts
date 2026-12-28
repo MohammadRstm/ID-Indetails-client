@@ -20,6 +20,7 @@ export const P = {
     WORK_ENTRY_VIEW_OWN: "work_entry:view_own",
     WORK_ENTRY_VIEW_ALL: "work_entry:view_all",
     WORK_ENTRY_COMMENT: "work_entry:comment",
+    WORK_ENTRY_REFUSE: "work_entry:refuse",
     MATERIAL_CREATE: "material:create",
     MATERIAL_MANAGE: "material:manage",
     LABOUR_REPORT_CREATE: "labour_report:create",

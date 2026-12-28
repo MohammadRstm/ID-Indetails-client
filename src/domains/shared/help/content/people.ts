@@ -74,6 +74,31 @@ export const people: Article[] = [
         related: ["pay", "project-cost"],
     },
     {
+        id: "refuse-hours",
+        title: "Refusing hours someone logged",
+        category: "people",
+        who: and(sees("design"), has(P.WORK_ENTRY_REFUSE, P.WORK_ENTRY_VIEW_ALL)),
+        summary: "Refuse whole entries or parts of them on a day, with a reason. Refused hours count nowhere: not in hours, pay or project cost.",
+        ask: ["refuse hours", "reject hours", "refuse a log", "decline hours", "wrong hours", "undo refusal", "let them log again", "hours not worked"],
+        blocks: [
+            steps(
+                step("Open the person from **Employees** and, in **Recent work**, choose **Refuse hours** on the day. Or open one of their entries anywhere and choose **Refuse hours**.", "Employees", "the person"),
+                step("For each entry choose **Refuse part** and set the times, or **Refuse all**. One refusal can cover several entries and projects of that day."),
+                step("Write the **Reason**, which they read, and choose whether they can log the time again."),
+                step("Check what it changes, before and after, then refuse."),
+            ),
+            list(
+                "Only in a month that is still open. For a closed one, reopen it for logging first (Settings › Time tracking).",
+                "Their profile lists **Refused hours**: there you can undo a refusal, or let them log a day's refused time again at any time. You can't undo one once the time was logged again.",
+                "What they log again counts at once. You're told, and can refuse it again.",
+                "The paid break follows the hours still logged that day, so a day can lose a little more than you refused. The window shows the real figures.",
+                "If an excuse gave way to hours you refuse, it doesn't come back: excuse them again if it should count.",
+                "Nobody can refuse their own hours.",
+            ),
+        ],
+        related: ["team-work", "closed-months"],
+    },
+    {
         id: "change-role",
         title: "Changing someone's role",
         category: "people",
