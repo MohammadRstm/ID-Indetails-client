@@ -1,5 +1,5 @@
 import { P } from "@/app/permissions/codes";
-import { and, formula, has, hasAny, link, links, list, not, note, only, or, para, sees, step, steps, type Article } from "../helpModel";
+import { and, has, link, links, list, not, note, only, or, para, sees, step, steps, type Article } from "../helpModel";
 
 export const projects: Article[] = [
     {
