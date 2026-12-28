@@ -4,11 +4,12 @@ import { money } from "@/shared/format/money";
 import { cx } from "@/shared/utils/cx";
 import { useWidth } from "./core";
 
-export type WaterfallStep = { label: string; value: number; kind: "start" | "cost" | "result"; sub?: string };
+/** `gain` adds to what came before it (or takes from it, when it is a loss). `fill`: the class that colours the bar, instead of its kind's own. */
+export type WaterfallStep = { label: string; value: number; kind: "start" | "gain" | "cost" | "result"; sub?: string; fill?: string };
 
 type WaterfallBar = { a: number; b: number; s: WaterfallStep; cost: boolean; result: boolean };
 
-/** Each step as a bar from a to b: a start, costs stepping down from it, and the result. */
+/** Each step as a bar from a to b: a start, gains and costs stepping up and down from it, and the result. */
 function barsOf(steps: WaterfallStep[]): WaterfallBar[] {
     const bars: WaterfallBar[] = [];
     let running = 0;
@@ -16,6 +17,9 @@ function barsOf(steps: WaterfallStep[]): WaterfallBar[] {
         if (s.kind === "start") {
             running = s.value;
             bars.push({ a: 0, b: s.value, s, cost: false, result: false });
+        } else if (s.kind === "gain") {
+            bars.push({ a: running, b: running + s.value, s, cost: false, result: false });
+            running += s.value;
         } else if (s.kind === "result") {
             bars.push({ a: 0, b: running, s, cost: false, result: true });
         } else {
@@ -50,15 +54,16 @@ export default function Waterfall({ steps, height = 210, format = (v: number) =>
                 {bars.map((b, i) => {
                     const x = mL + slot * i + (slot - bw) / 2;
                     const top = Math.min(Y(b.a), Y(b.b)), h = Math.max(2, Math.abs(Y(b.a) - Y(b.b)));
-                    const cls = b.result ? (b.b >= 0 ? "wf-pos" : "wf-neg") : b.cost ? "wf-cost" : "wf-rev";
+                    const cls = b.s.fill ?? (b.result ? (b.b >= 0 ? "wf-pos" : "wf-neg") : b.cost ? "wf-cost" : "wf-rev");
                     const link = b.result ? null : Y(b.cost ? b.a : b.b);
                     const shown = Math.abs(b.result ? b.b : b.s.value);
+                    const below = b.cost || (b.result ? b.b < 0 : b.s.value < 0);
                     return (
                         <g key={i}>
                             {link != null && bars[i + 1] && <line className="wf-link" x1={x + bw} y1={link} x2={mL + slot * (i + 1) + (slot - bw) / 2} y2={link} />}
                             <rect className={cx(cls, hover === i && "hl")} x={x} y={top} width={bw} height={h} rx="3" />
                             <text className={cx("lbl", b.result && (b.b < 0 ? "down" : "up"))} x={x + bw / 2} y={top - 6} textAnchor="middle">
-                                {(b.cost || (b.result && b.b < 0) ? "−" : "") + format(shown)}
+                                {(below ? "−" : "") + format(shown)}
                             </text>
                             <text x={x + bw / 2} y={height - 20} textAnchor="middle">{b.s.label}</text>
                             {b.s.sub && <text x={x + bw / 2} y={height - 8} textAnchor="middle" style={{ fontSize: 9.5 }}>{b.s.sub}</text>}

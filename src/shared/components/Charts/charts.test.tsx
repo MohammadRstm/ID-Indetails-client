@@ -40,6 +40,17 @@ describe("charts for screen readers", () => {
         expect(screen.getByRole("img", { name: "Profit waterfall: Revenue 5000, Labour -1500, Profit 3500" })).toBeInTheDocument();
     });
 
+    it("add gains up in a waterfall, a loss stepping down, each in the colour it was given", () => {
+        const { container } = render(<Waterfall format={(v) => String(v)} steps={[
+            { label: "Design", value: 900, kind: "gain", fill: "wf-design" },
+            { label: "Execution", value: -400, kind: "gain", fill: "wf-execution" },
+            { label: "Rent", value: 200, kind: "cost" },
+            { label: "Net profit", value: 300, kind: "result" },
+        ]} />);
+        expect([...container.querySelectorAll("text.lbl")].map((t) => t.textContent)).toEqual(["900", "−400", "−200", "300"]);
+        expect([...container.querySelectorAll("rect:not(.hit)")].map((r) => r.getAttribute("class"))).toEqual(["wf-design", "wf-execution", "wf-cost", "wf-pos"]);
+    });
+
     it("summarise the heat maps", () => {
         render(<CalendarHeat value={(day) => (day === "2026-10-05" ? 90 : 0)} end="2026-10-11" weeks={2} />);
         expect(screen.getByRole("figure", { name: /^Work per day over 2 weeks: 1 days with work, the most on / })).toBeInTheDocument();
