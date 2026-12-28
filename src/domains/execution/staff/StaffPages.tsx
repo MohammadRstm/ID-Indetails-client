@@ -25,7 +25,6 @@ import { personName, useDomainPeople } from "../../shared/people/peopleApi";
 import type { Project } from "../../shared/projects/projectsApi";
 import { projectLabel } from "../../shared/projects/projectCodes";
 import { useProjects } from "../../shared/projects/projectsApi";
-import BoqProgressPanel from "../boqs/BoqProgressPanel";
 import { SiteLogBrowser, WriteSiteLog } from "./SiteLogs";
 import { useMySites, useSetSiteStaff } from "./siteLogsApi";
 import { rowProps, spotProps } from "@/shared/utils/protonSpot";
@@ -152,11 +151,8 @@ function StaffRow({ person }: { person: { id: number; name: string } }) {
     );
 }
 
-/**
- * A site's staff and its daily logs, in its Site staff part: admins change who oversees it, staff write its logs and
- * record its progress by value (shown here to those who don't have the site's BOQs part, where it otherwise sits).
- */
-export function SiteStaffPanels({ project, progress = false }: { project: Project; progress?: boolean }) {
+/** A site's staff and its daily logs, in its Site staff part: admins change who oversees it, staff write its logs. */
+export function SiteStaffPanels({ project }: { project: Project }) {
     const permissions = usePermissions();
     const me = useCurrentUser();
     const [params, setParams] = useSearchParams();
@@ -194,7 +190,6 @@ export function SiteStaffPanels({ project, progress = false }: { project: Projec
                 )}
             </div>
             {onTeam && open && permissions.has(P.SITE_LOG_CREATE) && <div className="mt"><WriteSiteLog sites={[]} fixedSiteId={project.id} /></div>}
-            {progress && <BoqProgressPanel project={project} />}
             {(readsAll || onTeam) && <SiteLogBrowser mine={!readsAll} projectId={project.id} title="Daily logs" spot="site_daily_logs" />}
             {(changing || linked) && <SiteStaffModal project={project} onClose={closeChanging} />}
         </>
