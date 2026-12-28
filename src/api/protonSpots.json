@@ -514,6 +514,14 @@
             "spot": "company_across"
         }
     },
+    "company_flow": {
+        "open": {
+            "type": "open_page",
+            "label": "where the money went",
+            "page": "company_overview",
+            "spot": "company_flow"
+        }
+    },
     "company_design": {
         "open": {
             "type": "open_page",

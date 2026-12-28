@@ -1221,6 +1221,84 @@ button.pc-comments { border: 0; cursor: pointer; }
 .co-sub { border-top: 1px solid var(--line); }
 .co-sub .co-line.sub { padding-left: 22px; font-size: 12.5px; color: var(--ink-3); }
 
+/* The company overview. Each colour has one meaning: a business's own colour, coral for what was spent, red for a loss,
+   amber for money still owed. The business colours stay apart for colour-blind readers, in light and in dark. */
+:root {
+  --biz-design:#00897B;    --biz-design-soft:#DDEFEC;    --biz-design-ink:#0A5654;
+  --biz-execution:#5560D8; --biz-execution-soft:#E6E8FB; --biz-execution-ink:#343C9C;
+  --spend:#E48A74;
+  --hero:#0B3F3C; --hero-ink:#FFFFFF; --hero-ink-2:#B4DAD5; --hero-track:#2A5F5B; --hero-fill:#6FE0CF; --hero-gain:#8FF0C0; --hero-loss:#FFB1A3;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --biz-design:#1FA294;    --biz-design-soft:#143835;    --biz-design-ink:#A6E3DB;
+    --biz-execution:#7C83EE; --biz-execution-soft:#262A54; --biz-execution-ink:#CDD0FA;
+    --spend:#C06A57;
+  }
+}
+:root[data-theme="dark"] {
+  --biz-design:#1FA294;    --biz-design-soft:#143835;    --biz-design-ink:#A6E3DB;
+  --biz-execution:#7C83EE; --biz-execution-soft:#262A54; --biz-execution-ink:#CDD0FA;
+  --spend:#C06A57;
+}
+.co-hero { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 18px 40px; align-items: center;
+  padding: 22px 24px; background: var(--hero); border-color: transparent; color: var(--hero-ink); }
+.co-hero-label { font-size: 13px; color: var(--hero-ink-2); }
+.co-hero-label .help-tip { margin-right: 4px; color: var(--hero-ink-2); }
+.co-hero-label .help-tip:hover, .co-hero-label .help-tip:focus-visible { color: var(--hero-ink); }
+.co-hero-value { margin-top: 4px; font-size: clamp(36px, 5vw, 50px); font-weight: 650; line-height: 1.1; }
+.co-hero-value .money { letter-spacing: -.03em; }
+.co-hero-value.gain { color: var(--hero-gain); } .co-hero-value.loss { color: var(--hero-loss); }
+.co-hero-note { margin-top: 6px; font-size: 13px; line-height: 1.5; color: var(--hero-ink-2); }
+.co-hero .skel { opacity: .25; }
+.co-cover-label { font-size: 13px; font-weight: 600; }
+.co-cover-bar { height: 12px; margin: 9px 0 8px; border-radius: 99px; background: var(--hero-track); overflow: hidden; }
+.co-cover-bar i { display: block; height: 100%; background: var(--hero-fill); }
+.co-cover-ends { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 14px; font-size: 12px; color: var(--hero-ink-2); }
+.co-cover-ends b { font-size: 15px; font-weight: 650; color: var(--hero-ink); }
+
+.co-figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 14px; }
+.co-fig { padding: 13px 15px; }
+.co-fig-label { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ink-2); }
+.co-fig-label .ic { width: 16px; height: 16px; flex: none; color: var(--ink-3); }
+.co-fig.in .ic { color: var(--profit); } .co-fig.out .ic { color: var(--spend); } .co-fig.billed .ic { color: var(--accent); }
+.co-fig-value { margin-top: 3px; font-size: 25px; font-weight: 650; line-height: 1.25; }
+.co-fig-sub { font-size: 11.5px; color: var(--ink-3); }
+.co-fig.owed { background: var(--warn-soft); border-color: transparent; }
+.co-fig.owed :is(.co-fig-label, .ic, .co-fig-value, .co-fig-sub), .co-owed { color: var(--warn); }
+.co-owed { padding: 2px 8px; border-radius: var(--r1); background: var(--warn-soft); font-weight: 650; }
+
+.co-moves .panel-sub { max-width: none; }
+.co-flow { overflow-x: auto; margin-bottom: 6px; }
+.co-flow .chart text { font-size: 12px; fill: var(--ink-2); }
+.co-flow .chart text.lbl { font-size: 13px; fill: var(--ink); }
+.co-flow .chart text.lbl.up { fill: var(--profit); } .co-flow .chart text.lbl.down { fill: var(--loss); }
+.chart .wf-design { fill: var(--biz-design); } .chart .wf-execution { fill: var(--biz-execution); } .chart .wf-spend { fill: var(--spend); }
+.chart :is(.wf-design, .wf-execution, .wf-spend).hl { opacity: .82; }
+.co-how { margin-top: 10px; font-size: 12.5px; color: var(--ink-2); }
+.co-how summary { cursor: pointer; width: fit-content; }
+.co-how .hint { margin: 8px 0 0; max-width: 100ch; line-height: 1.6; }
+
+.co-biz { overflow: hidden; }
+.co-biz-design { --biz: var(--biz-design); --biz-soft: var(--biz-design-soft); --biz-ink: var(--biz-design-ink); }
+.co-biz-execution { --biz: var(--biz-execution); --biz-soft: var(--biz-execution-soft); --biz-ink: var(--biz-execution-ink); }
+.co-biz .panel-head { flex-wrap: nowrap; align-items: center; background: var(--biz-soft); color: var(--biz-ink); border-bottom-color: transparent; }
+.co-biz .panel-head > .ic { width: 22px; height: 22px; flex: none; }
+.co-biz .panel-title { font-size: 15px; }
+.co-biz .panel-sub { color: inherit; }
+.co-biz-money { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 14px 32px; align-items: center; }
+.co-biz-cap { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-2); }
+.co-biz-margin { padding: 1px 8px; border-radius: 99px; background: var(--biz-soft); color: var(--biz-ink); font-size: 11.5px; font-weight: 600; }
+.co-biz-profit { font-size: 30px; font-weight: 650; line-height: 1.25; }
+.co-split { display: flex; gap: 2px; height: 10px; margin: 8px 0 6px; border-radius: 4px; background: var(--surface-3); overflow: hidden; }
+.co-split .kept { background: var(--biz); } .co-split .spent { flex: 1; background: var(--spend); }
+.co-split-key { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 14px; font-size: 12px; color: var(--ink-2); }
+.co-split-key > span { display: inline-flex; align-items: center; gap: 5px; }
+.co-split-key .cost-dot { background: var(--spend); }
+.co-counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); gap: 12px 16px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.co-count-label, .co-count-sub { font-size: 11.5px; color: var(--ink-3); }
+.co-count-value { font-size: 17px; font-weight: 650; font-variant-numeric: tabular-nums; }
+
 /* Voice notes: the player (in a chat bubble or a daily log) and the recording bar above a composer. */
 /* The player is laid out as a voice app's: who recorded it, play, the waveform with its dot, and the length under it.
    One row: the photo, the play button and the waveform are centred on each other. The length hangs just under the

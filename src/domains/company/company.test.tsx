@@ -17,70 +17,118 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 
+/** The lines under Expenses: the chart names the same expenses on its bars. */
+const expenseLines = () => document.getElementById("co-expenses-lines") as HTMLElement;
+
 describe("the Company overview", () => {
-    it("shows each business's profit and what the company keeps after its expenses", async () => {
+    it("leads with the net profit and how much of the expenses the businesses' profit covers", async () => {
         renderApp("/company/overview", rana, ...companyHandlers);
-        const keeps = (await screen.findByText("What the company keeps")).closest(".panel") as HTMLElement;
-        expect(await within(keeps).findByText("Design profit")).toBeInTheDocument();
-        expect(within(keeps).getByText("Execution profit")).toBeInTheDocument();
-        expect(within(keeps).getByText("Company net profit").closest(".co-line")).toHaveTextContent(money.fmt(o.netProfit));
+        const banner = await screen.findByRole("region", { name: "Company net profit" });
+        expect(await within(banner).findByText(money.fmt(o.netProfit))).toBeInTheDocument();
+        expect(banner).toHaveTextContent("Design and Execution earned more than the company spent.");
+        expect(banner).toHaveTextContent("Profit covers all the expenses");
+        expect(banner).toHaveTextContent(`${money.fmt(o.grossProfit)} combined profit`);
+        expect(banner).toHaveTextContent(`${money.fmt(o.expenses)} expenses`);
+    });
+
+    it("says how far the profit goes when the company spent more than the businesses earned", async () => {
+        const short = { ...o, grossProfit: 30584.3, expenses: 65204.52, netProfit: -34620.22, expenseCoverage: 0.4691 };
+        renderApp("/company/overview", rana, http.get("/api/company/overview", () => HttpResponse.json(short)), ...companyHandlers);
+        const banner = await screen.findByRole("region", { name: "Company net profit" });
+        expect(await within(banner).findByText("Profit covers 46.9% of expenses")).toBeInTheDocument();
+        expect(banner).toHaveTextContent(money.fmt(-34620.22));
+        expect(banner).toHaveTextContent("Design and Execution earned less than the company spent.");
+    });
+
+    it("draws only the expenses while nothing was earned, and nothing at all while nothing moved", async () => {
+        const quiet = { ...o, domains: o.domains.map((d) => ({ ...d, revenue: 0, cost: 0, profit: 0, margin: null })), revenue: 0, cost: 0, grossProfit: 0, netProfit: -o.expenses, expenseCoverage: 0 };
+        const first = renderApp("/company/overview", rana, http.get("/api/company/overview", () => HttpResponse.json(quiet)), ...companyHandlers);
+        expect(await screen.findByText("Profit covers none of the expenses")).toBeInTheDocument();
+        expect(screen.getByRole("img", { name: /^Profit waterfall: / }).getAttribute("aria-label")).toBe(
+            `Profit waterfall: One-off ${money.fmt(-o.oneOffExpenses)}, Fixed salaries ${money.fmt(-o.fixedSalaries)}, Net profit ${money.fmt(-o.expenses)}`);
+        first.unmount();
+
+        const empty = { ...quiet, oneOffExpenses: 0, fixedSalaries: 0, expenses: 0, netProfit: 0, expenseCoverage: null };
+        renderApp("/company/overview", rana, http.get("/api/company/overview", () => HttpResponse.json(empty)), ...companyHandlers);
+        expect(await screen.findByText("No company expenses in this period")).toBeInTheDocument();
+        expect(screen.getByText("No profit and no expenses to show for this period.")).toBeInTheDocument();
+        expect(screen.queryByRole("img", { name: /^Profit waterfall: / })).toBeNull();
+    });
+
+    it("draws each business's profit, or its loss, then what the expenses took and what is left", async () => {
+        renderApp("/company/overview", rana, ...companyHandlers);
+        const [design, execution] = o.domains;
+        expect((await screen.findByRole("img", { name: /^Profit waterfall: / })).getAttribute("aria-label")).toBe(
+            `Profit waterfall: Design ${money.fmt(design.profit)}, Execution ${money.fmt(execution.profit)}, One-off ${money.fmt(-o.oneOffExpenses)}, `
+            + `Fixed salaries ${money.fmt(-o.fixedSalaries)}, Net profit ${money.fmt(o.netProfit)}`);
+        const card = screen.getByText("Construction and site delivery", { exact: false }).closest(".panel") as HTMLElement;
+        expect(card.querySelector(".co-biz-profit")).toHaveTextContent(money.fmt(execution.profit));
+    });
+
+    it("lists what the expenses are made of, and both businesses' totals", async () => {
+        renderApp("/company/overview", rana, ...companyHandlers);
+        const keeps = (await screen.findByText("Where the money went")).closest(".panel") as HTMLElement;
+        await within(keeps).findByText("Expenses");
         // everything that comes off the profit is one Expenses row, folded away until it is opened
         expect(within(keeps).getByText("Expenses").closest(".co-line")).toHaveTextContent(money.fmt(o.expenses));
         const toggle = within(keeps).getByRole("button", { name: "Show what the expenses are made of" });
         expect(toggle).toHaveAttribute("aria-expanded", "false");
-        expect(within(keeps).getByText("Fixed salaries").closest("#co-expenses-lines")).toHaveAttribute("hidden");
+        expect(within(expenseLines()).getByText("Fixed salaries").closest("#co-expenses-lines")).toHaveAttribute("hidden");
         await userEvent.click(toggle);
         expect(within(keeps).getByRole("button", { name: "Hide what the expenses are made of" })).toHaveAttribute("aria-expanded", "true");
-        expect(within(keeps).getByText("Fixed salaries").closest("#co-expenses-lines")).not.toHaveAttribute("hidden");
-        expect(within(keeps).getByText("Recurring company expenses").closest(".co-line")).toHaveTextContent(money.fmt(o.overhead));
+        expect(within(expenseLines()).getByText("Fixed salaries").closest("#co-expenses-lines")).not.toHaveAttribute("hidden");
+        expect(within(expenseLines()).getByText("Recurring company expenses").closest(".co-line")).toHaveTextContent(money.fmt(o.overhead));
         // a cost paid once is counted in full, on the day it was spent
-        expect(within(keeps).getByText("One-off expenses").closest(".co-line")).toHaveTextContent(money.fmt(o.oneOffExpenses));
+        expect(within(expenseLines()).getByText("One-off expenses").closest(".co-line")).toHaveTextContent(money.fmt(o.oneOffExpenses));
         // everyone who logs no hours is on a fixed salary, so their pay comes off here, under the company's expenses
-        expect(within(keeps).getByText("Fixed salaries").closest(".co-line")).toHaveTextContent(money.fmt(o.fixedSalaries));
+        expect(within(expenseLines()).getByText("Fixed salaries").closest(".co-line")).toHaveTextContent(money.fmt(o.fixedSalaries));
         // and so does what Design staff were paid for paid time off
-        expect(within(keeps).getByText("Paid leave").closest(".co-line")).toHaveTextContent(money.fmt(o.paidLeave));
+        expect(within(expenseLines()).getByText("Paid leave").closest(".co-line")).toHaveTextContent(money.fmt(o.paidLeave));
         // and the overtime premium past a salary's threshold, which projects carry at the hourly rate only
-        expect(within(keeps).getByText("Overtime premium").closest(".co-line")).toHaveTextContent(money.fmt(o.overtimePremium));
+        expect(within(expenseLines()).getByText("Overtime premium").closest(".co-line")).toHaveTextContent(money.fmt(o.overtimePremium));
         // no advance was written off and no ad spent, so there is no line for either
-        expect(within(keeps).queryByText("Advances written off")).toBeNull();
-        expect(within(keeps).queryByText("Advertising")).toBeNull();
-        const across = screen.getByText("Across both").closest(".panel") as HTMLElement;
-        expect(within(across).getByText("Clients served").closest(".cost-row")).toHaveTextContent(String(o.clientsServed));
+        expect(within(expenseLines()).queryByText("Advances written off")).toBeNull();
+        expect(within(expenseLines()).queryByText("Advertising")).toBeNull();
+        const across = screen.getByRole("group", { name: "Key figures" });
+        expect(within(across).getByText("Revenue").closest(".panel")).toHaveTextContent(`${money.fmt(o.revenue)}${o.projectsWithActivity} projects with activity, ${o.clientsServed} clients served`);
+        expect(within(across).getByText("Project cost").closest(".panel")).toHaveTextContent(money.fmt(o.cost));
+        expect(within(across).getByText("Invoiced").closest(".panel")).toHaveTextContent(`${money.fmt(o.invoiced)}${money.fmt(o.collected)} collected`);
+        expect(within(across).getByText("Outstanding today").closest(".panel")).toHaveTextContent(money.fmt(o.outstanding));
         expect(screen.getAllByRole("button", { name: "Manage" })).toHaveLength(2);
     });
 
     it("lists the advances written off under the expenses, with what stayed in another currency, once there are some", async () => {
         const written = { ...o, advanceWriteOffs: 75, unconvertedAdvanceWriteOffs: [{ currency: "LBP", total: 9_000_000 }] };
         renderApp("/company/overview", rana, http.get("/api/company/overview", () => HttpResponse.json(written)), ...companyHandlers);
-        const keeps = (await screen.findByText("What the company keeps")).closest(".panel") as HTMLElement;
+        const keeps = (await screen.findByText("Where the money went")).closest(".panel") as HTMLElement;
         await userEvent.click(await within(keeps).findByRole("button", { name: "Show what the expenses are made of" }));
-        expect(within(keeps).getByText("Advances written off").closest(".co-line")).toHaveTextContent(money.fmt(75));
+        expect(within(expenseLines()).getByText("Advances written off").closest(".co-line")).toHaveTextContent(money.fmt(75));
         expect(within(keeps).getByText(`+ ${money.short(9_000_000, "LBP")}`)).toBeInTheDocument();
     });
 
     it("lists what the ads spent under the expenses, with what stayed in another currency, once there is some", async () => {
         const advertised = { ...o, advertising: 320.5, unconvertedAdvertising: [{ currency: "LBP", total: 4_500_000 }] };
         renderApp("/company/overview", rana, http.get("/api/company/overview", () => HttpResponse.json(advertised)), ...companyHandlers);
-        const keeps = (await screen.findByText("What the company keeps")).closest(".panel") as HTMLElement;
+        const keeps = (await screen.findByText("Where the money went")).closest(".panel") as HTMLElement;
         await userEvent.click(await within(keeps).findByRole("button", { name: "Show what the expenses are made of" }));
-        expect(within(keeps).getByText("Advertising").closest(".co-line")).toHaveTextContent(money.fmt(320.5));
+        expect(within(expenseLines()).getByText("Advertising").closest(".co-line")).toHaveTextContent(money.fmt(320.5));
         expect(within(keeps).getByText(`+ ${money.short(4_500_000, "LBP")}`)).toBeInTheDocument();
         expect(keeps).toHaveTextContent("Advertising is what the company's Facebook and Instagram ads spent");
     });
 
     it("leaves AI media out of the expenses while Higgsfield charged nothing", async () => {
         renderApp("/company/overview", rana, ...companyHandlers);
-        const keeps = (await screen.findByText("What the company keeps")).closest(".panel") as HTMLElement;
+        const keeps = (await screen.findByText("Where the money went")).closest(".panel") as HTMLElement;
         await userEvent.click(await within(keeps).findByRole("button", { name: "Show what the expenses are made of" }));
-        expect(within(keeps).queryByText("AI media (Higgsfield)")).not.toBeInTheDocument();
+        expect(within(expenseLines()).queryByText("AI media (Higgsfield)")).not.toBeInTheDocument();
     });
 
     it("shows AI media under the expenses when Higgsfield charged something", async () => {
         const made = { ...o, aiMedia: 12.4 };
         renderApp("/company/overview", rana, http.get("/api/company/overview", () => HttpResponse.json(made)), ...companyHandlers);
-        const keeps = (await screen.findByText("What the company keeps")).closest(".panel") as HTMLElement;
+        const keeps = (await screen.findByText("Where the money went")).closest(".panel") as HTMLElement;
         await userEvent.click(await within(keeps).findByRole("button", { name: "Show what the expenses are made of" }));
-        expect(within(keeps).getByText("AI media (Higgsfield)").closest(".co-line")).toHaveTextContent(money.fmt(12.4));
+        expect(within(expenseLines()).getByText("AI media (Higgsfield)").closest(".co-line")).toHaveTextContent(money.fmt(12.4));
         expect(keeps).toHaveTextContent("AI media is what Higgsfield charged");
     });
 
@@ -98,7 +146,7 @@ describe("the Company overview", () => {
         renderApp("/company/overview", rana,
             http.get("/api/company/overview", ({ request }) => { const q = new URL(request.url).searchParams; asked.push(`${q.get("from")}..${q.get("to")}`); return HttpResponse.json(o); }),
             ...companyHandlers);
-        await screen.findByText("Design profit");
+        await screen.findByText("Profit covers all the expenses");
         expect(asked[0]).toBe("2026-09-01..2026-09-30");
         await userEvent.click(screen.getByRole("tab", { name: "This quarter" }));
         await waitFor(() => expect(asked.at(-1)).toBe("2026-07-01..2026-09-30"));
@@ -114,7 +162,7 @@ describe("the Company overview", () => {
             http.get("/api/company/overview", () => { asked.push("overview"); return HttpResponse.json(o); }),
             ...companyHandlers);
         expect(await screen.findByText("You don't have access to this page")).toBeInTheDocument();
-        expect(screen.queryByText("What the company keeps")).not.toBeInTheDocument();
+        expect(screen.queryByText("Company net profit")).not.toBeInTheDocument();
         expect(asked).toEqual([]);
     });
 });
