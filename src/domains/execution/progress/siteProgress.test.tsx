@@ -2,6 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { Schemas } from "@/api/types";
 import { P } from "@/app/permissions/codes";
 import { settingsHandlers } from "@/test/fixtures/settings";
 import { site, siteHandlers } from "@/test/fixtures/site";
@@ -20,7 +21,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 
-const shows = (progress: unknown) => http.get("/api/projects/:id/work-items", () => HttpResponse.json(progress));
+const shows = (progress: Schemas["SiteProgressResponse"]) => http.get("/api/projects/:id/work-items", () => HttpResponse.json(progress));
 const row = (name: string) => screen.findByRole("button", { name: new RegExp(`^${name}`) });
 /** The PUT of a site's work types, keeping what was sent. */
 function saves(answer: () => Response = () => HttpResponse.json(siteProgress.managed)) {
