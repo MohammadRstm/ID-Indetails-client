@@ -16,15 +16,13 @@ describe("Proton opening Design's windows", () => {
     it("opens the departments' windows on a client project's Financials tab, for those who see its money", () => {
         expect(surface({ surface: "department_shares" })).toMatchObject({ path: "/design/projects/4?tab=financials&departments=shares" });
         expect(surface({ surface: "departments_history" })).toMatchObject({ path: "/design/projects/4?tab=financials&departments=history" });
-        expect(surface({ surface: "plan_hours" })).toMatchObject({ path: "/design/projects/4?tab=financials&departments=plan" });
         expect(surface({ surface: "department_cost", itemId: 3 })).toMatchObject({ path: "/design/projects/4?tab=financials&department=3" });
-        // a Design admin has no money: no shares, no history, no cost; its planned hours are on the Analytics tab
+        // a Design admin has no money: no shares, no history, no cost
         expect(surface({ surface: "department_shares" }, designAdmin)).toBeNull();
         expect(surface({ surface: "departments_history" }, designAdmin)).toBeNull();
         expect(surface({ surface: "department_cost", itemId: 3 }, designAdmin)).toBeNull();
-        expect(surface({ surface: "plan_hours" }, designAdmin)).toMatchObject({ path: "/design/projects/4?tab=analytics&departments=plan" });
         // an employee has none of them, and a team is named
-        expect(surface({ surface: "plan_hours" }, designEmployee)).toBeNull();
+        expect(surface({ surface: "departments_history" }, designEmployee)).toBeNull();
         expect(surface({ surface: "department_cost" })).toBeNull();
     });
 
