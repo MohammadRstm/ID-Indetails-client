@@ -13,7 +13,7 @@ import { Always } from "./SettingBits";
 export default function DataSettings({ domain }: { domain: Domain }) {
     const permissions = usePermissions();
     const [exporting, setExporting] = useState(false);
-    // work entries are Design's: nobody logs hours on a site
+    // the export is Design's entries; a site's hours aren't in it yet
     const canExport = domain === "design" && permissions.has(P.WORK_ENTRY_VIEW_ALL);
 
     async function exportAll() {

@@ -7371,7 +7371,9 @@ export interface paths {
         };
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    Domain?: string;
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -22703,6 +22705,7 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
+                    BothBusinesses?: boolean;
                     ClientId?: number;
                     From?: string;
                     Page?: number;
@@ -25298,6 +25301,7 @@ export interface components {
             unpricedLabourMinutes: number;
         };
         FocusProjectResponse: {
+            domain: string;
             /** Format: int64 */
             projectId: number;
             title: string;
@@ -26378,6 +26382,11 @@ export interface components {
             /** Format: int32 */
             endMinute: null | number;
             /**
+             * Format: int32
+             * @description On an Execution site: how far along the work type is now in all, 0 to 100, as the user said it.
+             */
+            progressPct: null | number;
+            /**
              * Format: int64
              * @description The project: an id from find, list_my_work or another tool.
              */
@@ -26387,6 +26396,8 @@ export interface components {
              * @description Minutes after midnight, company time: 9:30 is 570.
              */
             startMinute: null | number;
+            /** @description On an Execution site: the work type, by its name in get_site_progress. */
+            workType: null | string;
         };
         MadeUpByResponse: {
             description: string;
@@ -26872,7 +26883,7 @@ export interface components {
             overtimeMinutes: number;
             projectIcon: null | string;
             /** Format: int64 */
-            projectId: number;
+            projectId: null | number;
             projectTint: null | string;
             projectTitle: string;
             /** Format: date-time */
@@ -27230,6 +27241,15 @@ export interface components {
             name: string;
             /** Format: date */
             spentOn: string;
+        };
+        OtherBusinessTimeResponse: {
+            domain: string;
+            /** Format: int32 */
+            entries: number;
+            /** Format: int32 */
+            minutes: number;
+            /** Format: int32 */
+            overtimeMinutes: number;
         };
         OutsideScopeResponse: {
             /** Format: date */
@@ -28473,6 +28493,7 @@ export interface components {
         ProjectionState: "done" | "losing" | "no_defaults" | "ok";
         ProjectLabourCostResponse: {
             cost: components["schemas"]["LabourCostResponse"];
+            domain: string;
             icon: null | string;
             /** Format: int64 */
             projectId: number;
@@ -28826,6 +28847,7 @@ export interface components {
             startDate: string;
         };
         ProjectTimeResponse: {
+            domain: string;
             /** Format: int32 */
             entries: number;
             icon: null | string;
@@ -30069,6 +30091,7 @@ export interface components {
         SalaryProjectResponse: {
             code: string;
             currency: string;
+            domain: null | string;
             /** Format: int32 */
             entries: number;
             icon: null | string;
@@ -30387,10 +30410,14 @@ export interface components {
             endedAt?: string;
             moves?: components["schemas"]["WorkEntryMoveRequest"][];
             outsideScope?: null | boolean;
+            /** Format: int32 */
+            progressPct?: null | number;
             /** Format: int64 */
             projectId?: number;
             /** Format: date-time */
             startedAt?: string;
+            /** Format: int64 */
+            workItemId?: null | number;
         };
         ScenarioFiguresResponse: {
             /** Format: double */
@@ -33151,15 +33178,24 @@ export interface components {
             /** Format: int64 */
             teamId: null | number;
         };
+        UtilizationOtherBusinessResponse: {
+            domain: string;
+            /** Format: int32 */
+            minutes: number;
+            /** Format: double */
+            share: number;
+        };
         UtilizationPersonResponse: {
             department: null | string;
             hours: components["schemas"]["UtilizationTotalsResponse"];
             name: string;
+            otherBusinesses: components["schemas"]["UtilizationOtherBusinessResponse"][];
             projects: components["schemas"]["UtilizationProjectResponse"][];
             /** Format: int64 */
             userId: number;
         };
         UtilizationProjectResponse: {
+            domain: string;
             /** Format: int32 */
             minutes: number;
             /** Format: int64 */
@@ -33666,6 +33702,7 @@ export interface components {
             name: string;
         };
         WorkEntryProjectResponse: {
+            domain: string;
             icon: null | string;
             /** Format: int64 */
             id: number;
@@ -33690,11 +33727,16 @@ export interface components {
             /** Format: int32 */
             overtimeMinutes: number;
             person: components["schemas"]["WorkEntryPersonResponse"];
+            /** Format: int32 */
+            progressPct: null | number;
             project: components["schemas"]["WorkEntryProjectResponse"];
             /** Format: date-time */
             startedAt: string;
             /** Format: date-time */
             updatedAt: null | string;
+            /** Format: int64 */
+            workItemId: null | number;
+            workType: null | string;
         };
         WorkingTimePolicyResponse: {
             /** Format: int32 */
@@ -33727,7 +33769,7 @@ export interface components {
             by: components["schemas"]["PersonRefResponse"];
             kind: components["schemas"]["WorkItemReportKind"];
         };
-        WorkItemReportKind: "start" | "correction";
+        WorkItemReportKind: "start" | "correction" | "work";
         WorkItemReportResponse: {
             /** Format: date-time */
             at: string;
@@ -33801,6 +33843,7 @@ export interface components {
             userId: number;
         };
         WorkloadProjectResponse: {
+            domain: string;
             due: boolean;
             /** Format: int32 */
             minutes: null | number;
@@ -33884,6 +33927,7 @@ export interface components {
             lastWeekMinutes: number;
             /** Format: int32 */
             longestStreakLastYear: number;
+            otherBusinesses: components["schemas"]["OtherBusinessTimeResponse"][];
             overtime: null | components["schemas"]["OvertimeBalanceResponse"];
             person: components["schemas"]["WorkEntryPersonResponse"];
             /** Format: int32 */

@@ -1,6 +1,8 @@
 import { useRef, useState } from "react";
 import { loadFailed } from "@/api/queryState";
 import type { Schemas } from "@/api/types";
+import { P } from "@/app/permissions/codes";
+import { usePermissions } from "@/app/permissions/usePermissions";
 import { Banner, Bar } from "@/shared/components/Data/Bits";
 import { Kpi } from "@/shared/components/Data/Kpi";
 import Panel from "@/shared/components/Data/Panel";
@@ -14,6 +16,7 @@ import Icon from "@/shared/icons/Icon";
 import { cx } from "@/shared/utils/cx";
 import type { Project } from "../../shared/projects/projectsApi";
 import CorrectWorkItemModal from "./CorrectWorkItemModal";
+import SiteHours from "./SiteHours";
 import { useSiteProgress, useSiteProgressHistory, type SiteProgress } from "./siteProgressApi";
 import { barOf, barStart, daysText, ITEM_STATE, monthTicks, overallPath, placeOf, spanOf } from "./siteTimeline";
 import WorkItemModal from "./WorkItemModal";
@@ -22,8 +25,10 @@ import WorkItemsModal from "./WorkItemsModal";
 /**
  * A site's Timeline tab: how far along each of its work types is against its dates, and the whole site against its own.
  * Everyone who sees the site sees it; its owner and whoever follows the sites' progress set it up and correct it.
+ * Under it, the hours logged on the site, for whoever may see them.
  */
 export default function SiteTimelineTab({ project }: { project: Project }) {
+    const seesHours = usePermissions().has(P.SITE_HOURS_VIEW);
     const query = useSiteProgress(project.id);
     const [settingUp, setSettingUp] = useState(false);
     const [opened, setOpened] = useState<{ id: number; correcting: boolean } | null>(null);
@@ -50,6 +55,7 @@ export default function SiteTimelineTab({ project }: { project: Project }) {
                                     action={site.canChange && <button className="btn btn-primary mt-s" onClick={() => setSettingUp(true)}><Icon name="plus" />Pick its work types</button>} />
                             )}
             </Panel>
+            {seesHours && <SiteHours project={project} />}
 
             {site && settingUp && <WorkItemsModal project={project} site={site} onClose={() => setSettingUp(false)} />}
             {site && item && (opened?.correcting
@@ -133,7 +139,7 @@ function Timeline({ project, site, closed, onOpen }: { project: Project; site: S
             <div className="legend mt">
                 {!closed && <span><i className="k" style={{ background: "var(--now)" }} />Today: a bar filled short of it is behind its plan</span>}
                 {site.deadline && <span><i className="k" style={{ background: "var(--ink-2)" }} />The site's deadline</span>}
-                {site.items.some((i) => !i.startedOn) && <span><i className="wi-open-key" />No start yet: it counts from its first progress</span>}
+                {site.items.some((i) => !i.startedOn) && <span><i className="wi-open-key" />No start yet: it counts from its first hours or progress</span>}
                 <span>{site.equalWeights ? "Every work type counts equally." : "Each work type counts by its weight."}</span>
             </div>
             {loadFailed(history) && <div className="mt"><LoadError error={history.error} retry={() => history.refetch()} what="how the site moved" /></div>}

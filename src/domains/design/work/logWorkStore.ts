@@ -9,6 +9,8 @@ import type { WorkEntry } from "./workApi";
 
 export type LogWorkOptions = {
     projectId?: number;
+    /** Opened from the Execution side: on a site, for someone who has any that takes hours. */
+    onSite?: boolean;
     /** "yyyy-MM-dd"; today when left out. */
     date?: string;
     /** The day can't be changed: a day picked on My work's activity. */

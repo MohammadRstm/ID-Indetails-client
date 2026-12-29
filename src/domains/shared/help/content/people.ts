@@ -165,8 +165,9 @@ export const people: Article[] = [
             list(
                 "Only Design employees can: an admin belongs to one business.",
                 "In Execution they are like site staff: put them on a site, and they write its daily logs and report its labour.",
+                "They log hours on any site that has its work types, from the same **Log work** window, with the work type and how far along it is. Those hours count in their day like Design's, and cost the site.",
                 "Design stays their home. Their department, pay, working hours and time off don't change, and they count once, in Design.",
-                "Execution's admins see them and put them on sites. They don't see their pay or hours, and don't change their account.",
+                "Execution's admins see them and put them on sites. They see the hours logged on sites, not their Design hours or pay, and don't change their account.",
                 "**Work in Design only…** ends it, and so does a new role or a move. They come off their sites; what they recorded there stays.",
                 "They're told each time.",
             ),

@@ -8,6 +8,7 @@ import LoadError from "@/shared/components/Feedback/LoadError";
 import { SkeletonLines } from "@/shared/components/Feedback/Skeleton";
 import Stepper from "@/shared/components/Forms/Stepper";
 import { PersonLine } from "@/shared/components/Identity/People";
+import { DOMAIN_LABEL } from "@/shared/format/labels";
 import { money } from "@/shared/format/money";
 import { addMonths, fmtH, fmtMonthY } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
@@ -174,7 +175,7 @@ function PersonRows({ person: p, known, open, onToggle }: PersonRowsProps) {
             {open && (
                 <tr>
                     <td colSpan={7} style={{ paddingLeft: 48 }}>
-                        {p.projects.length === 0 ? <span className="muted">No hours logged on a project in this month.</span> : (
+                        {p.projects.length + p.otherBusinesses.length === 0 ? <span className="muted">No hours logged on a project in this month.</span> : (
                             <table className="tbl" aria-label={`${p.name}'s projects`}>
                                 <thead><tr><th>Project</th><th className="r">Hours</th><th className="r">Share of their hours</th></tr></thead>
                                 <tbody>
@@ -183,6 +184,13 @@ function PersonRows({ person: p, known, open, onToggle }: PersonRowsProps) {
                                             <td>{x.title}</td>
                                             <td className="r mono">{fmtH(x.minutes)}</td>
                                             <td className="r num">{money.pct(x.share)}</td>
+                                        </tr>
+                                    ))}
+                                    {p.otherBusinesses.map((o) => (
+                                        <tr key={o.domain}>
+                                            <td>{DOMAIN_LABEL[o.domain] ?? o.domain}</td>
+                                            <td className="r mono">{fmtH(o.minutes)}</td>
+                                            <td className="r num">{money.pct(o.share)}</td>
                                         </tr>
                                     ))}
                                 </tbody>

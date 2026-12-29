@@ -25,7 +25,7 @@ import { MadeUpDayCard } from "./MadeUp";
 import { RefusedDayCard } from "./RefusedHours";
 import { useRefusedHours, type RefusedHours } from "./refusalApi";
 import ReopenedMonthsBanner from "./ReopenedMonthsBanner";
-import { useMyEntries, useMyProjects, useMyShortDaysIn, useMyWorkSummary, type WorkEntry } from "./workApi";
+import { useMyEntries, useMyProjects, useMyShortDaysIn, useMyWorkSites, useMyWorkSummary, type WorkEntry } from "./workApi";
 import { loadFailed } from "@/api/queryState";
 
 /** How many days with work the list shows. */
@@ -66,7 +66,9 @@ export default function MyWorkPage() {
     // the totals are all-time
     const all = useMyWorkSummary();
     const entries = useMyEntries({ ...filter, page: 1, pageSize: 100 });
-    const active = useMyProjects().data?.filter((p) => p.status === "active").length;
+    const projects = useMyProjects().data;
+    const sites = useMyWorkSites().data;
+    const active = [...(projects ?? []), ...(sites ?? [])].filter((p) => p.status === "active").length;
     const s = all.data;
 
     const groups = groupByDay(entries.data?.items ?? []);
@@ -113,7 +115,7 @@ export default function MyWorkPage() {
                         sub: <span>all time{s?.overtime && s.overtime.allTime.madeUpMinutes > 0 && <> · <span className="made-text">{fmtH(s.overtime.allTime.madeUpMinutes)} made up</span></>}</span>,
                     },
                     { key: "entries", label: "Work entries", value: fmtNumber(s?.entryCount ?? 0), sub: <span>avg {s?.entryCount ? fmtDur(s.totalMinutes / s.entryCount) : "-"}</span> },
-                    { key: "projects", label: "Projects", value: s?.projectCount ?? 0, sub: <span>{active ?? 0} active right now</span> },
+                    { key: "projects", label: "Projects", value: s?.projectCount ?? 0, sub: <span>{active} active right now</span> },
                 ]} />
             )}
 

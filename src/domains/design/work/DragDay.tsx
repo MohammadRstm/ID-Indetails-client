@@ -11,7 +11,7 @@ import { useCanChangeMeeting } from "../../shared/meetings/meetingsApi";
 import { blockedHours, checkLog, clamp, companyNow, DAY, DAY_OFF_HOURS, isoAt, movesFor, rangeFor, spanOn, wholeOn, workHoursOf, type Moves, type Span } from "./day";
 import DayTrack, { type TrackEntry, type TrackMeeting } from "./DayTrack";
 import { BOX, dayModel, type Block, type DayTask, type Stuck } from "./dragModel";
-import { useDomainSettings, useMyDay, useMyProjects, useMySchedule, useOvertimeFor, useResizeMeeting } from "./workApi";
+import { useDomainSettings, useMyDay, useMyProjects, useMySchedule, useMyWorkSites, useOvertimeFor, useResizeMeeting } from "./workApi";
 
 type Mode = "draw" | "l" | "r" | "move" | "task-press" | "task" | "task-l" | "task-r" | "mtg-l" | "mtg-r";
 
@@ -82,7 +82,8 @@ export default function DragDay({ date, startMin, duration, projectId, ignoreId,
     const settings = useDomainSettings("design").data;
     const resize = useResizeMeeting();
     // the time being drawn takes the colour of the project it is logged on
-    const selTint = useMyProjects().data?.find((p) => p.id === projectId)?.tint;
+    const projects = useMyProjects().data, sites = useMyWorkSites().data;
+    const selTint = [...(projects ?? []), ...(sites ?? [])].find((p) => p.id === projectId)?.tint;
     const canChangeMeeting = useCanChangeMeeting();
     const [drag, setDrag] = useState<Drag | null>(null);
     const [selected, setSelected] = useState<number | null>(null);

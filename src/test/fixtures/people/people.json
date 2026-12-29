@@ -17,7 +17,8 @@
     "lastStartedAt": "2026-09-29T12:00:00Z",
     "focus": {
       "projectId": 2,
-      "title": "Villa Mounir interiors"
+      "title": "Villa Mounir interiors",
+      "domain": "design"
     },
     "weekly": [
       0,
@@ -59,7 +60,8 @@
     "lastStartedAt": "2026-09-29T12:40:00Z",
     "focus": {
       "projectId": 1,
-      "title": "Haddad Holdings HQ fit-out"
+      "title": "Haddad Holdings HQ fit-out",
+      "domain": "design"
     },
     "weekly": [
       0,
@@ -101,7 +103,8 @@
     "lastStartedAt": "2026-09-29T11:30:00Z",
     "focus": {
       "projectId": 2,
-      "title": "Villa Mounir interiors"
+      "title": "Villa Mounir interiors",
+      "domain": "design"
     },
     "weekly": [
       0,
@@ -143,7 +146,8 @@
     "lastStartedAt": "2026-09-29T13:00:00Z",
     "focus": {
       "projectId": 3,
-      "title": "Cedar Bank branch refresh"
+      "title": "Cedar Bank branch refresh",
+      "domain": "design"
     },
     "weekly": [
       0,
@@ -185,7 +189,8 @@
     "lastStartedAt": "2026-09-29T13:00:00Z",
     "focus": {
       "projectId": 6,
-      "title": "Portfolio and competition entries"
+      "title": "Portfolio and competition entries",
+      "domain": "design"
     },
     "weekly": [
       0,
@@ -227,7 +232,8 @@
     "lastStartedAt": "2026-09-29T13:10:00Z",
     "focus": {
       "projectId": 3,
-      "title": "Cedar Bank branch refresh"
+      "title": "Cedar Bank branch refresh",
+      "domain": "design"
     },
     "weekly": [
       0,
@@ -269,7 +275,8 @@
     "lastStartedAt": "2026-09-29T12:20:00Z",
     "focus": {
       "projectId": 1,
-      "title": "Haddad Holdings HQ fit-out"
+      "title": "Haddad Holdings HQ fit-out",
+      "domain": "design"
     },
     "weekly": [
       0,

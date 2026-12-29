@@ -5,6 +5,7 @@ import { accountFigures, accountHandlers } from "./account";
 import { billing } from "./billing";
 import { boqHandlers } from "./boqs";
 import { nextCodeHandler } from "./index";
+import { noSiteHoursHandler } from "./siteHours";
 import { siteProgressHandlers } from "./siteProgress";
 import invoicesJson from "./site/invoices.json";
 import labourDefaultsJson from "./site/labourDefaults.json";
@@ -74,6 +75,7 @@ export const siteHandlers = [
         HttpResponse.json(params.weekStart === site.labourWeek.weekStart ? site.labourWeek : site.labourWeekOpen)),
     http.get("/api/projects/:id/labour-defaults", () => HttpResponse.json(site.labourDefaults)),
     http.get("/api/projects/:id/site-money/timeline", ({ params }) => HttpResponse.json(losing(params.id) ? site.losingTimeline : site.timeline)),
+    noSiteHoursHandler,
     http.get("/api/projects/:id/requirements", () => HttpResponse.json(site.requirements)),
     http.get("/api/projects/:id/meetings", () => HttpResponse.json([])),
     http.get("/api/payments", () => HttpResponse.json(site.payments)),

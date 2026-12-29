@@ -136,7 +136,7 @@ export function ProjectsTab({ projects, failed, tiles }: { projects: FinanceProj
     const open = useOpener();
     const domain = useDomain();
     const parts = costPartsOf(domain);
-    // nobody logs hours on a site
+    // a site's hours are on its Timeline tab, for whoever may see them; here they are a cost
     const hours = domain === "design";
     const [sort, setSort] = useState<SortState>({ key: "profit", dir: "desc" });
     const all = projects?.projects ?? [];

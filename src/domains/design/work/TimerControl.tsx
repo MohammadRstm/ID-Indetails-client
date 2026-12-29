@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useCurrentUser } from "@/app/session/useSession";
 import Icon from "@/shared/icons/Icon";
 import { startTimer, stopTimer, useTimer } from "./timer";
-import { useDomainSettings, useMyProjects } from "./workApi";
+import { useDomainSettings, useMyProjects, useMyWorkSites } from "./workApi";
 
 const two = (n: number) => String(n).padStart(2, "0");
 
@@ -12,6 +12,7 @@ export default function TimerControl() {
     const settings = useDomainSettings("design").data;
     const timer = useTimer(me.id);
     const projects = useMyProjects(timer?.projectId != null);
+    const sites = useMyWorkSites(timer?.projectId != null);
     const [now, setNow] = useState(() => Date.now());
 
     useEffect(() => {
@@ -22,7 +23,7 @@ export default function TimerControl() {
 
     if (timer) {
         const elapsed = Math.max(0, Math.round((now - Date.parse(timer.startedAt)) / 1000));
-        const title = projects.data?.find((p) => p.id === timer.projectId)?.title;
+        const title = [...(projects.data ?? []), ...(sites.data ?? [])].find((p) => p.id === timer.projectId)?.title;
         return (
             <div className="timer">
                 <span className="live" />

@@ -63,7 +63,8 @@
           "id": 2,
           "title": "Villa Mounir interiors",
           "icon": "palette",
-          "tint": "#8A5A2B"
+          "tint": "#8A5A2B",
+          "domain": "design"
         },
         "description": "Living room concept",
         "startedAt": "2026-09-28T13:40:00Z",
@@ -74,7 +75,10 @@
         "updatedAt": "2026-09-30T06:14:41.862Z",
         "canEdit": false,
         "commentCount": 0,
-        "attachment": null
+        "attachment": null,
+        "workItemId": null,
+        "workType": null,
+        "progressPct": null
       },
       "isDemo": false
     },
@@ -388,7 +392,8 @@
           "id": 6,
           "title": "Portfolio and competition entries",
           "icon": "folder",
-          "tint": "#697572"
+          "tint": "#697572",
+          "domain": "design"
         },
         "description": "Competition boards",
         "startedAt": "2026-09-29T13:00:00Z",
@@ -399,7 +404,10 @@
         "updatedAt": null,
         "canEdit": false,
         "commentCount": 0,
-        "attachment": null
+        "attachment": null,
+        "workItemId": null,
+        "workType": null,
+        "progressPct": null
       },
       "isDemo": false
     },
@@ -435,7 +443,8 @@
           "id": 6,
           "title": "Portfolio and competition entries",
           "icon": "folder",
-          "tint": "#697572"
+          "tint": "#697572",
+          "domain": "design"
         },
         "description": "Award submission text",
         "startedAt": "2026-09-29T11:00:00Z",
@@ -446,7 +455,10 @@
         "updatedAt": null,
         "canEdit": false,
         "commentCount": 0,
-        "attachment": null
+        "attachment": null,
+        "workItemId": null,
+        "workType": null,
+        "progressPct": null
       },
       "isDemo": false
     },
@@ -482,7 +494,8 @@
           "id": 6,
           "title": "Portfolio and competition entries",
           "icon": "folder",
-          "tint": "#697572"
+          "tint": "#697572",
+          "domain": "design"
         },
         "description": "Award submission text",
         "startedAt": "2026-09-29T09:00:00Z",
@@ -493,7 +506,10 @@
         "updatedAt": null,
         "canEdit": false,
         "commentCount": 0,
-        "attachment": null
+        "attachment": null,
+        "workItemId": null,
+        "workType": null,
+        "progressPct": null
       },
       "isDemo": false
     },
@@ -529,7 +545,8 @@
           "id": 6,
           "title": "Portfolio and competition entries",
           "icon": "folder",
-          "tint": "#697572"
+          "tint": "#697572",
+          "domain": "design"
         },
         "description": "Award submission text",
         "startedAt": "2026-09-29T06:00:00Z",
@@ -540,7 +557,10 @@
         "updatedAt": null,
         "canEdit": false,
         "commentCount": 0,
-        "attachment": null
+        "attachment": null,
+        "workItemId": null,
+        "workType": null,
+        "progressPct": null
       },
       "isDemo": false
     }

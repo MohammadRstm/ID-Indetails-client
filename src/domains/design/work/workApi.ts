@@ -4,11 +4,12 @@ import { http } from "@/api/http";
 import { keys, useInvalidate } from "@/api/keys";
 import type { Paged, Schemas } from "@/api/types";
 import type { Domain } from "@/app/permissions/permissions";
+import { useCurrentUser } from "@/app/session/useSession";
 import useDebounce from "@/shared/hooks/useDebounce";
 
 /*
  * A person's own work: the projects they log against, their day, entries, overtime and settings.
- * Design only - Execution staff log no hours.
+ * Design employees log hours; those who also work in Execution (hybrids) log them on its sites too. Site staff log none.
  */
 
 export type WorkEntry = Schemas["WorkEntryResponse"];
@@ -45,6 +46,16 @@ export function useMyProjects(enabled = true) {
         queryKey: keys.work.myProjects,
         queryFn: async () => (await http.get<MyProject[]>("/me/projects")).data,
         enabled,
+    });
+}
+
+/** The Execution sites a hybrid employee logs on. Nobody else has any, so nothing is asked for them. */
+export function useMyWorkSites(enabled = true) {
+    const { isHybrid } = useCurrentUser();
+    return useQuery({
+        queryKey: keys.work.mySites,
+        queryFn: async () => (await http.get<MyProject[]>("/me/projects", { params: { domain: "execution" } })).data,
+        enabled: enabled && isHybrid,
     });
 }
 
@@ -254,6 +265,9 @@ export function entryBody(entry: WorkEntry, change: Partial<SaveEntryBody> = {})
         endedAt: entry.endedAt,
         attachmentFileId: entry.attachment?.id ?? null,
         outsideScope: entry.outsideScope,
+        // what it says of its site; both null on a Design project
+        workItemId: entry.workItemId,
+        progressPct: entry.progressPct,
         ...change,
     };
 }

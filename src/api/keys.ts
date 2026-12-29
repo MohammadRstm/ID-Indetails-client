@@ -113,6 +113,8 @@ export const keys = {
     work: {
         all: ["work"] as const,
         myProjects: ["work", "projects"] as const,
+        /** The Execution sites a hybrid employee logs on. */
+        mySites: ["work", "projects", "execution"] as const,
         myProject: (projectId: number) => ["work", "project", projectId] as const,
         day: (date: string) => ["work", "day", date] as const,
         schedule: (date: string) => ["work", "schedule", date] as const,

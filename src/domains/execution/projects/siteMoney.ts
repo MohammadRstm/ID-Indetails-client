@@ -4,17 +4,19 @@ type ProjectMoney = NonNullable<Project["money"]>;
 
 /**
  * An Execution site's money as the prototype reads it (XM.money). The client pays the agreed amount: the work price
- * from the agreed BOQs and VOs, plus supervision, plus the permits as they are. Site expenses and ground labour are
- * never billed: they come out of the profit.
+ * from the agreed BOQs and VOs, plus supervision, plus the permits as they are. Site expenses, ground
+ * labour and the staff's hours are never billed: they come out of the profit.
  */
 export type SiteMoney = {
     received: number;
-    /** Site expenses, ground labour and any employee labour: all paid when they happen. */
+    /** Site expenses, ground labour, the staff's hours and any other cost. */
     spent: number;
     /** What was spent on site: materials, contractors, equipment, fees. */
     siteExpenses: number;
     labour: number;
-    /** Old project expenses and employee labour together. */
+    /** The hours employees logged here, at each one's rate. */
+    staff: number;
+    /** Old project expenses. */
     other: number;
     /** Moved into the pocket money: lowers the profit, not what the client owes. */
     toPocket: number;
@@ -45,7 +47,8 @@ export function siteMoneyOf(m: ProjectMoney): SiteMoney {
         spent: m.cost.total,
         siteExpenses: m.cost.siteExpenses,
         labour: m.cost.groundLabour,
-        other: m.cost.expenses + m.cost.labour,
+        staff: m.cost.labour,
+        other: m.cost.expenses,
         toPocket: m.toPocket ?? 0,
         fromPocket: m.fromPocket ?? 0,
         cashProfit: m.cashProfit ?? m.billing.received - m.cost.total - (m.toPocket ?? 0) + (m.fromPocket ?? 0),
@@ -62,7 +65,7 @@ export function siteMoneyOf(m: ProjectMoney): SiteMoney {
 }
 
 /** The colours the site's charts and cost rows share. */
-export const SITE_COLORS = { received: "var(--heat-3)", siteExpenses: "var(--heat-2)", labour: "var(--warn-mark)", other: "var(--heat-1)", fee: "var(--accent)", supervision: "var(--heat-4)" };
+export const SITE_COLORS = { received: "var(--heat-3)", siteExpenses: "var(--heat-2)", labour: "var(--warn-mark)", staff: "var(--heat-3)", other: "var(--heat-1)", fee: "var(--accent)", supervision: "var(--heat-4)" };
 
 /** 0.163 → "16.3%". */
 export const pctOf = (ratio: number) => `${Math.round(ratio * 1000) / 10}%`;

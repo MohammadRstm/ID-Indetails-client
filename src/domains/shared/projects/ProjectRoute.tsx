@@ -8,7 +8,7 @@ import ClientPortalTab from "../../design/projects/portal/ClientPortalTab";
 import ProjectFilesTab from "../../design/projects/portal/ProjectFilesTab";
 import ProjectHistoryTab from "../../design/projects/history/ProjectHistoryTab";
 import DesignVosTab from "../../design/projects/vos/DesignVosTab";
-import { LogWorkAction, MyProjectWork, MyTeamLine } from "../../design/work/MyProjectWork";
+import { LogSiteWorkAction, LogWorkAction, MyProjectWork, MyTeamLine } from "../../design/work/MyProjectWork";
 import SiteTimelineTab from "../../execution/progress/SiteTimelineTab";
 import { ExecutionFinancials, SiteTeamLine } from "../../execution/projects/ExecutionOverview";
 import BillingBand from "../billing/BillingBand";
@@ -43,6 +43,7 @@ const PANELS: Record<Domain, ProjectPanels> = {
         financialsForAll: true,
         movedTabs: { overview: "expenses", boqs: "boqs", supervision: "supervision" },
         timeline: (project) => <SiteTimelineTab project={project} />,
+        actions: (project) => <LogSiteWorkAction project={project} />,
         meta: (project) => <SiteTeamLine project={project} />,
     },
 };

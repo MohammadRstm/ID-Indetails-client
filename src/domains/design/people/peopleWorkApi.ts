@@ -38,13 +38,13 @@ export function usePersonWorkSummary(userId: number | null) {
     });
 }
 
-/** Their newest entries, a page at a time; with a day, only that day's. */
+/** Their newest entries, a page at a time, in both businesses where the caller sees them; with a day, only that day's. */
 export function usePersonEntries(userId: number | null, page = 1, pageSize = 10, day: string | null = null) {
     const range = day ? { from: day, to: day } : {};
     return useQuery({
         queryKey: userId == null ? keys.work.entries({ page, pageSize, ...range }) : [...keys.employees.all, "entries", userId, page, pageSize, day],
         queryFn: async () => (await http.get<Paged<Schemas["WorkEntryResponse"]>>(userId == null ? "/me/work-entries" : "/work-entries",
-            { params: userId == null ? { page, pageSize, ...range } : { userId, page, pageSize, ...range } })).data,
+            { params: userId == null ? { page, pageSize, ...range } : { userId, page, pageSize, bothBusinesses: true, ...range } })).data,
         placeholderData: keepPreviousData,
     });
 }

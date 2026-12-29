@@ -2410,6 +2410,8 @@ button.wi-row:hover { background: var(--surface-2); }
     .wi-row { grid-template-columns: minmax(0, 1fr); gap: 7px; }
     .wi-name { padding-right: 0; }
 }
+/* A figure worth a second look, though it can be saved */
+.hint.warn { color: var(--warn); }
 /* Setting a site up: one block per work type */
 .wi-set { padding: 12px 0; border-bottom: 1px solid var(--line); }
 .wi-set-name { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }

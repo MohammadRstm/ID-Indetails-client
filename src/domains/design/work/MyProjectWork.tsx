@@ -20,7 +20,7 @@ import EntryActions from "./EntryActions";
 import { useDeleteWithUndo } from "./useDeleteWithUndo";
 import EntryRow from "./EntryRow";
 import { openLogWork } from "./logWorkStore";
-import { useMyProjects, useMyProjectWork, type WorkEntry } from "./workApi";
+import { useMyProjects, useMyWorkSites, useMyProjectWork, type WorkEntry } from "./workApi";
 import { loadFailed } from "@/api/queryState";
 import type { Schemas } from "@/api/types";
 
@@ -36,9 +36,22 @@ export function LogWorkAction({ project }: { project: Project }) {
     const w = useMyProjectWork(project.id, canLog).data;
     if (!canLog || !w) return null;
     if (!w.acceptsWork) return <span className="badge badge-hold"><Icon name="lock" />Logging closed</span>;
+    return <LogWorkButton project={project} />;
+}
+
+/** "Log work" in a site's head, for someone who works in both businesses, once the site has its work types and while it runs. */
+export function LogSiteWorkAction({ project }: { project: Project }) {
+    const permissions = usePermissions();
+    const canLog = permissions.isHybrid && permissions.hasAll(P.WORK_ENTRY_CREATE, P.WORK_ENTRY_VIEW_OWN);
+    const site = useMyWorkSites(canLog).data?.find((s) => s.id === project.id);
+    return canLog && site?.acceptsWork ? <LogWorkButton project={project} /> : null;
+}
+
+function LogWorkButton({ project }: { project: Project }) {
     // beside "Mark as done" it gives the primary look away
+    const primary = !usePermissions().has(P.PROJECT_CHANGE_STATUS);
     return (
-        <button className={cx("btn", !permissions.has(P.PROJECT_CHANGE_STATUS) && "btn-primary btn-lg")} onClick={() => openLogWork({ projectId: project.id })}>
+        <button className={cx("btn", primary && "btn-primary btn-lg")} onClick={() => openLogWork({ projectId: project.id })}>
             <Icon name="plus" />Log work
         </button>
     );

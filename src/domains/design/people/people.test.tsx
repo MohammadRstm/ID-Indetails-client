@@ -317,6 +317,20 @@ describe("Someone's profile", () => {
             expect(screen.getByRole("button", { name: "Edit profile" })).toBeInTheDocument();
         });
 
+        it("adds their Execution hours up in one line for whoever sees no site, and names each site to whoever does", async () => {
+            const otherBusinesses = [{ domain: "execution", minutes: 180, overtimeMinutes: 60, entries: 3 }];
+            const first = renderApp("/design/people/9", nadia, hybrid, http.get("/api/employees/9/work-summary", () => HttpResponse.json({ ...people.summary, otherBusinesses })), ...peopleHandlers);
+            const line = (await screen.findByRole("cell", { name: "Execution" })).closest("tr") as HTMLElement;
+            expect(within(line).getAllByRole("cell").map((c) => c.textContent)).toEqual(["Execution", "2h", "1h", "3h", "3", "-"]);
+            first.unmount();
+
+            const site = { ...people.summary.byProject[0], projectId: 7, title: "Achrafieh Towers lobby", domain: "execution" };
+            renderApp("/design/people/9", personas.superAdmin, hybrid,
+                http.get("/api/employees/9/work-summary", () => HttpResponse.json({ ...people.summary, byProject: [site] })), ...onSites, ...peopleHandlers);
+            await userEvent.click(await screen.findByRole("cell", { name: /Achrafieh Towers lobby/ }));
+            await waitFor(() => expect(window.location.pathname).toBe("/execution/projects/7"));
+        });
+
         it("shows an Execution admin what they did on sites, without their hours or their account to change", async () => {
             renderApp("/execution/people/9", personas.executionAdmin, hybrid, ...onSites, ...peopleHandlers);
             expect(await screen.findByText("Total recorded")).toBeInTheDocument();

@@ -27,7 +27,7 @@ const person = (userId: number, name: string, extra: Partial<WorkloadPerson> = {
 const karim = person(4, "Karim Nassar", {
     level: "overloaded", roomRank: 3,
     hours: { loggedMinutes: 11_520, availableMinutes: 9600, overtimeMinutes: 1920, pace: 1.2 },
-    projects: [{ projectId: 31, title: "Alpha Tower", status: "active", targetDate: "2026-12-20", due: true, minutes: 1200 }],
+    projects: [{ projectId: 31, domain: "design", title: "Alpha Tower", status: "active", targetDate: "2026-12-20", due: true, minutes: 1200 }],
     requirements: { overdue: 1, dueSoon: 3, nextDeadline: "2026-12-18" },
     meetings: { count: 2, minutes: 90 },
     signs: [
@@ -117,7 +117,7 @@ describe("Workload", () => {
     it("reads site staff by their sites, with no hours", async () => {
         const fadi = person(11, "Fadi Mansour", {
             level: "overloaded", roomRank: 2, department: null, teamId: null, hours: null,
-            projects: [1, 2, 3, 4].map((n) => ({ projectId: n, title: `Site ${n}`, status: "active" as const, targetDate: null, due: false, minutes: null })),
+            projects: [1, 2, 3, 4].map((n) => ({ projectId: n, domain: "execution", title: `Site ${n}`, status: "active" as const, targetDate: null, due: false, minutes: null })),
             signs: [sign("many_sites", "Oversees 4 active sites.", "4 or more active sites (a hard sign: overloaded on its own)", true)],
         });
         renderApp("/execution/overview/workload", personas.executionAdmin, teams,

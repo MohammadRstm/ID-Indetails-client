@@ -18,10 +18,11 @@ export function useWorkTypes(includeArchived = false) {
 }
 
 /** A site's work types with their dates and how far along each is, for everyone who sees the site. */
-export function useSiteProgress(projectId: number) {
+export function useSiteProgress(projectId: number, enabled = true) {
     return useQuery({
         queryKey: keys.projects.workItems(projectId),
         queryFn: async () => (await http.get<SiteProgress>(`/projects/${projectId}/work-items`)).data,
+        enabled,
     });
 }
 

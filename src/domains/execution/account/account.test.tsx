@@ -57,7 +57,7 @@ describe("an Execution site's account", () => {
         expect(line(region, "Rest to pay")).toHaveTextContent("$8,700");
         expect(line(region, "Site expenses")).toHaveTextContent("$6,036");
         expect(line(region, "Ground labour")).toHaveTextContent("$3,000");
-        expect(line(region, "Staff")).toHaveTextContent("$0");
+        expect(line(region, "Staff hours")).toHaveTextContent("$0");
         expect(line(region, "Other costs")).toHaveTextContent("$0");
         expect(line(region, "Total costs")).toHaveTextContent("$9,036");
         expect(line(region, "Profit")).toHaveTextContent("$9,664");
@@ -215,7 +215,24 @@ describe("an Execution site's account", () => {
         // the total is the API's own cash in the account, not a sum made here
         expect(cells(rows[4])).toEqual(["Cash in account", "$10,000", "$9,036", "", "$464"]);
         expect(within(rows[3]).getAllByRole("cell")[4]).toHaveClass("down");
-        expect(within(region).getByText(/Unlabelled also carries what no label holds: ground labour, staff and other costs/)).toBeInTheDocument();
+        expect(within(region).getByText(/Unlabelled also carries what no label holds: ground labour and other costs/)).toBeInTheDocument();
+    });
+
+    it("takes staff hours off the profit, never off the cash in the account", async () => {
+        renderApp(path, karim, withFigures({
+            costs: { siteExpensesUsd: 6036, groundLabourUsd: 3000, staffUsd: 400, otherUsd: 0, totalUsd: 9436 }, profitUsd: 9264,
+        }), ...siteHandlers);
+        const region = await account();
+        await within(region).findByText("Client total");
+        const staff = within(region).getAllByText("Staff hours").map((n) => n.closest(".cost-row") as HTMLElement);
+        expect(staff).toHaveLength(2);
+        // added back on the way from the profit to the cash, and a cost of the site further down
+        expect(staff[0]).toHaveTextContent("+$400");
+        expect(staff[1]).toHaveTextContent("it lowers the profit, not the cash$400");
+        expect(card(region, "Cash in account")).toHaveTextContent("$464");
+        // what was spent from the account leaves them out
+        const rows = within(within(region).getByRole("table")).getAllByRole("row");
+        expect(within(rows[rows.length - 1]).getAllByRole("cell")[2]).toHaveTextContent("$9,036");
     });
 
     it("shows only the unlabelled row when nothing is filed under a label", async () => {

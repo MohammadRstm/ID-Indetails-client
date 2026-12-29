@@ -5,11 +5,13 @@ import { projectLabel } from "@/domains/shared/projects/projectCodes";
 import { useCurrentUser } from "@/app/session/useSession";
 import LoadError from "@/shared/components/Feedback/LoadError";
 import { SkeletonLines } from "@/shared/components/Feedback/Skeleton";
+import { Segmented } from "@/shared/components/Forms/Filters";
 import { toast } from "@/shared/components/Feedback/toast";
 import AutoGrowTextarea from "@/shared/components/Forms/AutoGrowTextarea";
 import CharCount from "@/shared/components/Forms/CharCount";
 import Select from "@/shared/components/Forms/Select";
 import Modal from "@/shared/components/Overlays/Modal";
+import { DOMAIN_LABEL } from "@/shared/format/labels";
 import { dayKey, fmtDayDate, fmtDayDateY, fmtDur, fmtH, fmtRange, minutesOfDay } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import type { Schemas } from "@/api/types";
@@ -24,10 +26,12 @@ import { closeLogWork, type LogWorkOptions } from "./logWorkStore";
 import { RefusedNote } from "./RefusedHours";
 import { ScopeCheck } from "./Scope";
 import type { RefusedHours } from "./refusalApi";
+import SiteWorkFields from "./SiteWorkFields";
+import { useSiteWork } from "./siteWork";
 import TimeRange from "./TimeRange";
 import { startTimer } from "./timer";
 import {
-    entryBody, loggableProjects, useDeleteEntry, useDomainSettings, useMyDay, useMyProjects, useMySchedule, isDayOffLog, isKeptLog, useOvertimeFor, useSaveEntry, useUndoLog,
+    entryBody, loggableProjects, useDeleteEntry, useDomainSettings, useMyDay, useMyProjects, useMySchedule, useMyWorkSites, isDayOffLog, isKeptLog, useOvertimeFor, useSaveEntry, useUndoLog,
     type DomainSettings, type MyProject, type WorkEntry,
 } from "./workApi";
 
@@ -40,24 +44,27 @@ export default function LogWorkModal({ options }: { options: LogWorkOptions }) {
     const { today } = companyNow();
     const edit = options.edit;
     const firstDay = edit ? dayKey(edit.startedAt) : options.date ?? today;
+    const hybrid = useCurrentUser().isHybrid;
     const projects = useMyProjects();
+    const sites = useMyWorkSites();
+    // one set of rules for the whole day, sites included: Design's
     const settings = useDomainSettings("design");
     const day = useMyDay(firstDay);
     const schedule = useMySchedule(firstDay);
     // only a load with nothing to show blocks the form; a failed refresh keeps what it had
-    const failed = [projects, settings, day, schedule].find((q) => q.isError && !q.data)?.error;
-    const ready = projects.data && settings.data && day.data && !day.isPlaceholderData && schedule.data;
+    const failed = [projects, sites, settings, day, schedule].find((q) => q.isError && !q.data)?.error;
+    const ready = projects.data && (sites.data || !hybrid) && settings.data && day.data && !day.isPlaceholderData && schedule.data;
 
     if (!ready || failed) {
         return (
             <Modal size="md" title={edit ? "Edit work entry" : options.overtime ? "Log overtime" : "Log work"} onClose={closeLogWork}
                 foot={<><div className="grow" /><button className="btn" onClick={closeLogWork}>Cancel</button></>}>
-                {failed ? <LoadError error={failed} retry={() => { projects.refetch(); settings.refetch(); day.refetch(); schedule.refetch(); }} what="your day" /> : <SkeletonLines lines={6} />}
+                {failed ? <LoadError error={failed} retry={() => { projects.refetch(); if (hybrid) sites.refetch(); settings.refetch(); day.refetch(); schedule.refetch(); }} what="your day" /> : <SkeletonLines lines={6} />}
             </Modal>
         );
     }
     const hours = workHoursOf(schedule.data.day);
-    return <LogWorkForm options={options} firstDay={firstDay} projects={projects.data} settings={settings.data} dayEntries={day.data.entries} dayRefused={blockedHours(day.data)}
+    return <LogWorkForm options={options} firstDay={firstDay} projects={projects.data} sites={sites.data ?? []} settings={settings.data} dayEntries={day.data.entries} dayRefused={blockedHours(day.data)}
         dayStart={hours?.s ?? DEFAULT_START} dayEnd={hours?.e ?? null} />;
 }
 
@@ -65,6 +72,8 @@ type FormProps = {
     options: LogWorkOptions;
     firstDay: string;
     projects: MyProject[];
+    /** The Execution sites a hybrid employee logs on; none for anyone else. */
+    sites: MyProject[];
     settings: DomainSettings;
     dayEntries: WorkEntry[];
     /** The day's refused hours that can't be logged again. */
@@ -76,13 +85,18 @@ type FormProps = {
 };
 
 /** The window itself (the prototype's P.LogWork): what was done, when, and on which project. */
-function LogWorkForm({ options, firstDay, projects, settings, dayEntries, dayRefused, dayStart, dayEnd }: FormProps) {
+function LogWorkForm({ options, firstDay, projects, sites, settings, dayEntries, dayRefused, dayStart, dayEnd }: FormProps) {
     const me = useCurrentUser();
     const { today, minute: nowMin } = companyNow();
     const ed = options.edit ?? null;
-    const choices = loggableProjects(projects, ed?.project.id);
+    // which business it is for: an entry's own, or that of the project the window was opened for
+    const [onSite, setOnSite] = useState(ed ? ed.project.domain === "execution"
+        : options.projectId != null ? sites.some((s) => s.id === options.projectId) : !!options.onSite && loggableProjects(sites).length > 0);
+    const choicesIn = (site: boolean) => loggableProjects(site ? sites : projects, ed?.project.id);
+    const choices = choicesIn(onSite);
     const [initial] = useState(() => firstSlot(options, firstDay, [...dayEntries, ...dayRefused], dayStart, dayEnd, today, nowMin));
     const [projectId, setProjectId] = useState<number | null>(ed ? ed.project.id : options.projectId ?? choices[0]?.id ?? null);
+    const siteWork = useSiteWork(onSite ? projectId : null, ed);
     const [date, setDate] = useState(firstDay);
     const [startMin, setStartMin] = useState(initial.s);
     const [duration, setDuration] = useState(initial.d);
@@ -104,14 +118,21 @@ function LogWorkForm({ options, firstDay, projects, settings, dayEntries, dayRef
     const day = useMyDay(date);
     const schedule = useMySchedule(date);
     const plain = !ed && !options.overtime && options.startMin == null && options.endMin == null;
+    function pickProject(id: number | null) {
+        setProjectId(id);
+        siteWork.start(id);
+    }
     // Proton fills a new log only: the project, day and time it was asked for replace the form's own first guess
     const proton = useProtonForm("log_work", null, (fill) => {
         const v = fill.logWork;
         const done: string[] = [];
         if (!v || ed) return done;
-        if (v.projectId != null && choices.some((c) => c.id === v.projectId)) {
-            setProjectId(v.projectId);
-            done.push("project");
+        const isSite = sites.some((s) => s.id === v.projectId);
+        if (v.projectId != null && choicesIn(isSite).some((c) => c.id === v.projectId)) {
+            setOnSite(isSite);
+            pickProject(v.projectId);
+            done.push(isSite ? "site" : "project");
+            if (isSite) done.push(...siteWork.fill(v.workType, v.progressPct));
         }
         if (v.day) {
             setDate(v.day);
@@ -148,11 +169,11 @@ function LogWorkForm({ options, firstDay, projects, settings, dayEntries, dayRef
     const startAt = isoAt(date, startMin), endAt = isoAt(date, startMin + duration);
     const nextDay = startMin + duration >= DAY;
     const tooLong = duration > 12 * 60;
-    const project = projects.find((p) => p.id === projectId);
+    const project = [...projects, ...sites].find((p) => p.id === projectId);
     const { preview } = useOvertimeFor({ startedAt: startAt, endedAt: endAt, entryId: ed?.id ?? null, moves: movesFor(date, swaps), deletes });
     const ot = preview?.overtimeMinutes ?? 0;
     const error = checkLog({
-        projectId, day: date, startMin, duration, others: list, moves: swaps, ignoreId: ed?.id,
+        projectId, onSite, day: date, startMin, duration, others: list, moves: swaps, ignoreId: ed?.id,
         allowFuture: settings.allowFutureEntries, allowOverlap: settings.allowOverlap, refused: blockedTime,
     }) ?? (settings.requireDescription && !desc.trim() && touched ? "Say what you worked on." : null);
     // a project that stopped taking work (the timer ran on it) has to be picked again from the list
@@ -162,8 +183,15 @@ function LogWorkForm({ options, firstDay, projects, settings, dayEntries, dayRef
     // those changes are saved; with one, the new log goes in with them
     const changed = Object.keys(swaps).length > 0 || deletes.length > 0;
     const changesOnly = !ed && changed && !desc.trim() && !attachment.file;
-    const blocked = changesOnly ? busy : !!error || unlisted || (settings.requireDescription && !desc.trim()) || busy;
+    const blocked = changesOnly ? busy : !!error || unlisted || (settings.requireDescription && !desc.trim()) || (onSite && !siteWork.complete) || busy;
     const shownError = changesOnly ? null : error;
+
+    /** Design or Execution: the last project worked on there, or the edited entry's own. */
+    function pickBusiness(site: boolean) {
+        const list = choicesIn(site);
+        setOnSite(site);
+        pickProject((list.find((p) => p.id === ed?.project.id) ?? list[0])?.id ?? null);
+    }
 
     function pickDay(d: string) {
         setDate(d);
@@ -223,16 +251,17 @@ function LogWorkForm({ options, firstDay, projects, settings, dayEntries, dayRef
             return;
         }
         setTouched(true);
+        if (onSite) siteWork.errors.tried();
         if (blocked || projectId == null) return;
         const back = movesBack();
         // worked out now, while the day is loaded: the form has closed by the time Undo is pressed
         const restore = restoreOf(list, date, swaps);
         const body = {
             projectId, description: desc, startedAt: startAt, endedAt: endAt, attachmentFileId: attachment.file?.id ?? null, outsideScope: outside,
-            moves: movesFor(date, swaps), deletes,
+            ...(onSite ? siteWork.body : { workItemId: null, progressPct: null }), moves: movesFor(date, swaps), deletes,
         };
         const title = project?.title ?? "the project";
-        // a new log leaves the window open, ready for the next: same project and day, starting where this one ends
+        // a new log leaves the window open, ready for the next: same project (and work type) and day, starting where this one ends
         function next(note: string, taken?: { startedAt: string; endedAt: string }) {
             const spans = [...list, ...blockedTime].map((e) => spanOn(e, date));
             if (taken) spans.push(spanOn(taken, date));
@@ -244,6 +273,7 @@ function LogWorkForm({ options, firstDay, projects, settings, dayEntries, dayRef
             setOutside(false);
             setSwaps({});
             setDeletes([]);
+            siteWork.next();
             attachment.clear();
             save.reset();
             setJustLogged(note);
@@ -313,12 +343,23 @@ function LogWorkForm({ options, firstDay, projects, settings, dayEntries, dayRef
                 {schedule.data?.day.holiday && (
                     <div className="banner" role="note"><Icon name="info" /><div className="grow">{schedule.data.day.holiday} is a company holiday: a paid day off. Hours you log on it wait for a super admin's approval.</div></div>
                 )}
+                {me.isHybrid && (
+                    <div className="field" style={{ marginBottom: 14 }}>
+                        <div className="label">Where was the work?</div>
+                        <Segmented aria-label="Where was the work?" value={onSite ? "execution" : "design"} onChange={(v) => pickBusiness(v === "execution")}
+                            options={[{ value: "design", label: DOMAIN_LABEL.design }, { value: "execution", label: DOMAIN_LABEL.execution }]} />
+                    </div>
+                )}
                 <div className="grid g-2">
                     <div className="field">
-                        <label className="label required" htmlFor="lw-project">Project</label>
-                        <Select id="lw-project" value={projectId == null ? "" : String(projectId)} onChange={(v) => setProjectId(+v)}
+                        <label className="label required" htmlFor="lw-project">{onSite ? "Site" : "Project"}</label>
+                        <Select id="lw-project" value={projectId == null ? "" : String(projectId)} onChange={(v) => pickProject(+v)}
                             options={choices.map((p) => ({ value: String(p.id), label: projectLabel(p) }))} />
-                        <div className="hint">Only active projects accept new work.</div>
+                        <div className="hint">
+                            {!onSite ? "Only active projects accept new work."
+                                : choices.length ? "Only active sites with their work types picked accept work."
+                                    : "No site takes hours yet: its owner picks its work types first, on the site's Timeline."}
+                        </div>
                     </div>
                     {/* a log already made keeps its day, as does one opened on a picked day: it is only named */}
                     {ed || options.fixedDay ? (
@@ -334,10 +375,12 @@ function LogWorkForm({ options, firstDay, projects, settings, dayEntries, dayRef
                     )}
                 </div>
 
+                {onSite && projectId != null && <SiteWorkFields work={siteWork} edited={ed} endsAt={endAt} />}
+
                 <div className="field mt">
                     <label className={settings.requireDescription ? "label required" : "label"} htmlFor="lw-desc">What did you work on?</label>
                     <AutoGrowTextarea id="lw-desc" className="textarea" autoFocus minRows={2} maxRows={4} maxLength={DESCRIPTION_MAX}
-                        placeholder={`${settings.requireDescription ? "" : "Optional - "}e.g. Detailed the kitchen joinery drawings for the client review`}
+                        placeholder={`${settings.requireDescription ? "" : "Optional - "}e.g. ${onSite ? "Second coat in the two bedrooms" : "Detailed the kitchen joinery drawings for the client review"}`}
                         value={desc} onChange={(e) => setDesc(e.target.value)} onBlur={() => setTouched(true)}
                         onKeyDown={(e) => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter") submit(); }} />
                     <CharCount length={desc.length} max={DESCRIPTION_MAX} />

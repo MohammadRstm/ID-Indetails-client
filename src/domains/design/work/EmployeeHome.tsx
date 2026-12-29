@@ -15,6 +15,7 @@ import { SearchInput } from "@/shared/components/Forms/Filters";
 import { Avatars } from "@/shared/components/Identity/People";
 import { tip } from "@/shared/components/Overlays/tip";
 import { addDays, addMonths, DAYS, dayKey, daysBetween, fmtDate, fmtDayDate, fmtDur, fmtH, fmtMonthY, monthKey, partsOf, relTime, startOfWeek } from "@/shared/format/time";
+import { plural } from "@/shared/format/labels";
 import Icon from "@/shared/icons/Icon";
 import type { IconName } from "@/shared/icons/icons";
 import GreetingHead from "../../shared/projects/GreetingHead";
@@ -23,7 +24,7 @@ import { companyNow, workHoursOf } from "./day";
 import { openLogWork } from "./logWorkStore";
 import { HoursBar, MadeUpByModal, ShortDayOutcome } from "./MadeUp";
 import { shortDaysSummary, shortDayWords } from "./shortDays";
-import { useDomainSettings, useMyHours, useMyProjects, useMySchedule, useMyShortDays, useMyWorkSummary, type MyProject, type MyShortDay } from "./workApi";
+import { useDomainSettings, useMyHours, useMyProjects, useMySchedule, useMyShortDays, useMyWorkSites, useMyWorkSummary, type MyProject, type MyShortDay } from "./workApi";
 import { clickable } from "@/shared/utils/clickable";
 import { cx } from "@/shared/utils/cx";
 import { loadFailed } from "@/api/queryState";
@@ -55,10 +56,13 @@ export function LogHoursPage() {
     );
 }
 
-/** "12 active projects", for the greeting. */
+/** "12 active projects", for the greeting; "12 active projects · 3 active sites" for someone who works in both businesses. */
 export function MyActiveCount() {
-    const projects = useMyProjects();
-    return <>{projects.data ? `${projects.data.filter((p) => p.status === "active").length} active projects` : "…"}</>;
+    const projects = useMyProjects().data;
+    const sites = useMyWorkSites().data;
+    const active = (list: MyProject[]) => list.filter((p) => p.status === "active").length;
+    if (!projects) return <>…</>;
+    return <>{active(projects)} active projects{sites && ` · ${plural(active(sites), "active site")}`}</>;
 }
 
 /** Log work, for the greeting. */

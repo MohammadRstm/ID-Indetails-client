@@ -236,6 +236,9 @@ describe("Proton opening forms and windows", () => {
         expect(stepOf(surface("company_overview_tab", { companyTab: "teams" }), superAdmin, null)).toMatchObject({ path: "/company/overview?tab=teams" });
         expect(stepOf(surface("holidays"), superAdmin, null)).toMatchObject({ path: "/company/calendar" });
         expect(stepOf(surface("report_bug"), designAdmin, "design")).toEqual({ kind: "opener", id: "report_bug", label: "It" });
+        // on Execution only someone who works in both businesses logs hours
+        expect(stepOf(surface("log_work", { domain: "execution" }), permissionsOf(personas.hybridEmployee), "execution")).toMatchObject({ kind: "log_work" });
+        expect(stepOf(surface("log_work", { domain: "execution" }), permissionsOf(personas.executionEmployee), "execution")).not.toMatchObject({ kind: "log_work" });
         expect(stepOf(surface("log_work", { domain: "design" }), permissionsOf(personas.designEmployee), "design")).toEqual({ kind: "log_work", label: "It" });
     });
 

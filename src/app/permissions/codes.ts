@@ -28,6 +28,7 @@ export const P = {
     SITE_LOG_CREATE: "site_log:create",
     SITE_LOG_VIEW_ALL: "site_log:view_all",
     SITE_PROGRESS_MANAGE: "site_progress:manage",
+    SITE_HOURS_VIEW: "site_hours:view",
     SUPPLIER_ORDER_CREATE: "supplier_order:create",
     SUPPLIER_ORDER_MANAGE: "supplier_order:manage",
     CLIENT_VIEW: "client:view",

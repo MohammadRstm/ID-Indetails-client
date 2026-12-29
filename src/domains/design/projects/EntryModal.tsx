@@ -74,6 +74,8 @@ export default function EntryModal({ entryId, onClose, overDrawer }: EntryModalP
                                     <div><div className="u">Date</div><div style={{ fontWeight: 600 }}>{fmtDayDateY(e.startedAt)}</div></div>
                                     <div><div className="u">Time</div><div className="mono" style={{ fontWeight: 600 }}>{fmtRange(e.startedAt, e.endedAt)}</div></div>
                                     <div><div className="u">Duration</div><div className="mono" style={{ fontWeight: 600 }}>{fmtDur(e.minutes)}</div></div>
+                                    {e.workType && <div><div className="u">Work type</div><div style={{ fontWeight: 600 }}>{e.workType}</div></div>}
+                                    {e.progressPct != null && <div><div className="u">Percentage</div><div className="mono" style={{ fontWeight: 600 }}>{e.progressPct}%</div></div>}
                                 </div>
                                 <div className="mt">
                                     <DayRuler large blocks={[{ start: e.startedAt, end: e.endedAt, color: e.project.tint ?? undefined }]}
@@ -92,7 +94,7 @@ export default function EntryModal({ entryId, onClose, overDrawer }: EntryModalP
                                 {scope.error != null && <div className="err"><Icon name="alert" /><ErrorMessage error={scope.error} /></div>}
                             </div>
                         ) : e.outsideScope && <div className="mt"><ScopeTag /></div>}
-                        <EntryComments entryId={e.id} author={e.person} domain="design" />
+                        <EntryComments entryId={e.id} author={e.person} domain={e.project.domain} />
                     </>
                 )}
             {viewing && e?.attachment && <MediaLightbox file={e.attachment} onClose={() => setViewing(false)} />}
