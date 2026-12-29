@@ -166,9 +166,9 @@ function OverviewPage({ domain, tabs }: { domain: Domain; tabs: ReactNode }) {
             label: <>Margin<HelpHint article="profit-margin" label="margin">Net profit as a share of the revenue received in this period.</HelpHint></>,
         },
         {
-            key: "outstanding", value: <Money short value={s?.billing.outstanding ?? 0} />,
-            label: <>Outstanding<HelpHint article="billing-terms" label="outstanding">What clients still have to pay on invoices already sent, as of today.</HelpHint></>,
-            sub: <span className={s?.billing.overdue ? "down" : ""}>of <Money short value={s?.billing.invoiced ?? 0} /> invoiced{s?.billing.overdue ? ` · ${money.short(s.billing.overdue)} overdue` : ""}</span>,
+            key: "owed", value: <Money short value={s?.billing.owed ?? 0} />,
+            label: <>Still owed<HelpHint article="billing-terms" label="still owed">What clients agreed to pay, TVA included, less everything received, as of today.</HelpHint></>,
+            sub: <span className={s?.billing.overdue ? "down" : ""}><Money short value={s?.billing.received ?? 0} /> received so far{s?.billing.overdue ? ` · ${money.short(s.billing.overdue)} overdue` : ""}</span>,
         },
     ];
 

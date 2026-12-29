@@ -11,7 +11,8 @@
     "oldestOverdueDays": 10,
     "notYetInvoiced": 104700,
     "drafts": 10500,
-    "paymentCount": 2
+    "paymentCount": 2,
+    "owed": 118100
   },
   "aging": [
     {
@@ -85,7 +86,19 @@
       "invoiced": 7800,
       "received": 0,
       "outstanding": 7800,
-      "overdue": 7800
+      "overdue": 7800,
+      "owed": 26000,
+      "projects": [
+        {
+          "projectId": 2,
+          "title": "Mounir Aoun project",
+          "status": "active",
+          "price": 26000,
+          "received": 0,
+          "owed": 26000,
+          "overdue": 7800
+        }
+      ]
     },
     {
       "clientId": 1,
@@ -94,7 +107,19 @@
       "invoiced": 24000,
       "received": 18400,
       "outstanding": 5600,
-      "overdue": 0
+      "overdue": 0,
+      "owed": 29600,
+      "projects": [
+        {
+          "projectId": 1,
+          "title": "Haddad Holdings project",
+          "status": "active",
+          "price": 48000,
+          "received": 18400,
+          "owed": 29600,
+          "overdue": 0
+        }
+      ]
     },
     {
       "clientId": 3,
@@ -103,7 +128,19 @@
       "invoiced": 0,
       "received": 0,
       "outstanding": 0,
-      "overdue": 0
+      "overdue": 0,
+      "owed": 35000,
+      "projects": [
+        {
+          "projectId": 3,
+          "title": "Cedar Bank SAL project",
+          "status": "active",
+          "price": 35000,
+          "received": 0,
+          "owed": 35000,
+          "overdue": 0
+        }
+      ]
     }
   ],
   "byMethod": [

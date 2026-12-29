@@ -39,6 +39,7 @@ import { useProjects, useProjectStatusCounts, useProjectTotals, type ProjectList
 import { loadFailed } from "@/api/queryState";
 import LoadError from "@/shared/components/Feedback/LoadError";
 import HelpHint from "@/domains/shared/help/HelpHint";
+import { PaymentBadge } from "../billing/PaymentStatus";
 import { spotProps } from "@/shared/utils/protonSpot";
 
 // Sorting and filtering by money stay on the server's list of what it can sort by (decision M7).
@@ -99,7 +100,7 @@ function ProjectTable() {
     const [search, setSearch] = useState("");
     const thisYear = +companyToday().slice(0, 4);
     // every filter but the search is chosen in the Filters panel
-    const [filtered, setFiltered] = useState<ProjectFilterValues>({ status: "all", quarter: null, year: thisYear, type: "all", client: params.get("client") ?? "all", owner: "all" });
+    const [filtered, setFiltered] = useState<ProjectFilterValues>({ status: "all", quarter: null, year: thisYear, type: "all", owing: seesMoney && params.get("owing") === "1", client: params.get("client") ?? "all", owner: "all" });
     const [filtersOpen, setFiltersOpen] = useState(false);
     const [sort, setSort] = useState<ProjectSort>("activity");
     const [page, setPage] = useState(1);
@@ -113,6 +114,7 @@ function ProjectTable() {
         excludeArchived: filtered.status === "all" ? true : undefined,
         clientId: filtered.client !== "all" && filtered.client !== "internal" ? +filtered.client : undefined,
         billingType: filtered.client === "internal" ? "internal" : filtered.type === "all" ? undefined : filtered.type,
+        owing: filtered.owing || undefined,
         ownerId: filtered.owner === "all" ? undefined : +filtered.owner,
         year: filtered.quarter ? filtered.year : undefined,
         quarter: filtered.quarter ?? undefined,
@@ -128,8 +130,8 @@ function ProjectTable() {
 
     const reset = (fn: () => void) => { fn(); setPage(1); };
     const changeFilters = (patch: Partial<ProjectFilterValues>) => reset(() => setFiltered((current) => ({ ...current, ...patch })));
-    const turnFiltersOff = () => changeFilters({ status: "all", quarter: null, type: "all", client: "all", owner: "all" });
-    const clearAll = () => reset(() => { setSearch(""); setFiltered((current) => ({ ...current, status: "all", quarter: null, type: "all", client: "all", owner: "all" })); });
+    const turnFiltersOff = () => changeFilters({ status: "all", quarter: null, type: "all", owing: false, client: "all", owner: "all" });
+    const clearAll = () => reset(() => { setSearch(""); setFiltered((current) => ({ ...current, status: "all", quarter: null, type: "all", owing: false, client: "all", owner: "all" })); });
     const on = activeFilters(filtered, {
         client: (id) => clients.data?.items.find((c) => String(c.id) === id)?.displayName ?? "Client",
         owner: (id) => { const person = people.data?.find((p) => String(p.id) === id); return person ? personName(person) : "Owner"; },
@@ -162,6 +164,10 @@ function ProjectTable() {
                 </div>
             ),
         },
+        ...(seesMoney ? [{
+            key: "payment", header: "Payment", nowrap: true,
+            cell: (p: ProjectSummary) => (p.billingType === "internal" || !p.money ? <span className="muted">-</span> : <PaymentBadge {...p.money} />),
+        }] : []),
         { key: "client", header: "Client", cell: (p) => <ClientBadge client={p.client && { id: p.client.id, displayName: p.client.displayName }} sub={false} link={permissions.has(P.CLIENT_VIEW)} /> },
         { key: "status", header: "Status", cell: (p) => <div className="row" style={{ gap: 6 }}><StatusBadge status={p.status} />{isLateSite(p) && <Badge className="pill-neg">Late</Badge>}</div> },
         { key: "progress", header: "Progress", width: 110, cell: (p) => <Bar value={p.progressPct} tone={p.status === "completed" ? "ok" : p.status === "hold" ? "warn" : ""} /> },
@@ -292,7 +298,7 @@ function ProjectTable() {
             )}
             {filtersOpen && (
                 <ProjectFiltersDrawer values={filtered} onChange={changeFilters} onClear={turnFiltersOff} onClose={() => setFiltersOpen(false)}
-                    counts={counts} years={[thisYear, thisYear - 1]} showType={seesMoney && !site} clients={clientOptions} owners={ownerOptions}
+                    counts={counts} years={[thisYear, thisYear - 1]} showType={seesMoney && !site} showPayment={seesMoney} clients={clientOptions} owners={ownerOptions}
                     matching={list.data?.totalCount} anyOn={on.length > 0} archived={!employee} />
             )}
 

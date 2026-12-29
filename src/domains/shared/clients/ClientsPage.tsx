@@ -28,6 +28,7 @@ import { secondaryLine, useClientOverview, useClients, type ClientFilter, type C
 import { clickable } from "@/shared/utils/clickable";
 import HelpHint from "@/domains/shared/help/HelpHint";
 import { useAppName } from "@/shared/brand";
+import { isOwed } from "../billing/owed";
 import { spotProps } from "@/shared/utils/protonSpot";
 
 const PAGE_SIZE = 50;
@@ -108,10 +109,10 @@ export default function ClientsPage() {
             },
             { key: "margin", header: "Margin", sortKey: "margin", cell: (c: ClientSummary) => (c.money?.revenue ? <MarginPill value={c.money.marginKnown ? c.money.margin : null} label={false} /> : <span className="muted">-</span>) },
             {
-                key: "outstanding", header: "Outstanding", right: true, sortKey: "outstanding",
+                key: "outstanding", header: "Still owed", right: true, sortKey: "outstanding",
                 cell: (c: ClientSummary) => {
                     const b = c.money?.billing;
-                    return b && b.outstanding > 0 ? <span className={cx("mono", b.overdue > 0 && "down")}><Money short value={b.outstanding} /></span> : <span className="muted">-</span>;
+                    return b && isOwed(b.owed) ? <span className={cx("mono", b.overdue > 0 && "down")}><Money short value={b.owed} /></span> : <span className="muted">-</span>;
                 },
             },
         ] : []),
@@ -141,8 +142,8 @@ export default function ClientsPage() {
                     },
                     { key: "profit", label: "Client profit", value: <Money short value={s?.allTimeClientProfit ?? 0} />, sub: <span>{money.pct(revenue ? (s?.allTimeClientProfit ?? 0) / revenue : null)} margin</span> },
                     {
-                        key: "outstanding", value: <Money short value={s?.billing.outstanding ?? 0} />,
-                        label: <>Outstanding<HelpHint article="billing-terms" label="outstanding">What clients still have to pay on invoices already sent.</HelpHint></>,
+                        key: "outstanding", value: <Money short value={s?.billing.owed ?? 0} />,
+                        label: <>Still owed<HelpHint article="billing-terms" label="still owed">What clients agreed to pay, TVA included, less everything received, invoiced or not.</HelpHint></>,
                         sub: <span className="link" {...clickable(() => navigate(`/${domain}/financials?tab=billing`), "link")}>cash owed, not revenue</span>,
                     },
                     { key: "largest", label: "Largest client", value: top ? money.pct(concentration) : "-", sub: <span>{top ? `${top.name} of all revenue` : "no revenue yet"}</span> },

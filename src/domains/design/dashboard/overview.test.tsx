@@ -72,6 +72,16 @@ describe("Overview", () => {
         expect(card).toHaveTextContent("$15.3k to $39.3k");
     });
 
+    it("says who owes us, the most first, with each project, what was paid and what is left", async () => {
+        renderApp("/design/overview", nadia, ...overviewHandlers);
+        const mounir = await screen.findByRole("region", { name: "Mounir Aoun" });
+        expect(mounir).toHaveTextContent("$26,000");
+        const haddad = screen.getByRole("region", { name: "Haddad Holdings" });
+        expect(haddad).toHaveTextContent("$18,400 paid of $48,000");
+        expect(haddad).toHaveTextContent("$29,600");
+        expect(haddad.closest(".panel")).toHaveTextContent("Projects with no client set");
+    });
+
     it("asks for the period picked", async () => {
         const asked: string[] = [];
         renderApp("/design/overview", nadia,

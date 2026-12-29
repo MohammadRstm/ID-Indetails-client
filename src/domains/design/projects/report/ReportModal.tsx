@@ -18,6 +18,7 @@ import Modal from "@/shared/components/Overlays/Modal";
 import { PROJECT_STATUS } from "@/shared/components/Data/status";
 import { PAYMENT_METHODS } from "@/shared/format/labels";
 import { money } from "@/shared/format/money";
+import { isOwed } from "../../../shared/billing/owed";
 import { companyToday, dayKey, daysBetween, fmtDate, fmtDateY, fmtDur, fmtNumber, fmtRange, fmtTime } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import { cx } from "@/shared/utils/cx";
@@ -217,11 +218,11 @@ export default function ReportModal({ project, onClose }: { project: Project; on
                                     {m && !client && !internalProject && <Fact label="Margin">{money.pct(m.margin)}</Fact>}
                                     {m && !internalProject && <Fact label="Invoiced">{money.exact(m.billing.invoiced)}</Fact>}
                                     {m && !internalProject && <Fact label="Paid">{money.exact(m.billing.received)}</Fact>}
-                                    {m && !internalProject && <Fact label="Outstanding">{money.exact(m.billing.outstanding)}</Fact>}
+                                    {m && !internalProject && <Fact label="Still owed">{money.exact(m.billing.owed)}</Fact>}
                                 </div>
                                 {!client && (
                                     <p style={{ marginTop: 12, fontSize: 11, color: "#6B7674" }}>
-                                        Profitability and collections are two separate measures. Profit is what the work earned; outstanding is money still to arrive. Neither one moves the other.
+                                        Profitability and collections are two separate measures. Profit is what the work earned; what is still owed is money to arrive. Neither one moves the other.
                                     </p>
                                 )}
                             </div>
@@ -361,10 +362,10 @@ export default function ReportModal({ project, onClose }: { project: Project; on
                             <div className="rep-sec">
                                 <h3>Billing and collections</h3>
                                 <div className="rep-sum">
-                                    <Fact label="Project value">{money.exact(m.revenue)}</Fact>
+                                    <Fact label="To pay, TVA included">{money.exact(m.revenueWithTva)}</Fact>
                                     <Fact label="Invoiced">{money.exact(m.billing.invoiced)}</Fact>
                                     <Fact label="Paid">{money.exact(m.billing.received)}</Fact>
-                                    <Fact label="Outstanding">{money.exact(m.billing.outstanding)}</Fact>
+                                    <Fact label="Still owed">{money.exact(m.billing.owed)}</Fact>
                                 </div>
                                 {issued.length ? (
                                     <table className="tbl" style={{ marginTop: 10 }}>
@@ -400,8 +401,8 @@ export default function ReportModal({ project, onClose }: { project: Project; on
                                         </tbody>
                                     </table>
                                 )}
-                                {m.billing.outstanding > 0 && (
-                                    <p style={{ marginTop: 8, fontSize: 11, color: "#6B7674" }}>{money.exact(m.billing.outstanding)} remains outstanding. A completed project can still be owed money.</p>
+                                {isOwed(m.billing.owed) && (
+                                    <p style={{ marginTop: 8, fontSize: 11, color: "#6B7674" }}>{money.exact(m.billing.owed)} is still owed, invoiced or not. A completed project can still be owed money.</p>
                                 )}
                             </div>
                         )}

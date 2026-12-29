@@ -93,7 +93,7 @@ describe("the Company overview", () => {
         expect(within(across).getByText("Revenue").closest(".panel")).toHaveTextContent(`${money.fmt(o.revenue)}${o.projectsWithActivity} projects with activity, ${o.clientsServed} clients served`);
         expect(within(across).getByText("Project cost").closest(".panel")).toHaveTextContent(money.fmt(o.cost));
         expect(within(across).getByText("Invoiced").closest(".panel")).toHaveTextContent(`${money.fmt(o.invoiced)}${money.fmt(o.collected)} collected`);
-        expect(within(across).getByText("Outstanding today").closest(".panel")).toHaveTextContent(money.fmt(o.outstanding));
+        expect(within(across).getByText("Owed to us today").closest(".panel")).toHaveTextContent(money.fmt(o.owed));
         expect(screen.getAllByRole("button", { name: "Manage" })).toHaveLength(2);
     });
 

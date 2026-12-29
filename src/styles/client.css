@@ -2427,3 +2427,14 @@ button.wi-row:hover { background: var(--surface-2); }
 .chart .sp-dot:hover, .chart .sp-dot:focus-visible { fill: var(--accent-2); outline: none; stroke: var(--ink); }
 .legend .sp-key-avg { height: 0; border-radius: 0; border-top: 2px dashed var(--ink-2); }
 .legend .sp-key-band { height: 9px; background: var(--chart-soft); border: 1px solid var(--line-2); }
+
+/* "Money owed to us": a client with what they owe, then the projects it is for */
+.owing { padding: 8px 0; border-bottom: 1px solid var(--line); }
+.owing:last-of-type { border-bottom: 0; }
+.owing-client, .owing-project { display: flex; align-items: center; gap: 10px; border-radius: 8px; }
+.owing-client { font-size: 13px; }
+.owing-project { padding: 5px 0 0 36px; font-size: 12px; }
+.owing-project .muted { font-size: 11px; }
+.owing-project > .mono { color: var(--ink-2); }
+.owing [role="button"] { cursor: pointer; }
+.owing [role="button"]:hover { color: var(--accent); }

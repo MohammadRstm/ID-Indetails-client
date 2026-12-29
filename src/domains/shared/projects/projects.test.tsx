@@ -37,7 +37,7 @@ describe("the projects list's Filters panel", () => {
         // only the search, the Filters button and the sort are on the page
         expect(screen.getByRole("textbox", { name: "Search projects or codes" })).toBeInTheDocument();
         expect(screen.getByLabelText("Sort")).toBeInTheDocument();
-        expect(headings(await openPanel())).toEqual(["Status", "When", "Type", "Client", "Owner"]);
+        expect(headings(await openPanel())).toEqual(["Status", "When", "Payment", "Type", "Client", "Owner"]);
     });
 
     it("leaves out the groups the person may not use", async () => {
@@ -126,6 +126,18 @@ describe("the projects list", () => {
         expect(screen.getByRole("columnheader", { name: "Margin" })).toBeInTheDocument();
         // The totals' own line, once they have loaded.
         expect(await screen.findByText(`${fixtures.projectTotals.internalProjects} internal projects`)).toBeInTheDocument();
+    });
+
+    it("says on each row what is still owed, and can show only the projects still owed", async () => {
+        const asked: (string | null)[] = [];
+        renderApp("/design/projects?owing=1", admin,
+            http.get("/api/projects", ({ request }) => {
+                asked.push(new URL(request.url).searchParams.get("owing"));
+                return HttpResponse.json(fixtures.projects);
+            }), ...projectHandlers);
+        expect(within(await firstRow()).getByText("Owes $29,600")).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Remove filter: Still owed" })).toBeInTheDocument();
+        expect(asked).toContain("true");
     });
 
     it.each([["design", personas.designAdmin], ["execution", personas.executionAdmin]])("shows the average price and its deviation above %s's projects", async (domain, person) => {

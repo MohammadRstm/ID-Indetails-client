@@ -37,7 +37,8 @@ describe("The company's pipeline", () => {
         // the site with no price, and agreed work to invoice, each linking to the project
         const execution = panel("Execution");
         expect(within(execution).getByRole("link", { name: "Dbayeh Offices" })).toHaveAttribute("href", "/execution/projects/12?part=boqs");
-        expect(within(within(execution).getByRole("table", { name: "Execution left to invoice" })).getByText(money.fmt(96_800))).toBeInTheDocument();
+        // Nothing invoiced or paid yet: all of it is both left to invoice and still owed.
+        expect(within(within(execution).getByRole("table", { name: "Execution left to invoice" })).getAllByText(money.fmt(96_800))).toHaveLength(2);
         expect(within(panel("Design")).getByText(/has no quotes/)).toBeInTheDocument();
         expect(screen.getByRole("note", { name: "How the pipeline is worked out" })).toHaveTextContent("Quoted revenue leaves TVA out");
     });

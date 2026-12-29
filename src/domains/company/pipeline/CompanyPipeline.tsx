@@ -102,7 +102,7 @@ function Business({ b, p }: { b: PipelineBusiness; p: Pipeline }) {
                             sub={`${b.quoted.count} waiting, ${b.quoted.toChase} to chase. Before TVA`} />
                     )}
                     <Kpi label="Agreed, not yet invoiced" value={<Money short value={a.toBill} />} sub={`${a.openProjects} open projects. TVA included`} />
-                    <Kpi label="Invoiced, not yet paid" value={<Money short value={a.outstanding} />} sub={`overdue: ${money.fmt(a.overdue)}`} />
+                    <Kpi label="Still owed to us" value={<Money short value={a.owed} />} sub={`invoiced or not. Overdue: ${money.fmt(a.overdue)}`} />
                     <Kpi label={`Due within ${p.dueSoonDays} days`} value={<Money short value={a.dueSoon} />} sub="not yet overdue" />
                 </div>
                 {b.domain === "execution" && (
@@ -129,7 +129,7 @@ function Business({ b, p }: { b: PipelineBusiness; p: Pipeline }) {
                         <div className="fu-section-title mt">Most left to invoice</div>
                         <div className="tbl-wrap">
                             <table className="tbl tbl-min-sm" aria-label={`${name} left to invoice`}>
-                                <thead><tr><th>Project</th><th className="r">Left to invoice</th><th className="r">Unpaid</th><th className="r">Overdue</th></tr></thead>
+                                <thead><tr><th>Project</th><th className="r">Left to invoice</th><th className="r">Still owed</th><th className="r">Overdue</th></tr></thead>
                                 <tbody>
                                     {a.topToBill.map((t) => (
                                         <tr key={t.projectId}>
@@ -138,7 +138,7 @@ function Business({ b, p }: { b: PipelineBusiness; p: Pipeline }) {
                                                 {t.clientName && <div className="muted" style={{ fontSize: 12 }}>{t.clientName}</div>}
                                             </td>
                                             <td className="r mono"><Money value={t.toBill} /></td>
-                                            <td className="r mono"><Money value={t.outstanding} /></td>
+                                            <td className="r mono"><Money value={t.owed} /></td>
                                             <td className="r mono"><Money value={t.overdue} /></td>
                                         </tr>
                                     ))}
@@ -181,7 +181,7 @@ export default function CompanyPipeline() {
                             sub={`${p.leads.shortlisted} shortlisted, ${p.leads.deadlineSoon} closing within ${p.dueSoonDays} days`} />}
                         <Kpi label="Prices sent, not agreed" value={<Money short value={t.quotedRevenue} />} sub={`${t.quotesToChase} to chase. Before TVA`} />
                         <Kpi label="Agreed, not yet invoiced" value={<Money short value={t.toBill} />} sub="TVA included" />
-                        <Kpi label="Invoiced, not yet paid" value={<Money short value={t.outstanding} />} sub={`overdue: ${money.fmt(t.overdue)}`} />
+                        <Kpi label="Still owed to us" value={<Money short value={t.owed} />} sub={`invoiced or not. Overdue: ${money.fmt(t.overdue)}`} />
                     </div>
                 </div>
             </div>

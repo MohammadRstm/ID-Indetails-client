@@ -34,8 +34,8 @@ export const pipeline: Schemas["PipelineResponse"] = {
             domain: "design",
             quoted: { count: 0, revenue: 0, clientTotal: 0, toChase: 0, items: [] },
             agreed: {
-                openProjects: 8, toBill: 30_000, outstanding: 4_200, overdue: 4_200, overdueCount: 2, dueSoon: 0,
-                topToBill: [{ projectId: 3, title: "Showroom Hamra", clientName: "Hamra Motors", toBill: 5_000, outstanding: 0, overdue: 0 }],
+                openProjects: 8, toBill: 30_000, outstanding: 4_200, owed: 34_200, overdue: 4_200, overdueCount: 2, dueSoon: 0,
+                topToBill: [{ projectId: 3, title: "Showroom Hamra", clientName: "Hamra Motors", toBill: 5_000, outstanding: 0, owed: 5_000, overdue: 0 }],
             },
             unpriced: [],
         },
@@ -50,13 +50,13 @@ export const pipeline: Schemas["PipelineResponse"] = {
                 ],
             },
             agreed: {
-                openProjects: 4, toBill: 96_800, outstanding: 0, overdue: 0, overdueCount: 0, dueSoon: 0,
-                topToBill: [{ projectId: 11, title: "Aley Villa", clientName: "Aley Family", toBill: 96_800, outstanding: 0, overdue: 0 }],
+                openProjects: 4, toBill: 96_800, outstanding: 0, owed: 96_800, overdue: 0, overdueCount: 0, dueSoon: 0,
+                topToBill: [{ projectId: 11, title: "Aley Villa", clientName: "Aley Family", toBill: 96_800, outstanding: 0, owed: 96_800, overdue: 0 }],
             },
             unpriced: [{ projectId: 12, title: "Dbayeh Offices", clientName: "Dbayeh Trading" }],
         },
     ],
-    totals: { quotedRevenue: 203_500, quotedClientTotal: 223_850, quotesToChase: 1, toBill: 126_800, outstanding: 4_200, overdue: 4_200, dueSoon: 0 },
+    totals: { quotedRevenue: 203_500, quotedClientTotal: 223_850, quotesToChase: 1, toBill: 126_800, outstanding: 4_200, owed: 131_000, overdue: 4_200, dueSoon: 0 },
     basis,
 };
 

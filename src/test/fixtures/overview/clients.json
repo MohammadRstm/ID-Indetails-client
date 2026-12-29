@@ -32,7 +32,8 @@
         "outstanding": 5600,
         "overdue": 0,
         "notYetInvoiced": 24000,
-        "drafts": 0
+        "drafts": 0,
+        "owed": 29600
       },
       "unconvertedInvoices": []
     }
@@ -70,7 +71,8 @@
         "outstanding": 0,
         "overdue": 0,
         "notYetInvoiced": 35000,
-        "drafts": 10500
+        "drafts": 10500,
+        "owed": 35000
       },
       "unconvertedInvoices": []
     }
@@ -108,7 +110,8 @@
         "outstanding": 7800,
         "overdue": 7800,
         "notYetInvoiced": 18200,
-        "drafts": 0
+        "drafts": 0,
+        "owed": 26000
       },
       "unconvertedInvoices": []
     }
@@ -146,7 +149,8 @@
         "outstanding": 0,
         "overdue": 0,
         "notYetInvoiced": 18000,
-        "drafts": 0
+        "drafts": 0,
+        "owed": 18000
       },
       "unconvertedInvoices": []
     }
@@ -184,7 +188,8 @@
         "outstanding": 0,
         "overdue": 0,
         "notYetInvoiced": 9500,
-        "drafts": 0
+        "drafts": 0,
+        "owed": 9500
       },
       "unconvertedInvoices": []
     }

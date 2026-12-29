@@ -10171,6 +10171,7 @@ export interface paths {
                     ClientId?: number;
                     Domain?: string;
                     ExcludeArchived?: boolean;
+                    Owing?: boolean;
                     OwnerId?: number;
                     Page?: number;
                     PageSize?: number;
@@ -14450,6 +14451,7 @@ export interface paths {
                     ClientId?: number;
                     Domain?: string;
                     ExcludeArchived?: boolean;
+                    Owing?: boolean;
                     OwnerId?: number;
                     Page?: number;
                     PageSize?: number;
@@ -23588,6 +23590,8 @@ export interface components {
             outstanding: number;
             /** Format: double */
             overdue: number;
+            /** Format: double */
+            owed: number;
             /** Format: int32 */
             overdueCount: number;
             /** Format: int32 */
@@ -23629,6 +23633,8 @@ export interface components {
             outstanding: number;
             /** Format: double */
             overdue: number;
+            /** Format: double */
+            owed: number;
             /** Format: double */
             received: number;
         };
@@ -24037,6 +24043,9 @@ export interface components {
             /** Format: double */
             overdue: number;
             /** Format: double */
+            owed: number;
+            projects: components["schemas"]["OwedProjectResponse"][];
+            /** Format: double */
             received: number;
             /** Format: double */
             value: number;
@@ -24393,6 +24402,8 @@ export interface components {
             oneOffExpenses: number;
             /** Format: double */
             outstanding: number;
+            /** Format: double */
+            owed: number;
             /** Format: double */
             overhead: number;
             /** Format: double */
@@ -24928,6 +24939,8 @@ export interface components {
             margin: null | number;
             /** Format: double */
             outstanding: number;
+            /** Format: double */
+            owed: number;
             /** Format: int32 */
             people: number;
             /** Format: double */
@@ -26542,6 +26555,20 @@ export interface components {
             /** Format: int32 */
             realMinutes: number;
         };
+        OwedProjectResponse: {
+            /** Format: double */
+            overdue: number;
+            /** Format: double */
+            owed: number;
+            /** Format: double */
+            price: number;
+            /** Format: int64 */
+            projectId: number;
+            /** Format: double */
+            received: number;
+            status: components["schemas"]["ProjectStatus"];
+            title: string;
+        };
         PagedResponseOfSupplierOrderSummaryResponse: {
             items: components["schemas"]["SupplierOrderSummaryResponse"][];
             /** Format: int32 */
@@ -26560,6 +26587,8 @@ export interface components {
             outstanding: number;
             /** Format: double */
             overdue: number;
+            /** Format: double */
+            owed: number;
             /** Format: int32 */
             overdueCount: number;
             /** Format: double */
@@ -26606,6 +26635,8 @@ export interface components {
             outstanding: number;
             /** Format: double */
             overdue: number;
+            /** Format: double */
+            owed: number;
         };
         PipelineQuoteResponse: {
             /** Format: int64 */
@@ -26666,6 +26697,8 @@ export interface components {
             outstanding: number;
             /** Format: double */
             overdue: number;
+            /** Format: double */
+            owed: number;
             /** Format: double */
             dueSoon: number;
         };
@@ -28513,7 +28546,13 @@ export interface components {
             /** Format: double */
             outstanding: number;
             /** Format: double */
+            owed: number;
+            /** Format: double */
+            paidAhead: number;
+            /** Format: double */
             profit: number;
+            /** Format: double */
+            received: number;
             /** Format: double */
             recognisedToDate: number;
             /** Format: double */

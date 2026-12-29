@@ -38,10 +38,10 @@ export const clients: Article[] = [
         title: "Who owes us money?",
         category: "clients",
         who: has(P.FINANCIAL_VIEW),
-        summary: "Clients → Owing us lists clients with unpaid invoices; Financials → Billing shows who owes what, and how late it is.",
+        summary: "Clients → Owing us lists clients who still have something to pay; Financials → Billing shows who owes what, and how late it is.",
         ask: ["who owes us", "owing", "unpaid", "debtors", "money owed", "late payers", "overdue clients", "receivables"],
         blocks: [
-            only(has(P.CLIENT_VIEW), para("On **Clients**, the **Owing us** filter shows clients with something outstanding on their invoices.")),
+            only(has(P.CLIENT_VIEW), para("On **Clients**, the **Owing us** filter shows clients who haven't paid their projects in full, whether or not an invoice was sent.")),
             para("**Financials → Billing** has who owes us money, how old it is, and the overdue invoices."),
             links(
                 link("Clients owing us", { business: "clients" }),
