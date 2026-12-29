@@ -91,7 +91,7 @@ This file is how every new session learns the project, so keep it true:
 - **ESLint `react-refresh/only-export-components`:** a component file exports only components. Put helpers and constants in a `*Api.ts` or a plain `.ts` file.
 - **`clickable(..., "link")`** sets `role="link"`. Wrap the element in another element if it must also be a `listitem`.
 - **Pay** is a monthly salary for everyone: there is no hourly pay (15 November 2026). Admins, super admins and site staff earn no overtime (`paidMonthlyOnly` in `domains/design/pay/payRules.ts`). A pay change asks from when, may be backdated, and replaces any pay set from that day (the replaced entry stays in the history, `supersededAt`). The profile form shows the API's preview (`usePreviewPay`, `PayPreview.tsx`) before it saves, and never works pay out itself. A change that would take a running client project to zero profit comes back `pay_change_held`: `FormFailure` lets only super admins force it, and `BlockedChangeModal` shows every project it reaches.
-- **Execution employees** (site staff) see only Daily log, My sites, Profile and Settings (Appearance and Contact). Design-only pages use `designOnly(...)` in the route table, and Execution-only pages use `executionOnly(...)`.
+- **Execution employees** (site staff) see only Daily log, My sites, Profile and Settings (Appearance and Contact). Design-only pages use `designOnly(...)` in the route table, and Execution-only pages use `executionOnly(...)`. A hybrid (a Design employee who also works in Execution) has both businesses' employee pages.
 
 ## Commands
 
@@ -131,7 +131,7 @@ Rules that hold everywhere:
 Tests use Vitest, Testing Library and jsdom. `src/test/setup.ts` starts MSW with `onUnhandledRequest: "error"`, so every API call a test triggers needs a handler. It also mocks `@microsoft/signalr` with `src/test/liveHub.ts`; send live signals with `live.emit`.
 
 - `renderApp(path, user, ...handlers)` (`src/test/renderApp.tsx`) renders the whole app signed in at a route. `shellHandlers` answer the calls every page makes, and a test's own handlers take precedence over them.
-- `src/test/personas.ts` has the seven kinds of user (superAdmin, designAdmin, executionAdmin, designEmployee, executionEmployee, websiteAdmin, socialAdmin) with the API's default permissions, and `withPermissions` for variants. Pages are tested as each relevant persona.
+- `src/test/personas.ts` has the nine kinds of user (superAdmin, designAdmin, executionAdmin, designEmployee, executionEmployee, hybridEmployee, websiteAdmin, socialAdmin, talentAdmin) with the API's default permissions, and `withPermissions` for variants. Pages are tested as each relevant persona.
 - `src/app/routing/permissionMatrix.test.ts` pins what each persona gets on every route. A route-rule change shows up there and must be updated on purpose.
 - Shared fixtures are in `src/test/fixtures`.
 
