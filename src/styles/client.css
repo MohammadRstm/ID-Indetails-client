@@ -2418,3 +2418,12 @@ button.wi-row:hover { background: var(--surface-2); }
 .wi-set { padding: 12px 0; border-bottom: 1px solid var(--line); }
 .wi-set-name { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
 .wi-set-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+
+/* a chart of points around their average */
+.chart .sp-band { fill: var(--chart-soft); }
+.chart .sp-avg { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.chart .sp-stem { stroke: var(--ink-3); stroke-width: 1; }
+.chart .sp-dot[role="link"] { cursor: pointer; }
+.chart .sp-dot:hover, .chart .sp-dot:focus-visible { fill: var(--accent-2); outline: none; stroke: var(--ink); }
+.legend .sp-key-avg { height: 0; border-radius: 0; border-top: 2px dashed var(--ink-2); }
+.legend .sp-key-band { height: 9px; background: var(--chart-soft); border: 1px solid var(--line-2); }

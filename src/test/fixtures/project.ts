@@ -1,5 +1,6 @@
 import { http, HttpResponse } from "msw";
 import type { Paged, Schemas } from "@/api/types";
+import projectTotalsJson from "./projectTotals.json";
 import contributorJson from "./project/contributor.json";
 import costTimelineJson from "./project/costTimeline.json";
 import employeeJson from "./project/employee.json";
@@ -76,7 +77,7 @@ export const projectWork = {
 };
 
 export const projectWorkHandlers = [
-    http.get("/api/projects/totals", () => HttpResponse.json({})),
+    http.get("/api/projects/totals", () => HttpResponse.json(projectTotalsJson)),
     http.get("/api/projects/:id", () => HttpResponse.json(projectWork.project)),
     http.get("/api/projects/:id/work", () => HttpResponse.json(projectWork.work)),
     http.get("/api/projects/:id/work/people/:userId", () => HttpResponse.json(projectWork.contributor)),

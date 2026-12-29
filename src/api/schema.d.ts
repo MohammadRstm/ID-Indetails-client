@@ -28532,6 +28532,7 @@ export interface components {
             internalCost: number;
             /** Format: int32 */
             internalProjects: number;
+            prices: components["schemas"]["ProjectPricesResponse"];
             /** Format: double */
             profit: number;
             /** Format: int32 */
@@ -28697,6 +28698,26 @@ export interface components {
         };
         /** @enum {unknown} */
         ProjectPayUnit: "week" | "month" | "quarter";
+        ProjectPriceResponse: {
+            /** Format: double */
+            price: number;
+            /** Format: int64 */
+            projectId: number;
+            /** Format: date */
+            startDate: string;
+            title: string;
+        };
+        ProjectPricesResponse: {
+            /** Format: double */
+            average: number | null;
+            /** Format: double */
+            deviation: number | null;
+            projects: components["schemas"]["ProjectPriceResponse"][];
+            /** Format: double */
+            usualFrom: number | null;
+            /** Format: double */
+            usualTo: number | null;
+        };
         ProjectProfitResponse: {
             code: string;
             /** Format: double */

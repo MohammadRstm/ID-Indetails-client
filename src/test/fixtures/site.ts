@@ -1,5 +1,6 @@
 import { http, HttpResponse } from "msw";
 import type { Paged, Schemas } from "@/api/types";
+import projectTotalsJson from "./projectTotals.json";
 import { accountLabels, accountLabelsHandler } from "./accountLabels";
 import { accountFigures, accountHandlers } from "./account";
 import { billing } from "./billing";
@@ -64,7 +65,7 @@ export const siteStaff = [
 
 export const siteHandlers = [
     nextCodeHandler,
-    http.get("/api/projects/totals", () => HttpResponse.json({})),
+    http.get("/api/projects/totals", () => HttpResponse.json(projectTotalsJson)),
     http.get("/api/projects/:id", ({ params }) => HttpResponse.json(losing(params.id) ? site.losingProject : site.project)),
     http.get("/api/projects/:id/site-expenses", ({ params }) => HttpResponse.json(losing(params.id) ? site.openExpenses : site.expenses)),
     accountLabelsHandler,
