@@ -128,8 +128,8 @@ describe("the projects list", () => {
         expect(await screen.findByText(`${fixtures.projectTotals.internalProjects} internal projects`)).toBeInTheDocument();
     });
 
-    it.each(["design", "execution"])("shows the average price and its deviation above %s's projects", async (domain) => {
-        renderApp(`/${domain}/projects`, admin, ...projectHandlers);
+    it.each([["design", personas.designAdmin], ["execution", personas.executionAdmin]])("shows the average price and its deviation above %s's projects", async (domain, person) => {
+        renderApp(`/${domain}/projects`, withPermissions(person, { grant: MONEY_AND_HIRING }), ...projectHandlers);
         const figure = (label: string) => screen.getByText(label, { selector: ".kpi-label" }).closest(".kpi") as HTMLElement;
         await waitFor(() => expect(figure("Average price")).toHaveTextContent("$27.3k"));
         expect(figure("Average price")).toHaveTextContent("2 with a price");

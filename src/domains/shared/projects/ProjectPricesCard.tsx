@@ -31,9 +31,9 @@ export default function ProjectPricesCard({ totals, domain }: { totals: ProjectT
                         {usual && <Kpi label="Usual range" value={rangeWords(usual)} />}
                     </div>
                     <SpreadChart title="Each project's price around the average" points={p.projects.map((x) => ({ id: x.projectId, label: x.title, sub: fmtDateY(x.startDate), value: x.price }))}
-                        average={p.average} usual={usual} format={(v) => money.short(v)} formatPoint={(v) => money.exact(v)} onOpen={(id) => navigate(`/${domain}/projects/${id}`)} />
+                        average={p.average} usual={usual} format={(v) => money.fmt(v)} formatPoint={(v) => money.exact(v)} onOpen={(id) => navigate(`/${domain}/projects/${id}`)} />
                     <div className="legend">
-                        <span><i className="k" style={{ background: "var(--chart)" }} />A project, oldest first</span>
+                        <span><i className="k" style={{ width: 9, height: 9, borderRadius: "50%", background: "var(--chart)" }} />A project, oldest first</span>
                         <span><i className="k sp-key-avg" />Average</span>
                         {usual && <span><i className="k sp-key-band" />Usual range</span>}
                     </div>
