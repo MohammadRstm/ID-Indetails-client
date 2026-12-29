@@ -276,7 +276,8 @@
       "madeUpMinutes": 540,
       "overtimeMinutes": 0,
       "pay": 1866.67,
-      "currency": "USD"
+      "currency": "USD",
+      "domain": "design"
     }
   ]
 }

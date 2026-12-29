@@ -218,7 +218,8 @@
       "minutes": 3420,
       "overtimeMinutes": 330,
       "entries": 30,
-      "lastStartedAt": "2026-09-29T10:00:00Z"
+      "lastStartedAt": "2026-09-29T10:00:00Z",
+      "domain": "design"
     },
     {
       "projectId": 6,
@@ -229,7 +230,8 @@
       "minutes": 3060,
       "overtimeMinutes": 120,
       "entries": 27,
-      "lastStartedAt": "2026-09-29T06:00:00Z"
+      "lastStartedAt": "2026-09-29T06:00:00Z",
+      "domain": "design"
     },
     {
       "projectId": 2,
@@ -240,7 +242,9 @@
       "minutes": 2230,
       "overtimeMinutes": 340,
       "entries": 18,
-      "lastStartedAt": "2026-09-29T12:00:00Z"
+      "lastStartedAt": "2026-09-29T12:00:00Z",
+      "domain": "design"
     }
-  ]
+  ],
+  "otherBusinesses": []
 }

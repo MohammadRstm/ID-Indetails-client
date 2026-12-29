@@ -54,7 +54,7 @@ export default function AccountSection({ project, onSupervision }: { project: Pr
             )}
 
             <Card title="Cash in account" sub="What is in the project's account now, and how the profit becomes it."
-                help="Cash in the account is the profit, plus what the client paid ahead (or less what they still owe), plus the TVA, less the supervision taken.">
+                help="Cash in the account is the profit, plus what the client paid ahead (or less what they still owe), plus the TVA and the staff's hours, less the supervision taken.">
                 <ProfitToCash f={f} paidAhead={paidAhead} onSupervision={onSupervision} />
             </Card>
 
@@ -75,7 +75,7 @@ export default function AccountSection({ project, onSupervision }: { project: Pr
                         <div className="u" style={{ marginBottom: 6 }}>What the site has cost</div>
                         <CostRow label="Site expenses" value={usd(f.costs.siteExpensesUsd)} />
                         <CostRow label="Ground labour" value={usd(f.costs.groundLabourUsd)} />
-                        <CostRow label="Staff" value={usd(f.costs.staffUsd)} meta="employees' labour" />
+                        <CostRow label="Staff hours" value={usd(f.costs.staffUsd)} meta="what employees logged here, at their rate: it lowers the profit, not the cash" />
                         <CostRow label="Other costs" value={usd(f.costs.otherUsd)} />
                         <CostRow strong label="Total costs" value={usd(f.costs.totalUsd)} />
                         <CostRow strong label="Profit" value={usd(f.profitUsd)} tone={f.profitUsd < 0 ? "down" : ""} meta={`work price and supervision${f.permitsUsd !== 0 ? " and permits" : ""}, less the costs`} />
@@ -167,8 +167,9 @@ function PayeeSpending({ f }: { f: AccountFigures }) {
 
 /**
  * Why the cash in the account isn't the profit: the profit counts the whole price, the account only what was paid, the
- * TVA paid sits in it without being profit, and the supervision taken has left it. Pocket money is in both, so it cancels.
- * cash = profit − rest to pay + TVA − supervision taken.
+ * TVA paid sits in it without being profit, the staff's hours cost the site but their salaries aren't paid from it, and the
+ * supervision taken has left it. Pocket money is in both, so it cancels.
+ * cash = profit − rest to pay + TVA + staff hours − supervision taken.
  */
 function ProfitToCash({ f, paidAhead, onSupervision }: { f: AccountFigures; paidAhead: boolean; onSupervision?: () => void }) {
     const signed = (amount: number) => (amount < 0 ? `−${usd(-amount)}` : `+${usd(amount)}`);
@@ -189,6 +190,7 @@ function ProfitToCash({ f, paidAhead, onSupervision }: { f: AccountFigures; paid
                     meta={paidAhead ? "in the account, but not earned yet" : "earned, but not in the account yet"} />
             )}
             {f.tvaUsd !== 0 && <CostRow label="TVA in the client total" value={signed(f.tvaUsd)} meta="paid with the price for the state, never profit" />}
+            {f.costs.staffUsd !== 0 && <CostRow label="Staff hours" value={signed(f.costs.staffUsd)} meta="a cost of the site, but salaries aren't paid from its account" />}
             <CostRow label="Supervision taken out" value={signed(-f.supervision.takenUsd)} onClick={onSupervision}
                 meta={onSupervision ? "the company's fee, withdrawn from the account: open the Supervision tab" : "the company's fee, withdrawn from the account"} />
             <CostRow strong label="Cash in account" value={usd(f.cashInAccountUsd)} tone={f.cashInAccountUsd < 0 ? "down" : ""} />
@@ -220,7 +222,7 @@ function ByLabel({ f }: { f: AccountFigures }) {
                         <tr>
                             <td><b>Cash in account</b></td>
                             <td className="r mono"><b>{usd(f.receivedUsd)}</b></td>
-                            <td className="r mono"><b>{usd(f.costs.totalUsd)}</b></td>
+                            <td className="r mono"><b>{usd(f.costs.totalUsd - f.costs.staffUsd)}</b></td>
                             <td />
                             <td className={f.cashInAccountUsd < 0 ? "r mono down" : "r mono"}><b>{usd(f.cashInAccountUsd)}</b></td>
                         </tr>
@@ -228,8 +230,8 @@ function ByLabel({ f }: { f: AccountFigures }) {
                 </table>
             </div>
             <p className="hint mt-s">
-                Spent is the site expenses filed under the label. Unlabelled also carries what no label holds: ground labour, staff and other costs
-                under Spent, and the supervision taken and the pocket money moves under Other.
+                Spent is the site expenses filed under the label. Unlabelled also carries what no label holds: ground labour and other costs
+                under Spent, and the supervision taken and the pocket money moves under Other. Staff hours aren't here: salaries aren't paid from this account.
             </p>
         </>
     );

@@ -250,7 +250,8 @@
       "madeUpMinutes": 400,
       "overtimeMinutes": 0,
       "pay": 917.32,
-      "currency": "USD"
+      "currency": "USD",
+      "domain": "design"
     },
     {
       "projectId": 2,
@@ -262,7 +263,8 @@
       "madeUpMinutes": 250,
       "overtimeMinutes": 130,
       "pay": 631.74,
-      "currency": "USD"
+      "currency": "USD",
+      "domain": "design"
     }
   ]
 }

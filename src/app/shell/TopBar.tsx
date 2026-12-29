@@ -70,8 +70,8 @@ export default function TopBar({ area, onMenu, onSearch, sideShown = true }: Top
             )}
 
             <div className="top-actions">
-                {/* whoever logs Design work may time it */}
-                {area.kind === "domain" && area.domain === "design" && permissions.hasAll(P.WORK_ENTRY_CREATE, P.WORK_ENTRY_VIEW_OWN) && <TimerControl />}
+                {/* whoever logs work may time it: on Design, and on Execution for one who works in both */}
+                {area.kind === "domain" && (area.domain === "design" || permissions.isHybrid) && permissions.hasAll(P.WORK_ENTRY_CREATE, P.WORK_ENTRY_VIEW_OWN) && <TimerControl />}
 
                 {/* a phone keeps New project on the Projects page and the overviews, where it already is */}
                 {!phone && area.kind === "domain" && permissions.has(P.PROJECT_CREATE) && (

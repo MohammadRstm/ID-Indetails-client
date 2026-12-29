@@ -25,7 +25,8 @@ export default function OvertimePanel({ userId }: OvertimePanelProps) {
     const [open, setOpen] = useState(false);
     const query = useMyOvertime(month, userId ?? null);
     const entryPath = (id: number) => (userId == null ? `/design/profile?entry=${id}` : `/design/people/${userId}?entry=${id}`);
-    // one's own entries open on one's profile, which not everyone who logs work has (yet)
+    // one's own entries open on one's profile, which not everyone who logs work has (yet); work on a site the viewer
+    // can't see comes with no project, and doesn't open
     const permissions = usePermissions();
     const linked = userId != null || canOpen(permissions, "design", "profile");
     const ot = query.data;
@@ -75,14 +76,14 @@ export default function OvertimePanel({ userId }: OvertimePanelProps) {
                                         </div>
                                         {d.entries.map((e) => (
                                             <div key={e.workEntryId} className={cx("ot-item", e.projectTint && "pc")}
-                                                style={e.projectTint ? { ["--pc" as string]: e.projectTint } : undefined} {...(linked ? {
+                                                style={e.projectTint ? { ["--pc" as string]: e.projectTint } : undefined} {...(linked && e.projectId != null ? {
                                                 role: "link", tabIndex: 0, title: "Open this entry",
                                                 onClick: () => navigate(entryPath(e.workEntryId)),
                                                 onKeyDown: (ev: { key: string }) => { if (ev.key === "Enter") navigate(entryPath(e.workEntryId)); },
                                             } : {})}>
                                                 <ProjectTile icon={e.projectIcon} tint={e.projectTint} size="sm" />
                                                 <div className="grow" style={{ minWidth: 0 }}>
-                                                    <div className="trunc">{e.description}</div>
+                                                    <div className="trunc">{e.description || e.projectTitle}</div>
                                                     <div className="muted" style={{ fontSize: "11.5px" }}>{e.projectTitle} · <span className="mono">{fmtRange(e.startedAt, e.endedAt)}</span></div>
                                                 </div>
                                                 <span className="mono muted nowrap" style={{ fontSize: 12 }}>

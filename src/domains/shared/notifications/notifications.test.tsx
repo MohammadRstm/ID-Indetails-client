@@ -36,6 +36,12 @@ group("A notification's words", () => {
             .toMatchObject({ text: "Today's work: 3 entries logged · 2h 30m", sub: "Latest: Sarah Haddad on Villa Mounir interiors", route: "/design/activity" });
     });
 
+    it("open logged work on the side it was logged for", () => {
+        const logged = (domain: string) => describe(note("work_logged", { minutes: 60, projectTitle: project.title }, { actor: nadia, project: { ...project, domain }, subjectId: 31 }), admin).route;
+        expect(logged("design")).toBe(`/design/people/${nadia.id}?entry=31`);
+        expect(logged("execution")).toBe(`/execution/people/${nadia.id}?entry=31`);
+    });
+
     it("tell whoever sees the money when a project nears zero profit, and open a stopped change to decide it", () => {
         const stopped = note("change_blocked", { projectTitle: project.title, kind: "expense" }, { actor: nadia, project, subjectType: "blocked_change", subjectId: 9 });
         expect(describe(stopped, admin)).toMatchObject({

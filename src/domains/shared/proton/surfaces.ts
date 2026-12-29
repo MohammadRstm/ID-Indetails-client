@@ -83,7 +83,8 @@ export const SURFACES: Record<ProtonSurface, SurfaceFn> = {
     message_team: (a) => (a.id != null ? inMessages(a, `group=${a.id}`) : null),
     // on a project and a day when named, and on the end of the working day for overtime
     log_work: (a) => {
-        if (a.domain !== "design" || !a.p.canSeeDomain("design") || !a.p.has(P.WORK_ENTRY_CREATE)) return null;
+        // a site's hours are logged by whoever works in both businesses
+        if ((a.domain !== "design" && !a.p.isHybrid) || !a.p.canSeeDomain("design") || !a.p.has(P.WORK_ENTRY_CREATE)) return null;
         const options = { ...(a.id != null && { projectId: a.id }), ...(a.day && { date: a.day }), ...(a.option === "overtime" && { overtime: true }) };
         return Object.keys(options).length > 0 ? { kind: "log_work", options } : { kind: "log_work" };
     },

@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router";
 import { P } from "@/app/permissions/codes";
+import type { Domain } from "@/app/permissions/permissions";
 import { usePermissions } from "@/app/permissions/usePermissions";
 import Columns from "@/shared/components/Charts/Columns";
 import { KpiStrip } from "@/shared/components/Data/Kpi";
@@ -18,6 +19,8 @@ type DrawerProps = {
     projectId: number;
     projectTitle: string;
     personId: number;
+    /** The project's business, where their profile opens. */
+    domain?: Domain;
     range: WorkRange;
     workQ: string;
     onOpenEntry: (id: number) => void;
@@ -25,7 +28,7 @@ type DrawerProps = {
 };
 
 /** One person's contribution to a project, in the chosen range (the prototype's ContributorDrawer). */
-export default function ContributorDrawer({ projectId, projectTitle, personId, range, workQ, onOpenEntry, onClose }: DrawerProps) {
+export default function ContributorDrawer({ projectId, projectTitle, personId, domain = "design", range, workQ, onOpenEntry, onClose }: DrawerProps) {
     const navigate = useNavigate();
     const permissions = usePermissions();
     const query = useContributor(projectId, personId, { from: range.from, to: range.to, search: workQ.trim() || undefined });
@@ -48,7 +51,7 @@ export default function ContributorDrawer({ projectId, projectTitle, personId, r
                 <>
                     <div className="grow muted">{range.label}</div>
                     {permissions.has(P.EMPLOYEE_VIEW) && (
-                        <button className="btn btn-sm" onClick={() => { onClose(); navigate(`/design/people/${personId}`); }}>Open full profile</button>
+                        <button className="btn btn-sm" onClick={() => { onClose(); navigate(`/${domain}/people/${personId}`); }}>Open full profile</button>
                     )}
                 </>
             }>

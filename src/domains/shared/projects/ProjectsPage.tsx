@@ -23,6 +23,7 @@ import Icon from "@/shared/icons/Icon";
 import { cx } from "@/shared/utils/cx";
 import { useOverview } from "../../design/dashboard/overviewApi";
 import { openLogWork } from "../../design/work/logWorkStore";
+import { useMyWorkSites } from "../../design/work/workApi";
 import { SiteActiveCount, SiteCards } from "../../execution/staff/SiteHome";
 import { ClientBadge } from "../clients/ClientBits";
 import { useClients } from "../clients/clientsApi";
@@ -86,9 +87,12 @@ function ProjectTable() {
     const site = domain === "execution";
     const seesMoney = permissions.has(P.FINANCIAL_VIEW);
     // Hours and activity come from logged work, so only for people who may see everyone's.
-    const seesWork = permissions.has(P.WORK_ENTRY_VIEW_ALL);
+    const seesWork = permissions.has(site ? P.SITE_HOURS_VIEW : P.WORK_ENTRY_VIEW_ALL);
     const employee = !permissions.isAdmin;
-    const logs = !site && permissions.has(P.WORK_ENTRY_CREATE);
+    const logs = permissions.has(P.WORK_ENTRY_CREATE);
+    // a site takes hours once it has its work types, from whoever works in both businesses
+    const sites = useMyWorkSites(site && logs).data;
+    const takesWork = (p: ProjectSummary) => (site ? !!sites?.find((s) => s.id === p.id)?.acceptsWork : p.status === "active");
 
     const [search, setSearch] = useState("");
     const thisYear = +companyToday().slice(0, 4);
@@ -192,8 +196,8 @@ function ProjectTable() {
         ...(seesWork || site ? [{
             key: "team", header: "Team",
             cell: (p: ProjectSummary) => {
-                const team = p.work?.contributors ?? p.team?.people ?? [];
-                return <Avatars people={team} max={4} link total={p.work?.contributorCount ?? p.team?.count} />;
+                const work = site ? null : p.work;
+                return <Avatars people={work?.contributors ?? p.team?.people ?? []} max={4} link total={work?.contributorCount ?? p.team?.count} />;
             },
         }] : []),
         {
@@ -204,7 +208,7 @@ function ProjectTable() {
                         {(close) => (
                             <div>
                                 <button className="pop-item" onClick={() => { close(); navigate(`/${domain}/projects/${p.id}`); }}><Icon name="eye" />Open project</button>
-                                {logs && p.status === "active" && (
+                                {logs && takesWork(p) && (
                                     <button className="pop-item" onClick={() => { close(); openLogWork({ projectId: p.id }); }}><Icon name="plus" />Log work</button>
                                 )}
                                 {!site && seesMoney && permissions.has(P.WORK_ENTRY_VIEW_ALL) && (

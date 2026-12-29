@@ -10,7 +10,7 @@ import { fmtDayDate, fmtDayDateY, fmtDur, fmtRange, relTime } from "@/shared/for
 import Icon from "@/shared/icons/Icon";
 import { cx } from "@/shared/utils/cx";
 import EntryComments from "./EntryComments";
-import { commentCount } from "./entryWords";
+import { commentCount, siteWorkText } from "./entryWords";
 import { entryBody, uploadFile, useSaveEntry, type WorkEntry } from "./workApi";
 import { clickable } from "@/shared/utils/clickable";
 import { rowProps } from "@/shared/utils/protonSpot";
@@ -51,9 +51,12 @@ export default function EntryRow({ entry: e, showProject = true, showPerson, sho
     }
 
     const day = variant === "day";
-    // what else is on it: out of scope, its file, its comments (in a day's card the comments are an icon and a count)
+    const siteWork = siteWorkText(e);
+    // what else is on it: a site's work type and percentage, out of scope, its file, its comments (in a day's card the
+    // comments are an icon and a count)
     const extras = (
         <>
+            {siteWork && <span>{siteWork}</span>}
             {e.outsideScope && <ScopeTag />}
             {showCreated && <span className="muted">logged {relTime(e.createdAt)}</span>}
             {e.attachment && (
@@ -141,6 +144,7 @@ export function EntryCommentsModal({ entry: e, onClose, onEdit, onDelete }: {
 }) {
     const [viewing, setViewing] = useState(false);
     const { url } = useFileUrl(e.attachment?.kind === "image" ? e.attachment.id : null, 480);
+    const siteWork = siteWorkText(e);
     return (
         <Modal title="Work entry" sub={`${e.person.name} · ${e.project.title}`} onClose={onClose}
             foot={<>
@@ -158,11 +162,12 @@ export function EntryCommentsModal({ entry: e, onClose, onEdit, onDelete }: {
                     </div>
                     <ProjectTile icon={e.project.icon} tint={e.project.tint} />
                 </div>
-                <p style={{ margin: "10px 0 0", fontSize: "13.5px" }}>{e.description}</p>
+                {siteWork && <div className="muted" style={{ marginTop: 10, fontSize: "12.5px" }}>{siteWork}</div>}
+                <p style={{ margin: siteWork ? "2px 0 0" : "10px 0 0", fontSize: "13.5px" }}>{e.description}</p>
                 {url && <img className="cm-thumb" src={url} alt={e.attachment!.name} title="View file" {...clickable(() => setViewing(true), "button")} />}
                 {e.attachment && e.attachment.kind !== "image" && <span className="link" {...clickable(() => setViewing(true), "button")}><Icon name="file" />{e.attachment.kind === "document" ? e.attachment.name : "View file"}</span>}
             </div>
-            <EntryComments entryId={e.id} author={e.person} domain="design" />
+            <EntryComments entryId={e.id} author={e.person} domain={e.project.domain} />
             {viewing && e.attachment && <MediaLightbox file={e.attachment} onClose={() => setViewing(false)} />}
         </Modal>
     );

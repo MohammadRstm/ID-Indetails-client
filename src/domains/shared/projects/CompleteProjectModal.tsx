@@ -166,7 +166,7 @@ export default function CompleteProjectModal({ project, openRequirements, contri
                         <CompositionBar height={18} parts={[
                             { label: execution ? "Site expenses" : "Employee labour", value: execution ? m.cost.siteExpenses : m.cost.labour, color: "var(--heat-3)" },
                             { label: execution ? "Ground labour" : "Project expenses", value: execution ? m.cost.groundLabour : m.cost.expenses, color: "var(--heat-1)" },
-                            ...(execution ? [{ label: "Other costs", value: m.cost.expenses, color: "var(--ghost)" }] : []),
+                            ...(execution ? [{ label: "Staff hours", value: m.cost.labour, color: "var(--heat-2)" }, { label: "Other costs", value: m.cost.expenses, color: "var(--ghost)" }] : []),
                         ]} />
                     </div>
                 </div>
@@ -186,6 +186,7 @@ export default function CompleteProjectModal({ project, openRequirements, contri
                         },
                         { label: "Site expenses", value: m.cost.siteExpenses, kind: "cost" },
                         { label: "Ground labour", value: m.cost.groundLabour, kind: "cost" },
+                        ...(m.cost.labour ? [{ label: "Staff hours", value: m.cost.labour, kind: "cost" as const, sub: `${Math.round(m.labourHours)}h` }] : []),
                         { label: "Other costs", value: m.cost.expenses, kind: "cost" },
                         { label: "Profit", value: 0, kind: "result" },
                     ] : [
@@ -204,6 +205,7 @@ export default function CompleteProjectModal({ project, openRequirements, contri
                 <div className="kpis mt">
                     {execution ? <Kpi label="Site expenses" value={<Money short value={m.cost.siteExpenses} />} /> : <Kpi label="Hours logged" value={fmtH(Math.round(m.labourHours * 60))} />}
                     {execution ? <Kpi label="Ground labour" value={<Money short value={m.cost.groundLabour} />} /> : <Kpi label="Contributors" value={contributors ?? "-"} />}
+                    {execution && m.cost.labour > 0 && <Kpi label="Staff hours" value={<Money short value={m.cost.labour} />} />}
                     <Kpi label={execution ? "Other costs" : "Project expenses"} value={<Money short value={m.cost.expenses} />} />
                     {execution ? <Kpi label="Total direct cost" value={<Money short value={m.cost.total} />} /> : <Kpi label="Cost per hour" value={money.fmt(m.costPerHour)} />}
                 </div>

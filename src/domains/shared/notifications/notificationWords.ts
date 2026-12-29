@@ -124,7 +124,7 @@ export function describe(note: Notification, reader: Reader): NotificationView {
         case "work_logged":
             return {
                 text: `${s(p.authorName) || who} logged ${fmtDur(n(p.minutes))} on ${title}`, sub: s(p.description) || undefined, icon: "clock",
-                route: note.actor && note.subjectId ? `/design/people/${note.actor.id}?entry=${note.subjectId}` : undefined,
+                route: note.actor && note.subjectId ? `/${note.project?.domain === "execution" ? "execution" : "design"}/people/${note.actor.id}?entry=${note.subjectId}` : undefined,
             };
         case "work_digest": {
             const day = dayKey(note.createdAt);

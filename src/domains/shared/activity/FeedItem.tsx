@@ -9,7 +9,7 @@ import MediaLightbox from "@/shared/components/Overlays/MediaLightbox";
 import { fmtDayDate, fmtDur, fmtRange, relTime } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import EntryModal from "../../design/projects/EntryModal";
-import { commentCount } from "../../design/work/entryWords";
+import { commentCount, siteWorkText } from "../../design/work/entryWords";
 import { feedWords, type FeedEvent } from "./feedWords";
 import { clickable } from "@/shared/utils/clickable";
 
@@ -45,11 +45,12 @@ export default function FeedItem({ item, people, hideProject }: FeedItemProps) {
                         <div className="feed-text">
                             <PersonName person={person} bold /> logged <b className="mono">{fmtDur(e.minutes)}</b>
                             {!hideProject && (
-                                <span> on <span className="link" {...clickable((ev) => { ev.stopPropagation(); navigate(`/design/projects/${e.project.id}`); }, "link")}>{e.project.title}</span></span>
+                                <span> on <span className="link" {...clickable((ev) => { ev.stopPropagation(); navigate(`/${e.project.domain}/projects/${e.project.id}`); }, "link")}>{e.project.title}</span></span>
                             )}
                         </div>
                         <div className="feed-quote trunc">{e.description}</div>
                         <div className="feed-meta">
+                            {siteWorkText(e) && <><span>{siteWorkText(e)}</span><span>·</span></>}
                             <span className="mono">{fmtDayDate(e.startedAt)} · {fmtRange(e.startedAt, e.endedAt)}</span>
                             <span>·</span><span>logged {relTime(e.createdAt)}</span>
                             {e.attachment && (

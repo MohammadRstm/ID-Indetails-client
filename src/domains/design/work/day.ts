@@ -107,6 +107,8 @@ export type DayEntryLike = Timed & { id: number; project: { title: string } };
 
 type LogCheck = {
     projectId: number | null | undefined;
+    /** Logged on an Execution site, so that is what a missing project is called. */
+    onSite?: boolean;
     day: string;
     startMin: number;
     duration: number;
@@ -124,7 +126,7 @@ type LogCheck = {
 export function checkLog(o: LogCheck): string | null {
     const start = companyTimeToUtc(o.day, o.startMin);
     const end = new Date(+start + o.duration * 60_000);
-    if (!o.projectId) return "Pick a project.";
+    if (!o.projectId) return o.onSite ? "Pick a site." : "Pick a project.";
     if (o.duration < MIN_ENTRY) return `An entry needs to be at least ${MIN_ENTRY} minutes.`;
     if (end > new Date() && !o.allowFuture) return `That ends in the future - work can only be logged up to ${fmtTime(new Date())} today.`;
     const blocked = o.refused?.find((r) => new Date(r.startedAt) < end && new Date(r.endedAt) > start);

@@ -10,7 +10,8 @@
         "id": 6,
         "title": "Portfolio and competition entries",
         "icon": "folder",
-        "tint": "#697572"
+        "tint": "#697572",
+        "domain": "design"
       },
       "description": "Portfolio photography edit",
       "startedAt": "2026-09-29T13:10:00Z",
@@ -21,7 +22,10 @@
       "updatedAt": null,
       "canEdit": false,
       "commentCount": 0,
-      "attachment": null
+      "attachment": null,
+      "workItemId": null,
+      "workType": null,
+      "progressPct": null
     },
     {
       "id": 551,
@@ -33,7 +37,8 @@
         "id": 6,
         "title": "Portfolio and competition entries",
         "icon": "folder",
-        "tint": "#697572"
+        "tint": "#697572",
+        "domain": "design"
       },
       "description": "Competition boards",
       "startedAt": "2026-09-29T13:00:00Z",
@@ -44,7 +49,10 @@
       "updatedAt": null,
       "canEdit": false,
       "commentCount": 0,
-      "attachment": null
+      "attachment": null,
+      "workItemId": null,
+      "workType": null,
+      "progressPct": null
     },
     {
       "id": 313,
@@ -56,7 +64,8 @@
         "id": 3,
         "title": "Cedar Bank branch refresh",
         "icon": "briefcase",
-        "tint": "#3F4B63"
+        "tint": "#3F4B63",
+        "domain": "design"
       },
       "description": "Tender drawings",
       "startedAt": "2026-09-29T13:00:00Z",
@@ -67,7 +76,10 @@
       "updatedAt": null,
       "canEdit": false,
       "commentCount": 0,
-      "attachment": null
+      "attachment": null,
+      "workItemId": null,
+      "workType": null,
+      "progressPct": null
     },
     {
       "id": 82,
@@ -79,7 +91,8 @@
         "id": 2,
         "title": "Villa Mounir interiors",
         "icon": "palette",
-        "tint": "#8A5A2B"
+        "tint": "#8A5A2B",
+        "domain": "design"
       },
       "description": "Client revisions to the lounge",
       "startedAt": "2026-09-29T12:40:00Z",
@@ -90,7 +103,10 @@
       "updatedAt": null,
       "canEdit": false,
       "commentCount": 0,
-      "attachment": null
+      "attachment": null,
+      "workItemId": null,
+      "workType": null,
+      "progressPct": null
     },
     {
       "id": 235,
@@ -102,7 +118,8 @@
         "id": 3,
         "title": "Cedar Bank branch refresh",
         "icon": "briefcase",
-        "tint": "#3F4B63"
+        "tint": "#3F4B63",
+        "domain": "design"
       },
       "description": "Tender drawings",
       "startedAt": "2026-09-29T12:20:00Z",
@@ -113,7 +130,10 @@
       "updatedAt": null,
       "canEdit": false,
       "commentCount": 0,
-      "attachment": null
+      "attachment": null,
+      "workItemId": null,
+      "workType": null,
+      "progressPct": null
     },
     {
       "id": 467,
@@ -125,7 +145,8 @@
         "id": 2,
         "title": "Villa Mounir interiors",
         "icon": "palette",
-        "tint": "#8A5A2B"
+        "tint": "#8A5A2B",
+        "domain": "design"
       },
       "description": "Living room concept",
       "startedAt": "2026-09-29T12:00:00Z",
@@ -136,7 +157,10 @@
       "updatedAt": null,
       "canEdit": false,
       "commentCount": 0,
-      "attachment": null
+      "attachment": null,
+      "workItemId": null,
+      "workType": null,
+      "progressPct": null
     }
   ],
   "page": 1,

@@ -254,7 +254,9 @@ function DesignWork({ userId, first, self }: { userId: number | null; first: str
     const ot = s?.overtime;
     // the API leaves out what made up missing hours for anyone but the person and whoever sees salaries
     const showsMadeUp = s ? !!ot : self || permissions.has(P.SALARY_VIEW);
-    const projectPath = (id: number) => `/design/projects/${id}`;
+    // someone who works in both businesses has projects and sites; a site's time without its name is one line for whoever doesn't see it
+    const projectPath = (p: { projectId: number; domain: string }) => `/${p.domain}/projects/${p.projectId}`;
+    const elsewhere = s?.otherBusinesses ?? [];
     const openEntry = (e: WorkEntry) => setParams({ entry: String(e.id) });
 
     if (loadFailed(summary)) return <div className="panel"><div className="panel-body"><LoadError error={summary.error} retry={() => summary.refetch()} what="their work" /></div></div>;
@@ -313,7 +315,7 @@ function DesignWork({ userId, first, self }: { userId: number | null; first: str
                 </Figure>
                 <Figure title="Project distribution" sub="All time.">
                     {!s ? <SkeletonLines lines={5} /> : (
-                        <RankBars showPct onClick={(it) => navigate(projectPath(Number(it.id)))}
+                        <RankBars showPct onClick={(it) => { const p = s.byProject.find((x) => x.projectId === it.id); if (p) navigate(projectPath(p)); }}
                             items={s.byProject.slice(0, 8).map((p) => ({ id: p.projectId, label: p.title, value: p.minutes, color: p.tint, node: <><ProjectTile icon={p.icon} tint={p.tint} size="sm" /><span className="trunc">{p.title}</span></> }))} />
                     )}
                 </Figure>
@@ -366,7 +368,7 @@ function DesignWork({ userId, first, self }: { userId: number | null; first: str
                                 <thead><tr><th>Project</th><th className="r">Normal</th><th className="r">Overtime</th><th className="r">Total</th><th className="r">Entries</th><th>Last</th></tr></thead>
                                 <tbody>
                                     {s.byProject.map((p) => (
-                                        <tr key={p.projectId} className="click" {...clickable(() => navigate(projectPath(p.projectId)))} {...rowProps("project", p.projectId)}>
+                                        <tr key={p.projectId} className="click" {...clickable(() => navigate(projectPath(p)))} {...rowProps("project", p.projectId)}>
                                             <td>
                                                 <div className="pname">
                                                     <ProjectTile icon={p.icon} tint={p.tint} size="sm" />
@@ -381,6 +383,16 @@ function DesignWork({ userId, first, self }: { userId: number | null; first: str
                                             <td className="r mono" style={{ fontWeight: 600 }}>{fmtH(p.minutes)}</td>
                                             <td className="r num">{p.entries}</td>
                                             <td className="muted nowrap">{relDay(p.lastStartedAt)}</td>
+                                        </tr>
+                                    ))}
+                                    {elsewhere.map((o) => (
+                                        <tr key={o.domain}>
+                                            <td style={{ fontWeight: 600 }}>{DOMAIN_LABEL[o.domain] ?? o.domain}</td>
+                                            <td className="r mono">{fmtH(o.minutes - o.overtimeMinutes)}</td>
+                                            <td className={cx("r mono", o.overtimeMinutes ? "ot-text" : "muted")}>{o.overtimeMinutes ? fmtH(o.overtimeMinutes) : "-"}</td>
+                                            <td className="r mono" style={{ fontWeight: 600 }}>{fmtH(o.minutes)}</td>
+                                            <td className="r num">{o.entries}</td>
+                                            <td className="muted">-</td>
                                         </tr>
                                     ))}
                                 </tbody>
@@ -444,7 +456,7 @@ function CostPanel({ userId, first, entries }: { userId: number; first: string; 
                         <div>
                             <div className="u" style={{ marginBottom: 6 }}>Cost by project</div>
                             {!c ? <SkeletonLines lines={4} /> : (
-                                <RankBars format={(v) => money.short(v)} unit="Cost" onClick={(it) => navigate(`/design/projects/${it.id}`)}
+                                <RankBars format={(v) => money.short(v)} unit="Cost" onClick={(it) => { const p = c.byProject.find((x) => x.projectId === it.id); if (p) navigate(`/${p.domain}/projects/${p.projectId}`); }}
                                     items={c.byProject.filter((p) => p.cost.usd > 0).sort((a, b) => b.cost.usd - a.cost.usd).slice(0, 8).map((p) => ({
                                         id: p.projectId, label: p.title, value: p.cost.usd, node: <><ProjectTile icon={p.icon} tint={p.tint} size="sm" /><span className="trunc">{p.title}</span></>,
                                     }))} />

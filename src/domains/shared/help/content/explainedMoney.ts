@@ -274,10 +274,10 @@ export const explainedMoney: Article[] = [
         blocks: [
             list(
                 "**Received from client**: payments so far.",
-                "**Spent so far**: the site's cost (site expenses and ground labour).",
+                "**Spent so far**: the site's cost (site expenses, ground labour and the hours employees logged on it).",
                 "**Profit so far** = received − spent.",
                 "**Expected profit** = agreed amount − spent: the profit once the client has paid it all.",
-                "Ground labour is a cost that is never billed to the client.",
+                "Ground labour and staff hours are costs that are never billed to the client.",
             ),
             formula("Days until it stops making money = profit so far ÷ today's daily labour cost (working days, Monday to Saturday)",
                 "$9,000 of profit so far and 6 workers at $50 a day ($300 a day): about 30 working days."),
@@ -295,11 +295,11 @@ export const explainedMoney: Article[] = [
         blocks: [
             formula("Client total = work price + supervision + TVA", "A work price of $17,000 with 10% supervision and no TVA: $18,700."),
             formula("Rest to pay = client total − received", "$18,700 less $10,000 received: $8,700 to pay. When the client has paid more than the total it reads **Paid ahead** instead."),
-            formula("Cash in account = received − costs − supervision taken − moved to the pocket money + paid by it", "$10,000 received, $9,036 of costs and $500 of supervision taken: $464."),
-            formula("Cash in account = profit − rest to pay + TVA − supervision taken", "Why the cash isn't the profit: the profit counts the whole price but the account holds only what was paid, the TVA paid is in it without being profit, and the supervision taken has left it. Pocket money is in both, so it cancels out."),
+            formula("Cash in account = received − costs other than staff hours − supervision taken − moved to the pocket money + paid by it", "$10,000 received, $9,036 of such costs and $500 of supervision taken: $464."),
+            formula("Cash in account = profit − rest to pay + TVA + staff hours − supervision taken", "Why the cash isn't the profit: the profit counts the whole price but the account holds only what was paid, the TVA paid is in it without being profit, staff hours lower the profit but salaries aren't paid from this account, and the supervision taken has left it. Pocket money is in both, so it cancels out."),
             list(
-                "**Costs** are the site's: site expenses, ground labour, staff and other costs. **Profit** is the agreed amount (work price plus supervision, plus the permits) less the costs. The TVA a client pays is in the account too, but it isn't revenue.",
-                "**Rest in account by label** is what was received under each label less what was spent under it. **Unlabelled** comes last and also carries what no label holds: ground labour, staff and other costs, the supervision taken and the pocket money moves. The rows add up to the cash in the account.",
+                "**Costs** are the site's: site expenses, ground labour, staff hours (what employees logged here, at their rate) and other costs. **Profit** is the agreed amount (work price plus supervision, plus the permits) less the costs. The TVA a client pays is in the account too, but it isn't revenue.",
+                "**Rest in account by label** is what was received under each label less what was spent under it. **Unlabelled** comes last and also carries what no label holds: ground labour and other costs, the supervision taken and the pocket money moves. The rows add up to the cash in the account.",
                 "**Spending by category** and **by payee** count site expenses only. A payee is the supplier as typed, ignoring capitals and extra spaces; expenses with no supplier are listed under **No payee**.",
                 "A cost with no exchange rate for its day is left out of every figure and listed apart. Add the rate to count it.",
                 "Every figure is worked out by the server; this page only shows them.",

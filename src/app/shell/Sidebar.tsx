@@ -55,8 +55,8 @@ export default function Sidebar({ area }: { area: ShellArea }) {
     const me = { name: fullName(user), photoFileId: user.photoFileId, online: true };
     const label = accessLabel(permissions, user.position);
 
-    // whoever logs Design work does it from anywhere
-    const canLog = domain === "design" && permissions.hasAll(P.WORK_ENTRY_CREATE, P.WORK_ENTRY_VIEW_OWN);
+    // whoever logs work does it from anywhere: Design's employees there, and one who works in both businesses in either
+    const canLog = (domain === "design" || (domain === "execution" && permissions.isHybrid)) && permissions.hasAll(P.WORK_ENTRY_CREATE, P.WORK_ENTRY_VIEW_OWN);
     const peopleItem = items.find((item) => item.key === "people");
     const profilePath = myProfilePath(permissions, area, user.id);
     // a hybrid employee goes straight from one business to the other
@@ -100,7 +100,7 @@ export default function Sidebar({ area }: { area: ShellArea }) {
 
             {canLog && (
                 <div className="side-cta">
-                    <button className="btn btn-primary btn-block" onClick={() => { tip.hide(); openLogWork(); }} {...nameTip("Log work")}>
+                    <button className="btn btn-primary btn-block" onClick={() => { tip.hide(); openLogWork({ onSite: domain === "execution" }); }} {...nameTip("Log work")}>
                         <Icon name="plus" />
                         <span className="side-cta-label">Log work</span>
                     </button>

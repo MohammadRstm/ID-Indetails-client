@@ -1,7 +1,7 @@
 import { P } from "@/app/permissions/codes";
 import { or as orFact } from "../helpFacts";
 import {
-    and, has, hasAny, isEmployee, isSuperAdmin, link, links, list, note, not, only, or, para, sees, step, steps, tracksOwnHours, type Article,
+    and, has, hasAny, isEmployee, isSuperAdmin, link, links, list, note, not, only, or, para, sees, step, steps, tracksOwnHours, worksInBoth, type Article,
 } from "../helpModel";
 
 /** They log Design work: the Log work button and the timer. */
@@ -33,10 +33,36 @@ export const work: Article[] = [
                 "Each entry on the timeline is drawn in its project's colour, and each day of your week and of the My work calendar in the colour of the project you spent the most time on that day.",
                 (f) => `Your company's working day is ${orFact(f.day, "set by the company")}${f.days ? `, ${f.days}` : ""}. Work outside it counts as overtime.`,
             ),
+            only(worksInBoth, para("You also work in Execution, so the window first asks **Where was the work?** Pick **Execution** to log hours on a site.")),
             note("Months close for logging: from the 1st, last month's entries can't be added or changed (on the 1st itself, last month is still open)."),
             links(link("Open my work", { business: "my-work", only: "design" })),
         ],
         related: ["edit-entry", "timer", "overtime", "closed-months"],
+    },
+    {
+        id: "log-site-work",
+        title: "Logging your work on a site",
+        category: "work",
+        who: and(logs, worksInBoth),
+        summary: "In Log work, pick Execution, then the site, the work type and how far along that work is now.",
+        ask: ["log on a site", "log site work", "log execution", "site hours", "work type", "percentage", "hours on a site", "how far along"],
+        blocks: [
+            steps(
+                step("Choose **Log work**, and **Execution** under **Where was the work?** From a site's page, **Log work** opens on that site.", "Log work"),
+                step("Pick the **Site** and the **Work type** you worked on."),
+                step("Give the **Percentage**: how much of that work is done now, all together, not what you added today."),
+                step("Set the time and say what you did, as for any work."),
+            ),
+            list(
+                "A site that isn't in the list has no work types yet: its owner picks them on its **Timeline** tab.",
+                "The percentage may go down, if something has to be redone. The window says so before you save.",
+                "The latest work decides: an older entry you add or correct doesn't undo a newer percentage.",
+                "Everyone on the site sees the percentage and who gave it. Your hours are seen only by those who may see hours.",
+                "These hours count with the rest of your day: your expected hours, overtime and balance.",
+            ),
+            links(link("Open my work", { business: "my-work", only: "design" })),
+        ],
+        related: ["log-work", "edit-entry", "site-progress"],
     },
     {
         id: "request-time-off",
@@ -142,6 +168,7 @@ export const work: Article[] = [
                 step("Or, in **Log work**, drag a logged entry on the timeline to move it, or drag its edges to resize it."),
                 step("To delete one there, right-click it and delete it, or select it (double-click, or Enter) and press **Delete**. **Ctrl+Z** brings it back; it is only deleted when you save."),
             ),
+            only(worksInBoth, para("Work on a site is changed from **My work**: open the entry's menu and choose **Edit entry**. Its work type and percentage can be changed too, and the site's progress follows.")),
             para((f) => `You can change an entry ${orFact(f.editWindow, "for as long as your business's edit window allows")}. Nobody can edit someone else's entries, though a super admin can refuse hours.`),
             note("Entries in a closed month can't be changed by anyone, unless a super admin reopens that month for logging until a day (Settings › Time tracking). Then you log the hours you missed there, from My work. Otherwise a super admin corrects a closed month with an excuse."),
             note("Hours you log in place of an excuse take its place, so nothing counts twice: a day you were excused loses that day, and excused minutes give way once the month no longer needs them. The log window says so first."),
@@ -320,7 +347,7 @@ export const work: Article[] = [
         summary: "How long each person works is private. You see your own hours; only managers see other people's.",
         ask: ["colleagues hours", "team hours", "other people's hours", "who worked how long", "privacy"],
         blocks: [
-            para("On a project you can see who worked on it and when, but not for how long. Your own hours, pay and balance are yours; admins with the right permission see everyone's."),
+            para("On a project you can see who worked on it and when, but not for how long. On a site you see how far each kind of work is and who said so. Your own hours, pay and balance are yours; admins with the right permission see everyone's."),
         ],
         related: ["privacy"],
     },

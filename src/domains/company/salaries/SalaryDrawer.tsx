@@ -84,7 +84,7 @@ export default function SalaryDrawer({ row, month, multiplier, onClose, giveAdva
                 : !d ? <SkeletonLines lines={8} />
                     : <DetailBody detail={d} month={month} multiplier={multiplier} canExcuse={permissions.has(P.HOURS_EXCUSE)} seesWork={permissions.has(P.WORK_ENTRY_VIEW_ALL)}
                         canGive={canGive} onGive={() => setGiving(true)} onAdvances={advancesLink}
-                        openProject={(id) => canOpen(permissions, "design", `projects/${id}`) ? () => { onClose(); navigate(`/design/projects/${id}`); } : null} />}
+                        openProject={(id, business) => canOpen(permissions, business, `projects/${id}`) ? () => { onClose(); navigate(`/${business}/projects/${id}`); } : null} />}
         </Drawer>
         {giving && <GiveAdvanceModal person={{ id: row.userId, name: row.name }} currency={row.currency} onClose={() => setGiving(false)} />}
         </>
@@ -103,7 +103,7 @@ type BodyProps = {
     /** Opens the Advances view, on one advance when it is given. */
     onAdvances: (id?: number) => void;
     /** How to open a project from the list, when this person may. */
-    openProject: (projectId: number) => (() => void) | null;
+    openProject: (projectId: number, business: Domain) => (() => void) | null;
 };
 
 function DetailBody({ detail: d, month, multiplier, canExcuse, seesWork, canGive, onGive, onAdvances, openProject }: BodyProps) {
@@ -233,7 +233,7 @@ function HoursByProject({ detail: d, multiplier, openProject }: { detail: Salary
                     </thead>
                     <tbody>
                         {d.projects.map((p) => {
-                            const open = openProject(p.projectId);
+                            const open = p.domain ? openProject(p.projectId, p.domain as Domain) : null;
                             return (
                                 <tr key={`${p.projectId}-${p.currency}`} className={open ? "click" : undefined} {...clickable(open)}>
                                     <td>

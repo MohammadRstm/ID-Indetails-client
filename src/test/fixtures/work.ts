@@ -63,7 +63,8 @@ export const madeUpHandler = http.get("/api/me/short-days", ({ request }) => {
 });
 
 export const workHandlers = [
-    http.get("/api/me/projects", () => HttpResponse.json(work.myProjects)),
+    // Design's, unless Execution's are asked for: nobody has sites unless a test gives them some
+    http.get("/api/me/projects", ({ request }) => HttpResponse.json(new URL(request.url).searchParams.get("domain") === "execution" ? [] : work.myProjects)),
     http.get("/api/me/projects/:id/work", () => HttpResponse.json(work.projectWork)),
     http.get("/api/me/work-summary", () => HttpResponse.json(work.summary)),
     http.get("/api/me/day", ({ request }) => HttpResponse.json(dayOf(new URL(request.url).searchParams.get("date")))),

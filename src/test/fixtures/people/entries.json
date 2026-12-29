@@ -10,7 +10,8 @@
         "id": 2,
         "title": "Villa Mounir interiors",
         "icon": "palette",
-        "tint": "#8A5A2B"
+        "tint": "#8A5A2B",
+        "domain": "design"
       },
       "description": "Living room concept",
       "startedAt": "2026-09-29T12:00:00Z",
@@ -21,7 +22,10 @@
       "updatedAt": null,
       "canEdit": false,
       "commentCount": 0,
-      "attachment": null
+      "attachment": null,
+      "workItemId": null,
+      "workType": null,
+      "progressPct": null
     },
     {
       "id": 466,
@@ -33,7 +37,8 @@
         "id": 4,
         "title": "Beit Misk show apartment",
         "icon": "target",
-        "tint": "#6C5CE7"
+        "tint": "#6C5CE7",
+        "domain": "design"
       },
       "description": "Show apartment layout",
       "startedAt": "2026-09-29T10:00:00Z",
@@ -44,7 +49,10 @@
       "updatedAt": null,
       "canEdit": false,
       "commentCount": 0,
-      "attachment": null
+      "attachment": null,
+      "workItemId": null,
+      "workType": null,
+      "progressPct": null
     },
     {
       "id": 465,
@@ -56,7 +64,8 @@
         "id": 4,
         "title": "Beit Misk show apartment",
         "icon": "target",
-        "tint": "#6C5CE7"
+        "tint": "#6C5CE7",
+        "domain": "design"
       },
       "description": "Soft furnishings selection",
       "startedAt": "2026-09-29T08:30:00Z",
@@ -67,7 +76,10 @@
       "updatedAt": null,
       "canEdit": false,
       "commentCount": 0,
-      "attachment": null
+      "attachment": null,
+      "workItemId": null,
+      "workType": null,
+      "progressPct": null
     },
     {
       "id": 464,
@@ -79,7 +91,8 @@
         "id": 6,
         "title": "Portfolio and competition entries",
         "icon": "folder",
-        "tint": "#697572"
+        "tint": "#697572",
+        "domain": "design"
       },
       "description": "Competition boards",
       "startedAt": "2026-09-29T06:00:00Z",
@@ -90,7 +103,10 @@
       "updatedAt": null,
       "canEdit": false,
       "commentCount": 0,
-      "attachment": null
+      "attachment": null,
+      "workItemId": null,
+      "workType": null,
+      "progressPct": null
     },
     {
       "id": 463,
@@ -102,7 +118,8 @@
         "id": 2,
         "title": "Villa Mounir interiors",
         "icon": "palette",
-        "tint": "#8A5A2B"
+        "tint": "#8A5A2B",
+        "domain": "design"
       },
       "description": "Client revisions to the lounge",
       "startedAt": "2026-09-28T14:20:00Z",
@@ -113,7 +130,10 @@
       "updatedAt": null,
       "canEdit": false,
       "commentCount": 0,
-      "attachment": null
+      "attachment": null,
+      "workItemId": null,
+      "workType": null,
+      "progressPct": null
     },
     {
       "id": 462,
@@ -125,7 +145,8 @@
         "id": 2,
         "title": "Villa Mounir interiors",
         "icon": "palette",
-        "tint": "#8A5A2B"
+        "tint": "#8A5A2B",
+        "domain": "design"
       },
       "description": "Bathroom tiling layout",
       "startedAt": "2026-09-28T10:50:00Z",
@@ -136,7 +157,10 @@
       "updatedAt": null,
       "canEdit": false,
       "commentCount": 0,
-      "attachment": null
+      "attachment": null,
+      "workItemId": null,
+      "workType": null,
+      "progressPct": null
     },
     {
       "id": 461,
@@ -148,7 +172,8 @@
         "id": 2,
         "title": "Villa Mounir interiors",
         "icon": "palette",
-        "tint": "#8A5A2B"
+        "tint": "#8A5A2B",
+        "domain": "design"
       },
       "description": "Client revisions to the lounge",
       "startedAt": "2026-09-28T08:20:00Z",
@@ -159,7 +184,10 @@
       "updatedAt": null,
       "canEdit": false,
       "commentCount": 0,
-      "attachment": null
+      "attachment": null,
+      "workItemId": null,
+      "workType": null,
+      "progressPct": null
     },
     {
       "id": 460,
@@ -171,7 +199,8 @@
         "id": 6,
         "title": "Portfolio and competition entries",
         "icon": "folder",
-        "tint": "#697572"
+        "tint": "#697572",
+        "domain": "design"
       },
       "description": "Competition boards",
       "startedAt": "2026-09-28T06:20:00Z",
@@ -182,7 +211,10 @@
       "updatedAt": null,
       "canEdit": false,
       "commentCount": 0,
-      "attachment": null
+      "attachment": null,
+      "workItemId": null,
+      "workType": null,
+      "progressPct": null
     },
     {
       "id": 459,
@@ -194,7 +226,8 @@
         "id": 6,
         "title": "Portfolio and competition entries",
         "icon": "folder",
-        "tint": "#697572"
+        "tint": "#697572",
+        "domain": "design"
       },
       "description": "Competition boards",
       "startedAt": "2026-09-24T11:20:00Z",
@@ -205,7 +238,10 @@
       "updatedAt": null,
       "canEdit": false,
       "commentCount": 0,
-      "attachment": null
+      "attachment": null,
+      "workItemId": null,
+      "workType": null,
+      "progressPct": null
     },
     {
       "id": 458,
@@ -217,7 +253,8 @@
         "id": 2,
         "title": "Villa Mounir interiors",
         "icon": "palette",
-        "tint": "#8A5A2B"
+        "tint": "#8A5A2B",
+        "domain": "design"
       },
       "description": "Master bedroom mood board",
       "startedAt": "2026-09-24T07:50:00Z",
@@ -228,7 +265,10 @@
       "updatedAt": null,
       "canEdit": false,
       "commentCount": 0,
-      "attachment": null
+      "attachment": null,
+      "workItemId": null,
+      "workType": null,
+      "progressPct": null
     },
     {
       "id": 457,
@@ -240,7 +280,8 @@
         "id": 6,
         "title": "Portfolio and competition entries",
         "icon": "folder",
-        "tint": "#697572"
+        "tint": "#697572",
+        "domain": "design"
       },
       "description": "Portfolio photography edit",
       "startedAt": "2026-09-24T06:20:00Z",
@@ -251,7 +292,10 @@
       "updatedAt": null,
       "canEdit": false,
       "commentCount": 0,
-      "attachment": null
+      "attachment": null,
+      "workItemId": null,
+      "workType": null,
+      "progressPct": null
     },
     {
       "id": 456,
@@ -263,7 +307,8 @@
         "id": 4,
         "title": "Beit Misk show apartment",
         "icon": "target",
-        "tint": "#6C5CE7"
+        "tint": "#6C5CE7",
+        "domain": "design"
       },
       "description": "Lighting scenes",
       "startedAt": "2026-09-23T12:20:00Z",
@@ -274,7 +319,10 @@
       "updatedAt": null,
       "canEdit": false,
       "commentCount": 0,
-      "attachment": null
+      "attachment": null,
+      "workItemId": null,
+      "workType": null,
+      "progressPct": null
     },
     {
       "id": 455,
@@ -286,7 +334,8 @@
         "id": 4,
         "title": "Beit Misk show apartment",
         "icon": "target",
-        "tint": "#6C5CE7"
+        "tint": "#6C5CE7",
+        "domain": "design"
       },
       "description": "Photo-ready renders",
       "startedAt": "2026-09-23T09:20:00Z",
@@ -297,7 +346,10 @@
       "updatedAt": null,
       "canEdit": false,
       "commentCount": 0,
-      "attachment": null
+      "attachment": null,
+      "workItemId": null,
+      "workType": null,
+      "progressPct": null
     },
     {
       "id": 454,
@@ -309,7 +361,8 @@
         "id": 6,
         "title": "Portfolio and competition entries",
         "icon": "folder",
-        "tint": "#697572"
+        "tint": "#697572",
+        "domain": "design"
       },
       "description": "Portfolio photography edit",
       "startedAt": "2026-09-23T06:20:00Z",
@@ -320,7 +373,10 @@
       "updatedAt": null,
       "canEdit": false,
       "commentCount": 0,
-      "attachment": null
+      "attachment": null,
+      "workItemId": null,
+      "workType": null,
+      "progressPct": null
     },
     {
       "id": 453,
@@ -332,7 +388,8 @@
         "id": 2,
         "title": "Villa Mounir interiors",
         "icon": "palette",
-        "tint": "#8A5A2B"
+        "tint": "#8A5A2B",
+        "domain": "design"
       },
       "description": "Furniture schedule",
       "startedAt": "2026-09-22T13:10:00Z",
@@ -343,7 +400,10 @@
       "updatedAt": null,
       "canEdit": false,
       "commentCount": 0,
-      "attachment": null
+      "attachment": null,
+      "workItemId": null,
+      "workType": null,
+      "progressPct": null
     },
     {
       "id": 452,
@@ -355,7 +415,8 @@
         "id": 6,
         "title": "Portfolio and competition entries",
         "icon": "folder",
-        "tint": "#697572"
+        "tint": "#697572",
+        "domain": "design"
       },
       "description": "Portfolio photography edit",
       "startedAt": "2026-09-22T11:40:00Z",
@@ -366,7 +427,10 @@
       "updatedAt": null,
       "canEdit": false,
       "commentCount": 0,
-      "attachment": null
+      "attachment": null,
+      "workItemId": null,
+      "workType": null,
+      "progressPct": null
     },
     {
       "id": 451,
@@ -378,7 +442,8 @@
         "id": 4,
         "title": "Beit Misk show apartment",
         "icon": "target",
-        "tint": "#6C5CE7"
+        "tint": "#6C5CE7",
+        "domain": "design"
       },
       "description": "Photo-ready renders",
       "startedAt": "2026-09-22T09:40:00Z",
@@ -389,7 +454,10 @@
       "updatedAt": null,
       "canEdit": false,
       "commentCount": 0,
-      "attachment": null
+      "attachment": null,
+      "workItemId": null,
+      "workType": null,
+      "progressPct": null
     },
     {
       "id": 450,
@@ -401,7 +469,8 @@
         "id": 4,
         "title": "Beit Misk show apartment",
         "icon": "target",
-        "tint": "#6C5CE7"
+        "tint": "#6C5CE7",
+        "domain": "design"
       },
       "description": "Show apartment layout",
       "startedAt": "2026-09-22T08:10:00Z",
@@ -412,7 +481,10 @@
       "updatedAt": null,
       "canEdit": false,
       "commentCount": 0,
-      "attachment": null
+      "attachment": null,
+      "workItemId": null,
+      "workType": null,
+      "progressPct": null
     }
   ],
   "page": 1,

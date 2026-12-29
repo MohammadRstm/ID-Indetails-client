@@ -21,7 +21,8 @@
         "usd": 594.07,
         "unconverted": [],
         "unpricedMinutes": 0
-      }
+      },
+      "domain": "design"
     },
     {
       "projectId": 6,
@@ -32,7 +33,8 @@
         "usd": 536.05,
         "unconverted": [],
         "unpricedMinutes": 0
-      }
+      },
+      "domain": "design"
     },
     {
       "projectId": 2,
@@ -43,7 +45,8 @@
         "usd": 385.28,
         "unconverted": [],
         "unpricedMinutes": 0
-      }
+      },
+      "domain": "design"
     }
   ],
   "hourlyRate": {

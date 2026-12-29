@@ -32,21 +32,23 @@ const utilization: Schemas["UtilizationResponse"] = {
         {
             userId: 8, name: "Elie Khalil", department: "Architecture", hours: hours(11340, 10080, 0, 1260, 1.125),
             projects: [
-                { projectId: 11, title: "Gemmayze loft renovation", minutes: 7380, share: 0.6508 },
-                { projectId: 12, title: "Batroun beach house", minutes: 3960, share: 0.3492 },
+                { projectId: 11, domain: "design", title: "Gemmayze loft renovation", minutes: 7380, share: 0.6508 },
+                { projectId: 12, domain: "design", title: "Batroun beach house", minutes: 3960, share: 0.3492 },
             ],
+            otherBusinesses: [],
         },
-        { userId: 5, name: "Lina Saad", department: "Interiors", hours: hours(8220, 10080, 1440, 0, 0.9514), projects: [{ projectId: 2, title: "Villa Mounir interiors", minutes: 8220, share: 1 }] },
-        { userId: 7, name: "Maya Nassar", department: "Architecture", hours: hours(9420, 10080, 960, 240, 1.0329), projects: [{ projectId: 11, title: "Gemmayze loft renovation", minutes: 9420, share: 1 }] },
-        { userId: 4, name: "Omar Fares", department: "Architecture", hours: hours(8940, 10080, 0, 0, 0.8869), projects: [{ projectId: 12, title: "Batroun beach house", minutes: 8940, share: 1 }] },
-        { userId: 6, name: "Rami Aoun", department: "Visualisation", hours: hours(7440, 10080, 0, 0, 0.7381), projects: [] },
-        { userId: 3, name: "Sarah Haddad", department: "Interiors", hours: hours(9600, 10080, 0, 0, 0.9524), projects: [{ projectId: 2, title: "Villa Mounir interiors", minutes: 9600, share: 1 }] },
+        { userId: 5, name: "Lina Saad", department: "Interiors", hours: hours(8220, 10080, 1440, 0, 0.9514), projects: [{ projectId: 2, domain: "design", title: "Villa Mounir interiors", minutes: 8220, share: 1 }], otherBusinesses: [] },
+        { userId: 7, name: "Maya Nassar", department: "Architecture", hours: hours(9420, 10080, 960, 240, 1.0329), projects: [{ projectId: 11, domain: "design", title: "Gemmayze loft renovation", minutes: 9420, share: 1 }], otherBusinesses: [] },
+        { userId: 4, name: "Omar Fares", department: "Architecture", hours: hours(8940, 10080, 0, 0, 0.8869), projects: [{ projectId: 12, domain: "design", title: "Batroun beach house", minutes: 8940, share: 1 }], otherBusinesses: [] },
+        { userId: 6, name: "Rami Aoun", department: "Visualisation", hours: hours(7440, 10080, 0, 0, 0.7381), projects: [], otherBusinesses: [] },
+        { userId: 3, name: "Sarah Haddad", department: "Interiors", hours: hours(9600, 10080, 0, 0, 0.9524), projects: [{ projectId: 2, domain: "design", title: "Villa Mounir interiors", minutes: 9600, share: 1 }], otherBusinesses: [] },
         {
             userId: 9, name: "Yara Mansour", department: "Visualisation", hours: hours(9960, 10080, 0, 600, 0.9881),
             projects: [
-                { projectId: 2, title: "Villa Mounir interiors", minutes: 5400, share: 0.5422 },
-                { projectId: 11, title: "Gemmayze loft renovation", minutes: 4560, share: 0.4578 },
+                { projectId: 2, domain: "design", title: "Villa Mounir interiors", minutes: 5400, share: 0.5422 },
+                { projectId: 11, domain: "design", title: "Gemmayze loft renovation", minutes: 4560, share: 0.4578 },
             ],
+            otherBusinesses: [],
         },
     ],
     basis: {

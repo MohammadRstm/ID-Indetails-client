@@ -59,6 +59,27 @@ describe("a site's Timeline tab", () => {
         ]);
     });
 
+    it("says how far a log took the work, never how long it took", async () => {
+        const by = { id: 10, name: "Jad Sayegh" };
+        const history: Schemas["SiteProgressHistoryResponse"] = {
+            ...siteProgress.history,
+            reports: [
+                { workItemId: 2, kind: "work", at: "2026-09-21T08:00:00Z", progressPct: 60, previousPct: null, by, reason: null },
+                { workItemId: 2, kind: "work", at: "2026-09-24T08:00:00Z", progressPct: 52, previousPct: 60, by, reason: null },
+                { workItemId: 2, kind: "work", at: "2026-09-25T08:00:00Z", progressPct: 52, previousPct: 52, by, reason: null },
+            ],
+        };
+        renderApp(page, tarek, http.get("/api/projects/:id/work-items/history", () => HttpResponse.json(history)), ...siteHandlers);
+        await userEvent.click(await row("Paint"));
+        const dialog = await screen.findByRole("dialog", { name: "Paint" });
+        const moves = within(await within(dialog).findByRole("list", { name: "How it moved" })).getAllByRole("listitem");
+        expect(moves.map((m) => m.textContent)).toEqual([
+            "Work logged, still 52%Sep 25, 2026 · Jad Sayegh",
+            "Work logged: from 60% to 52%Sep 24, 2026 · Jad Sayegh",
+            "Work logged: from 0% to 60%Sep 21, 2026 · Jad Sayegh",
+        ]);
+    });
+
     it("is read-only for the site's staff, who set nothing up and correct nothing", async () => {
         renderApp(page, tarek, shows(siteProgress.seen), ...siteHandlers);
         await userEvent.click(await row("HVAC"));

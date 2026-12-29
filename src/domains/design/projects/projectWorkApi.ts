@@ -4,7 +4,7 @@ import { keys, useInvalidate } from "@/api/keys";
 import type { Paged, Schemas } from "@/api/types";
 import { addDays } from "@/shared/format/time";
 
-/* Everyone's work on a Design project, for admins (work_entry:view_all). */
+/* Everyone's work on a project, for admins: work_entry:view_all on a Design one, site_hours:view on an Execution site. */
 
 export type ProjectWork = Schemas["ProjectWorkResponse"];
 export type Contributor = Schemas["ProjectContributorResponse"];

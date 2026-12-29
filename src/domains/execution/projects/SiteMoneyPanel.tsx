@@ -39,7 +39,7 @@ export default function SiteMoneyPanel({ project, onRecordPayment, onEditPricing
                 </div>
                 <div className="panel-body">
                     <div className="kpis">
-                        <Kpi label="Spent so far" value={money.exact(x.spent)} sub={<span>site expenses and ground labour</span>} />
+                        <Kpi label="Spent so far" value={money.exact(x.spent)} sub={<span>site expenses, ground labour{x.staff ? ", staff hours" : ""}{x.other ? ", other costs" : ""}</span>} />
                     </div>
                 </div>
             </div>
@@ -54,6 +54,7 @@ export default function SiteMoneyPanel({ project, onRecordPayment, onEditPricing
         { label: "Received", value: x.received, kind: "start", sub: plural(x.payments, "payment") },
         ...(x.siteExpenses ? [{ label: "Site expenses", value: x.siteExpenses, kind: "cost" as const }] : []),
         ...(x.labour ? [{ label: "Ground labour", value: x.labour, kind: "cost" as const }] : []),
+        ...(x.staff ? [{ label: "Staff hours", value: x.staff, kind: "cost" as const }] : []),
         ...(x.other ? [{ label: "Other costs", value: x.other, kind: "cost" as const }] : []),
         { label: "Profit so far", value: 0, kind: "result" },
     ];
@@ -75,7 +76,7 @@ export default function SiteMoneyPanel({ project, onRecordPayment, onEditPricing
                     <Kpi label="Received from client" value={money.exact(x.received)}
                         sub={<span>{plural(x.payments, "payment")}{initial ? ` · ${money.short(initial.amountUsd)} up front` : ""}</span>} />
                     <Kpi label="Spent so far" value={money.exact(x.spent)}
-                        sub={<span><Money short value={x.siteExpenses} /> expenses · <Money short value={x.labour} /> labour{x.other ? ` · ${money.short(x.other)} other` : ""}</span>} />
+                        sub={<span><Money short value={x.siteExpenses} /> expenses · <Money short value={x.labour} /> labour{x.staff ? ` · ${money.short(x.staff)} staff hours` : ""}{x.other ? ` · ${money.short(x.other)} other` : ""}</span>} />
                     <Kpi label={<>Profit so far<HelpHint article="site-money" label="profit so far">What the client has paid, minus what the site has cost.</HelpHint></>} value={<span className={x.cashProfit < 0 ? "down" : "up"}>{money.exact(x.cashProfit)}</span>}
                         sub={<span>{x.toPocket || x.fromPocket ? "received − spent ± pocket money" : "received − spent"}</span>} />
                     <Kpi label={paidAhead ? "Paid ahead" : "Client still owes"} value={money.exact(paidAhead ? x.credit : x.owed)}
@@ -96,6 +97,7 @@ export default function SiteMoneyPanel({ project, onRecordPayment, onEditPricing
                         {x.permits !== 0 && <CostRow label="Permits" swatch={SITE_COLORS.fee} value={`${x.permits < 0 ? "−" : "+"}${money.exact(Math.abs(x.permits))}`} meta="charged as they are: no supervision or TVA" />}
                         <CostRow label="Site expenses" swatch={SITE_COLORS.siteExpenses} value={`−${money.exact(x.siteExpenses)}`} tone={x.siteExpenses ? "down" : ""} meta="what was spent on site" />
                         <CostRow label="Ground labour" swatch={SITE_COLORS.labour} value={`−${money.exact(x.labour)}`} tone={x.labour ? "down" : ""} meta="not billed to the client" />
+                        {x.staff > 0 && <CostRow label="Staff hours" swatch={SITE_COLORS.staff} value={`−${money.exact(x.staff)}`} tone="down" meta="what employees logged here, at their rate" />}
                         {x.other > 0 && <CostRow label="Other costs" swatch={SITE_COLORS.other} value={`−${money.exact(x.other)}`} tone="down" />}
                         <CostRow strong label="Expected profit" value={money.exact(x.expectedProfit)} tone={x.expectedProfit < 0 ? "down" : ""} />
                         <div className="xm-owed mt">

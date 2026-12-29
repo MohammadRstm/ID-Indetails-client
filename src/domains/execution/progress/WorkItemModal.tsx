@@ -33,13 +33,13 @@ export default function WorkItemModal({ project, item, closed, onCorrect, onClos
                 <Kpi label="Deadline" value={fmtDateY(item.deadline)}
                     sub={!closed && item.state !== "done" && <span className={item.daysLeft < 0 ? "down" : "muted"}>{daysText(item.daysLeft)}</span>} />
                 <Kpi label="Start" value={item.startedOn ? fmtDateY(item.startedOn) : "-"}
-                    sub={!item.startsOn && <span className="muted">{item.startedOn ? "its first progress" : "no start set"}</span>} />
+                    sub={!item.startsOn && <span className="muted">{item.startedOn ? "its first hours or progress" : "no start set"}</span>} />
                 <Kpi label="Part of the site" value={weightText(item.weight)} />
             </div>
             <div className="label mt">How it moved</div>
             {loadFailed(history) ? <LoadError error={history.error} retry={() => history.refetch()} what="how it moved" />
                 : !reports ? <SkeletonLines lines={3} />
-                    : (
+                    : reports.length === 0 ? <p className="muted">Nothing said of it yet.</p> : (
                         <ol className="pay-hist" aria-label="How it moved">
                             {reports.map((r) => (
                                 <li key={`${r.at}-${r.kind}-${r.progressPct}`} className="pay-hist-row">
@@ -58,5 +58,8 @@ export default function WorkItemModal({ project, item, closed, onCorrect, onClos
 
 function moved(r: WorkItemReport): string {
     if (r.kind === "start") return `${r.previousPct == null ? "Put" : "Put back"} on the site at ${r.progressPct}%`;
-    return `Corrected from ${r.previousPct ?? 0}% to ${r.progressPct}%`;
+    const from = r.previousPct ?? 0;
+    // a log says how far the work is, never how long it took
+    if (r.kind === "work") return from === r.progressPct ? `Work logged, still ${r.progressPct}%` : `Work logged: from ${from}% to ${r.progressPct}%`;
+    return `Corrected from ${from}% to ${r.progressPct}%`;
 }
