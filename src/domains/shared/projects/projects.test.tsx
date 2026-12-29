@@ -128,6 +128,15 @@ describe("the projects list", () => {
         expect(await screen.findByText(`${fixtures.projectTotals.internalProjects} internal projects`)).toBeInTheDocument();
     });
 
+    it.each(["design", "execution"])("shows the average price and its deviation above %s's projects", async (domain) => {
+        renderApp(`/${domain}/projects`, admin, ...projectHandlers);
+        const figure = (label: string) => screen.getByText(label, { selector: ".kpi-label" }).closest(".kpi") as HTMLElement;
+        await waitFor(() => expect(figure("Average price")).toHaveTextContent("$27.3k"));
+        expect(figure("Average price")).toHaveTextContent("2 with a price");
+        expect(figure("Standard deviation")).toHaveTextContent("± $12k");
+        expect(figure("Standard deviation")).toHaveTextContent("usually $15.3k to $39.3k");
+    });
+
     it("hides the money without financial:view, and never asks for it", async () => {
         let askedForTotals = false;
         renderApp("/design/projects", withPermissions(admin, { revoke: [P.FINANCIAL_VIEW] }),

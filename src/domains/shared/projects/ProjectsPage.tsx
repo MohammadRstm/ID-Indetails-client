@@ -18,6 +18,7 @@ import { Avatars } from "@/shared/components/Identity/People";
 import MenuButton from "@/shared/components/Overlays/MenuButton";
 import useDebounce from "@/shared/hooks/useDebounce";
 import { Money } from "@/shared/components/Data/Money";
+import { money } from "@/shared/format/money";
 import { companyToday, fmtH, fmtNumber, relDay } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import { cx } from "@/shared/utils/cx";
@@ -254,6 +255,15 @@ function ProjectTable() {
                             label: <>Cost<HelpHint article="project-cost" label="cost">The hours logged at each person's rate, a share of paid breaks, and the projects' expenses.</HelpHint></>,
                         },
                         { key: "profit", label: "Profit", value: <Money short value={t?.profit ?? 0} />, sub: <span>client work only</span> },
+                        {
+                            key: "average", label: "Average price", value: t?.prices.average != null ? <Money value={t.prices.average} /> : "-",
+                            sub: <span>{t?.prices.projects.length ?? 0} with a price</span>,
+                        },
+                        {
+                            key: "deviation", value: t?.prices.deviation != null ? <>± <Money value={t.prices.deviation} /></> : "-",
+                            label: "Standard deviation", hint: "How far prices usually sit from the average. Small means similar prices, big means they vary a lot.",
+                            sub: <span>{t?.prices.usualFrom != null && t.prices.usualTo != null ? `usually ${money.fmt(t.prices.usualFrom)} to ${money.fmt(t.prices.usualTo)}` : "needs two prices or more"}</span>,
+                        },
                         { key: "internal", label: "Internal cost", value: <Money short value={t?.internalCost ?? 0} />, sub: <span>{t?.internalProjects ?? 0} internal projects</span> },
                     ]} />
                 </div>

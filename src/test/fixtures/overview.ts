@@ -11,6 +11,7 @@ import overviewJson from "./overview/overview.json";
 import projectsJson from "./overview/projects.json";
 import summaryJson from "./overview/summary.json";
 import { people } from "./people";
+import projectTotalsJson from "./projectTotals.json";
 
 /*
  * Design's overview for Q3 2026, captured from the seeded development API as Nadia on 30 September:
@@ -31,6 +32,7 @@ export const overview = {
 };
 
 export const overviewHandlers = [
+    http.get("/api/projects/totals", () => HttpResponse.json(projectTotalsJson)),
     http.get("/api/reports/overview", () => HttpResponse.json(overview.overview)),
     http.get("/api/dashboard/design", () => HttpResponse.json(overview.dashboard)),
     http.get("/api/dashboard/design/deadlines", () => HttpResponse.json(overview.deadlines)),

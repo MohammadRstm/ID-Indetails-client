@@ -24,7 +24,8 @@ import { useClientOverview } from "../../shared/clients/clientsApi";
 import { MeetingsBoard } from "../../shared/meetings/Meetings";
 import { costPartsOf, costWords } from "../../shared/finance/costParts";
 import { useFinanceOverview } from "../../shared/finance/financeApi";
-import { useProjects } from "../../shared/projects/projectsApi";
+import ProjectPricesCard from "../../shared/projects/ProjectPricesCard";
+import { useProjects, useProjectTotals } from "../../shared/projects/projectsApi";
 import { activityLevelOf } from "@/shared/components/Data/activity";
 import { usePeopleWork } from "../people/peopleWorkApi";
 import { followups } from "./followups";
@@ -107,6 +108,9 @@ function OverviewPage({ domain, tabs }: { domain: Domain; tabs: ReactNode }) {
     const projectList = useProjects({ domain, pageSize: 100 }, permissions.has(P.PROJECT_VIEW));
     const { summary, monthly, projects: finProjects, billing, attention: moneyAttention, clients: finClients } =
         useFinanceOverview(domain, { from: range.from, to: range.to, months }, seesMoney);
+
+    // the projects list's own totals, so its average price is the same one
+    const prices = useProjectTotals({ domain, excludeArchived: true }, seesMoney);
 
     const o = overview.data;
     const d = dashboard.data;
@@ -226,6 +230,7 @@ function OverviewPage({ domain, tabs }: { domain: Domain; tabs: ReactNode }) {
                 { key: "status", spot: "dashboard_projects_by_status", label: "Projects by status", span: design ? 5 : 12, node: <StatusCard overview={o} dashboard={d} execution={!design} /> },
                 seesMoney && { key: "revcost", spot: "dashboard_revenue_cost", label: "Revenue against cost", span: 7, node: <RevenueCostCard months={monthly.data} error={loadFailed(monthly) ? monthly.error : null} retry={() => monthly.refetch()} /> },
                 seesMoney && { key: "profit", spot: "dashboard_profit_by_project", label: "Profit by project", span: 5, node: orFailed(finProjects, "the projects' profit", <ProfitCard finance={finProjects.data} projects={projects} />) },
+                seesMoney && { key: "prices", label: "Project prices", span: 12, node: orFailed(prices, "the projects' prices", <ProjectPricesCard totals={prices.data} domain={domain} />) },
                 seesMoney && { key: "invoiced", spot: "dashboard_invoiced_collected", label: "Invoiced against collected", span: 7, node: orFailed(billing, "the billing", <InvoicedCard billing={billing.data} />) },
                 seesMoney && { key: "owed", spot: "dashboard_money_owed", label: "Money owed to us", span: 5, node: orFailed(billing, "what is owed", <OwedCard billing={billing.data} />) },
                 seesMoney && { key: "clients", spot: "dashboard_top_clients", label: "Top clients", span: 12, node: orFailed(finClients, "the clients", <TopClientsCard clients={finClients.data} />) },

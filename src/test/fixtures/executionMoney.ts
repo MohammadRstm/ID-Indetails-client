@@ -1,5 +1,6 @@
 import { http, HttpResponse } from "msw";
 import type { Schemas } from "@/api/types";
+import projectTotalsJson from "./projectTotals.json";
 import billingJson from "./executionMoney/billing.json";
 import clientOverviewJson from "./executionMoney/clientOverview.json";
 import clientsJson from "./executionMoney/clients.json";
@@ -26,6 +27,7 @@ export const executionMoney = {
 };
 
 export const executionMoneyHandlers = [
+    http.get("/api/projects/totals", () => HttpResponse.json(projectTotalsJson)),
     http.get("/api/finance/execution/overview", () => HttpResponse.json({
         summary: executionMoney.summary, monthly: executionMoney.monthly, projects: executionMoney.projects, billing: executionMoney.billing,
         attention: [], clients: executionMoney.clients,

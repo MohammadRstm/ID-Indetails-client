@@ -27,7 +27,7 @@ describe("Execution's dashboard", () => {
             ...executionMoneyHandlers);
         expect(await screen.findByText("Good afternoon, Karim")).toBeInTheDocument();
         expect(await screen.findByText("Projects by status")).toBeInTheDocument();
-        for (const title of ["Revenue against cost", "Profit by project", "Invoiced against collected", "Money owed to us", "Top clients"]) {
+        for (const title of ["Revenue against cost", "Profit by project", "Project prices", "Invoiced against collected", "Money owed to us", "Top clients"]) {
             expect(screen.getByText(title)).toBeInTheDocument();
         }
         for (const title of ["Hours logged per week", "Needs attention & deadlines", "Where the time went", "Work entries", "Online now"]) {

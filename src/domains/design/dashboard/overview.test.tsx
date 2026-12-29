@@ -35,7 +35,7 @@ describe("Overview", () => {
         // the money attention's overdue invoice leads the follow-ups
         expect(await screen.findByText(/ID-2026-003 is \d+ days overdue/)).toBeInTheDocument();
         expect(screen.getAllByText(overview.deadlines.items[0].text).length).toBeGreaterThan(0);
-        expect(cardOrder()).toEqual(["figures", "hours", "followups", "time", "status", "revcost", "profit", "invoiced", "owed", "clients"]);
+        expect(cardOrder()).toEqual(["figures", "hours", "followups", "time", "status", "revcost", "profit", "prices", "invoiced", "owed", "clients"]);
     });
 
     it("shows the money figures first, and the activity on its own tab", async () => {
@@ -60,6 +60,16 @@ describe("Overview", () => {
         await waitFor(() => expect(expected()).toHaveTextContent(money.short(42000)));
         expect(expected()).toHaveTextContent("payments agreed on projects, in this period");
         expect((screen.getByText(/^Revenue · /, { selector: ".kpi-label" }).closest(".kpi") as HTMLElement)).toHaveTextContent("received from clients");
+    });
+
+    it("shows the average price with its deviation, and a dot for each project that opens it", async () => {
+        renderApp("/design/overview", nadia, ...overviewHandlers);
+        const chart = await screen.findByRole("group", { name: "Each project's price around the average" });
+        expect(within(chart).getAllByRole("link").map((dot) => dot.getAttribute("aria-label"))).toEqual(["Priced low: $15,300", "Priced high: $39,300"]);
+        const card = chart.closest(".panel") as HTMLElement;
+        expect(card).toHaveTextContent("$27,300");
+        expect(card).toHaveTextContent("± $12,000");
+        expect(card).toHaveTextContent("$15.3k to $39.3k");
     });
 
     it("asks for the period picked", async () => {
@@ -127,7 +137,7 @@ describe("Overview", () => {
     });
 
     it("lays the cards out as the person saved them", async () => {
-        const order = ["status", "figures", "hours", "followups", "time", "revcost", "profit", "invoiced", "owed", "clients"];
+        const order = ["status", "figures", "hours", "followups", "time", "revcost", "profit", "prices", "invoiced", "owed", "clients"];
         renderApp("/design/overview", nadia,
             http.get("/api/me/board-layouts/overview-design", () => HttpResponse.json({ key: "overview-design", order, savedAt: "2026-09-29T08:00:00Z" })),
             ...overviewHandlers);
@@ -148,7 +158,7 @@ describe("Overview", () => {
         await userEvent.click(await screen.findByRole("button", { name: "Customize" }));
         expect(screen.getByText("Arranging this page")).toBeInTheDocument();
         await userEvent.click(screen.getByRole("button", { name: "Move Key figures later" }));
-        await waitFor(() => expect(saved).toEqual([{ order: ["hours", "figures", "followups", "time", "status", "revcost", "profit", "invoiced", "owed", "clients"] }]));
+        await waitFor(() => expect(saved).toEqual([{ order: ["hours", "figures", "followups", "time", "status", "revcost", "profit", "prices", "invoiced", "owed", "clients"] }]));
         expect(cardOrder().slice(0, 2)).toEqual(["hours", "figures"]);
         await userEvent.click(screen.getByRole("button", { name: "Reset" }));
         await waitFor(() => expect(deleted).toBe(true));
