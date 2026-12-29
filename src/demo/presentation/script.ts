@@ -13,7 +13,7 @@ import { closeLogWork, openLogWork } from "@/domains/design/work/logWorkStore";
  *     "chapter": "The company", "title": "…", "body": "…",
  *     "persona": { "kind": "staff", "id": 1 },          // or { "kind": "client", "id": 3 }: a portal account
  *     "path": "/company/overview",
- *     "target": { "text": "What the company keeps", "up": ".panel" },
+ *     "target": { "text": "Company net profit", "up": ".panel" },
  *     "duration": 20000, "cardAt": "right",              // "right", "top" or "right top"
  *     "period": { "from": "2025-12-01", "to": "2026-11-30" }, // the company pages' period, picked before the page opens
  *     "open": "logWork",                                 // opens the Log work window, closed when the step ends

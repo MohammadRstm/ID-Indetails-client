@@ -62,6 +62,7 @@
   "adminSalaries": 2500,
   "unconvertedAdminSalaries": [],
   "netProfit": 9054.15,
+  "expenseCoverage": 3.9492,
   "invoiced": 30500,
   "collected": 48400,
   "outstanding": 19900,

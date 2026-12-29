@@ -229,7 +229,7 @@ describe("the company's people", () => {
 
     it("is a tab only for someone who can see the employees", async () => {
         renderApp("/company/overview?tab=people", withPermissions(rana, { revoke: [P.EMPLOYEE_VIEW] }), peopleList(), ...handlers);
-        expect(await screen.findByText("What the company keeps")).toBeInTheDocument();
+        expect(await screen.findByText("Company net profit")).toBeInTheDocument();
         expect(screen.queryByRole("tab", { name: "People" })).not.toBeInTheDocument();
         expect(screen.getByRole("tab", { name: "Departments" })).toBeInTheDocument();
     });

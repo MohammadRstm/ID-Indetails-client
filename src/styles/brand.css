@@ -23,6 +23,11 @@
   --shadow-3:0 24px 60px -18px rgba(0,0,0,.32), 0 4px 12px rgba(0,0,0,.08);
   --on-lv1:#111111; --on-lv2:#111111; --on-lv3:#FFFFFF; --on-lv4:#FFFFFF;
   --cost:#8A8A8A; --cost-2:#BDBDBD;
+  /* the company overview: each business, what was spent, and the net profit's banner */
+  --biz-design:#222222;    --biz-design-soft:#EDEDED;    --biz-design-ink:#111111;
+  --biz-execution:#777777; --biz-execution-soft:#F1F1F1; --biz-execution-ink:#333333;
+  --spend:#C4C4C4;
+  --hero:#111111; --hero-ink-2:#C8C8C8; --hero-track:#444444; --hero-fill:#FFFFFF;
   /* the grey of the small print on paper, written inline on reports and invoices (#46514F otherwise) */
   --paper-ink-2:#444444;
 }
@@ -42,6 +47,10 @@
     --grid:#262626;    --axis:#3A3A3A;
     --on-lv1:#E0E0E0; --on-lv2:#F5F5F5; --on-lv3:#111111; --on-lv4:#111111;
     --cost:#666666; --cost-2:#444444;
+    --biz-design:#E4E4E4;    --biz-design-soft:#2A2A2A;    --biz-design-ink:#F5F5F5;
+    --biz-execution:#9A9A9A; --biz-execution-soft:#232323; --biz-execution-ink:#DADADA;
+    --spend:#565656;
+    --hero:#1F1F1F; --hero-ink-2:#B8B8B8; --hero-track:#3F3F3F; --hero-fill:#FFFFFF;
   }
 }
 :root[data-brand="monochrome"][data-theme="dark"] {
@@ -57,6 +66,10 @@
   --grid:#262626;    --axis:#3A3A3A;
   --on-lv1:#E0E0E0; --on-lv2:#F5F5F5; --on-lv3:#111111; --on-lv4:#111111;
   --cost:#666666; --cost-2:#444444;
+  --biz-design:#E4E4E4;    --biz-design-soft:#2A2A2A;    --biz-design-ink:#F5F5F5;
+  --biz-execution:#9A9A9A; --biz-execution-soft:#232323; --biz-execution-ink:#DADADA;
+  --spend:#565656;
+  --hero:#1F1F1F; --hero-ink-2:#B8B8B8; --hero-track:#3F3F3F; --hero-fill:#FFFFFF;
 }
 
 /* ---------------- monochrome: paper (reports, invoices, statements) stays light, in greys ---------------- */
