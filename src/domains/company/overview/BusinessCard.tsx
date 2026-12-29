@@ -49,7 +49,7 @@ export default function BusinessCard({ d, period, onManage }: { d: DomainFigures
                         {d.unconvertedCosts.length > 0 && <div className="mt-s"><MixedCurrency amounts={perCurrency(d.unconvertedCosts)} /></div>}
                     </div>
                     <div>
-                        <CostRow label="Outstanding today" value={d.outstanding > 0 ? <span className="co-owed"><Money value={d.outstanding} /></span> : <Money value={d.outstanding} />} />
+                        <CostRow label="Owed to us today" value={d.owed > 0 ? <span className="co-owed"><Money value={d.owed} /></span> : <Money value={d.owed} />} />
                         <CostRow label="Invoiced" value={<Money value={d.invoiced} />} />
                         <CostRow label="Collected" value={<Money value={d.collected} />} />
                         {d.unconvertedInvoices.length > 0 && <div className="mt-s"><MixedCurrency amounts={d.unconvertedInvoices} /></div>}

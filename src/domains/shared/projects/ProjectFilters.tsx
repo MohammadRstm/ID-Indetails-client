@@ -17,6 +17,8 @@ type ProjectFiltersProps = {
     years: number[];
     /** Client work or internal: for whoever sees the money, on Design. */
     showType: boolean;
+    /** Still owed or not: for whoever sees the money. */
+    showPayment: boolean;
     /** The clients to choose from, or null for someone who may not see clients. */
     clients: Option[] | null;
     /** The people to choose from as owners, or null for someone who may not see people. */
@@ -40,10 +42,10 @@ function Group({ title, children }: { title: string; children: ReactNode }) {
 }
 
 /**
- * The projects list's filters, all in one place: a panel that opens from the Filters button, grouped (status, time, type,
+ * The projects list's filters, all in one place: a panel that opens from the Filters button, grouped (status, time, payment, type,
  * client, owner) and scrolling when it is long. A choice narrows the list behind it at once.
  */
-export default function ProjectFiltersDrawer({ values, onChange, onClear, onClose, counts, years, showType, clients, owners, matching, anyOn, archived = true }: ProjectFiltersProps) {
+export default function ProjectFiltersDrawer({ values, onChange, onClear, onClose, counts, years, showType, showPayment, clients, owners, matching, anyOn, archived = true }: ProjectFiltersProps) {
     return (
         <Drawer title="Filters" onClose={onClose}
             foot={
@@ -72,6 +74,13 @@ export default function ProjectFiltersDrawer({ values, onChange, onClear, onClos
                 ) : null}
                 <div className="hint fgroup-row">A quarter matches any project that was open during it.</div>
             </Group>
+
+            {showPayment && (
+                <Group title="Payment">
+                    <ChipGroup aria-label="Payment" value={values.owing ? "owing" : "all"} onChange={(v) => onChange({ owing: v === "owing" })}
+                        options={[{ value: "all", label: "All" }, { value: "owing", label: "Still owed" }]} />
+                </Group>
+            )}
 
             {showType && (
                 <Group title="Type">

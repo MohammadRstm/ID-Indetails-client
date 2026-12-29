@@ -59,7 +59,7 @@ export const explainedMoney: Article[] = [
                 "**On account**: payments with no invoice yet; applied when an invoice is issued.",
                 "**Not yet invoiced**: agreed revenue − invoiced − on account: what still needs billing or paying.",
                 "**Left to invoice** (on a project): agreed revenue − invoiced: the most a new invoice can be for.",
-                "**Owed**: agreed revenue − received. **Paid ahead**: received beyond the agreed revenue.",
+                "**Still owed**: the agreed price with TVA − everything received, whether or not an invoice was sent. **Paid ahead**: received beyond that price.",
                 "**Overdue**: unpaid on sent or partly paid invoices past their due date.",
             ),
             formula("Outstanding = invoiced − payments against those invoices",

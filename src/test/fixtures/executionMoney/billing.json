@@ -11,7 +11,8 @@
     "oldestOverdueDays": null,
     "notYetInvoiced": 55624.6,
     "drafts": 0,
-    "paymentCount": 3
+    "paymentCount": 3,
+    "owed": 62124.6
   },
   "aging": [
     {
@@ -85,7 +86,19 @@
       "invoiced": 6500,
       "received": 10000,
       "outstanding": 6500,
-      "overdue": 0
+      "overdue": 0,
+      "owed": 8941.4,
+      "projects": [
+        {
+          "projectId": 6,
+          "title": "Achrafieh Towers SAL project",
+          "status": "active",
+          "price": 18941.4,
+          "received": 10000,
+          "owed": 8941.4,
+          "overdue": 0
+        }
+      ]
     }
   ],
   "byMethod": [

@@ -24,37 +24,32 @@ export function InvoiceStatusPill({ invoice, days = true }: { invoice: InvoiceLi
 const COLOURS = { paid: "var(--heat-3)", out: "var(--warn-mark)" };
 
 type MeterProps = {
-    /** The agreed value (revenue). */
-    value: number;
-    invoiced: number;
     paid: number;
-    outstanding: number;
-    notYetInvoiced: number;
+    owed: number;
     height?: number;
     legend?: boolean;
 };
 
-/** Paid, outstanding and not yet invoiced, against the agreed value (the prototype's BL.Meter). */
-export function BillingMeter({ value, invoiced, paid, outstanding, notYetInvoiced, height = 16, legend = true }: MeterProps) {
-    const total = Math.max(1, value || invoiced);
+/** What was paid beside what is still owed, invoiced or not. */
+export function BillingMeter({ paid, owed, height = 16, legend = true }: MeterProps) {
+    const total = Math.max(1, paid + owed);
     const segments = [
-        { label: "Paid", value: paid, color: COLOURS.paid, ghost: false },
-        { label: "Outstanding", value: outstanding, color: COLOURS.out, ghost: false },
-        { label: "Not yet invoiced", value: notYetInvoiced, color: "transparent", ghost: true },
+        { label: "Paid", value: paid, color: COLOURS.paid },
+        { label: "Still owed", value: owed, color: COLOURS.out },
     ].filter((s) => s.value > 0.5);
     return (
         <div>
             <div className="meter3" style={{ height }}>
                 {segments.map((s, i) => (
-                    <div key={i} className={cx("m3", s.ghost && "ghost")} style={{ width: `${(s.value / total) * 100}%`, background: s.ghost ? undefined : s.color }}
-                        onMouseMove={(e) => tip.show(e, [{ big: s.label }, { k: "Amount", v: money.fmt(s.value) }, { k: "Share of value", v: `${Math.round((s.value / total) * 100)}%` }])}
+                    <div key={i} className="m3" style={{ width: `${(s.value / total) * 100}%`, background: s.color }}
+                        onMouseMove={(e) => tip.show(e, [{ big: s.label }, { k: "Amount", v: money.fmt(s.value) }, { k: "Share of the total", v: `${Math.round((s.value / total) * 100)}%` }])}
                         onMouseLeave={tip.hide} />
                 ))}
             </div>
             {legend && (
                 <div className="legend mt-s">
                     {segments.map((s, i) => (
-                        <span key={i}><i className={cx(s.ghost && "hatch")} style={{ background: s.ghost ? undefined : s.color }} />{s.label} <span className="muted"><Money short value={s.value} /></span></span>
+                        <span key={i}><i style={{ background: s.color }} />{s.label} <span className="muted"><Money short value={s.value} /></span></span>
                     ))}
                 </div>
             )}

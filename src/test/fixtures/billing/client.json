@@ -56,7 +56,8 @@
       "outstanding": 7800,
       "overdue": 7800,
       "notYetInvoiced": 18200,
-      "drafts": 0
+      "drafts": 0,
+      "owed": 26000
     },
     "unconvertedInvoices": []
   },
@@ -77,7 +78,8 @@
         "outstanding": 7800,
         "overdue": 7800,
         "notYetInvoiced": 18200,
-        "drafts": 0
+        "drafts": 0,
+        "owed": 26000
       },
       "startDate": "2026-08-11",
       "hasUnconverted": false,

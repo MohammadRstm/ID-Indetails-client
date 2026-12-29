@@ -30,6 +30,8 @@ import Icon from "@/shared/icons/Icon";
 import { cx } from "@/shared/utils/cx";
 import { spotProps, type ProtonSpot } from "@/shared/utils/protonSpot";
 import { BillingMeter, InvoiceLine } from "../billing/BillingBits";
+import { isOwed } from "../billing/owed";
+import { PaymentBadge } from "../billing/PaymentStatus";
 import BillingModalHost from "../billing/BillingModalHost";
 import { useBillingLinks } from "../billing/billingLinks";
 import { useInvoices, usePayments } from "../billing/billingApi";
@@ -249,17 +251,16 @@ function ClientView({ client }: { client: Client }) {
                                     </div>
                                     <div className="row wrap" style={{ gap: 12, alignItems: "baseline", margin: "2px 0 10px" }}>
                                         <Money value={m.billing.received} size="xl" />
-                                        <span className="muted" style={{ fontSize: 12 }}>of {money.fmt(m.revenue)} contracted</span>
-                                        {m.billing.overdue > 0.5 ? <span className="badge inv-overdue"><Icon name="alert" />{money.fmt(m.billing.overdue)} overdue</span>
-                                            : m.billing.outstanding > 0.5 ? <span className="badge">{money.fmt(m.billing.outstanding)} outstanding</span>
-                                                : m.billing.invoiced > 0.5 ? <span className="badge inv-paid"><Icon name="checkCircle" />All settled</span> : null}
+                                        <span className="muted" style={{ fontSize: 12 }}>received</span>
+                                        <PaymentBadge revenue={m.revenue} owed={m.billing.owed} paidAhead={0} overdue={m.billing.overdue} />
+                                        {m.billing.overdue > 0.5 && <span className="badge inv-overdue"><Icon name="alert" />{money.fmt(m.billing.overdue)} overdue</span>}
                                     </div>
-                                    <BillingMeter height={18} value={m.revenue} invoiced={m.billing.invoiced} paid={m.billing.received}
-                                        outstanding={m.billing.outstanding} notYetInvoiced={m.billing.notYetInvoiced} />
+                                    <BillingMeter height={18} paid={m.billing.received} owed={m.billing.owed} />
                                     <div className="mt">
                                         <CostRow label="Invoiced" value={money.fmt(m.billing.invoiced)} meta={invoices.data ? plural(liveInvoices.filter((i) => i.status !== "draft").length, "invoice") : undefined} />
                                         <CostRow label="Paid" value={money.fmt(m.billing.received)} meta={payments.data?.items[0] ? `last ${fmtDate(payments.data.items[0].receivedOn)}` : undefined} />
-                                        <CostRow label="Outstanding" value={money.fmt(m.billing.outstanding)} tone={m.billing.overdue > 0.5 ? "down" : ""}
+                                        <CostRow label="Still owed" strong value={money.fmt(m.billing.owed)} meta="invoiced or not" />
+                                        <CostRow label="Unpaid on invoices" value={money.fmt(m.billing.outstanding)} tone={m.billing.overdue > 0.5 ? "down" : ""}
                                             meta={oldest ? `oldest ${oldest.number} · due ${fmtDate(oldest.dueOn!)}` : undefined} />
                                         <CostRow label="Not yet invoiced" value={money.fmt(m.billing.notYetInvoiced)} meta={m.billing.drafts > 0.5 ? `${money.fmt(m.billing.drafts)} in draft` : undefined} />
                                     </div>
@@ -378,8 +379,8 @@ function ClientProjects({ spot, client, projects, loading, error, onRetry }: Cli
             { key: "invoiced", header: "Invoiced", right: true, mono: true, cell: (p) => (p.billing.invoiced > 0.5 ? <Money short value={p.billing.invoiced} /> : <span className="muted">-</span>) },
             { key: "paid", header: "Paid", right: true, mono: true, cell: (p) => (p.billing.received > 0.5 ? <Money short value={p.billing.received} /> : <span className="muted">-</span>) },
             {
-                key: "outstanding", header: "Outstanding", right: true,
-                cell: (p) => (p.billing.outstanding > 0.5 ? <span className={cx("mono", p.billing.overdue > 0.5 && "down")}><Money short value={p.billing.outstanding} /></span> : <span className="muted">-</span>),
+                key: "owed", header: "Still owed", right: true,
+                cell: (p) => (isOwed(p.billing.owed) ? <span className={cx("mono", p.billing.overdue > 0.5 && "down")}><Money short value={p.billing.owed} /></span> : <span className="muted">-</span>),
             },
             { key: "started", header: "Started", nowrap: true, cell: (p) => <span className="muted">{fmtDate(p.startDate)}</span> },
         ];

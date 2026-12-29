@@ -22,6 +22,8 @@ export type ProjectListParams = {
     quarter?: number;
     /** Leaves archived projects out when no status is asked for: the list's "All". */
     excludeArchived?: boolean;
+    /** Only projects the client still owes money on (needs financial:view). */
+    owing?: boolean;
     sort?: ProjectSort;
     page?: number;
     pageSize?: number;

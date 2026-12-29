@@ -33,6 +33,7 @@
     "oldestOverdueDays": 10,
     "notYetInvoiced": 104700.0,
     "drafts": 10500.0,
-    "paymentCount": 2
+    "paymentCount": 2,
+    "owed": 118100.0
   }
 }

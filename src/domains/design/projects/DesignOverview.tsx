@@ -39,6 +39,7 @@ import BudgetPanel from "../../shared/finance/budget/BudgetPanel";
 import { useProjectExpenses } from "./money/moneyApi";
 import { clickable } from "@/shared/utils/clickable";
 import { loadFailed } from "@/api/queryState";
+import { isOwed } from "../../shared/billing/owed";
 import { rowProps, spotProps } from "@/shared/utils/protonSpot";
 
 const ACTIVITY = ["No activity", "Quiet", "Steady", "Busy"];
@@ -194,12 +195,11 @@ function Kpis({ project, work: w }: { project: Project; work: ProjectWork | unde
             progress,
             ...(m && b ? [{
                 key: "payment", label: "Payment status",
-                value: b.invoiced <= 0 ? "Not invoiced" : b.outstanding > 0.5 ? <Money short value={b.outstanding} /> : "Paid",
+                value: isOwed(b.owed) ? <Money value={b.owed} /> : m.revenue > 0 ? "Paid in full" : "No price yet",
                 sub: (
                     <span className={b.overdue > 0.5 ? "down" : ""}>
-                        {b.invoiced <= 0 ? `${money.short(m.revenue)} still to bill`
-                            : b.outstanding > 0.5 ? `${b.overdue > 0.5 ? "overdue · " : "outstanding · "}${money.short(b.received)} received`
-                                : `${money.short(b.received)} received in full`}
+                        {isOwed(b.owed) && "still owed · "}{money.exact(b.received)} received of {money.exact(m.revenueWithTva)}
+                        {b.overdue > 0.5 && ` · ${money.fmt(b.overdue)} overdue`}
                     </span>
                 ),
             }] : []),

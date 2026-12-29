@@ -34,7 +34,7 @@ export default function KeyFigures({ t }: { t: CompanyOverview | undefined }) {
             <Figure icon="file" tone="billed" label="Invoiced" value={t?.invoiced} sub={t && <><Money value={t.collected} /> collected</>}>
                 {t && t.unconvertedInvoices.length > 0 && <div className="mt-s"><MixedCurrency amounts={t.unconvertedInvoices} /></div>}
             </Figure>
-            <Figure icon="clock" tone={t && t.outstanding > 0 ? "owed" : "billed"} label="Outstanding today" value={t?.outstanding} sub={t && t.outstanding > 0 ? "Still owed by clients" : "Nothing owed by clients"} />
+            <Figure icon="clock" tone={t && t.owed > 0 ? "owed" : "billed"} label="Owed to us today" value={t?.owed} sub={t && t.owed > 0 ? "By clients, invoiced or not" : "Nothing owed by clients"} />
         </div>
     );
 }

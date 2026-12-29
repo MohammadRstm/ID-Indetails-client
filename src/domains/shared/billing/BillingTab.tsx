@@ -23,6 +23,7 @@ import { invoiceStateOf } from "./invoiceStatus";
 import { loadFailed } from "@/api/queryState";
 import HelpHint from "@/domains/shared/help/HelpHint";
 import { useAppName } from "@/shared/brand";
+import { isOwed } from "./owed";
 import { spotProps } from "@/shared/utils/protonSpot";
 
 type Filter = "all" | "open" | "overdue" | "paid" | "draft";
@@ -60,7 +61,7 @@ export default function BillingTab({ domain, tiles }: { domain: Domain; tiles: M
     if (loadFailed(billing)) return <div className="panel"><div className="panel-body"><LoadError error={billing.error} retry={() => billing.refetch()} what="the billing" /></div></div>;
     const p = b?.position;
     const collectedPct = p?.invoiced ? Math.round((p.received / p.invoiced) * 100) : 0;
-    const owing = (b?.byClient ?? []).filter((c) => c.outstanding > 0).sort((x, y) => y.outstanding - x.outstanding);
+    const owing = (b?.byClient ?? []).filter((c) => isOwed(c.owed));
     const oldest = b?.openInvoices.filter((i) => i.isOverdue).sort((x, y) => y.daysOverdue - x.daysOverdue)[0];
 
     return (
@@ -78,8 +79,8 @@ export default function BillingTab({ domain, tiles }: { domain: Domain; tiles: M
                 { key: "invoiced", label: "Invoiced", value: <Money short value={p?.invoiced ?? 0} />, sub: <span>{p?.issuedCount ?? 0} issued {p?.issuedCount === 1 ? "invoice" : "invoices"}</span> },
                 { key: "collected", label: "Collected", value: <Money short value={p?.received ?? 0} />, sub: <span>{collectedPct}% of what was invoiced</span> },
                 {
-                    key: "outstanding", value: <Money short value={p?.outstanding ?? 0} />, sub: <span className={p?.overdue ? "down" : ""}><Money short value={p?.overdue ?? 0} /> of it overdue</span>,
-                    label: <>Outstanding<HelpHint article="billing-terms" label="outstanding">What clients still have to pay on invoices already sent. Money paid on account doesn't reduce it until it's applied to an invoice.</HelpHint></>,
+                    key: "owed", value: <Money short value={p?.owed ?? 0} />, sub: <span className={p?.overdue ? "down" : ""}><Money short value={p?.overdue ?? 0} /> overdue on invoices</span>,
+                    label: <>Still owed<HelpHint article="billing-terms" label="still owed">What clients agreed to pay, TVA included, less everything received. It counts whether or not an invoice was sent.</HelpHint></>,
                 },
                 {
                     key: "uninvoiced", value: <Money short value={p?.notYetInvoiced ?? 0} />, sub: <span>{p?.drafts ? `${money.short(p.drafts)} sitting in draft` : "work still to bill"}</span>,
@@ -102,7 +103,7 @@ export default function BillingTab({ domain, tiles }: { domain: Domain; tiles: M
                         </>
                     )}
                 </Figure>
-                <Figure title="How old is the money we are owed?" sub="Outstanding balances by how long they are past due."
+                <Figure title="How old is the money we are owed?" sub="Unpaid invoices by how long they are past due."
                     table={{ cols: [{ label: "Age" }, { label: "Outstanding", right: true }, { label: "Invoices", right: true }], rows: (b?.aging ?? []).map((a) => [ageLabel(a), money.fmt(a.amount), a.count]) }}>
                     {!b ? <SkeletonLines lines={6} /> : (
                         <>
@@ -117,12 +118,12 @@ export default function BillingTab({ domain, tiles }: { domain: Domain; tiles: M
             </div>
 
             <div className="grid g-2 mt" {...spotProps("financials_who_owes")}>
-                <Figure title="Who owes us money" sub="Outstanding balance by client - the chase list."
-                    table={{ cols: [{ label: "Client" }, { label: "Invoiced", right: true }, { label: "Collected", right: true }, { label: "Outstanding", right: true }], rows: (b?.byClient ?? []).map((c) => [c.name, money.fmt(c.invoiced), money.fmt(c.received), money.fmt(c.outstanding)]) }}>
+                <Figure title="Who owes us money" sub="What each client still has to pay, invoiced or not - the chase list."
+                    table={{ cols: [{ label: "Client" }, { label: "Agreed", right: true }, { label: "Collected", right: true }, { label: "Still owed", right: true }], rows: (b?.byClient ?? []).map((c) => [c.name, money.fmt(c.value), money.fmt(c.received), money.fmt(c.owed)]) }}>
                     {!b ? <SkeletonLines lines={5} /> : owing.length ? (
-                        <RankBars format={(v) => money.short(v)} unit="Outstanding" onClick={(it) => clientPath(Number(it.id))?.()}
+                        <RankBars format={(v) => money.short(v)} unit="Still owed" onClick={(it) => clientPath(Number(it.id))?.()}
                             items={owing.map((c) => ({
-                                id: c.clientId, label: c.name, value: c.outstanding,
+                                id: c.clientId, label: c.name, value: c.owed,
                                 node: <><span className="client-mark">{c.name.slice(0, 1).toUpperCase()}</span><span className="trunc">{c.name}</span></>,
                             }))} />
                     ) : <p className="muted" style={{ padding: "10px 0" }}>Every client is square with us.</p>}

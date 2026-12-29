@@ -16,10 +16,11 @@ import LoadError from "@/shared/components/Feedback/LoadError";
 import { SkeletonLines } from "@/shared/components/Feedback/Skeleton";
 import { Avatars } from "@/shared/components/Identity/People";
 import { money } from "@/shared/format/money";
-import { companyToday, daysBetween, fmtDate, fmtDateY, fmtDur, fmtH, fmtMonthY, fmtNumber, isoWeek, MONTHS, pct } from "@/shared/format/time";
+import { fmtDate, fmtDateY, fmtDur, fmtH, fmtMonthY, fmtNumber, isoWeek, MONTHS, pct } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import { cx } from "@/shared/utils/cx";
 import { BillingMeter } from "../../shared/billing/BillingBits";
+import { isOwed } from "../../shared/billing/owed";
 import type { FinanceBilling, FinanceClient, FinanceMonth, FinanceProjects } from "../../shared/finance/financeApi";
 import { DeadlineTag, NameList } from "../../shared/requirements/Requirements";
 import type { Followup } from "./followups";
@@ -282,36 +283,61 @@ export function InvoicedCard({ billing }: { billing: FinanceBilling | undefined 
     );
 }
 
-/** "Money owed to us": the outstanding balance and the oldest open invoices. */
+const OWING_SHOWN = 5;
+
+/** "Money owed to us": who still owes, the most first, and on which projects. Invoiced or not. */
 export function OwedCard({ billing }: { billing: FinanceBilling | undefined }) {
     const open = useOpener();
-    const today = companyToday();
+    const [all, setAll] = useState(false);
     const b = billing?.position;
+    const owing = (billing?.byClient ?? []).filter((c) => c.projects.length > 0);
+    const list = open("projects?owing=1");
+    const noClient = (b?.owed ?? 0) - owing.reduce((t, c) => t + c.owed, 0);
     return (
         <div className="panel">
-            <div className="panel-head"><div><div className="panel-title">Money owed to us</div><div className="panel-sub">Outstanding balances, oldest first.</div></div></div>
+            <div className="panel-head">
+                <div><div className="panel-title">Money owed to us</div><div className="panel-sub">Agreed prices with TVA, less what was received.</div></div>
+                {list && owing.length > 0 && <div className="panel-tools"><button className="btn btn-sm btn-quiet" onClick={list}>See projects</button></div>}
+            </div>
             <div className="panel-body" style={{ paddingTop: 6 }}>
                 {!b ? <SkeletonLines lines={5} /> : (
                     <>
                         <div className="row wrap" style={{ gap: 10, alignItems: "baseline", marginBottom: 8 }}>
-                            <Money value={b.outstanding} size="lg" />
-                            <span className="muted" style={{ fontSize: "11.5px" }}><Money short value={b.received} /> collected of <Money short value={b.invoiced} /> invoiced</span>
+                            <span className="money lg">{money.exact(b.owed)}</span>
+                            <span className="muted" style={{ fontSize: "11.5px" }}>
+                                {owing.length > 0 ? `from ${owing.length} client${owing.length === 1 ? "" : "s"} · ` : ""}<Money short value={b.received} /> received so far
+                            </span>
+                            {b.overdue > 0.5 && <span className="badge inv-overdue"><Icon name="alert" />{money.fmt(b.overdue)} overdue</span>}
                         </div>
-                        <BillingMeter value={b.value} invoiced={b.invoiced} paid={b.received} outstanding={b.outstanding} notYetInvoiced={b.notYetInvoiced} height={16} />
+                        <BillingMeter paid={b.received} owed={b.owed} height={16} />
                         <div className="mt">
-                            {billing.openInvoices.slice(0, 4).map((inv) => (
-                                <div key={inv.id} className="mini-row" style={{ cursor: open(`projects/${inv.projectId}`) ? "pointer" : "default" }} {...clickable(open(`projects/${inv.projectId}`), "button")}>
-                                    <span className="feed-ic"><Icon name={inv.isOverdue ? "alert" : "file"} /></span>
-                                    <div className="grow" style={{ minWidth: 0 }}>
-                                        <div className="trunc" style={{ fontWeight: 600, fontSize: "12.5px" }}>{inv.number} · {inv.clientName}</div>
-                                        <div className="muted trunc" style={{ fontSize: 11 }}>
-                                            {inv.isOverdue ? `${inv.daysOverdue} days overdue` : `due in ${inv.dueOn ? daysBetween(today, inv.dueOn) : "-"} days`} · {inv.projectTitle}
-                                        </div>
+                            {(all ? owing : owing.slice(0, OWING_SHOWN)).map((c) => (
+                                <section key={c.clientId} className="owing" aria-label={c.name}>
+                                    <div className="owing-client" {...clickable(open(`clients/${c.clientId}`), "button")}>
+                                        <span className="client-mark">{c.name.slice(0, 1).toUpperCase()}</span>
+                                        <b className="grow trunc">{c.name}</b>
+                                        <b className="mono">{money.exact(c.owed)}</b>
                                     </div>
-                                    <div className={inv.isOverdue ? "mono down" : "mono"} style={{ fontSize: 12 }}><Money short value={inv.balance} /></div>
-                                </div>
+                                    {c.projects.map((p) => (
+                                        <div key={p.projectId} className="owing-project" {...clickable(open(`projects/${p.projectId}`), "button")}>
+                                            <div className="grow" style={{ minWidth: 0 }}>
+                                                <div className="trunc">{p.title}</div>
+                                                <div className="muted">{money.exact(p.received)} paid of {money.exact(p.price)}{p.overdue > 0.5 && <span className="down"> · {money.fmt(p.overdue)} overdue</span>}</div>
+                                            </div>
+                                            <span className="mono">{money.exact(p.owed)}</span>
+                                        </div>
+                                    ))}
+                                </section>
                             ))}
-                            {billing.openInvoices.length === 0 && <p className="muted">Every invoice has been paid.</p>}
+                            {isOwed(noClient) && (
+                                <div className="owing owing-client"><span className="grow muted">Projects with no client set</span><b className="mono">{money.exact(noClient)}</b></div>
+                            )}
+                            {!isOwed(b.owed) && <p className="muted">Nobody owes us anything: every price is paid in full.</p>}
+                            {owing.length > OWING_SHOWN && (
+                                <button type="button" className="btn btn-sm btn-quiet mt-s" aria-expanded={all} onClick={() => setAll(!all)}>
+                                    {all ? "Show fewer" : `Show all ${owing.length} clients`}
+                                </button>
+                            )}
                         </div>
                     </>
                 )}

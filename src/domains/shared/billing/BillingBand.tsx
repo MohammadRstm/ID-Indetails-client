@@ -9,6 +9,8 @@ import Icon from "@/shared/icons/Icon";
 import type { Project } from "../projects/projectsApi";
 import { useInvoices } from "./billingApi";
 import { BillingMeter, InvoiceLine, InvoiceStatusPill } from "./BillingBits";
+import { isOwed } from "./owed";
+import { PaymentBadge } from "./PaymentStatus";
 import { useBillingLinks } from "./billingLinks";
 import BillingSetupNotice from "./BillingSetupNotice";
 import { clickable } from "@/shared/utils/clickable";
@@ -55,7 +57,6 @@ export default function BillingBand({ project, spot }: { project: Project; spot?
     const site = project.domain === "execution";
     // what a new invoice can still be for: money already paid on account can be invoiced too, for the record
     const canInvoice = b.leftToInvoice - b.drafts > 0.5;
-    const paidInFull = m.revenue > 0.5 && b.received >= m.revenue - 0.5;
 
     return (
         <div className="panel mt bill-panel" {...spotProps(spot)}>
@@ -67,27 +68,26 @@ export default function BillingBand({ project, spot }: { project: Project; spot?
                     </div>
                     <div className="row wrap" style={{ gap: 12, alignItems: "baseline", margin: "2px 0 10px" }}>
                         <Money value={b.received} size="xl" />
-                        <span className="muted" style={{ fontSize: 12 }}>of {money.fmt(m.revenue)} project value</span>
-                        {b.overdue > 0.5 ? <span className="badge inv-overdue"><Icon name="alert" />{money.fmt(b.overdue)} overdue</span>
-                            : b.outstanding > 0.5 ? <span className="badge">{money.fmt(b.outstanding)} outstanding</span>
-                                : b.invoiced > 0.5 || paidInFull ? <span className="badge inv-paid"><Icon name="checkCircle" />Fully paid</span>
-                                    : <span className="badge">Not invoiced yet</span>}
+                        <span className="muted" style={{ fontSize: 12 }}>of {money.fmt(m.revenueWithTva)} to pay{m.revenueWithTva > m.revenue ? ", TVA included" : ""}</span>
+                        <PaymentBadge revenue={m.revenue} owed={b.owed} paidAhead={b.paidAhead} overdue={b.overdue} />
+                        {b.overdue > 0.5 && <span className="badge inv-overdue"><Icon name="alert" />{money.fmt(b.overdue)} overdue</span>}
                     </div>
-                    <BillingMeter height={18} value={m.revenue} invoiced={b.invoiced} paid={b.received} outstanding={b.outstanding} notYetInvoiced={b.notYetInvoiced} />
+                    <BillingMeter height={18} paid={b.received} owed={b.owed} />
                     <div className="mt">
-                        <CostRow label="Invoiced" value={money.fmt(b.invoiced)} meta={plural(b.issuedCount, "invoice")} />
                         <CostRow label="Paid" swatch={COLOURS.paid} value={money.fmt(b.received)} meta={plural(b.paymentCount, "payment")} />
-                        <CostRow label="Outstanding" swatch={COLOURS.out} value={money.fmt(b.outstanding)} tone={b.overdue > 0.5 ? "down" : ""}
+                        <CostRow label="Still owed" strong swatch={COLOURS.out} value={money.fmt(b.owed)} meta="invoiced or not" />
+                        <CostRow label="Invoiced" value={money.fmt(b.invoiced)} meta={plural(b.issuedCount, "invoice")} />
+                        <CostRow label="Unpaid on invoices" value={money.fmt(b.outstanding)} tone={b.overdue > 0.5 ? "down" : ""}
                             meta={oldest ? `oldest due ${fmtDate(oldest.dueOn!)}` : ""} />
                         {/* neither invoiced nor already paid: nothing to show once the money is in */}
                         {(b.notYetInvoiced > 0.5 || b.drafts > 0.5) && (
                             <CostRow label="Not yet invoiced" value={money.fmt(b.notYetInvoiced)} meta={b.drafts > 0.5 ? `${money.fmt(b.drafts)} in draft` : ""} />
                         )}
                     </div>
-                    {closed && b.outstanding > 0.5 && (
+                    {closed && isOwed(b.owed) && (
                         <div className="banner hold mt">
                             <Icon name="info" />
-                            <div className="grow">The project is closed, but {money.fmt(b.outstanding)} is still owed. Completion and payment are tracked separately - invoices and payments stay open here.</div>
+                            <div className="grow">The project is closed, but {money.fmt(b.owed)} is still owed. Completion and payment are tracked separately - invoices and payments stay open here.</div>
                         </div>
                     )}
                 </div>

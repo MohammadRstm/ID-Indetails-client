@@ -7,6 +7,8 @@ export type ProjectFilterValues = {
     /** Only matters with a quarter. */
     year: number;
     type: "all" | "client" | "internal";
+    /** Only projects still owed money. */
+    owing: boolean;
     /** A client's id, "internal" for projects with no client, or "all". */
     client: string;
     /** A person's id, or "all". */
@@ -27,6 +29,7 @@ export function activeFilters(v: ProjectFilterValues, name: { client: (id: strin
     const on: ActiveFilter[] = [];
     if (v.status !== "all") on.push({ key: "status", label: STATUS_LABEL[v.status], clear: { status: "all" } });
     if (v.quarter) on.push({ key: "quarter", label: `Q${v.quarter} ${v.year}`, clear: { quarter: null } });
+    if (v.owing) on.push({ key: "owing", label: "Still owed", clear: { owing: false } });
     if (v.type !== "all") on.push({ key: "type", label: TYPE_LABEL[v.type], clear: { type: "all" } });
     if (v.client !== "all") on.push({ key: "client", label: v.client === "internal" ? "Internal (no client)" : name.client(v.client), clear: { client: "all" } });
     if (v.owner !== "all") on.push({ key: "owner", label: `Owner: ${name.owner(v.owner)}`, clear: { owner: "all" } });

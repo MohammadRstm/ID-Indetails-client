@@ -53,6 +53,7 @@ import { useUrlFlag } from "@/shared/hooks/useUrlFlag";
 import EditProjectModal from "./EditProjectModal";
 import ProgressModal from "./ProgressModal";
 import ProjectStatusItems from "./ProjectStatusItems";
+import { PaymentBadge } from "../billing/PaymentStatus";
 import { useChangeProjectStatus, useProject, useUpdateProject, type Project, type StatusAction } from "./projectsApi";
 
 type TabKey = "financials" | "payments" | "vos" | "insights" | "overview" | "analytics" | "contributors" | "requirements" | "timeline" | "meetings" | "files" | "portal" | "boa";
@@ -289,6 +290,14 @@ function ProjectView({ project, panels }: { project: Project; panels: ProjectPan
                                     {(close) => <ProjectStatusItems project={project} close={close} onComplete={() => setShowDone(true)} />}
                                 </MenuButton>
                             ) : <StatusBadge status={project.status} />}
+                            {project.money && project.billingType === "client" && (
+                                <>
+                                    <PaymentBadge revenue={project.money.revenue} owed={project.money.billing.owed} paidAhead={project.money.billing.paidAhead} overdue={project.money.billing.overdue} />
+                                    {project.money.revenue > 0 && (
+                                        <span className="muted" style={{ fontSize: 12 }}>{money.exact(project.money.billing.received)} received of {money.exact(project.money.revenueWithTva)}</span>
+                                    )}
+                                </>
+                            )}
                             <button type="button" className="btn btn-sm btn-quiet" onClick={() => setAbout(true)}><Icon name="info" />Details</button>
                         </div>
                         {project.description && <div className="page-sub clamp2" style={{ maxWidth: "70ch" }}>{project.description}</div>}
