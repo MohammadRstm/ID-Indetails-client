@@ -92,7 +92,7 @@ export const projects: Article[] = [
         category: "projects",
         who: and(sees("execution"), has(P.PROJECT_VIEW)),
         summary: "The site's Timeline tab shows each kind of work on it (HVAC, Paint, Furniture…): how much is done, its deadline, and whether it is on plan.",
-        ask: ["site progress", "work types", "work type", "timeline", "behind plan", "late work", "percentage of a site", "deadline of the work", "hvac", "paint", "set up a site's progress", "correct a percentage"],
+        ask: ["site progress", "work types", "work type", "timeline", "behind plan", "late work", "percentage of a site", "deadline of the work", "hvac", "paint", "late site", "site warnings", "needs attention", "set up a site's progress", "correct a percentage"],
         blocks: [
             steps(step("Open the site and go to **Timeline**.", "Projects", "the site", "Timeline")),
             list(
@@ -105,6 +105,7 @@ export const projects: Article[] = [
             para("**How it moves:** employees who work in both businesses log their hours on the site with the work type and how far along it is. The latest work decides, so a percentage may go down."),
             only(has(P.SITE_HOURS_VIEW), para("**Hours on this site**, under it, lists who logged hours here and how many. Click a person to see what they logged. Employees never see it.")),
             para("**Correcting one:** click it, then **Correct its percentage**. Give the new total and why. It may go down."),
+            para("**Warnings** go to the site's owner and whoever follows the sites' progress, in the bell and under **Needs attention** on this tab: a deadline 7 days away or passed, work 20 points behind its plan, and work nothing was logged on for 7 days. They're also told when a percentage goes down. A **Late** mark in the projects list means the site, or some of its work, is past its deadline."),
             only(and(sees("execution"), has(P.PROJECT_EDIT)), note("When you bring a site's deadline forward in its details, the work types that would end after it are named, and you can move them with it.")),
             only(and(sees("execution"), has(P.SITE_PROGRESS_MANAGE)), para("The list of work types to pick from is in Execution's settings, under **Projects**: add, rename, reorder or archive them there.")),
         ],

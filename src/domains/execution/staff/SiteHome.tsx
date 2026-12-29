@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { Bar, ProjectTile } from "@/shared/components/Data/Bits";
-import { StatusBadge } from "@/shared/components/Data/Pills";
+import { Badge, StatusBadge } from "@/shared/components/Data/Pills";
 import Empty from "@/shared/components/Feedback/Empty";
 import LoadError from "@/shared/components/Feedback/LoadError";
 import { SkeletonLines } from "@/shared/components/Feedback/Skeleton";
@@ -13,6 +13,7 @@ import { plural } from "@/shared/format/labels";
 import { addDays, dayKey, fmtDate, monthKey, relTime, startOfWeek } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import { useProjects, type ProjectSummary } from "../../shared/projects/projectsApi";
+import { isLateSite } from "../../shared/projects/siteWarnings";
 import { companyNow } from "../../design/work/day";
 import { useSiteSummaries, type SiteSummary } from "./siteRecordsApi";
 import { clickable } from "@/shared/utils/clickable";
@@ -139,6 +140,7 @@ function SiteCard({ project: p, summary: s, failed, paused }: { project: Project
                     {(p.client || p.location) && <div className="muted trunc" style={{ fontSize: "11.5px", marginTop: 2 }}>{[p.client && `for ${p.client.displayName}`, p.location].filter(Boolean).join(" · ")}</div>}
                     <div className="muted clamp2" style={{ fontSize: "11.5px", marginTop: 2 }}>{p.description}</div>
                 </div>
+                {isLateSite(p) && <Badge className="pill-neg">Late</Badge>}
                 <StatusBadge status={p.status} />
             </div>
             <div>

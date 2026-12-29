@@ -128,6 +128,20 @@ group("A notification's words", () => {
         expect(describe(edited, { ...designer, domain: "execution" })).toMatchObject({ route: "/execution/boq-sites/7?boq=51" });
     });
 
+    it("tell a site's leads what needs attention on it, and when work went down", () => {
+        const lobby = { id: 7, title: "Achrafieh Towers lobby", domain: "execution", icon: null, tint: null };
+        const lead: Reader = { userId: 1, isAdmin: true, logsWork: false, domain: "execution" };
+        const route = "/execution/projects/7?tab=timeline";
+        const warned = (payload: Record<string, unknown>) => describe(note("site_progress_warning", payload, { project: lobby }), lead);
+        expect(warned({ warning: "deadline_near", workType: null, days: 6, progressPct: 30, plannedPct: null }))
+            .toMatchObject({ text: "Achrafieh Towers lobby is due in 6 days", sub: "30% done", route });
+        expect(warned({ warning: "behind", workType: "Paint", days: 6, progressPct: 0, plannedPct: 58 }))
+            .toMatchObject({ text: "Paint on Achrafieh Towers lobby is behind its plan", sub: "0% done, 58% planned by today", route });
+        const dropped = { workType: "Paint", previousPct: 40, progressPct: 25, reason: "Two rooms redone" };
+        expect(describe(note("site_progress_dropped", dropped, { project: lobby, actor: nadia }), lead))
+            .toMatchObject({ text: "Paint on Achrafieh Towers lobby went down from 40% to 25%", sub: "By Nadia Karam · Two rooms redone", route });
+    });
+
     it("tell someone their hours were refused, and a super admin that they were logged again", () => {
         const refused = { day: "2026-09-29", minutes: 60, reason: "You were on site that hour" };
         expect(describe(note("hours_refused", { ...refused, relogOpen: false }), designer))

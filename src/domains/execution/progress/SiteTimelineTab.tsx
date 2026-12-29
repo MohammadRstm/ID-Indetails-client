@@ -17,6 +17,7 @@ import { cx } from "@/shared/utils/cx";
 import type { Project } from "../../shared/projects/projectsApi";
 import CorrectWorkItemModal from "./CorrectWorkItemModal";
 import SiteHours from "./SiteHours";
+import SiteWarnings from "./SiteWarnings";
 import { useSiteProgress, useSiteProgressHistory, type SiteProgress } from "./siteProgressApi";
 import { barOf, barStart, daysText, ITEM_STATE, monthTicks, overallPath, placeOf, spanOf } from "./siteTimeline";
 import WorkItemModal from "./WorkItemModal";
@@ -25,7 +26,7 @@ import WorkItemsModal from "./WorkItemsModal";
 /**
  * A site's Timeline tab: how far along each of its work types is against its dates, and the whole site against its own.
  * Everyone who sees the site sees it; its owner and whoever follows the sites' progress set it up and correct it.
- * Under it, the hours logged on the site, for whoever may see them.
+ * They also see what needs attention, as the bell told them. Under it, the hours logged on the site, for whoever may see them.
  */
 export default function SiteTimelineTab({ project }: { project: Project }) {
     const seesHours = usePermissions().has(P.SITE_HOURS_VIEW);
@@ -42,7 +43,8 @@ export default function SiteTimelineTab({ project }: { project: Project }) {
             {site?.isSetUp && closed && (
                 <div className="mt"><Banner tone="done" icon="checkCircle">This site is {project.status}, so it counts as 100% done. Its work types are kept as they were left.</Banner></div>
             )}
-            <Panel className={cx(site?.isSetUp && "mt")} title="Progress by work type" spot="site_work_types"
+            {site?.canManage && site.warnings.length > 0 && <SiteWarnings warnings={site.warnings} />}
+            <Panel className={cx((site?.isSetUp || (site?.canManage && site.warnings.length > 0)) && "mt")} title="Progress by work type" spot="site_work_types"
                 sub={site?.isSetUp ? "Each bar runs from its start to its deadline and is filled to how much is done. Click one to see how it moved." : undefined}
                 tools={site?.isSetUp && site.canChange && <button className="btn btn-sm" onClick={() => setSettingUp(true)}><Icon name="edit" />Work types and dates</button>}>
                 {loadFailed(query) ? <LoadError error={query.error} retry={() => query.refetch()} what="the site's progress" />

@@ -46,6 +46,24 @@ describe("a site's Timeline tab", () => {
         await waitFor(() => expect(screen.getByRole("img", { name: "The whole site's progress over time" }).querySelector("path")).not.toBeNull());
     });
 
+    it("tells whoever leads the site what needs attention, and counts it on the tab", async () => {
+        renderApp(page, karim, shows({ ...siteProgress.managed, warnings: siteProgress.warnings }), ...siteHandlers);
+        const list = await screen.findByRole("list", { name: "Needs attention" });
+        expect(within(list).getAllByRole("listitem").map((i) => i.textContent)).toEqual([
+            "Paint is 5 days late52% done",
+            "Wood work is behind its plan20% done, 60% planned by today",
+            "Nothing logged on Wood work for 10 days20% done",
+        ]);
+        expect(screen.getByRole("tab", { name: "Timeline 3" })).toBeInTheDocument();
+    });
+
+    it("keeps the warnings to whoever leads the site", async () => {
+        renderApp(page, tarek, shows({ ...siteProgress.seen, warnings: siteProgress.warnings }), ...siteHandlers);
+        expect(await row("Paint")).toBeInTheDocument();
+        expect(screen.queryByRole("list", { name: "Needs attention" })).toBeNull();
+        expect(screen.getByRole("tab", { name: "Timeline" })).toBeInTheDocument();
+    });
+
     it("opens a work type to how it moved: who and when", async () => {
         renderApp(page, karim, ...siteHandlers);
         await userEvent.click(await row("HVAC"));
