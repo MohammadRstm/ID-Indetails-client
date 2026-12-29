@@ -94,4 +94,18 @@ export function useDeleteSupplierOrder() {
     });
 }
 
+/** The client's PDF, or with `?myShare=true` the writer's own copy. */
 export const orderPdfUrl = (id: number) => `/supplier-orders/${id}/pdf`;
+
+/** The client's PDF of the order as typed, a picture a page; the last one stays up while the next is drawn. Null waits. */
+export function useOrderPreview(id: number, order: SaveSupplierOrder | null) {
+    return useQuery({
+        queryKey: keys.supplierOrders.preview(id, order),
+        queryFn: async ({ signal }) => (await http.post<Schemas["SupplierOrderPreviewResponse"]>(`/supplier-orders/${id}/preview`, order, { signal })).data.pages,
+        enabled: order != null,
+        placeholderData: keepPreviousData,
+        staleTime: Infinity,
+        // a version is a few hundred kB: gone soon after the next one
+        gcTime: 10_000,
+    });
+}

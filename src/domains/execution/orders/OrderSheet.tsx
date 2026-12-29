@@ -25,7 +25,7 @@ type Props = {
     /** The whole order has a share, so the rows take none of their own. */
     shareLocked: boolean;
     /** The table's last line: the rows' amounts added up, and the writer's share of them. */
-    totals: { sum: number; myShare: number };
+    totals: { total: number; myShare: number };
     /** What is wrong, keyed as the API keys it: "content.rows[2].amount", "content.columns[1].labelEn". */
     problems: DraftErrors;
     errors: ReturnType<typeof useFormErrors>;
@@ -293,7 +293,7 @@ export default function OrderSheet({ columns, rows, currency, readOnly, shareLoc
                         <td colSpan={1 + firstTotal}>{firstTotal > 0 && <>Items total · <span dir="rtl">المجموع</span></>}</td>
                         {columns.slice(firstTotal).map((col) => (
                             <td key={col.id} className={cx("mono", col.kind === "my_share" && "po-foot-share")}>
-                                {col.kind === "amount" ? money(totals.sum) : col.kind === "my_share" ? money(totals.myShare) : null}
+                                {col.kind === "amount" ? money(totals.total) : col.kind === "my_share" ? money(totals.myShare) : null}
                             </td>
                         ))}
                         {!readOnly && <td />}

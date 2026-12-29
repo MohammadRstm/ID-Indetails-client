@@ -61,13 +61,13 @@ export function rowShare(row: OrderRow, currency: Currency): number | null {
 export const hasRowShares = (rows: OrderRow[]) => rows.some((r) => (r.myShare ?? 0) > 0);
 
 export function totalsOf(content: OrderContent, currency: Currency) {
-    const sum = content.rows.reduce((s, r) => s + (rowAmount(r, currency) ?? 0), 0);
+    const total = content.rows.reduce((s, r) => s + (rowAmount(r, currency) ?? 0), 0);
     const itemCount = content.rows.reduce((s, r) => s + (r.quantity ?? 0), 0);
     // beside the total, never part of it
     const myShare = hasRowShares(content.rows)
         ? content.rows.reduce((s, r) => s + (rowShare(r, currency) ?? 0), 0)
-        : shareOf(sum, content.myShare, currency);
-    return { rows: content.rows.length, itemCount, sum, tax: content.tax, discount: content.discount, total: sum + content.tax - content.discount, myShare };
+        : shareOf(total, content.myShare, currency);
+    return { rows: content.rows.length, itemCount, total, myShare };
 }
 
 /** The total in the other currency at the rate, or null without one. */
@@ -145,7 +145,7 @@ export function draftErrors(content: OrderContent): DraftErrors {
     else if (content.myShare > 0 && hasRowShares(content.rows)) add("content.myShare", "Give your share on the rows or on the whole order, not both.");
     if (tooLong(content.note, MAX_NOTE)) add("content.note", `At most ${MAX_NOTE} characters.`);
     const total = totalsOf({ ...content, rows: content.rows.filter((r) => !isEmptyRow(r)) }, "USD").total;
-    if (total < 0) add("content.discount", "The discount can't be more than the sum and the tax.");
+    if (total < 0) add("content", "The order's total can't be below zero.");
     if (total > MAX_AMOUNT) add("content", "The order's total is too large.");
     return errors;
 }
@@ -160,6 +160,12 @@ export function forSave(content: OrderContent): OrderContent {
             cells: Object.fromEntries(Object.entries(r.cells).map(([k, v]) => [k, numberIds.has(k) && v ? v.replace(/,/g, "") : v])),
         })),
     };
+}
+
+/** The content for the client's preview: without the writer's share, and with 0 for an amount still to be typed, so a row shows as it is written. */
+export function forPreview(content: OrderContent): OrderContent {
+    const shown = forSave({ ...content, myShare: 0, rows: content.rows.map((r) => ({ ...r, myShare: null })) });
+    return { ...shown, rows: shown.rows.map((r) => ({ ...r, amount: r.amount ?? (isWorkedOut(r) ? null : 0) })) };
 }
 
 /*

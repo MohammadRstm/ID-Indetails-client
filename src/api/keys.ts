@@ -32,6 +32,8 @@ export const keys = {
         detail: (id: number) => ["supplier-orders", "detail", id] as const,
         projects: () => ["supplier-orders", "projects"] as const,
         rate: (date: string) => ["supplier-orders", "rate", date] as const,
+        /** The client's PDF of an order as it is typed: one for each version of it. */
+        preview: (id: number, order: object | null) => ["supplier-orders", "preview", id, order] as const,
     },
     /** The Execution client sites a BOQ author writes drafts for. */
     boqSites: {

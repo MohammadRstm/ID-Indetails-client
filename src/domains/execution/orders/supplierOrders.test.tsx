@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { personas } from "@/test/personas";
 import { renderApp } from "@/test/renderApp";
 import type { OrderProject, SupplierOrder, SupplierOrderSummary } from "./supplierOrdersApi";
@@ -28,9 +28,9 @@ const order = (extra: Partial<SupplierOrder> = {}): SupplierOrder => ({
             { id: "my_share", kind: "my_share", labelAr: "% حصتي", labelEn: "My share %", direction: "ltr", width: 1.5 },
         ],
         rows: [{ quantity: null, unitPrice: null, discount: null, amount: null, myShare: null, cells: {} }],
-        tax: 0, discount: 0, myShare: 0, note: null,
+        myShare: 0, note: null,
     },
-    totals: { rows: 0, itemCount: 0, sum: 0, tax: 0, discount: 0, total: 0, otherCurrency: "LBP", otherTotal: 0, lbpPerUsd: 89500, rateFrom: "2026-11-01", myShare: 0 },
+    totals: { rows: 0, itemCount: 0, total: 0, otherCurrency: "LBP", otherTotal: 0, lbpPerUsd: 89500, rateFrom: "2026-11-01", myShare: 0 },
     amountInWords: { arabic: "فقط صفر دولار أمريكي لا غير", english: "Zero US dollars only" },
     project, createdBy: person, createdAt: "2026-11-13T09:00:00Z", updatedAt: "2026-11-13T09:00:00Z", canEdit: true,
     ...extra,
@@ -38,6 +38,8 @@ const order = (extra: Partial<SupplierOrder> = {}): SupplierOrder => ({
 
 const page = (items: unknown[]) => ({ items, page: 1, pageSize: 25, totalCount: items.length });
 const rate = http.get("/api/supplier-orders/rate", () => HttpResponse.json({ date: "2026-11-13", lbpPerUsd: 89500, effectiveFrom: "2026-11-01" }));
+/** What the order's page asks for beside the order: the day's rate, and the client's PDF drawn as it is typed. */
+const editor = [rate, http.post("/api/supplier-orders/:id/preview", () => HttpResponse.json({ pages: ["AAAA"] }))];
 const projects = http.get("/api/supplier-orders/projects", () => HttpResponse.json([project, closedProject]));
 
 describe("supplier orders", () => {
@@ -64,7 +66,7 @@ describe("supplier orders", () => {
 
     it("starts an order on an open project only, and opens it", async () => {
         let created: unknown;
-        renderApp("/execution/supplier-orders", tarek, projects, rate,
+        renderApp("/execution/supplier-orders", tarek, projects, ...editor,
             http.get("/api/supplier-orders", () => HttpResponse.json(page([]))),
             http.post("/api/projects/30/supplier-orders", async ({ request }) => { created = await request.json(); return HttpResponse.json(order(), { status: 201 }); }),
             http.get("/api/supplier-orders/7", () => HttpResponse.json(order())));
@@ -84,7 +86,7 @@ describe("supplier orders", () => {
 
     it("works out a row's amount and the totals as they are typed, and saves the whole order", async () => {
         let saved: { content: { rows: unknown[] }; updatedAt: string; supplierName: string | null } | undefined;
-        renderApp("/execution/supplier-orders/7", tarek, rate,
+        renderApp("/execution/supplier-orders/7", tarek, ...editor,
             http.get("/api/supplier-orders/7", () => HttpResponse.json(order())),
             http.put("/api/supplier-orders/7", async ({ request }) => {
                 saved = await request.json() as typeof saved;
@@ -107,6 +109,9 @@ describe("supplier orders", () => {
         const totals = screen.getByRole("region", { name: "Totals" });
         expect(within(totals).getByText(/^Total ·/).closest("div")).toHaveTextContent("$252.00");
         expect(within(totals).getByText(/^In LBP ·/).closest("div")).toHaveTextContent("22,554,000 LBP");
+        expect(within(totals).getByText("1 USD = 89,500 LBP")).toBeInTheDocument();
+        // no tax or discount on the whole order (owner, 29 Dec 2026)
+        expect(within(totals).queryByText(/^(Tax|Discount) ·/)).not.toBeInTheDocument();
 
         // the supplier is optional, and sent trimmed when given
         await userEvent.type(screen.getByRole("textbox", { name: "Supplier (optional)" }), "  SIAB Electric ");
@@ -120,7 +125,7 @@ describe("supplier orders", () => {
 
     it("works out the writer's share beside the total, from the rows or the whole table but not both", async () => {
         let saved: { content: SupplierOrder["content"] } | undefined;
-        renderApp("/execution/supplier-orders/7", tarek, rate,
+        renderApp("/execution/supplier-orders/7", tarek, ...editor,
             http.get("/api/supplier-orders/7", () => HttpResponse.json(order())),
             http.put("/api/supplier-orders/7", async ({ request }) => {
                 saved = await request.json() as typeof saved;
@@ -157,7 +162,7 @@ describe("supplier orders", () => {
     });
 
     it("adjusts the unit price when an amount is typed over a quantity and price, as the expenses sheet does", async () => {
-        renderApp("/execution/supplier-orders/7", tarek, rate, http.get("/api/supplier-orders/7", () => HttpResponse.json(order())));
+        renderApp("/execution/supplier-orders/7", tarek, ...editor, http.get("/api/supplier-orders/7", () => HttpResponse.json(order())));
         await screen.findByRole("heading", { name: /PO-2026-007/ });
         await userEvent.type(screen.getByRole("textbox", { name: /^Quantity.*row 1$/ }), "4");
         await userEvent.keyboard("{Enter}");
@@ -175,7 +180,7 @@ describe("supplier orders", () => {
     });
 
     it("renames, adds, moves and removes columns in the header, and keeps the ones every order has", async () => {
-        renderApp("/execution/supplier-orders/7", tarek, rate, http.get("/api/supplier-orders/7", () => HttpResponse.json(order())));
+        renderApp("/execution/supplier-orders/7", tarek, ...editor, http.get("/api/supplier-orders/7", () => HttpResponse.json(order())));
         await screen.findByRole("heading", { name: /PO-2026-007/ });
         const english = () => screen.getAllByRole("textbox", { name: /^Column \d+, English name$/ }).map((i) => (i as HTMLInputElement).value);
         expect(english()).toEqual(["Product Code", "Quantity", "Unit Price", "Amount", "My share %"]);
@@ -216,7 +221,7 @@ describe("supplier orders", () => {
                 rows: [{ quantity: 2, unitPrice: 3, discount: null, amount: null, myShare: null, cells: { code: "ALP-6114" } }],
             },
         });
-        renderApp("/execution/supplier-orders/7", tarek, rate, http.get("/api/supplier-orders/7", () => HttpResponse.json(filled)));
+        renderApp("/execution/supplier-orders/7", tarek, ...editor, http.get("/api/supplier-orders/7", () => HttpResponse.json(filled)));
         await screen.findByRole("heading", { name: /PO-2026-007/ });
         const english = () => screen.getAllByRole("textbox", { name: /^Column \d+, English name$/ }).map((i) => (i as HTMLInputElement).value);
 
@@ -239,8 +244,49 @@ describe("supplier orders", () => {
         expect(english()).toEqual(["Quantity", "Unit Price", "Amount", "My share %"]);
     });
 
-    it("lets a closed project's order be read and printed, not changed", async () => {
+    it("shows the client's PDF as the order is typed, without the writer's share", async () => {
+        const drawn: SupplierOrder["content"][] = [];
         renderApp("/execution/supplier-orders/7", tarek, rate,
+            http.get("/api/supplier-orders/7", () => HttpResponse.json(order())),
+            http.post("/api/supplier-orders/7/preview", async ({ request }) => {
+                drawn.push((await request.json() as { content: SupplierOrder["content"] }).content);
+                return HttpResponse.json({ pages: drawn.length === 1 ? ["AAAA"] : ["BBBB", "CCCC"] });
+            }));
+        expect(await screen.findByRole("img", { name: "Client's PDF, page 1 of 1" })).toHaveAttribute("src", "data:image/png;base64,AAAA");
+
+        await userEvent.type(screen.getByRole("textbox", { name: /^Amount.*row 1$/ }), "1000");
+        await userEvent.type(screen.getByRole("textbox", { name: /^My share %.*row 1$/ }), "10");
+        expect(await screen.findByRole("img", { name: "Client's PDF, page 2 of 2" })).toHaveAttribute("src", "data:image/png;base64,CCCC");
+        expect(drawn.at(-1)!.rows).toEqual([{ quantity: null, unitPrice: null, discount: null, amount: 1000, myShare: null, cells: {} }]);
+
+        // something that can't be printed: the last one stays up
+        const names = [screen.getByRole("textbox", { name: "Column 1, English name" }), screen.getByRole("textbox", { name: "Column 1, Arabic name" })];
+        for (const name of names) await userEvent.clear(name);
+        expect(await screen.findByText("Waiting: something above needs fixing")).toBeInTheDocument();
+        expect(screen.getByRole("img", { name: "Client's PDF, page 2 of 2" })).toBeInTheDocument();
+    });
+
+    it("downloads the client's PDF, or the writer's own copy with their share", async () => {
+        URL.createObjectURL = vi.fn(() => "blob:order");
+        URL.revokeObjectURL = vi.fn();
+        const asked: (string | null)[] = [];
+        renderApp("/execution/supplier-orders/7", tarek, ...editor,
+            http.get("/api/supplier-orders/7", () => HttpResponse.json(order())),
+            http.get("/api/supplier-orders/7/pdf", ({ request }) => {
+                asked.push(new URL(request.url).searchParams.get("myShare"));
+                return new HttpResponse("%PDF", { headers: { "content-type": "application/pdf" } });
+            }));
+        await screen.findByRole("heading", { name: /PO-2026-007/ });
+        await userEvent.click(screen.getByRole("button", { name: "Download PDF" }));
+        await userEvent.click(await screen.findByRole("button", { name: /For the client/ }));
+        await waitFor(() => expect(asked).toEqual([null]));
+        await userEvent.click(screen.getByRole("button", { name: "Download PDF" }));
+        await userEvent.click(await screen.findByRole("button", { name: /My copy/ }));
+        await waitFor(() => expect(asked).toEqual([null, "true"]));
+    });
+
+    it("lets a closed project's order be read and printed, not changed", async () => {
+        renderApp("/execution/supplier-orders/7", tarek, ...editor,
             http.get("/api/supplier-orders/7", () => HttpResponse.json(order({ project: closedProject, canEdit: false }))));
         await screen.findByRole("heading", { name: /PO-2026-007/ });
         expect(screen.getByText(/completed or archived/)).toBeInTheDocument();

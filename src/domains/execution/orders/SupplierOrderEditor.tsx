@@ -13,16 +13,19 @@ import DateInput from "@/shared/components/Forms/DateInput";
 import { FieldError } from "@/shared/components/Forms/Field";
 import NumberField from "@/shared/components/Forms/NumberField";
 import Select from "@/shared/components/Forms/Select";
+import MenuButton from "@/shared/components/Overlays/MenuButton";
 import Modal from "@/shared/components/Overlays/Modal";
-import { AMOUNT, BOQ_PERCENT, WHOLE_AMOUNT, type NumberShape } from "@/shared/format/limits";
+import { BOQ_PERCENT, type NumberShape } from "@/shared/format/limits";
 import { exact } from "@/shared/format/money";
 import { fmtDateY, fmtNumber } from "@/shared/format/time";
 import { useFormErrors } from "@/shared/hooks/useFormErrors";
 import Icon from "@/shared/icons/Icon";
+import type { IconName } from "@/shared/icons/icons";
 import { cx } from "@/shared/utils/cx";
 import {
-    converted, draftErrors, forSave, hasRowShares, MAX_SUPPLIER, otherCurrency, rowDraftOf, rowDraftUsed, rowOf, totalsOf, withBlankRows, type RowDraft,
+    converted, draftErrors, forPreview, forSave, hasRowShares, MAX_SUPPLIER, otherCurrency, rowDraftOf, rowDraftUsed, rowOf, totalsOf, withBlankRows, type RowDraft,
 } from "./orderDraft";
+import OrderPreview from "./OrderPreview";
 import OrderSheet from "./OrderSheet";
 import {
     orderPdfUrl, useDeleteSupplierOrder, useDuplicateSupplierOrder, useLbpRate, useSaveSupplierOrder, useSupplierOrder,
@@ -81,6 +84,12 @@ function OrderEditor({ order: initial }: { order: SupplierOrder }) {
         if (draft.supplierName.trim().length > MAX_SUPPLIER) found.supplierName = `At most ${MAX_SUPPLIER} characters.`;
         return found;
     }, [draft]);
+    // what the client's PDF is drawn from, or null while something typed can't be printed
+    const preview = useMemo(() => {
+        const content = forPreview(contentOf(draft));
+        if (draft.supplierName.trim().length > MAX_SUPPLIER || Object.keys(draftErrors(content)).length > 0) return null;
+        return { supplierName: draft.supplierName.trim() || null, currency: draft.currency, orderDate: draft.orderDate, content };
+    }, [draft]);
     const apiErrors = save.error ? sheetErrors(toApiError(save.error).fieldErrors, draft.rows) : {};
     const conflict = save.error != null && isStatus(save.error, 409);
     const show = (at: string) => errors.show(at, problems[at]) ?? (dirty ? undefined : apiErrors[at]);
@@ -115,14 +124,15 @@ function OrderEditor({ order: initial }: { order: SupplierOrder }) {
         if (next) toast({ text: "Order saved", sub: next.number, icon: "checkCircle" });
     }
 
-    /** The PDF is the saved order, so changes are saved first. */
-    async function withPdf(action: "print" | "download") {
+    /** The PDF is the saved order, so changes are saved first. The client's has no My share; the writer's own copy does. */
+    async function withPdf(action: "print" | "download", myShare: boolean) {
         const current = await saveNow();
         if (!current) return;
-        const name = `${current.number.toLowerCase()}.pdf`;
+        const name = `${current.number.toLowerCase()}${myShare ? "-my-share" : ""}.pdf`;
+        const params = myShare ? { myShare } : undefined;
         try {
-            if (action === "print") await printFile(orderPdfUrl(current.id), undefined, name);
-            else await downloadFile(orderPdfUrl(current.id), name);
+            if (action === "print") await printFile(orderPdfUrl(current.id), params, name);
+            else await downloadFile(orderPdfUrl(current.id), name, params);
         } catch (e) {
             toast({ text: "The PDF couldn't be made", sub: toApiError(e).message, icon: "alert" });
         }
@@ -134,6 +144,22 @@ function OrderEditor({ order: initial }: { order: SupplierOrder }) {
             onError: (e) => toast({ text: "The order couldn't be copied", sub: toApiError(e).message, icon: "alert" }),
         });
     }
+
+    /** Print or Download, each for the client or as the writer's own copy. */
+    const pdfMenu = (action: "print" | "download", icon: IconName, text: string) => (
+        <MenuButton icon={icon} text={text} label={text} buttonClass="btn" align="right" width={230}>
+            {(close) => (
+                <>
+                    <button className="pop-item" disabled={save.isPending} onClick={() => { close(); void withPdf(action, false); }}>
+                        <Icon name="file" /><span>For the client<small className="po-copy">Without My share</small></span>
+                    </button>
+                    <button className="pop-item" disabled={save.isPending} onClick={() => { close(); void withPdf(action, true); }}>
+                        <Icon name="lock" /><span>My copy<small className="po-copy">With My share</small></span>
+                    </button>
+                </>
+            )}
+        </MenuButton>
+    );
 
     const totals = totalsOf(contentOf(draft), draft.currency);
     const rowCount = draft.rows.filter(rowDraftUsed).length;
@@ -149,8 +175,8 @@ function OrderEditor({ order: initial }: { order: SupplierOrder }) {
                 title={<span className="mono">{saved.number}</span>}
                 sub={<>{saved.project.title} · {saved.project.code} · by {saved.createdBy.name}{dirty ? " · Unsaved changes" : ` · Saved ${fmtDateY(saved.updatedAt)}`}</>}
                 actions={<div className="row wrap" style={{ gap: 8 }}>
-                    <button className="btn" onClick={() => void withPdf("print")} disabled={save.isPending}><Icon name="print" />Print</button>
-                    <button className="btn" onClick={() => void withPdf("download")} disabled={save.isPending}><Icon name="download" />Download PDF</button>
+                    {pdfMenu("print", "print", "Print")}
+                    {pdfMenu("download", "download", "Download PDF")}
                     {editable && <button className="btn" onClick={onDuplicate} disabled={duplicate.isPending}><Icon name="file" />Duplicate</button>}
                     {editable && <button className="btn btn-quiet" onClick={() => setDeleting(true)} aria-label="Delete this order"><Icon name="trash" /></button>}
                     {editable && <button className="btn btn-primary" onClick={() => void onSave()} disabled={save.isPending || !dirty}>{save.isPending ? "Saving…" : dirty ? "Save" : "Saved"}</button>}
@@ -247,23 +273,12 @@ function OrderEditor({ order: initial }: { order: SupplierOrder }) {
                         </div>
                         <dl className="po-totals">
                             <TotalLine en="Item count" ar="عدد الأصناف" value={fmtNumber(totals.itemCount)} />
-                            <TotalLine en="Sum" ar="المجموع" value={fmt(totals.sum)} />
-                            <div className="po-total-line">
-                                <dt><label htmlFor="po-tax">Tax · <span dir="rtl">الضريبة</span></label></dt>
-                                <dd><Num id="po-tax" value={draft.content.tax} shape={draft.currency === "LBP" ? WHOLE_AMOUNT : AMOUNT} zero
-                                    onChange={(v) => setContent((c) => ({ ...c, tax: v ?? 0 }))} /></dd>
-                            </div>
-                            <div className="po-total-line">
-                                <dt><label htmlFor="po-discount">Discount · <span dir="rtl">الحسم</span></label></dt>
-                                <dd><Num id="po-discount" value={draft.content.discount} shape={draft.currency === "LBP" ? WHOLE_AMOUNT : AMOUNT} zero
-                                    onChange={(v) => setContent((c) => ({ ...c, discount: v ?? 0 }))} />
-                                    <FieldError message={show("content.discount")} /></dd>
-                            </div>
                             <TotalLine en="Total" ar="الإجمالي" value={fmt(totals.total)} strong />
                             <TotalLine en={`In ${otherCurrency(draft.currency)}`} ar={draft.currency === "LBP" ? "بالدولار" : "بالليرة"}
                                 value={other != null ? fmt(other, otherCurrency(draft.currency)) : "No rate for this date"}
-                                hint={rate.data?.lbpPerUsd ? `At ${fmtNumber(rate.data.lbpPerUsd)} LBP per dollar, the company's rate from ${fmtDateY(rate.data.effectiveFrom!)}` : undefined} />
-                            <TotalLine en="My share" ar="حصتي" value={fmt(totals.myShare)} hint="Not part of the total, and not printed on the order" />
+                                hint={rate.data?.lbpPerUsd ? `1 USD = ${fmtNumber(rate.data.lbpPerUsd)} LBP` : undefined} />
+                            <TotalLine en="My share" ar="حصتي" value={fmt(totals.myShare)} />
+                            <FieldError message={show("content")} />
                         </dl>
                     </div>
                     <div className="panel-body po-words">
@@ -273,6 +288,8 @@ function OrderEditor({ order: initial }: { order: SupplierOrder }) {
                     </div>
                 </section>
             </fieldset>
+
+            <OrderPreview id={saved.id} order={preview} />
 
             {deleting && <DeleteOrderModal order={saved} onClose={() => setDeleting(false)} onDeleted={() => navigate(LIST)} />}
         </div>

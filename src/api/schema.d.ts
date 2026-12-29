@@ -20399,7 +20399,9 @@ export interface paths {
         };
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    myShare?: boolean;
+                };
                 header?: never;
                 path: {
                     id: number;
@@ -20419,6 +20421,51 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/supplier-orders/{id}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["SaveSupplierOrderRequest"];
+                    "application/json": components["schemas"]["SaveSupplierOrderRequest"];
+                    "text/json": components["schemas"]["SaveSupplierOrderRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SupplierOrderPreviewResponse"];
+                        "text/json": components["schemas"]["SupplierOrderPreviewResponse"];
+                        "text/plain": components["schemas"]["SupplierOrderPreviewResponse"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -32634,21 +32681,20 @@ export interface components {
         SupplierOrderColumnKind: "text" | "number" | "quantity" | "unit_price" | "discount" | "amount" | "my_share";
         SupplierOrderContent: {
             columns: components["schemas"]["SupplierOrderColumn"][];
-            /** Format: double */
-            discount: number;
             fields: components["schemas"]["SupplierOrderField"][];
             /** Format: double */
             myShare: number;
             note: null | string;
             rows: components["schemas"]["SupplierOrderRow"][];
-            /** Format: double */
-            tax: number;
         };
         SupplierOrderField: {
             direction: components["schemas"]["TextDirection"];
             labelAr: null | string;
             labelEn: null | string;
             value: null | string;
+        };
+        SupplierOrderPreviewResponse: {
+            pages: string[];
         };
         SupplierOrderProjectResponse: {
             code: string;
@@ -32725,8 +32771,6 @@ export interface components {
         };
         SupplierOrderTotalsResponse: {
             /** Format: double */
-            discount: number;
-            /** Format: double */
             itemCount: number;
             /** Format: double */
             lbpPerUsd: null | number;
@@ -32739,10 +32783,6 @@ export interface components {
             rateFrom: null | string;
             /** Format: int32 */
             rows: number;
-            /** Format: double */
-            sum: number;
-            /** Format: double */
-            tax: number;
             /** Format: double */
             total: number;
         };
