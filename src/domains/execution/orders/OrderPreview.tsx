@@ -12,7 +12,7 @@ export default function OrderPreview({ id, order }: { id: number; order: SaveSup
     const typed = useDebounce({ value: order, debounceTimeMs: 600 });
     const preview = useOrderPreview(id, typed);
     const pages = preview.data;
-    const state = order == null ? "Waiting: something above needs fixing" : order !== typed || preview.isFetching ? "Updating…" : "Up to date";
+    const state = order == null ? "Waiting: something above needs fixing" : order !== typed || preview.isFetching ? "Updating…" : pages ? "Up to date" : "";
     return (
         <section className="panel mt" aria-labelledby="po-preview">
             <div className="panel-head">
@@ -24,7 +24,7 @@ export default function OrderPreview({ id, order }: { id: number; order: SaveSup
             </div>
             <div className="po-pages">
                 {loadFailed(preview) ? <LoadError error={preview.error} retry={() => preview.refetch()} what="the preview" />
-                    : pages ? pages.map((page, i) => <img key={i} src={`data:image/png;base64,${page}`} alt={`Client's PDF, page ${i + 1} of ${pages.length}`} />)
+                    : pages ? pages.map((page, i) => <img key={i} src={`data:image/webp;base64,${page}`} alt={`Client's PDF, page ${i + 1} of ${pages.length}`} />)
                         : <SkeletonLines lines={8} />}
             </div>
         </section>

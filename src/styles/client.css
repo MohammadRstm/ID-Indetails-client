@@ -2244,7 +2244,7 @@ img.talent-cv { height: auto; max-height: 68vh; object-fit: contain; }
 .po-copy { display: block; font-size: 11px; color: var(--ink-3); }
 /* the client's PDF, drawn page by page: a sheet of paper on the desk, white in dark mode too */
 .po-preview-state { font-size: 12px; color: var(--ink-3); white-space: nowrap; }
-.po-pages { padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 16px; background: var(--surface-3); border-radius: 0 0 10px 10px; }
+.po-pages { padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 16px; background: var(--surface-3); border-radius: 0 0 var(--r2) var(--r2); }
 .po-pages img { display: block; width: 100%; max-width: 820px; aspect-ratio: 210 / 297; background: #fff; box-shadow: 0 1px 6px rgb(0 0 0 / .18); }
 .po-pages > :not(img) { width: 100%; max-width: 820px; }
 @media (max-width: 760px) {

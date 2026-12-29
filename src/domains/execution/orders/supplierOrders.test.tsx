@@ -252,11 +252,11 @@ describe("supplier orders", () => {
                 drawn.push((await request.json() as { content: SupplierOrder["content"] }).content);
                 return HttpResponse.json({ pages: drawn.length === 1 ? ["AAAA"] : ["BBBB", "CCCC"] });
             }));
-        expect(await screen.findByRole("img", { name: "Client's PDF, page 1 of 1" })).toHaveAttribute("src", "data:image/png;base64,AAAA");
+        expect(await screen.findByRole("img", { name: "Client's PDF, page 1 of 1" })).toHaveAttribute("src", "data:image/webp;base64,AAAA");
 
         await userEvent.type(screen.getByRole("textbox", { name: /^Amount.*row 1$/ }), "1000");
         await userEvent.type(screen.getByRole("textbox", { name: /^My share %.*row 1$/ }), "10");
-        expect(await screen.findByRole("img", { name: "Client's PDF, page 2 of 2" })).toHaveAttribute("src", "data:image/png;base64,CCCC");
+        expect(await screen.findByRole("img", { name: "Client's PDF, page 2 of 2" })).toHaveAttribute("src", "data:image/webp;base64,CCCC");
         expect(drawn.at(-1)!.rows).toEqual([{ quantity: null, unitPrice: null, discount: null, amount: 1000, myShare: null, cells: {} }]);
 
         // something that can't be printed: the last one stays up
