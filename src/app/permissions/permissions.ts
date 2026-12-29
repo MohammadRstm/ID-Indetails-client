@@ -23,6 +23,8 @@ export type Permissions = {
     role: Role;
     /** Their own domain; null for super admins. */
     homeDomain: Domain | null;
+    /** A Design employee who also works in Execution: Design stays their home, and they may enter both. */
+    isHybrid: boolean;
     /** The businesses they may enter: their own, plus any a domain-limited grant opens. */
     visibleDomains: Domain[];
     /** They may enter the Website area: website staff, super admins, or anyone given a website permission. */
@@ -50,7 +52,7 @@ export type Permissions = {
     hasCompanyArea: boolean;
 };
 
-export function permissionsOf(user: Pick<CurrentUser, "role" | "domain" | "visibleDomains" | "permissions">): Permissions {
+export function permissionsOf(user: Pick<CurrentUser, "role" | "domain" | "isHybrid" | "visibleDomains" | "permissions">): Permissions {
     const held = new Set(user.permissions);
     const visible = DOMAINS.filter((d) => user.visibleDomains.includes(d));
     const role = (["super_admin", "admin", "employee"].includes(user.role) ? user.role : "employee") as Role;
@@ -59,6 +61,7 @@ export function permissionsOf(user: Pick<CurrentUser, "role" | "domain" | "visib
     return {
         role,
         homeDomain: user.domain === "design" || user.domain === "execution" ? user.domain : null,
+        isHybrid: user.isHybrid,
         visibleDomains: visible,
         has,
         hasAny: (...codes) => codes.some(has),

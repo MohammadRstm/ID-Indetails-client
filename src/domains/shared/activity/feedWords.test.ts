@@ -186,6 +186,12 @@ describe("what the activity feed says", () => {
         expect(taken("supervision_withdrawal_removed", null)).toBe("removed a record of supervision taken from Achrafieh Towers lobby");
     });
 
+    it("says when a Design employee starts and stops working in Execution too", () => {
+        const both = (isHybrid: boolean) => say(event("employee_hybrid_changed", { project: null, client: null, subjectType: "user", subjectId: 9, payload: { isHybrid } }));
+        expect(both(true)).toBe("let Yara Mansour work in Execution too");
+        expect(both(false)).toBe("set Yara Mansour to work in Design only");
+    });
+
     it("words a client portal publish with what it changed, when the event says", () => {
         const published = (payload: Record<string, unknown> | null) => feedWords(event("portal_published", { payload }), names);
         expect(published({ added: 2, updated: 1, removed: 1 })).toEqual({ icon: "send", text: "published the client portal of Beit Misk show apartment (2 new, 1 updated, 1 removed)" });

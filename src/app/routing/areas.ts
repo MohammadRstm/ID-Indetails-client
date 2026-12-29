@@ -24,7 +24,15 @@ export function areasOf(permissions: Permissions): Area[] {
     return areas;
 }
 
+/**
+ * A hybrid employee who reaches the two businesses and nothing else: they start on Design's Home like any Design
+ * employee, and go from one business to the other with one button instead of the launcher.
+ */
+export function switchesBusiness(permissions: Permissions): boolean {
+    return permissions.isHybrid && areasOf(permissions).length === 2;
+}
+
 /** More than one area: they start on the launcher and have "Home" at the bottom of the sidebar. */
 export function hasSeveralAreas(permissions: Permissions): boolean {
-    return areasOf(permissions).length > 1;
+    return areasOf(permissions).length > 1 && !switchesBusiness(permissions);
 }

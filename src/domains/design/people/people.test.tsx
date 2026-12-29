@@ -4,6 +4,7 @@ import { http, HttpResponse } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { P } from "@/app/permissions/codes";
 import { people, peopleHandlers } from "@/test/fixtures/people";
+import siteRecordsJson from "@/test/fixtures/site/siteRecords.json";
 import { work, workHandlers } from "@/test/fixtures/work";
 import { MONEY_AND_HIRING, personas, withPermissions } from "@/test/personas";
 import { renderApp } from "@/test/renderApp";
@@ -146,6 +147,32 @@ describe("Add employee", () => {
         }]);
     });
 
+    it("lets a new Design employee work in Execution too, for someone who sees both businesses", async () => {
+        const bodies: unknown[] = [];
+        renderApp("/design/people?invite=1", withPermissions(personas.superAdmin, { revoke: [P.EMPLOYEE_PAY_MANAGE] }), sendsTo(bodies), ...peopleHandlers);
+        const dialog = await screen.findByRole("dialog", { name: "Add employee" });
+        await userEvent.type(within(dialog).getByLabelText("Work email"), "amara@id-indetails.test");
+        await userEvent.click(within(dialog).getByRole("checkbox", { name: /Also works in Execution/ }));
+        // an admin belongs to one business: the choice goes, and comes back as it was for an employee
+        await userEvent.click(within(dialog).getByRole("tab", { name: "Admin" }));
+        expect(within(dialog).queryByRole("checkbox", { name: /Also works in Execution/ })).not.toBeInTheDocument();
+        await userEvent.click(within(dialog).getByRole("tab", { name: "Employee" }));
+        expect(within(dialog).getByRole("checkbox", { name: /Also works in Execution/ })).toBeChecked();
+        await userEvent.click(within(dialog).getByLabelText("Department"));
+        await userEvent.click(screen.getByRole("option", { name: "Interiors" }));
+        await userEvent.click(within(dialog).getByRole("button", { name: "Send invitation" }));
+
+        const sent = await screen.findByRole("dialog", { name: "Invitation sent" });
+        expect(sent).toHaveTextContent("Design and Execution");
+        expect(bodies).toEqual([expect.objectContaining({ role: "employee", domainCode: "design", isHybrid: true })]);
+    });
+
+    it("doesn't offer working in both businesses to an admin of one", async () => {
+        renderApp("/design/people?invite=1", nadia, ...peopleHandlers);
+        const dialog = await screen.findByRole("dialog", { name: "Add employee" });
+        expect(within(dialog).queryByRole("checkbox", { name: /Also works in Execution/ })).not.toBeInTheDocument();
+    });
+
     it("leaves pay out without employee:pay_manage", async () => {
         const bodies: unknown[] = [];
         renderApp("/design/people?invite=1", withPermissions(nadia, { revoke: [P.EMPLOYEE_PAY_MANAGE] }), sendsTo(bodies), ...peopleHandlers);
@@ -263,6 +290,41 @@ describe("Someone's profile", () => {
         expect(screen.getByRole("button", { name: "Export timesheet" })).toBeInTheDocument();
         // the hours balance is a company matter
         expect(screen.queryByText("Hours balance")).not.toBeInTheDocument();
+    });
+
+    describe("when they work in both businesses", () => {
+        const hybrid = http.get("/api/employees/9", () => HttpResponse.json({ ...yara, isHybrid: true }));
+        const onSites = [
+            http.get("/api/employees/9/site-records", () => HttpResponse.json(siteRecordsJson)),
+            http.get("/api/site-logs", () => HttpResponse.json({ items: [], page: 1, pageSize: 25, totalCount: 0 })),
+        ];
+
+        it("shows a super admin each side, starting with the business being looked at", async () => {
+            renderApp("/design/people/9", personas.superAdmin, hybrid, ...onSites, ...peopleHandlers);
+            expect(await screen.findByText("Design and Execution")).toBeInTheDocument();
+            expect(await screen.findByText("Hours per week")).toBeInTheDocument();
+            const sides = screen.getByRole("tablist", { name: "Their work in" });
+            await userEvent.click(within(sides).getByRole("tab", { name: "Execution" }));
+            expect(await screen.findByText("Total recorded")).toBeInTheDocument();
+            expect(screen.queryByText("Hours per week")).not.toBeInTheDocument();
+            expect(screen.queryByRole("button", { name: "Export timesheet" })).not.toBeInTheDocument();
+        });
+
+        it("shows a Design admin their Design work only", async () => {
+            renderApp("/design/people/9", nadia, hybrid, ...peopleHandlers);
+            expect(await screen.findByText("Hours per week")).toBeInTheDocument();
+            expect(screen.queryByRole("tablist", { name: "Their work in" })).not.toBeInTheDocument();
+            expect(screen.getByRole("button", { name: "Edit profile" })).toBeInTheDocument();
+        });
+
+        it("shows an Execution admin what they did on sites, without their hours or their account to change", async () => {
+            renderApp("/execution/people/9", personas.executionAdmin, hybrid, ...onSites, ...peopleHandlers);
+            expect(await screen.findByText("Total recorded")).toBeInTheDocument();
+            expect(screen.queryByRole("tablist", { name: "Their work in" })).not.toBeInTheDocument();
+            expect(screen.queryByText("Hours per week")).not.toBeInTheDocument();
+            expect(screen.getByRole("button", { name: "Send message" })).toBeInTheDocument();
+            for (const name of ["Edit profile", "Permissions", "More actions"]) expect(screen.queryByRole("button", { name })).not.toBeInTheDocument();
+        });
     });
 
     it("shows one overtime figure when the API leaves out what made up missing hours", async () => {

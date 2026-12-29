@@ -3,8 +3,8 @@ import { openContact } from "@/app/contact/contact";
 import { P } from "@/app/permissions/codes";
 import { accessLabel } from "@/app/permissions/permissions";
 import { usePermissions } from "@/app/permissions/usePermissions";
-import { hasSeveralAreas } from "@/app/routing/areas";
-import { homePath } from "@/app/routing/home";
+import { AREAS, hasSeveralAreas, switchesBusiness } from "@/app/routing/areas";
+import { domainHome, homePath } from "@/app/routing/home";
 import { companyNav, domainNav, leadsNav, socialNav, talentNav, websiteNav, type NavItem } from "@/app/routing/routeTable";
 import { fullName, useCurrentUser, useSession } from "@/app/session/useSession";
 import Avatar from "@/shared/components/Identity/Avatar";
@@ -59,6 +59,8 @@ export default function Sidebar({ area }: { area: ShellArea }) {
     const canLog = domain === "design" && permissions.hasAll(P.WORK_ENTRY_CREATE, P.WORK_ENTRY_VIEW_OWN);
     const peopleItem = items.find((item) => item.key === "people");
     const profilePath = myProfilePath(permissions, area, user.id);
+    // a hybrid employee goes straight from one business to the other
+    const otherBusiness = switchesBusiness(permissions) ? (domain === "execution" ? "design" : "execution") : null;
     const settingsItem = workspace.find((item) => item.key === "settings");
     // Settings → Contact where the person has Settings, otherwise the Contact window
     const contact = () => {
@@ -121,6 +123,14 @@ export default function Sidebar({ area }: { area: ShellArea }) {
                     <button className="btn btn-primary btn-block" onClick={() => { tip.hide(); navigate("/company"); }} {...nameTip("Home")}>
                         <Icon name="home" />
                         <span className="side-cta-label">Home</span>
+                    </button>
+                </div>
+            )}
+            {otherBusiness && (
+                <div className="side-cta side-home">
+                    <button className="btn btn-primary btn-block" onClick={() => { tip.hide(); navigate(domainHome(permissions, otherBusiness)); }} {...nameTip(`Go to ${AREAS[otherBusiness].label}`)}>
+                        <Icon name={AREAS[otherBusiness].icon} />
+                        <span className="side-cta-label">Go to {AREAS[otherBusiness].label}</span>
                     </button>
                 </div>
             )}

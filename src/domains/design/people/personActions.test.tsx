@@ -113,6 +113,63 @@ describe("Someone's account", () => {
         await waitFor(() => expect(sent).toEqual([{ domainCode: "execution", teamId: 20 }]));
     });
 
+    it("can be let to work in Execution too", async () => {
+        const { sent, handler } = recording("put", "/api/employees/:id/hybrid");
+        renderApp("/design/people/9", rana, handler, ...peopleHandlers);
+        await menu();
+        await userEvent.click(screen.getByRole("button", { name: "Also work in Execution…" }));
+        const dialog = await screen.findByRole("dialog", { name: "Also work in Execution" });
+        expect(within(dialog).getByText(/Their department, pay, working hours and time off stay Design's/)).toBeInTheDocument();
+        await userEvent.click(within(dialog).getByRole("button", { name: "Also work in Execution" }));
+        await waitFor(() => expect(sent).toEqual([{ isHybrid: true }]));
+        expect(await screen.findByText("Yara Mansour now works in Execution too")).toBeInTheDocument();
+    });
+
+    it("can be kept to Design again, saying that they come off their sites", async () => {
+        const { sent, handler } = recording("put", "/api/employees/:id/hybrid");
+        renderApp("/design/people/9", rana, handler, as({ isHybrid: true }), ...peopleHandlers);
+        await menu();
+        expect(screen.queryByRole("button", { name: "Also work in Execution…" })).not.toBeInTheDocument();
+        await userEvent.click(screen.getByRole("button", { name: "Work in Design only…" }));
+        const dialog = await screen.findByRole("dialog", { name: "Work in Design only" });
+        expect(within(dialog).getByText(/comes off the sites they look after/)).toBeInTheDocument();
+        await userEvent.click(within(dialog).getByRole("button", { name: "Work in Design only" }));
+        await waitFor(() => expect(sent).toEqual([{ isHybrid: false }]));
+    });
+
+    it("says why working in both businesses was refused", async () => {
+        renderApp("/design/people/9", rana,
+            http.put("/api/employees/:id/hybrid", () => HttpResponse.json(
+                { type: "business_rule", code: "hybrid_unchanged", message: "This person already works in both businesses." }, { status: 409 })),
+            ...peopleHandlers);
+        await menu();
+        await userEvent.click(screen.getByRole("button", { name: "Also work in Execution…" }));
+        const dialog = await screen.findByRole("dialog", { name: "Also work in Execution" });
+        await userEvent.click(within(dialog).getByRole("button", { name: "Also work in Execution" }));
+        expect(await within(dialog).findByRole("alert")).toHaveTextContent("This person already works in both businesses.");
+    });
+
+    it("isn't let to work in both by an admin of one business", async () => {
+        renderApp("/design/people/9", personas.designAdmin, ...peopleHandlers);
+        await menu();
+        expect(screen.getByRole("button", { name: "Change role…" })).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Also work in Execution…" })).not.toBeInTheDocument();
+    });
+
+    it("works in one business as an admin: only employees work in both", async () => {
+        renderApp("/design/people/9", rana, as({ role: "admin" }), ...peopleHandlers);
+        await menu();
+        expect(screen.getByRole("button", { name: "Move to Execution…" })).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Also work in Execution…" })).not.toBeInTheDocument();
+    });
+
+    it("says that a new role ends working in both businesses", async () => {
+        renderApp("/design/people/9", rana, as({ isHybrid: true }), ...peopleHandlers);
+        await menu();
+        await userEvent.click(screen.getByRole("button", { name: "Change role…" }));
+        expect(await screen.findByText(/They no longer work in Execution too, and come off their sites\./)).toBeInTheDocument();
+    });
+
     it("can be reactivated, asking whether time away this month is paid", async () => {
         const { sent, handler } = recording("post", "/api/employees/:id/reactivate");
         renderApp("/design/people/9", rana, handler, as({ status: "deactivated", leftOn: "2026-09-15" }), ...peopleHandlers);

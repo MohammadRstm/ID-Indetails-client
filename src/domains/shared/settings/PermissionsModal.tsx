@@ -9,7 +9,7 @@ import LoadError from "@/shared/components/Feedback/LoadError";
 import { SkeletonLines } from "@/shared/components/Feedback/Skeleton";
 import { toast } from "@/shared/components/Feedback/toast";
 import Modal from "@/shared/components/Overlays/Modal";
-import { DOMAIN_LABEL } from "@/shared/format/labels";
+import { worksIn } from "@/shared/format/labels";
 import Icon from "@/shared/icons/Icon";
 import { cx } from "@/shared/utils/cx";
 import { grouped, OWN_WORK, ROLE_LABEL } from "./permissionWords";
@@ -48,8 +48,10 @@ export default function PermissionsModal({ person, onClose }: { person: Target; 
     const overrides = new Map((u?.overrides ?? []).map((o) => [o.code, o]));
     // their business's permissions and the services'; a service's staff only that service's. Admins log no hours.
     const serviceStaff = person.domain === "website" || person.domain === "social" || person.domain === "talent";
+    // a hybrid employee works in both businesses
+    const theirs = u?.isHybrid ? ["design", "execution"] : [person.domain];
     const relevant = (catalog.data ?? []).filter((d) =>
-        (serviceStaff ? d.domain === person.domain : d.domain == null || d.domain === person.domain || d.domain === "website" || d.domain === "social" || d.domain === "leads" || d.domain === "talent")
+        (serviceStaff ? d.domain === person.domain : d.domain == null || theirs.includes(d.domain) || d.domain === "website" || d.domain === "social" || d.domain === "leads" || d.domain === "talent")
         && !(u?.role !== "employee" && OWN_WORK.includes(d.code)));
     const changes: Schemas["PermissionChangeRequest"][] = [
         ...Object.entries(want).filter(([code, on]) => on !== held.has(code)).map(([code, on]) => ({ action: on ? "grant" as const : "revoke" as const, code, reason: reason.trim() || null })),
@@ -117,7 +119,7 @@ export default function PermissionsModal({ person, onClose }: { person: Target; 
     }
 
     return (
-        <Modal size="lg" title={`${person.name}'s permissions`} sub={u ? `${ROLE_LABEL[u.role] ?? u.role}${u.domain ? ` · ${DOMAIN_LABEL[u.domain] ?? u.domain}` : ""}${u.isJoker ? " · custom access" : ""}` : undefined}
+        <Modal size="lg" title={`${person.name}'s permissions`} sub={u ? `${ROLE_LABEL[u.role] ?? u.role}${u.domain ? ` · ${worksIn(u.domain, u.isHybrid)}` : ""}${u.isJoker ? " · custom access" : ""}` : undefined}
             onClose={onClose}
             foot={
                 <>

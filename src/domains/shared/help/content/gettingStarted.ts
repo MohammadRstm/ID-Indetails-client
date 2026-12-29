@@ -1,5 +1,5 @@
 import { P } from "@/app/permissions/codes";
-import { everyone, hasAny, isEmployee, isSuperAdmin, link, links, list, not, note, only, para, severalAreas, step, steps, type Article } from "../helpModel";
+import { everyone, hasAny, isEmployee, isSuperAdmin, link, links, list, not, note, only, para, severalAreas, step, steps, worksInBoth, type Article } from "../helpModel";
 
 export const gettingStarted: Article[] = [
     {
@@ -88,6 +88,24 @@ export const gettingStarted: Article[] = [
             para("The start screen shows your picture, name and email: click your picture to open your profile. Beside the logo are **Messages**, the bell and **Settings** (the light or dark theme is in Settings)."),
             links(link("Open Home", { path: "/company" })),
         ],
+    },
+    {
+        id: "both-businesses",
+        title: "Working in Design and Execution",
+        category: "start",
+        who: worksInBoth,
+        summary: "**Go to Execution**, at the bottom of the sidebar, opens your sites. **Go to Design** brings you back.",
+        ask: ["switch business", "switch to execution", "switch to design", "go to execution", "go to design", "both businesses", "my sites", "hybrid"],
+        blocks: [
+            list(
+                "**Design** is where you start: your projects, the hours you log, your time off and your department.",
+                "**Execution** has the sites you're put on, with their daily logs and labour reports, and supplier orders.",
+                "Your profile shows each side on its own: choose **Design** or **Execution** above your work.",
+            ),
+            para("On a phone, open the menu at the top to find the button. You can also type **Go to Execution** in the search."),
+            links(link("Open my sites", { business: "sites", only: "execution" })),
+        ],
+        related: ["daily-log"],
     },
     {
         id: "notifications",

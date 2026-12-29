@@ -30,6 +30,9 @@ describe("the route table", () => {
         expect(navLabels(personas.designEmployee, "design")).toEqual(["Home", "Projects", "My work", "Requirements", "Meetings", "Calendar", "Time off", "Profile", "Settings"]);
         // site staff: what happens on their sites, the sites themselves, and the meetings they can see
         expect(navLabels(personas.executionEmployee, "execution")).toEqual(["Daily log", "My sites", "Supplier orders", "Calendar", "Profile", "Settings"]);
+        // a hybrid employee has each business's own list
+        expect(navLabels(personas.hybridEmployee, "design")).toEqual(navLabels(personas.designEmployee, "design"));
+        expect(navLabels(personas.hybridEmployee, "execution")).toEqual(navLabels(personas.executionEmployee, "execution"));
         expect(navLabels(personas.superAdmin, "execution"))
             .toEqual(["Dashboard", "Pocket money", "Projects", "Clients", "Daily logs", "Supplier orders", "Financials", "Calendar", "Settings"]);
         expect(companyNav(permissionsOf(personas.superAdmin)).map((i) => i.label))
@@ -118,6 +121,9 @@ describe("the route table", () => {
         expect(homePath(permissionsOf(personas.executionAdmin))).toBe("/execution/overview");
         expect(homePath(permissionsOf(personas.designEmployee))).toBe("/design/log-hours");
         expect(homePath(permissionsOf(personas.executionEmployee))).toBe("/execution/daily-log");
+        // a hybrid employee starts in Design, not on the launcher; given the website too, they have more to choose from
+        expect(homePath(permissionsOf(personas.hybridEmployee))).toBe("/design/log-hours");
+        expect(homePath(permissionsOf(withPermissions(personas.hybridEmployee, { grant: [P.WEBSITE_VIEW] })))).toBe("/company");
         // No report:view: the first thing they can open instead.
         expect(homePath(permissionsOf(withPermissions(personas.designAdmin, { revoke: [P.REPORT_VIEW] })))).toBe("/design/projects");
         // A grant that opens the other domain brings the launcher.

@@ -14,7 +14,7 @@ import { Segmented } from "@/shared/components/Forms/Filters";
 import Select from "@/shared/components/Forms/Select";
 import Avatar from "@/shared/components/Identity/Avatar";
 import Modal from "@/shared/components/Overlays/Modal";
-import { DOMAIN_LABEL } from "@/shared/format/labels";
+import { DOMAIN_LABEL, worksIn } from "@/shared/format/labels";
 import { useFormErrors } from "@/shared/hooks/useFormErrors";
 import Icon from "@/shared/icons/Icon";
 import { cx } from "@/shared/utils/cx";
@@ -81,11 +81,15 @@ export default function InviteModal({ domain: fixed, initialRole = "employee", o
     // a salary's overtime rate follows the salary until it is typed over
     const [typedOvertime, setTypedOvertime] = useState<number | null>(null);
     const [currency, setCurrency] = useState(company?.defaultCurrency ?? "USD");
+    const [alsoExecution, setAlsoExecution] = useState(false);
     const [sent, setSent] = useState<Schemas["InvitationResponse"] | null>(null);
     // admins and super admins are paid a fixed monthly salary, which their invitation must carry
     const fixedSalary = hasFixedSalary(role);
     // site staff log no hours, so they earn no overtime either
     const siteStaff = !fixedSalary && domain === "execution";
+    // only a Design employee can also work in Execution, and only someone who sees both businesses can say so
+    const canBeHybrid = design && role === "employee" && permissions.canSeeDomain("design") && permissions.canSeeDomain("execution");
+    const isHybrid = canBeHybrid && alsoExecution;
     const setsPay = permissions.has(P.EMPLOYEE_PAY_MANAGE);
     // only a Design employee earns overtime at a rate of its own; the API gives everyone else its suggestion
     const setsOvertime = setsPay && !fixedSalary && !siteStaff;
@@ -111,7 +115,7 @@ export default function InviteModal({ domain: fixed, initialRole = "employee", o
         if (emailError || payError || overtimeError || departmentError) return errors.tried();
         invite.mutate({
             email: email.trim(), role, domainCode: role === "super_admin" ? null : domain, teamId: teamId ? +teamId : null,
-            position: position.trim() || null,
+            position: position.trim() || null, ...(isHybrid ? { isHybrid } : {}),
             pay: setsPay ? { amount, currency, ...(setsOvertime ? { overtimeRate } : {}) } : null,
         }, { onSuccess: setSent });
     }
@@ -131,7 +135,7 @@ export default function InviteModal({ domain: fixed, initialRole = "employee", o
                     <Avatar person={{ name: nameFromEmail(sent.email) }} size={44} />
                     <div>
                         <div style={{ fontWeight: 650, fontSize: 14 }}>{sent.email}</div>
-                        <div className="muted">{[position.trim(), team?.name].filter(Boolean).join(" · ") || ACCESS[role].label}</div>
+                        <div className="muted">{[position.trim(), team?.name, isHybrid && worksIn(domain, isHybrid)].filter(Boolean).join(" · ") || ACCESS[role].label}</div>
                     </div>
                     <div className="grow" />
                     <StatusBadge status="invited" />
@@ -231,6 +235,15 @@ export default function InviteModal({ domain: fixed, initialRole = "employee", o
                                     options={(["design", "execution", ...(permissions.hasWebsiteArea ? ["website" as const] : []), ...(permissions.hasSocialArea ? ["social" as const] : []), ...(permissions.hasTalentArea ? ["talent" as const] : [])] as Joins[]).map((d) => ({ value: d, label: DOMAIN_LABEL[d] }))} />
                             </div>
                         ))}
+                        {canBeHybrid && (
+                            <label className="scope-check">
+                                <input type="checkbox" checked={alsoExecution} onChange={(e) => setAlsoExecution(e.target.checked)} />
+                                <span>
+                                    <b>Also works in Execution</b>
+                                    <span className="muted"> - they can be put on sites too. Their department, pay and hours stay Design's.</span>
+                                </span>
+                            </label>
+                        )}
                     </div>
                 </div>
             </div>

@@ -4,6 +4,7 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { downloadFile } from "@/api/download";
 import { errorMessage, isStatus } from "@/api/errors";
 import { P } from "@/app/permissions/codes";
+import type { Domain } from "@/app/permissions/permissions";
 import { usePermissions } from "@/app/permissions/usePermissions";
 import { MissingRecord } from "@/app/pages/NotFound";
 import { useDomain } from "@/app/routing/domainContext";
@@ -23,8 +24,10 @@ import Empty from "@/shared/components/Feedback/Empty";
 import LoadError from "@/shared/components/Feedback/LoadError";
 import Skeleton, { SkeletonLines } from "@/shared/components/Feedback/Skeleton";
 import DateInput from "@/shared/components/Forms/DateInput";
+import { Segmented } from "@/shared/components/Forms/Filters";
 import { toast } from "@/shared/components/Feedback/toast";
 import ProfilePicture from "@/shared/components/Identity/ProfilePicture";
+import { DOMAIN_LABEL, worksIn } from "@/shared/format/labels";
 import { money } from "@/shared/format/money";
 import { quarterOf, quarterStart } from "@/shared/format/periods";
 import { dayKey, fmtDate, fmtDateY, fmtDayDateY, fmtDur, fmtH, fmtNumber, relDay } from "@/shared/format/time";
@@ -70,7 +73,7 @@ export function PersonProfilePage() {
     const e = employee.data;
     if (!e) return <ProfileSkeleton />;
     return (
-        <Profile self={false} person={{ id: e.id, firstName: e.firstName, lastName: e.lastName, email: e.email, phone: e.phone, photoFileId: e.photoFileId, position: e.position, team: e.team, domain: e.domain }}
+        <Profile self={false} person={{ id: e.id, firstName: e.firstName, lastName: e.lastName, email: e.email, phone: e.phone, photoFileId: e.photoFileId, position: e.position, team: e.team, domain: e.domain, isHybrid: e.isHybrid }}
             extra={{ online: e.online, lastSeenAt: e.lastSeenAt, joinedOn: e.joinedOn, leftOn: e.leftOn, status: e.status, role: e.role, isJoker: e.isJoker, sessionsRevokedAt: e.sessionsRevokedAt }} />
     );
 }
@@ -79,7 +82,7 @@ export function PersonProfilePage() {
 export function MyProfilePage() {
     const me = useCurrentUser();
     return (
-        <Profile self person={{ id: me.id, firstName: me.firstName, lastName: me.lastName, email: me.email, phone: me.phone, photoFileId: me.photoFileId, position: me.position, team: me.team, domain: me.domain }}
+        <Profile self person={{ id: me.id, firstName: me.firstName, lastName: me.lastName, email: me.email, phone: me.phone, photoFileId: me.photoFileId, position: me.position, team: me.team, domain: me.domain, isHybrid: me.isHybrid }}
             extra={{ online: true, joinedOn: me.joinedOn }} />
     );
 }
@@ -113,8 +116,15 @@ function Profile({ person, self, extra }: { person: ProfilePerson; self: boolean
     const [accessLinked, setViewingMine] = useUrlFlag("access");
     const name = fullNameOf(person);
     const first = name.split(" ")[0];
-    const execution = person.domain === "execution";
     const seesWork = self || permissions.has(P.WORK_ENTRY_VIEW_ALL);
+    // a hybrid employee has work in both businesses: the one being looked at first, and the other a click away for whoever sees it
+    const sides: Domain[] = person.isHybrid ? permissions.visibleDomains.filter((d) => d === "execution" || seesWork)
+        : [person.domain === "execution" ? "execution" : "design"];
+    const [picked, setPicked] = useState<Domain | null>(null);
+    const side = picked && sides.includes(picked) ? picked : sides.includes(domain) ? domain : sides[0];
+    const execution = side === "execution";
+    // their account is Design's: Execution's admins see a hybrid employee without changing them
+    const seesHome = !person.isHybrid || permissions.canSeeDomain(person.domain);
     const entryId = Number(params.get("entry")) || null;
     const closeEntry = () => { params.delete("entry"); setParams(params, { replace: true }); };
     const avatar = { name, photoFileId: person.photoFileId, online: extra.online };
@@ -155,6 +165,7 @@ function Profile({ person, self, extra }: { person: ProfilePerson; self: boolean
                             {extra.status === "invited" && <StatusBadge status="invited" />}
                             {extra.status === "deactivated" && <span className="badge badge-archived"><Icon name="lock" />{extra.leftOn ? `Left ${fmtDateY(extra.leftOn)}` : "Deactivated"}</span>}
                             {extra.sessionsRevokedAt && <span className="badge badge-hold"><Icon name="lock" />Sign-in suspended since {fmtDateY(extra.sessionsRevokedAt)}</span>}
+                            {person.isHybrid && <span className="badge" title="A Design employee who also works in Execution">{worksIn("design", true)}</span>}
                             {extra.isJoker && <span className="badge" title="Holds a different set of permissions from the role's">Custom access</span>}
                             <OffBadge userId={person.id} />
                         </div>
@@ -170,18 +181,24 @@ function Profile({ person, self, extra }: { person: ProfilePerson; self: boolean
                         <div className="row" style={{ gap: 8 }}>
                             {own && <button className="btn" onClick={() => setViewingMine(true)}><Icon name="shield" />View permissions</button>}
                             {extra.status === "active" && !own && <button className="btn" onClick={() => navigate(`/${domain}/messages?with=${person.id}`)}><Icon name="chat" />Send message</button>}
-                            {permissions.hasAny(P.EMPLOYEE_MANAGE, P.EMPLOYEE_PAY_MANAGE, P.EMPLOYEE_CHANGE_EMAIL) && <button className="btn" onClick={() => setEditing(true)}><Icon name="edit" />Edit profile</button>}
-                            {permissions.has(P.PERMISSION_MANAGE) && !own && extra.role !== "super_admin" && extra.status !== "deactivated" && (
+                            {seesHome && permissions.hasAny(P.EMPLOYEE_MANAGE, P.EMPLOYEE_PAY_MANAGE, P.EMPLOYEE_CHANGE_EMAIL) && <button className="btn" onClick={() => setEditing(true)}><Icon name="edit" />Edit profile</button>}
+                            {seesHome && permissions.has(P.PERMISSION_MANAGE) && !own && extra.role !== "super_admin" && extra.status !== "deactivated" && (
                                 <button className="btn" onClick={() => setPermissionsOpen(true)}><Icon name="shield" />Permissions</button>
                             )}
                             {!execution && permissions.has(P.WORK_ENTRY_VIEW_ALL) && <button className="btn" onClick={exportTimesheet}><Icon name="download" />Export timesheet</button>}
                             {extra.status && extra.role && (
-                                <PersonActions account={{ id: person.id, name, role: extra.role, domain: person.domain, status: extra.status, leftOn: extra.leftOn ?? null, sessionsRevokedAt: extra.sessionsRevokedAt }} />
+                                <PersonActions account={{ id: person.id, name, role: extra.role, domain: person.domain, isHybrid: person.isHybrid, status: extra.status, leftOn: extra.leftOn ?? null, sessionsRevokedAt: extra.sessionsRevokedAt }} />
                             )}
                         </div>
                     )}
                 </div>
             </div>
+
+            {sides.length > 1 && (
+                <div style={{ marginBottom: 14 }}>
+                    <Segmented aria-label={self ? "Your work in" : "Their work in"} value={side} onChange={setPicked} options={sides.map((d) => ({ value: d, label: DOMAIN_LABEL[d] }))} />
+                </div>
+            )}
 
             {execution ? (
                 (self || permissions.has(P.EMPLOYEE_VIEW)) && (

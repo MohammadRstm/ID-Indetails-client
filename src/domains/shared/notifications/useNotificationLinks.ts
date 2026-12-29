@@ -15,7 +15,8 @@ export function useReader(): Reader {
     const user = useCurrentUser();
     const area = useArea();
     const visible = (["design", "execution"] as Domain[]).filter((d) => permissions.canSeeDomain(d));
-    const domain = area.kind === "domain" ? area.domain : (user.domain as Domain | null) ?? visible[0] ?? null;
+    // what isn't about a project is a hybrid employee's own (their hours, time off, meetings): Design's, wherever they read it
+    const domain = permissions.isHybrid ? permissions.homeDomain : area.kind === "domain" ? area.domain : (user.domain as Domain | null) ?? visible[0] ?? null;
     return {
         userId: user.id, isAdmin: permissions.isAdmin, isSuperAdmin: permissions.isSuperAdmin,
         logsWork: permissions.has(P.WORK_ENTRY_CREATE) && canOpen(permissions, "design", "my-work"), domain,

@@ -99,6 +99,8 @@ export const sees = (domain: Domain): Rule => ({ p }) => p.canSeeDomain(domain);
 export const isEmployee: Rule = ({ p }) => !p.isAdmin;
 export const isSuperAdmin: Rule = ({ p }) => p.isSuperAdmin;
 export const severalAreas: Rule = ({ p }) => hasSeveralAreas(p);
+/** A hybrid employee: Design's, working in Execution too. */
+export const worksInBoth: Rule = ({ p }) => p.isHybrid;
 /** The hours ledger (expected hours, short, behind) covers Design's employees only. */
 export const tracksOwnHours: Rule = ({ p }) => p.role === "employee" && p.homeDomain === "design" && p.has(P.WORK_ENTRY_VIEW_OWN);
 
