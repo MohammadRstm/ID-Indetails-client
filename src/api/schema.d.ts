@@ -28816,6 +28816,8 @@ export interface components {
             icon: null | string;
             /** Format: int64 */
             id: number;
+            /** Format: int32 */
+            lateWorkTypes: number;
             location: null | string;
             money: null | components["schemas"]["ProjectListMoneyResponse"];
             owner: components["schemas"]["ProjectOwnerResponse"];
@@ -30790,6 +30792,7 @@ export interface components {
             projectId: number;
             /** Format: date */
             startDate: string;
+            warnings: components["schemas"]["SiteWarningResponse"][];
         };
         SiteProjectionResponse: {
             /** Format: double */
@@ -30892,6 +30895,21 @@ export interface components {
             /** Format: int32 */
             count: number;
             people: components["schemas"]["PersonRefResponse"][];
+        };
+        SiteWarningKind: "deadline_near" | "deadline_passed" | "behind" | "quiet";
+        SiteWarningResponse: {
+            /** Format: date */
+            day: string;
+            /** Format: int32 */
+            days: number;
+            kind: components["schemas"]["SiteWarningKind"];
+            /** Format: int32 */
+            plannedPct: null | number;
+            /** Format: int32 */
+            progressPct: number;
+            /** Format: int64 */
+            workItemId: null | number;
+            workType: null | string;
         };
         SiteWorkItemRequest: {
             /** Format: date */

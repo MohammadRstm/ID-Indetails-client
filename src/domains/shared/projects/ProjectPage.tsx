@@ -39,6 +39,7 @@ import PaymentModal from "../../design/projects/money/PaymentModal";
 import { DepartmentsModal } from "../../design/projects/departments/DepartmentsPanel";
 import { staffDiscussion } from "../../design/projects/portal/staffDiscussion";
 import ReportModal from "../../design/projects/report/ReportModal";
+import { useSiteProgress } from "../../execution/progress/siteProgressApi";
 import PricingModal from "../../execution/projects/PricingModal";
 import PaymentHistoryModal from "./PaymentHistoryModal";
 import BlockedChangeModal from "./BlockedChangeModal";
@@ -127,6 +128,7 @@ function ProjectSkeleton() {
 
 function ProjectView({ project, panels }: { project: Project; panels: ProjectPanels }) {
     const domain = useDomain();
+    const me = useCurrentUser();
     const permissions = usePermissions();
     const [params, setParams] = useSearchParams();
     const change = useChangeProjectStatus(project.id);
@@ -160,6 +162,10 @@ function ProjectView({ project, panels }: { project: Project; panels: ProjectPan
     const canChangeStatus = permissions.has(P.PROJECT_CHANGE_STATUS);
     const seesMoney = permissions.has(P.FINANCIAL_VIEW);
     const timelineTab = panels.timeline != null && (site || permissions.has(P.WORK_ENTRY_VIEW_ALL));
+    // whoever leads the site sees on every tab how many things on its timeline need attention
+    const leadsSite = site && timelineTab && (project.owner.id === me.id || permissions.has(P.SITE_PROGRESS_MANAGE));
+    const progress = useSiteProgress(project.id, leadsSite);
+    const warnings = leadsSite ? progress.data?.warnings.length : undefined;
     const requested = params.get("tab") as TabKey | null;
     // a link to a tab that became a part of the Financials tab (a site's old BOQs tab, say) opens that part instead
     const movedPart = requested ? panels.movedTabs?.[requested] : undefined;
@@ -373,7 +379,7 @@ function ProjectView({ project, panels }: { project: Project; panels: ProjectPan
                 ...(allowed.analytics ? [{ key: "analytics" as TabKey, label: "Analytics", icon: "activity" as const }] : []),
                 ...(allowed.contributors ? [{ key: "contributors" as TabKey, label: "Contributors", icon: "people" as const }] : []),
                 ...(permissions.has(P.REQUIREMENT_VIEW) ? [{ key: "requirements" as TabKey, label: "Requirements", icon: "checkCircle" as const, count: requirements.data?.total }] : []),
-                ...(timelineTab ? [{ key: "timeline" as TabKey, label: "Timeline", icon: "clock" as const }] : []),
+                ...(timelineTab ? [{ key: "timeline" as TabKey, label: "Timeline", icon: "clock" as const, count: warnings || undefined }] : []),
                 { key: "meetings" as TabKey, label: "Meetings", icon: "calendar" as const, count: meetings.data?.length },
                 ...(allowed.files ? [{ key: "files" as TabKey, label: "Project files", icon: "folder" as const }] : []),
                 ...(allowed.portal ? [{ key: "portal" as TabKey, label: "Client portal", icon: "browser" as const }] : []),

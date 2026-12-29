@@ -25,6 +25,7 @@ const progress: Schemas["SiteProgressResponse"] = {
             startsOn: null, startedOn: null, plannedPct: null, lastReport: { at: "2026-07-02T08:00:00Z", by: karim, kind: "start" },
         }),
     ],
+    warnings: [],
 };
 
 export const siteProgress = {
@@ -34,6 +35,12 @@ export const siteProgress = {
     seen: { ...progress, canManage: false, canChange: false },
     /** Before anyone picked its work types: it keeps the percentage it had. */
     notSetUp: { ...progress, isSetUp: false, equalWeights: false, items: [] },
+    /** What its lead is warned about, on the lobby as it is. */
+    warnings: [
+        { kind: "deadline_passed", workItemId: 2, workType: "Paint", day: "2026-09-25", days: 5, progressPct: 52, plannedPct: 100 },
+        { kind: "behind", workItemId: 3, workType: "Wood work", day: "2026-11-28", days: 59, progressPct: 20, plannedPct: 60 },
+        { kind: "quiet", workItemId: 3, workType: "Wood work", day: "2026-09-20", days: 10, progressPct: 20, plannedPct: 60 },
+    ] satisfies Schemas["SiteWarningResponse"][],
     history: {
         reports: [
             { workItemId: 1, kind: "start", at: "2026-07-02T08:00:00Z", progressPct: 10, previousPct: null, by: karim, reason: null },

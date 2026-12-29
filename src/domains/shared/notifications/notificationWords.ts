@@ -3,6 +3,7 @@ import { AREAS } from "@/app/routing/areas";
 import { companyToday, daysBetween, fmtDate, fmtDayDate, fmtDur, fmtH, fmtMinutes, fmtMonthY, fmtRange, fmtTime, dayKey } from "@/shared/format/time";
 import type { IconName } from "@/shared/icons/icons";
 import { holidayDaysText } from "../holidays/holidayCalendar";
+import { siteWarningWords } from "../projects/siteWarnings";
 
 export type Notification = Schemas["NotificationResponse"];
 
@@ -245,6 +246,17 @@ export function describe(note: Notification, reader: Reader): NotificationView {
             return { text: `${title} reached ${n(p.progressPct)}% progress`, sub: "Ready to close out?", icon: "trendUp", route: project };
         case "project_idle":
             return { text: `${title} has had no work logged for ${n(p.days)} days`, sub: p.lastWorkOn ? `Last entry: ${fmtDate(s(p.lastWorkOn))}` : "Nothing logged on it yet", icon: "trendUp", route: project };
+        case "site_progress_warning": {
+            const words = siteWarningWords(p.workType ? `${s(p.workType)} on ${title}` : title, {
+                warning: s(p.warning) as Schemas["SiteWarningKind"], days: n(p.days), progressPct: n(p.progressPct), plannedPct: n(p.plannedPct),
+            });
+            return { ...words, icon: "alert", route: project && `${project}?tab=timeline` };
+        }
+        case "site_progress_dropped":
+            return {
+                text: `${s(p.workType)} on ${title} went down from ${n(p.previousPct)}% to ${n(p.progressPct)}%`,
+                sub: [by, s(p.reason)].filter(Boolean).join(" · ") || undefined, icon: "alert", route: project && `${project}?tab=timeline`,
+            };
         case "change_blocked":
             return {
                 text: `A change on ${title} was stopped at zero profit`,

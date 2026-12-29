@@ -2395,6 +2395,8 @@ button.wi-row:hover { background: var(--surface-2); }
 .wi-name { display: block; min-width: 0; padding-right: 14px; }
 .wi-title { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; overflow-wrap: anywhere; }
 .wi-sub { display: block; margin-top: 2px; font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.wi-warnings { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 13px; }
+.wi-warnings li { display: flex; flex-wrap: wrap; gap: 2px 10px; }
 .wi-track { position: relative; display: block; height: 16px; }
 .wi-bar { position: absolute; top: 0; bottom: 0; border-radius: 5px; background: var(--surface-3); overflow: hidden; }
 .wi-bar i { display: block; height: 100%; background: var(--accent); }

@@ -8,7 +8,7 @@ import { activityLevelOf } from "@/shared/components/Data/activity";
 import { Bar, ProjectTile, Signal } from "@/shared/components/Data/Bits";
 import { KpiStrip } from "@/shared/components/Data/Kpi";
 import { PageHead } from "@/shared/components/Data/Panel";
-import { MarginPill, StatusBadge } from "@/shared/components/Data/Pills";
+import { Badge, MarginPill, StatusBadge } from "@/shared/components/Data/Pills";
 import DataTable, { type Column } from "@/shared/components/Data-Tables/DataTable";
 import Pager from "@/shared/components/Data-Tables/Pager";
 import Empty from "@/shared/components/Feedback/Empty";
@@ -33,6 +33,7 @@ import GreetingHead from "./GreetingHead";
 import ProjectFiltersDrawer from "./ProjectFilters";
 import { activeFilters, type ProjectFilterValues } from "./projectFilterValues";
 import ProjectStatusItems from "./ProjectStatusItems";
+import { isLateSite } from "./siteWarnings";
 import { useProjects, useProjectStatusCounts, useProjectTotals, type ProjectListParams, type ProjectSort, type ProjectSummary } from "./projectsApi";
 import { loadFailed } from "@/api/queryState";
 import LoadError from "@/shared/components/Feedback/LoadError";
@@ -161,7 +162,7 @@ function ProjectTable() {
             ),
         },
         { key: "client", header: "Client", cell: (p) => <ClientBadge client={p.client && { id: p.client.id, displayName: p.client.displayName }} sub={false} link={permissions.has(P.CLIENT_VIEW)} /> },
-        { key: "status", header: "Status", cell: (p) => <StatusBadge status={p.status} /> },
+        { key: "status", header: "Status", cell: (p) => <div className="row" style={{ gap: 6 }}><StatusBadge status={p.status} />{isLateSite(p) && <Badge className="pill-neg">Late</Badge>}</div> },
         { key: "progress", header: "Progress", width: 110, cell: (p) => <Bar value={p.progressPct} tone={p.status === "completed" ? "ok" : p.status === "hold" ? "warn" : ""} /> },
         ...(seesWork ? [{ key: "hours", header: "Hours", right: true, mono: true, cell: (p: ProjectSummary) => fmtH(p.work?.totalMinutes ?? 0) }] : []),
         ...(seesMoney ? [
