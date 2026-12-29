@@ -2316,12 +2316,18 @@ img.talent-cv { height: auto; max-height: 68vh; object-fit: contain; }
 .po-total-line { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 13px; }
 .po-total-line dt { color: var(--ink-2); }
 .po-total-line dd { margin: 0; text-align: end; }
-.po-total-line dd .input { width: 150px; text-align: end; }
 .po-total-line.strong { border-top: 1px solid var(--line-2); padding-top: 6px; font-weight: 700; font-size: 14px; }
 .po-total-line.strong dt { color: var(--ink); }
 .po-words p { margin: 4px 0; font-weight: 600; }
+.po-copy { display: block; font-size: 11px; color: var(--ink-3); }
+/* the client's PDF, drawn page by page: a sheet of paper on the desk, white in dark mode too */
+.po-preview-state { font-size: 12px; color: var(--ink-3); white-space: nowrap; }
+.po-pages { padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 16px; background: var(--surface-3); border-radius: 0 0 var(--r2) var(--r2); }
+.po-pages img { display: block; width: 100%; max-width: 820px; aspect-ratio: 210 / 297; background: #fff; box-shadow: 0 1px 6px rgb(0 0 0 / .18); }
+.po-pages > :not(img) { width: 100%; max-width: 820px; }
 @media (max-width: 760px) {
   .po-totals { flex-basis: 100%; }
+  .po-pages { padding: 10px; }
 }
 @media (pointer: coarse) {
   .po-editor .btn-sm, .po-editor .input { min-height: 40px; }
@@ -2331,7 +2337,7 @@ img.talent-cv { height: auto; max-height: 68vh; object-fit: contain; }
 .po-sheet .sh th.po-th { text-transform: none; letter-spacing: 0; padding: 3px 4px; vertical-align: middle; }
 .po-head { position: relative; }
 .po-names { display: flex; flex-direction: column; }
-.po-hin { width: 100%; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 11px; color: var(--ink-2); padding: 2px 5px; border-radius: 4px; text-align: center; outline: none; }
+.po-hin { width: 100%; min-width: 0; border: 0; background: transparent; font: inherit; font-size: 11px; color: var(--ink-2); padding: 2px; border-radius: 4px; text-align: center; outline: none; }
 .po-hin-en { font-weight: 650; color: var(--ink); }
 .po-hin::placeholder { color: var(--ink-3); opacity: .6; font-weight: 400; }
 .po-hin:hover:not(:disabled) { background: var(--surface-3); }
@@ -2344,6 +2350,21 @@ img.talent-cv { height: auto; max-height: 68vh; object-fit: contain; }
 .po-col-menu .ic { width: 14px; height: 14px; }
 .po-sheet .sh th.po-add { text-align: center; padding: 0 4px; text-transform: none; letter-spacing: 0; }
 .po-worked .sh-in { font-weight: 600; }
+/* the columns every order has, and the writer's own share: a percentage with what it comes to beside it */
+.po-star { position: absolute; top: 0; left: 2px; z-index: 1; font-size: 14px; line-height: 1; font-weight: 700; color: var(--now); cursor: help; }
+.po-star-key { font-weight: 700; color: var(--now); }
+.po-share-amt { position: absolute; left: 6px; top: 50%; transform: translateY(-50%); max-width: calc(100% - 54px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--accent-ink); }
+.po-locked { background: var(--surface-2); }
+.po-foot td { padding: 0 8px; text-align: right; white-space: nowrap; font-weight: 700; font-size: 12px; background: var(--surface-2); border-top: 1px solid var(--line-2); }
+.po-foot .po-foot-share { color: var(--accent-ink); }
+.po-share { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 12px; padding: 12px 16px; border-top: 1px solid var(--line); font-size: 13px; }
+.po-share label { font-weight: 600; }
+.po-share-in { display: inline-flex; align-items: center; gap: 6px; }
+.po-share-in .input { width: 84px; text-align: end; }
+.po-share-in .input:disabled { background: var(--surface-2); color: var(--ink-3); cursor: not-allowed; }
+.po-share-sum { min-width: 90px; text-align: end; font-weight: 600; }
+.po-share-hint { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 10px; }
+.po-share .err { flex: 1 0 100%; justify-content: flex-end; }
 .pop-item.po-danger { color: var(--now); }
 .pop-item.po-danger .ic { color: var(--now); }
 .pop-item:disabled { opacity: .45; cursor: default; }

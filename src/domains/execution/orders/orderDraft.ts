@@ -7,7 +7,7 @@ import type { ColumnKind, Currency, OrderColumn, OrderContent, OrderRow } from "
  * show in the same places.
  */
 
-export const MAX_COLUMNS = 20;
+export const MAX_COLUMNS = 21;
 export const MAX_FIELDS = 20;
 export const MAX_ROWS = 500;
 export const MAX_LABEL = 80;
@@ -21,13 +21,13 @@ export const MAX_WIDTH = 12;
 export const MAX_AMOUNT = 999_999_999_999;
 
 /** Every order has one of each: they can be renamed and moved, never removed. */
-export const FIXED_KINDS: ColumnKind[] = ["quantity", "unit_price", "amount"];
+export const FIXED_KINDS: ColumnKind[] = ["quantity", "unit_price", "amount", "my_share"];
 export const isFixed = (kind: ColumnKind) => FIXED_KINDS.includes(kind);
 /** Kinds an order has at most one column of. */
 export const isSingle = (kind: ColumnKind) => kind !== "text" && kind !== "number";
 
 export const KIND_LABELS: Record<ColumnKind, string> = {
-    text: "Text", number: "Number", quantity: "Quantity", unit_price: "Unit price", discount: "Discount %", amount: "Amount",
+    text: "Text", number: "Number", quantity: "Quantity", unit_price: "Unit price", discount: "Discount %", amount: "Amount", my_share: "My share %",
 };
 
 const decimals = (currency: Currency) => (currency === "LBP" ? 0 : 2);
@@ -49,10 +49,25 @@ export function rowAmount(row: OrderRow, currency: Currency): number | null {
 /** True when the row's amount is worked out, so its amount box is read-only. */
 export const isWorkedOut = (row: OrderRow) => row.quantity != null && row.unitPrice != null;
 
+const shareOf = (amount: number, percent: number, currency: Currency) => round(amount * percent / 100, decimals(currency));
+
+/** What the writer gets of the row's amount, or null when the row has no share or no amount yet. */
+export function rowShare(row: OrderRow, currency: Currency): number | null {
+    const amount = rowAmount(row, currency);
+    return row.myShare && amount != null ? shareOf(amount, row.myShare, currency) : null;
+}
+
+/** The writer's share is on the rows or on the whole order, never both. */
+export const hasRowShares = (rows: OrderRow[]) => rows.some((r) => (r.myShare ?? 0) > 0);
+
 export function totalsOf(content: OrderContent, currency: Currency) {
-    const sum = content.rows.reduce((s, r) => s + (rowAmount(r, currency) ?? 0), 0);
+    const total = content.rows.reduce((s, r) => s + (rowAmount(r, currency) ?? 0), 0);
     const itemCount = content.rows.reduce((s, r) => s + (r.quantity ?? 0), 0);
-    return { rows: content.rows.length, itemCount, sum, tax: content.tax, discount: content.discount, total: sum + content.tax - content.discount };
+    // beside the total, never part of it
+    const myShare = hasRowShares(content.rows)
+        ? content.rows.reduce((s, r) => s + (rowShare(r, currency) ?? 0), 0)
+        : shareOf(total, content.myShare, currency);
+    return { rows: content.rows.length, itemCount, total, myShare };
 }
 
 /** The total in the other currency at the rate, or null without one. */
@@ -63,11 +78,11 @@ export function converted(total: number, currency: Currency, lbpPerUsd: number |
 
 export const otherCurrency = (currency: Currency): Currency => (currency === "LBP" ? "USD" : "LBP");
 
-export const blankRow = (): OrderRow => ({ quantity: null, unitPrice: null, discount: null, amount: null, cells: {} });
+export const blankRow = (): OrderRow => ({ quantity: null, unitPrice: null, discount: null, amount: null, myShare: null, cells: {} });
 
 /** A row with nothing in it at all, which the save leaves out rather than refuse. */
 export const isEmptyRow = (row: OrderRow) =>
-    row.quantity == null && row.unitPrice == null && row.discount == null && row.amount == null && Object.values(row.cells).every((v) => !v?.trim());
+    row.quantity == null && row.unitPrice == null && row.discount == null && row.amount == null && !row.myShare && Object.values(row.cells).every((v) => !v?.trim());
 
 /** A key for a new column, unlike the others. */
 export function newColumnId(columns: OrderColumn[]): string {
@@ -116,6 +131,7 @@ export function draftErrors(content: OrderContent): DraftErrors {
         if (isEmptyRow(r)) return;
         const at = `content.rows[${i}]`;
         if (r.discount != null && (r.discount < 0 || r.discount > 100)) add(`${at}.discount`, "The discount is 0 to 100%.");
+        if (r.myShare != null && (r.myShare < 0 || r.myShare > 100)) add(`${at}.myShare`, "Your share is 0 to 100%.");
         if (!isWorkedOut(r) && r.amount == null) add(`${at}.amount`, "Enter the amount, or the quantity and the unit price.");
         for (const c of numberColumns) {
             const v = r.cells[c.id]?.trim();
@@ -125,9 +141,11 @@ export function draftErrors(content: OrderContent): DraftErrors {
             if (tooLong(r.cells[c.id], MAX_CELL)) add(`${at}.cells.${c.id}`, `At most ${MAX_CELL} characters.`);
         });
     });
+    if (content.myShare < 0 || content.myShare > 100) add("content.myShare", "Your share is 0 to 100%.");
+    else if (content.myShare > 0 && hasRowShares(content.rows)) add("content.myShare", "Give your share on the rows or on the whole order, not both.");
     if (tooLong(content.note, MAX_NOTE)) add("content.note", `At most ${MAX_NOTE} characters.`);
     const total = totalsOf({ ...content, rows: content.rows.filter((r) => !isEmptyRow(r)) }, "USD").total;
-    if (total < 0) add("content.discount", "The discount can't be more than the sum and the tax.");
+    if (total < 0) add("content", "The order's total can't be below zero.");
     if (total > MAX_AMOUNT) add("content", "The order's total is too large.");
     return errors;
 }
@@ -144,17 +162,23 @@ export function forSave(content: OrderContent): OrderContent {
     };
 }
 
+/** The content for the client's preview: without the writer's share, and with 0 for an amount still to be typed, so a row shows as it is written. */
+export function forPreview(content: OrderContent): OrderContent {
+    const shown = forSave({ ...content, myShare: 0, rows: content.rows.map((r) => ({ ...r, myShare: null })) });
+    return { ...shown, rows: shown.rows.map((r) => ({ ...r, amount: r.amount ?? (isWorkedOut(r) ? null : 0) })) };
+}
+
 /*
  * The sheet keeps each row as typed, like the BOQ editor's lines: numbers are text until they are read, so "12."
  * stays while it is typed. A row becomes an OrderRow for the figures and the save.
  */
 
-export type RowDraft = { key: string; quantity: string; unitPrice: string; discount: string; amount: string; cells: Record<string, string> };
+export type RowDraft = { key: string; quantity: string; unitPrice: string; discount: string; amount: string; myShare: string; cells: Record<string, string> };
 
 let nextKey = 0;
 const newKey = () => `r${++nextKey}`;
 
-export const blankRowDraft = (): RowDraft => ({ key: newKey(), quantity: "", unitPrice: "", discount: "", amount: "", cells: {} });
+export const blankRowDraft = (): RowDraft => ({ key: newKey(), quantity: "", unitPrice: "", discount: "", amount: "", myShare: "", cells: {} });
 
 const text = (n: number | null | undefined) => (n == null ? "" : String(n));
 const num = (s: string) => (s.trim() === "" || Number.isNaN(Number(s)) ? null : Number(s));
@@ -162,14 +186,14 @@ const num = (s: string) => (s.trim() === "" || Number.isNaN(Number(s)) ? null : 
 export function rowDraftOf(row: OrderRow): RowDraft {
     return {
         key: newKey(),
-        quantity: text(row.quantity), unitPrice: text(row.unitPrice), discount: text(row.discount), amount: text(row.amount),
+        quantity: text(row.quantity), unitPrice: text(row.unitPrice), discount: text(row.discount), amount: text(row.amount), myShare: text(row.myShare),
         cells: Object.fromEntries(Object.entries(row.cells ?? {}).map(([k, v]) => [k, v ?? ""])),
     };
 }
 
 export function rowOf(d: RowDraft): OrderRow {
     return {
-        quantity: num(d.quantity), unitPrice: num(d.unitPrice), discount: num(d.discount), amount: num(d.amount),
+        quantity: num(d.quantity), unitPrice: num(d.unitPrice), discount: num(d.discount), amount: num(d.amount), myShare: num(d.myShare),
         cells: Object.fromEntries(Object.entries(d.cells).filter(([, v]) => v.trim() !== "")),
     };
 }
