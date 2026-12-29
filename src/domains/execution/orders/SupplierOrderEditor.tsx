@@ -217,10 +217,10 @@ function OrderEditor({ order: initial }: { order: SupplierOrder }) {
                             <Num id="po-my-share" value={draft.content.myShare} shape={BOQ_PERCENT} zero disabled={rowShares && !wholeShare}
                                 onChange={(v) => setContent((c) => ({ ...c, myShare: v ?? 0 }))} onBlur={errors.touch("content.myShare")} />%
                         </span>
-                        <span className="po-share-sum mono">{fmt(totals.myShare)}</span>
+                        {!rowShares && <span className="po-share-sum mono">{fmt(totals.myShare)}</span>}
                         {editable && (
                             <span className="po-share-hint hint">
-                                {rowShares ? "The rows have their own shares, so this one is off."
+                                {rowShares ? `The rows have their own shares, ${fmt(totals.myShare)} in all, so this one is off.`
                                     : wholeShare ? "Set it back to 0 to give the rows their own shares instead."
                                         : "Give your share on the rows, or here for the whole table: one or the other."}
                                 {rowShares && <button className="btn btn-sm btn-quiet" onClick={() => setDraft((d) => ({ ...d, rows: d.rows.map((r) => ({ ...r, myShare: "" })) }))}>Clear the rows' shares</button>}
