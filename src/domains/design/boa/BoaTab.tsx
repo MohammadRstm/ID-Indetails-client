@@ -18,10 +18,11 @@ import { useLinkedParam } from "../projects/useLinkedParam";
 import { boaPath, useAddBoaEntry, useBoa, useDeleteBoaEntry, useUpdateBoaEntry, type BoaEntry, type SaveBoaEntry } from "./boaApi";
 
 /*
- * A Design project's BOA tab (boa:manage): the CEO's own dated record for the client, laid out like the sheet it
- * replaces (Date, Receipts, Submissions, Minutes of meetings, Client comments). Rows are typed in place, any row's day
+ * A Design project's CPM tab, Construction Progress Monitoring (it was first named BOA, which the code, boa:manage
+ * and the links keep): the CEO's own dated record for the client, laid out like the sheet it replaces
+ * (Date, Receipts, Submissions, Minutes of meetings, Client comments). Rows are typed in place, any row's day
  * can be changed, and a row can be marked outside the agreed scope. Enter goes from field to field and, on Save, saves
- * and opens the next row; Shift+Enter is a new line in a text. The whole BOA, or a period of it, downloads as
+ * and opens the next row; Shift+Enter is a new line in a text. The whole CPM, or a period of it, downloads as
  * Excel or as a PDF for the client.
  */
 
@@ -75,7 +76,7 @@ export default function BoaTab({ project }: { project: { id: number; title: stri
         setBusy(kind);
         try {
             const params = Object.fromEntries(Object.entries({ from, to }).filter(([, v]) => v));
-            await downloadFile(`${boaPath(project.id)}/${kind}`, `boa-${project.id}.${kind}`, params);
+            await downloadFile(`${boaPath(project.id)}/${kind}`, `cpm-${project.id}.${kind}`, params);
         } catch (failure) {
             toast({ text: "The download didn't work", sub: errorMessage(failure), icon: "alert" });
         } finally {
@@ -85,7 +86,7 @@ export default function BoaTab({ project }: { project: { id: number; title: stri
 
     const counts = query.data;
     return (
-        <Panel className="mt boa" flush title="BOA"
+        <Panel className="mt boa" flush title="Construction Progress Monitoring (CPM)"
             sub="The record for the client: what they asked for, what was issued, meetings and their comments, by day. Download it to send."
             tools={
                 <div className="row wrap boa-tools">
@@ -113,7 +114,7 @@ export default function BoaTab({ project }: { project: { id: number; title: stri
                 </div>
             )}
             {query.isPending ? <div className="boa-note"><SkeletonLines lines={4} /></div>
-                : loadFailed(query) ? <div className="boa-note"><LoadError error={query.error} retry={() => query.refetch()} what="the BOA" /></div>
+                : loadFailed(query) ? <div className="boa-note"><LoadError error={query.error} retry={() => query.refetch()} what="the CPM" /></div>
                     : !entries.length && !adding ? (
                         <Empty art="time" title="Nothing recorded yet"
                             text="Add a row for each day something happened: what the client asked for, what you issued, a meeting or their comments."

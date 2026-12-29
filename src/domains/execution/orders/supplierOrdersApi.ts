@@ -15,7 +15,7 @@ export type Direction = Schemas["TextDirection"];
 
 export type OrderField = Schemas["SupplierOrderField"];
 export type OrderColumn = Schemas["SupplierOrderColumn"];
-/** The quantity, unit price, discount (percent) and amount are typed; the free columns' values are in `cells`, by column id. */
+/** The quantity, unit price, discount and my share (percents) and amount are typed; the free columns' values are in `cells`, by column id. */
 export type OrderRow = Schemas["SupplierOrderRow"];
 export type OrderContent = Schemas["SupplierOrderContent"];
 /** A project orders are kept under, with how it looks: its tile, or its photo. */
@@ -94,4 +94,18 @@ export function useDeleteSupplierOrder() {
     });
 }
 
+/** The client's PDF, or with `?myShare=true` the writer's own copy. */
 export const orderPdfUrl = (id: number) => `/supplier-orders/${id}/pdf`;
+
+/** The client's PDF of the order as typed, a picture a page; the last one stays up while the next is drawn. Null waits. */
+export function useOrderPreview(id: number, order: SaveSupplierOrder | null) {
+    return useQuery({
+        queryKey: keys.supplierOrders.preview(id, order),
+        queryFn: async ({ signal }) => (await http.post<Schemas["SupplierOrderPreviewResponse"]>(`/supplier-orders/${id}/preview`, order, { signal })).data.pages,
+        enabled: order != null,
+        placeholderData: keepPreviousData,
+        staleTime: Infinity,
+        // a version is a few hundred kB: gone soon after the next one
+        gcTime: 10_000,
+    });
+}
