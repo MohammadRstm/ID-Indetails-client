@@ -24,6 +24,8 @@ type Props = {
     readOnly: boolean;
     /** The whole order has a share, so the rows take none of their own. */
     shareLocked: boolean;
+    /** The table's last line: the rows' amounts added up, and the writer's share of them. */
+    totals: { sum: number; myShare: number };
     /** What is wrong, keyed as the API keys it: "content.rows[2].amount", "content.columns[1].labelEn". */
     problems: DraftErrors;
     errors: ReturnType<typeof useFormErrors>;
@@ -54,7 +56,7 @@ function focusCell(root: HTMLElement | null, r: number, c: number) {
  * back, the arrows between cells, and blank rows are added as the last ones are filled. The columns are changed where
  * they are: their names in the header, the rest from each column's menu, a new one from + and a width by dragging its edge.
  */
-export default function OrderSheet({ columns, rows, currency, readOnly, shareLocked, problems, errors, onColumns, onRows }: Props) {
+export default function OrderSheet({ columns, rows, currency, readOnly, shareLocked, totals, problems, errors, onColumns, onRows }: Props) {
     const wrap = useRef<HTMLDivElement>(null);
     const table = useRef<HTMLTableElement>(null);
     const [dragging, setDragging] = useState<number | null>(null);
@@ -65,6 +67,9 @@ export default function OrderSheet({ columns, rows, currency, readOnly, shareLoc
     const shown = readOnly ? rows.filter(rowDraftUsed) : rows;
     const widths = live ?? columns.map((c) => c.width);
     const units = widths.reduce((s, w) => s + w, 0) || 1;
+    const money = (n: number) => exact(n, currency, { cents: true, twoDecimals: true });
+    // the totals row's name takes the columns before the first one with a total, so it reads beside the figures
+    const firstTotal = columns.findIndex((c) => c.kind === "amount" || c.kind === "my_share");
 
     const setRows = (next: RowDraft[]) => onRows(withBlankRows(next).slice(0, MAX_ROWS + BLANK_ROWS));
     const patchRow = (r: number, change: (d: RowDraft) => RowDraft) => setRows(rows.map((d, i) => (i === r ? change(d) : d)));
@@ -183,7 +188,7 @@ export default function OrderSheet({ columns, rows, currency, readOnly, shareLoc
             // read-only rather than disabled when the whole order has the share, so Enter and the arrows still pass through it
             input = (
                 <>
-                    {share != null && <span className="po-share-amt mono" title="Your share of this row's amount">{currency === "USD" ? exact(share, currency, { cents: true, twoDecimals: true }) : fmtNumber(share)}</span>}
+                    {share != null && <span className="po-share-amt mono" title="Your share of this row's amount">{currency === "USD" ? money(share) : fmtNumber(share)}</span>}
                     <GroupedNumberInput {...common} shape={BOQ_PERCENT} readOnly={shareLocked} placeholder={shareLocked ? "" : "0"}
                         title={shareLocked ? "Your share is on the whole order, under the table" : undefined}
                         value={d.myShare} onChange={(v) => patchRow(r, (x) => ({ ...x, myShare: v }))} />
@@ -283,6 +288,17 @@ export default function OrderSheet({ columns, rows, currency, readOnly, shareLoc
                         );
                     })}
                 </tbody>
+                <tfoot>
+                    <tr className="po-foot">
+                        <td colSpan={1 + firstTotal}>{firstTotal > 0 && <>Items total · <span dir="rtl">المجموع</span></>}</td>
+                        {columns.slice(firstTotal).map((col) => (
+                            <td key={col.id} className={cx("mono", col.kind === "my_share" && "po-foot-share")}>
+                                {col.kind === "amount" ? money(totals.sum) : col.kind === "my_share" ? money(totals.myShare) : null}
+                            </td>
+                        ))}
+                        {!readOnly && <td />}
+                    </tr>
+                </tfoot>
             </table>
             {removing && (
                 <Modal title={`Remove the ${columnName(columns[removing.index])} column?`} size="md" onClose={() => setRemoving(null)}

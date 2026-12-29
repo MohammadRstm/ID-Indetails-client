@@ -137,6 +137,9 @@ describe("supplier orders", () => {
         expect(screen.getByTitle("Your share of this row's amount")).toHaveTextContent("$100.00");
         expect(line(/^My share ·/)).toHaveTextContent("$100.00");
         expect(line(/^Total ·/)).toHaveTextContent("$1,000.00");
+        // the table's last line: the items' total and the share's
+        const last = screen.getByRole("row", { name: /^Items total/ });
+        expect(within(last).getAllByRole("cell").map((c) => c.textContent)).toEqual([expect.stringContaining("Items total"), "$1,000.00", "$100.00", ""]);
         expect(whole).toBeDisabled();
 
         // one for the whole table instead: the rows' cells take none
@@ -144,6 +147,7 @@ describe("supplier orders", () => {
         expect(mine).toHaveValue("");
         await userEvent.type(whole, "5");
         expect(line(/^My share ·/)).toHaveTextContent("$50.00");
+        expect(last).toHaveTextContent("$1,000.00$50.00");
         expect(mine).toHaveAttribute("readonly");
 
         await userEvent.click(screen.getByRole("button", { name: "Save" }));

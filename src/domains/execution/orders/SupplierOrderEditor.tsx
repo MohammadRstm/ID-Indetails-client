@@ -208,7 +208,7 @@ function OrderEditor({ order: initial }: { order: SupplierOrder }) {
                             </span>
                         </div>
                     )}
-                    <OrderSheet columns={draft.content.columns} rows={draft.rows} currency={draft.currency} readOnly={!editable} shareLocked={wholeShare && !rowShares} problems={{ ...apiErrors, ...problems }} errors={errors}
+                    <OrderSheet columns={draft.content.columns} rows={draft.rows} currency={draft.currency} readOnly={!editable} shareLocked={wholeShare && !rowShares} totals={totals} problems={{ ...apiErrors, ...problems }} errors={errors}
                         onColumns={(columns, rows) => setDraft((d) => ({ ...d, content: { ...d.content, columns }, rows: rows ?? d.rows }))}
                         onRows={(rows) => setDraft((d) => ({ ...d, rows }))} />
                     <div className="po-share">
@@ -220,7 +220,7 @@ function OrderEditor({ order: initial }: { order: SupplierOrder }) {
                         {!rowShares && <span className="po-share-sum mono">{fmt(totals.myShare)}</span>}
                         {editable && (
                             <span className="po-share-hint hint">
-                                {rowShares ? `The rows have their own shares, ${fmt(totals.myShare)} in all, so this one is off.`
+                                {rowShares ? "The rows have their own shares, so this one is off."
                                     : wholeShare ? "Set it back to 0 to give the rows their own shares instead."
                                         : "Give your share on the rows, or here for the whole table: one or the other."}
                                 {rowShares && <button className="btn btn-sm btn-quiet" onClick={() => setDraft((d) => ({ ...d, rows: d.rows.map((r) => ({ ...r, myShare: "" })) }))}>Clear the rows' shares</button>}
