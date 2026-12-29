@@ -127,7 +127,7 @@ export const keys = {
         /** Reports are built from logged work, so they refresh with it. */
         report: (params: object) => ["work", "report", params] as const,
         reportEntries: (params: object) => ["work", "report-entries", params] as const,
-        /** The company calendar: everyone's Design hours, a year at a time and one day in full. */
+        /** The company calendar: everyone's hours, a year at a time and one day in full. */
         companyYear: (year: number) => ["work", "company-calendar", year] as const,
         companyDay: (day: string) => ["work", "company-calendar", "day", day] as const,
         /** The Reports page's utilization: a month's logged against expected hours, which excuses change as well. */

@@ -4,6 +4,7 @@ import { fetchBlob, saveBlob } from "@/api/download";
 import { errorMessage } from "@/api/errors";
 import { P } from "@/app/permissions/codes";
 import { usePermissions } from "@/app/permissions/usePermissions";
+import type { Domain } from "@/app/permissions/permissions";
 import { canOpen } from "@/app/routing/routeTable";
 import { ProjectTile } from "@/shared/components/Data/Bits";
 import { KpiStrip } from "@/shared/components/Data/Kpi";
@@ -14,6 +15,7 @@ import { toast } from "@/shared/components/Feedback/toast";
 import { Segmented } from "@/shared/components/Forms/Filters";
 import Select from "@/shared/components/Forms/Select";
 import { PersonAvatar, PersonName } from "@/shared/components/Identity/People";
+import { DOMAIN_LABEL, plural } from "@/shared/format/labels";
 import { money } from "@/shared/format/money";
 import { companyToday, fmtDate, fmtH, fmtNumber } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
@@ -36,8 +38,8 @@ const byCurrency = (totals: Totals) => [...totals].sort((a, b) => (a.currency ==
 const entriesOf = (p: ProjectPayProject) => p.people.reduce((t, x) => t + x.entries, 0);
 
 /**
- * Time spent on each Design project and the pay it represents, by department and employee (the prototype's
- * P.CompanyProjectPay). The API prices every entry at the person's rate that day, overtime at the multiplier
+ * Time spent on each Design project, and each site for those who see its hours, and the pay it represents, by
+ * department and employee (the prototype's P.CompanyProjectPay). The API prices every entry at the person's rate that day, overtime at the multiplier
  * unless it made up hours they were short; amounts in different currencies are never added together.
  */
 export default function ProjectPayPage() {
@@ -47,7 +49,10 @@ export default function ProjectPayPage() {
     const [period, setPeriod] = useState<PayPeriod>(() => periodOf("week", today));
     const [projectId, setProjectId] = useState("all");
     const pay = useProjectPay({ unit, date: period.from, projectId: projectId === "all" ? null : +projectId });
-    const projects = useProjects({ domain: "design", pageSize: 100 }, permissions.has(P.PROJECT_VIEW)).data?.items ?? [];
+    const seesProjects = permissions.has(P.PROJECT_VIEW), seesSites = seesProjects && permissions.has(P.SITE_HOURS_VIEW);
+    const designProjects = useProjects({ domain: "design", pageSize: 100 }, seesProjects).data?.items ?? [];
+    const sites = useProjects({ domain: "execution", pageSize: 100 }, seesSites).data?.items ?? [];
+    const projects = [...designProjects, ...sites];
     // the company's overtime rate for the period shown
     const multiplier = policyOn(useWorkingTime().data, period.from)?.overtimeMultiplier;
     const r = pay.data;
@@ -57,7 +62,7 @@ export default function ProjectPayPage() {
     const groups = r?.projects ?? [];
     const totals = byCurrency(r?.totals ?? []);
     const entries = groups.reduce((t, g) => t + entriesOf(g), 0);
-    const hidden = r ? r.designProjects - groups.length : 0;
+    const hidden = r ? r.designProjects + r.sites - groups.length : 0;
     const tiles = new Map<number, Tile>(projects.map((p) => [p.id, { icon: p.icon, tint: p.tint, photo: p.photoFileId }]));
 
     function changeUnit(next: PayUnit) {
@@ -87,7 +92,7 @@ export default function ProjectPayPage() {
             <div className="page-head">
                 <div>
                     <h1 className="page-title">Project pay<HelpHint article="project-pay-vs-salaries" label="project pay">What each project paid for the hours on it. It leaves out paid breaks and deductions, so it won't match Salaries.</HelpHint></h1>
-                    <div className="page-sub">Time spent on each Design project and the pay it represents, by department and employee</div>
+                    <div className="page-sub">Time spent on each project and the pay it represents, by department and employee</div>
                 </div>
                 <div className="page-actions">
                     <button className="btn" disabled={!groups.length} onClick={exportCsv}><Icon name="download" />Export CSV</button>
@@ -109,8 +114,8 @@ export default function ProjectPayPage() {
                 <span className="grow" />
                 <div style={{ width: 280 }}>
                     <Select className="select sm" aria-label="Project" value={projectId} onChange={setProjectId}
-                        options={[{ value: "all", label: "All Design projects" },
-                            ...projects.map((p) => ({ value: String(p.id), label: `${projectLabel(p)}${p.status !== "active" ? ` (${p.status})` : ""}` }))]} />
+                        options={[{ value: "all", label: "All projects" },
+                            ...projects.map((p) => ({ value: String(p.id), label: `${projectLabel(p)}${p.domain === "execution" ? " · Site" : ""}${p.status !== "active" ? ` (${p.status})` : ""}` }))]} />
                 </div>
             </div>
 
@@ -118,7 +123,7 @@ export default function ProjectPayPage() {
                 <>
                     <div className="mt">
                         <KpiStrip loading={!r} items={[
-                            { key: "projects", label: "Projects with work", value: String(groups.length), sub: <span>of {r?.designProjects ?? 0} Design project{r?.designProjects === 1 ? "" : "s"}</span> },
+                            { key: "projects", label: "Projects with work", value: String(groups.length), sub: <span>of {plural(r?.designProjects ?? 0, "Design project")}{r?.sites ? ` and ${plural(r.sites, "site")}` : ""}</span> },
                             { key: "people", label: "People", value: String(r?.people ?? 0), sub: <span>{fmtNumber(entries)} entr{entries === 1 ? "y" : "ies"}</span> },
                             {
                                 key: "hours", label: "Hours", value: fmtH((r?.normalMinutes ?? 0) + (r?.overtimeMinutes ?? 0)),
@@ -142,19 +147,19 @@ export default function ProjectPayPage() {
                     </div>
 
                     {!r ? <div className="panel mt"><div className="panel-body"><SkeletonLines lines={6} /></div></div>
-                        : groups.map((g) => <ProjectPanel key={g.projectId} project={g} tile={tiles.get(g.projectId)} canOpenProject={canOpen(permissions, "design", `projects/${g.projectId}`)} />)}
+                        : groups.map((g) => <ProjectPanel key={g.projectId} project={g} tile={tiles.get(g.projectId)} canOpenProject={canOpen(permissions, g.domain as Domain, `projects/${g.projectId}`)} />)}
 
                     {r && !groups.length && (
                         <div className="panel mt">
                             {picked
-                                ? <Empty art="search" title={`No time on ${picked.title} in this ${word}`} text="Pick another period, or all Design projects." />
-                                : <Empty art="search" title={`No time on Design projects ${current ? `this ${word} yet` : `in this ${word}`}`} text="Pick an earlier period, or a month or quarter to see more." />}
+                                ? <Empty art="search" title={`No time on ${picked.title} in this ${word}`} text="Pick another period, or all projects." />
+                                : <Empty art="search" title={`No time on projects ${current ? `this ${word} yet` : `in this ${word}`}`} text="Pick an earlier period, or a month or quarter to see more." />}
                         </div>
                     )}
 
                     {groups.length > 0 && hidden > 0 && !picked && (
                         <div className="muted pp-hidden">
-                            {hidden} Design project{hidden === 1 ? "" : "s"} with no time logged in this {word} {hidden === 1 ? "is" : "are"} not shown.
+                            {plural(hidden, "project")} with no time logged in this {word} {hidden === 1 ? "is" : "are"} not shown.
                         </div>
                     )}
                 </>
@@ -187,9 +192,9 @@ function ProjectPanel({ project: g, tile, canOpenProject }: { project: ProjectPa
                 <ProjectTile icon={tile?.icon} tint={tile?.tint} photo={tile?.photo} size="sm" />
                 <div className="grow" style={{ minWidth: 0 }}>
                     {canOpenProject
-                        ? <button className="pp-title trunc" title={`Open ${g.title} in Design`} onClick={() => navigate(`/design/projects/${g.projectId}`)}>{g.title}</button>
+                        ? <button className="pp-title trunc" title={`Open ${g.title} in ${DOMAIN_LABEL[g.domain]}`} onClick={() => navigate(`/${g.domain}/projects/${g.projectId}`)}>{g.title}</button>
                         : <div className="pp-title trunc" style={{ cursor: "default" }}>{g.title}</div>}
-                    <div className="panel-sub">{g.code && <span className="mono">{g.code} · </span>}{g.client ?? "Internal"} · {people} {people === 1 ? "person" : "people"} · {fmtNumber(entries)} entr{entries === 1 ? "y" : "ies"}</div>
+                    <div className="panel-sub">{g.code && <span className="mono">{g.code} · </span>}{g.domain === "execution" && "Site · "}{g.client ?? "Internal"} · {people} {people === 1 ? "person" : "people"} · {fmtNumber(entries)} entr{entries === 1 ? "y" : "ies"}</div>
                 </div>
                 <div className="pp-chips">
                     <span className="pp-chip"><span>Hours</span><b className="mono">{fmtH(g.normalMinutes + g.overtimeMinutes)}</b></span>

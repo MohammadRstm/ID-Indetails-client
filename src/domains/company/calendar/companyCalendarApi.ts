@@ -10,7 +10,7 @@ export type CalendarProject = Schemas["CompanyCalendarProjectResponse"];
 /** The years the calendar goes back to (CompanyCalendarService.MinYear), and forward to: next year. */
 export const CALENDAR_FIRST_YEAR = 2000;
 
-/** Each day of the year with Design work: its minutes and how many people logged them (company:view). */
+/** Each day of the year with work: its minutes and how many people logged them (company:view). */
 export function useCalendarYear(year: number) {
     return useQuery({
         queryKey: keys.work.companyYear(year),
@@ -19,7 +19,7 @@ export function useCalendarYear(year: number) {
     });
 }
 
-/** One day's Design work by project, person and department, with every entry's times (company:view). */
+/** One day's work by project or site, person and department, with every entry's times (company:view). */
 export function useCalendarDay(day: string | null) {
     return useQuery({
         queryKey: keys.work.companyDay(day ?? ""),

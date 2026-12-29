@@ -24281,6 +24281,7 @@ export interface components {
         };
         CompanyCalendarProjectResponse: {
             code: string;
+            domain: string;
             /** Format: int64 */
             id: number;
             /** Format: int32 */
@@ -28664,6 +28665,7 @@ export interface components {
         ProjectPayProjectResponse: {
             client: null | string;
             code: string;
+            domain: string;
             /** Format: int32 */
             normalMinutes: number;
             /** Format: int32 */
@@ -28686,6 +28688,8 @@ export interface components {
             /** Format: int32 */
             people: number;
             projects: components["schemas"]["ProjectPayProjectResponse"][];
+            /** Format: int32 */
+            sites: number;
             /** Format: date */
             to: string;
             totals: components["schemas"]["CurrencyTotalResponse"][];

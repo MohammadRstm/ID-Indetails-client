@@ -18,9 +18,9 @@ import DayModal from "./DayModal";
 type DayTotal = { minutes: number; people: number; off: number };
 
 /**
- * The company calendar (company:view): a year of Design hours across every project, each day a shade of green the
+ * The company calendar (company:view): a year of hours across every project and site, each day a shade of green the
  * darker the more hours, the company holidays in red, and the days someone was on time off in yellow (half green, half
- * yellow when hours were logged too). Execution logs no hours, so it has none here. A month opens on its own
+ * yellow when hours were logged too). Sites' hours are in it only for those who may see them. A month opens on its own
  * (`?month=`), where super admins add holidays; a day opens as the project Timeline's day does, across every project
  * (`?day=`). A holiday link (`?holidays=` from a notification, Proton or search) opens on its month; `?holiday={id}`
  * (Proton) opens that holiday in its month, in its window for those who set holidays.
@@ -85,7 +85,7 @@ export default function CompanyCalendarPage() {
             <div className="page-head">
                 <div>
                     <h1 className="page-title">Calendar</h1>
-                    <div className="page-sub">Design hours across every project, and the company holidays</div>
+                    <div className="page-sub">Hours across every project, and the company holidays</div>
                 </div>
                 <div className="page-actions">
                     {month ? (

@@ -220,7 +220,7 @@ export const company: Article[] = [
         title: "Project pay",
         category: "company",
         who: has(P.SALARY_VIEW),
-        summary: "Project pay shows what each Design project paid its people for a week, month or quarter.",
+        summary: "Project pay shows what each project paid its people for a week, month or quarter.",
         ask: ["project pay", "labour cost by project", "what projects paid", "pay per project", "people cost"],
         blocks: [
             list(
@@ -229,6 +229,7 @@ export const company: Article[] = [
                 "A salary's hours are paid at its rate that month (the salary ÷ the month's paid hours), overtime too from November 2026: a salary's overtime pay is for the month as a whole (past 184 hours), so no project carries it.",
                 "Before November 2026, overtime was paid at the overtime rate × the company's multiplier, and projects carried it so.",
             ),
+            only(has(P.SITE_HOURS_VIEW), para("Execution sites with hours logged on them are listed too, marked **Site**.")),
             links(link("Open project pay", { company: "project-pay" })),
         ],
         related: ["project-pay-vs-salaries"],
@@ -754,6 +755,7 @@ export const settings: Article[] = [
                 "A person's profile: **Export timesheet**.",
                 "**Reports** and **Financials** have their own exports.",
             ),
+            only(has(P.SITE_HOURS_VIEW), para("Hours logged on Execution sites are in it too, with their **Work type** and **Percentage**.")),
             links(link("Data & export", { settings: "data" })),
         ],
     },

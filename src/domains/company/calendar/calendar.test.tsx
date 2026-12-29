@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -28,7 +28,7 @@ const tuesday: CalendarDay = {
         { name: null, minutes: 360, people: 1 },
     ],
     projects: [{
-        id: 7, title: "Villa Kadmous", code: "ID26Q4001-VK", tint: null, minutes: 600,
+        id: 7, domain: "design", title: "Villa Kadmous", code: "ID26Q4001-VK", tint: null, minutes: 600,
         people: [{
             id: 12, name: "Maya Aoun", department: "Interior", minutes: 150,
             entries: [
@@ -121,6 +121,14 @@ describe("The company calendar", () => {
         expect(within(dialog).getByRole("button", { name: "Next day with activity" })).toBeEnabled();
     });
 
+    it("opens the Timeline of the site an entry was logged on", async () => {
+        const onSite = { ...tuesday, projects: [{ ...tuesday.projects[0], domain: "execution" }] };
+        renderApp("/company/calendar?month=2026-12", rana,
+            http.get("/api/company/calendar/days/:day", () => HttpResponse.json(onSite)), ...handlers);
+        await userEvent.click(await screen.findByRole("button", { name: `${fmtDayDateY("2026-12-01")}, 16h by 3 people, 1 on time off` }));
+        await userEvent.click((await screen.findAllByTitle("Kitchen plans - open the entry"))[0]);
+        await waitFor(() => expect(window.location.pathname + window.location.search).toBe("/execution/projects/7?tab=timeline"));
+    });
 });
 
 describe("shadeOf", () => {

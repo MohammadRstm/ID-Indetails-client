@@ -13,7 +13,7 @@ import { Always } from "./SettingBits";
 export default function DataSettings({ domain }: { domain: Domain }) {
     const permissions = usePermissions();
     const [exporting, setExporting] = useState(false);
-    // the export is Design's entries; a site's hours aren't in it yet
+    // everyone's entries are Design's to export; sites' come with them for those who see their hours
     const canExport = domain === "design" && permissions.has(P.WORK_ENTRY_VIEW_ALL);
 
     async function exportAll() {
@@ -34,7 +34,7 @@ export default function DataSettings({ domain }: { domain: Domain }) {
             <div className="panel-head"><div><div className="panel-title">Data & export</div></div></div>
             <div className="panel-body">
                 {canExport && (
-                    <SwitchRow title="Export all work entries" description="Every entry logged, with its project, person, hours and cost, as a CSV." control={
+                    <SwitchRow title="Export all work entries" description={`Every entry logged, with its project, person, hours and cost, as a CSV.${permissions.has(P.SITE_HOURS_VIEW) ? " Hours on sites come with their work type and percentage." : ""}`} control={
                         <button className="btn btn-sm" disabled={exporting} onClick={exportAll}>{exporting ? "Exporting…" : "Export CSV"}</button>
                     } />
                 )}

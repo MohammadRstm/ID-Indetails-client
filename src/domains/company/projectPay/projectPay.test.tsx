@@ -4,11 +4,20 @@ import { http, HttpResponse } from "msw";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { P } from "@/app/permissions/codes";
 import { money } from "@/shared/format/money";
-import { companyPay, companyPayHandlers } from "@/test/fixtures/companyPay";
+import { fixtures } from "@/test/fixtures";
+import { companyPay, companyPayHandlers as payHandlers } from "@/test/fixtures/companyPay";
 import { personas, withPermissions } from "@/test/personas";
 import { renderApp } from "@/test/renderApp";
 
 const rana = personas.superAdmin;
+
+/** One Execution site beside the six Design projects. */
+const site = { ...fixtures.projects.items[0], id: 70, domain: "execution", title: "Harbour tower", code: "ID26Q3070-HT" };
+const companyPayHandlers = [
+    http.get("/api/projects", ({ request }) => HttpResponse.json(
+        new URL(request.url).searchParams.get("domain") === "execution" ? { ...fixtures.projects, items: [site], totalCount: 1 } : fixtures.projects)),
+    ...payHandlers,
+];
 
 beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });
@@ -80,6 +89,26 @@ describe("Project pay", () => {
         await userEvent.click(screen.getByLabelText("Project"));
         await userEvent.click(await screen.findByRole("option", { name: "ID26Q3003-CBBR · Cedar Bank branch refresh" }));
         await waitFor(() => expect(last().get("projectId")).toBe("3"));
+    });
+
+    it("shows a site beside the projects, opens it in Execution and narrows to it", async () => {
+        const asked: (string | null)[] = [];
+        const week = {
+            ...companyPay.week, sites: 2,
+            projects: [...companyPay.week.projects, { ...companyPay.week.projects[0], projectId: 70, domain: "execution", title: "Harbour tower" }],
+        };
+        renderApp("/company/project-pay", rana,
+            http.get("/api/company/project-pay", ({ request }) => {
+                asked.push(new URL(request.url).searchParams.get("projectId"));
+                return HttpResponse.json(week);
+            }),
+            ...companyPayHandlers);
+        expect(await screen.findByRole("button", { name: "Harbour tower" })).toHaveAttribute("title", "Open Harbour tower in Execution");
+        expect(within(panelOf("Harbour tower")).getByText(/Site · Mounir Aoun/)).toBeInTheDocument();
+        expect(screen.getByText("of 6 Design projects and 2 sites")).toBeInTheDocument();
+        await userEvent.click(screen.getByLabelText("Project"));
+        await userEvent.click(await screen.findByRole("option", { name: /Harbour tower · Site/ }));
+        await waitFor(() => expect(asked.at(-1)).toBe("70"));
     });
 
     it("exports the period as shown", async () => {
