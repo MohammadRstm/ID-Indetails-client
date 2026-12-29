@@ -47,7 +47,7 @@ describe("logging work on a site", () => {
         await userEvent.click((await screen.findAllByRole("button", { name: "Log work" }))[0]);
         const dialog = await logWindow();
         // Design first, as it always was
-        expect(within(dialog).getByRole("tab", { name: "Design" })).toHaveAttribute("aria-selected", "true");
+        expect(await within(dialog).findByRole("tab", { name: "Design" })).toHaveAttribute("aria-selected", "true");
         expect(within(dialog).queryByLabelText("Work type")).not.toBeInTheDocument();
 
         await userEvent.click(within(dialog).getByRole("tab", { name: "Execution" }));
@@ -85,8 +85,8 @@ describe("logging work on a site", () => {
             ...workHandlers);
         await userEvent.click((await screen.findAllByRole("button", { name: "Log work" }))[0]);
         const dialog = await logWindow();
+        await userEvent.type(await within(dialog).findByLabelText("What did you work on?"), "Elevations");
         expect(within(dialog).queryByText("Where was the work?")).not.toBeInTheDocument();
-        await userEvent.type(within(dialog).getByLabelText("What did you work on?"), "Elevations");
         await userEvent.click(within(dialog).getByRole("button", { name: /^Log \d/ }));
         await waitFor(() => expect(sent).toHaveLength(1));
         expect(sent[0]).toMatchObject({ projectId: work.myProjects[0].id, workItemId: null, progressPct: null });
@@ -99,7 +99,7 @@ describe("logging work on a site", () => {
         await waitFor(() => expect(screen.getAllByRole("button", { name: "Log work" })).toHaveLength(2));
         await userEvent.click(screen.getAllByRole("button", { name: "Log work" })[1]);
         const dialog = await logWindow();
-        expect(within(dialog).getByRole("tab", { name: "Execution" })).toHaveAttribute("aria-selected", "true");
+        expect(await within(dialog).findByRole("tab", { name: "Execution" })).toHaveAttribute("aria-selected", "true");
         expect(within(dialog).getByLabelText("Site")).toHaveTextContent(lobby);
         first.unmount();
 
@@ -118,7 +118,7 @@ describe("logging work on a site", () => {
         await userEvent.click(screen.getAllByRole("button", { name: "Entry actions" })[0]);
         await userEvent.click(await screen.findByRole("button", { name: "Edit entry" }));
         const dialog = await screen.findByRole("dialog", { name: "Edit work entry" });
-        expect(within(dialog).getByRole("tab", { name: "Execution" })).toHaveAttribute("aria-selected", "true");
+        expect(await within(dialog).findByRole("tab", { name: "Execution" })).toHaveAttribute("aria-selected", "true");
         await waitFor(() => expect(within(dialog).getByLabelText("Work type")).toHaveTextContent("Paint"));
         expect(within(dialog).getByLabelText("Percentage")).toHaveValue("45");
         await userEvent.clear(within(dialog).getByLabelText("Percentage"));

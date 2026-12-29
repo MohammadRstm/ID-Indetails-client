@@ -226,9 +226,9 @@ describe("an Execution site's account", () => {
         await within(region).findByText("Client total");
         const staff = within(region).getAllByText("Staff hours").map((n) => n.closest(".cost-row") as HTMLElement);
         expect(staff).toHaveLength(2);
-        // a cost, then added back on the way from the profit to the cash
-        expect(staff[0]).toHaveTextContent("$400");
-        expect(staff[1]).toHaveTextContent("+$400");
+        // added back on the way from the profit to the cash, and a cost of the site further down
+        expect(staff[0]).toHaveTextContent("+$400");
+        expect(staff[1]).toHaveTextContent("it lowers the profit, not the cash$400");
         expect(card(region, "Cash in account")).toHaveTextContent("$464");
         // what was spent from the account leaves them out
         const rows = within(within(region).getByRole("table")).getAllByRole("row");

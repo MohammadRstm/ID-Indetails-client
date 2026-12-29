@@ -12,7 +12,8 @@ const jad = { id: 10, name: "Jad Test" };
 
 const entry = {
     ...work.day.entries[0], id: 501, person: jad, project: lobby, description: "Second coat in the lift hall",
-    startedAt: "2026-09-28T06:00:00Z", endedAt: "2026-09-28T07:00:00Z", minutes: 60, overtimeMinutes: 0, createdAt: "2026-09-28T07:05:00Z",
+    // in the gap the fixtures' day leaves between its entries
+    startedAt: "2026-09-28T12:40:00Z", endedAt: "2026-09-28T13:40:00Z", minutes: 60, overtimeMinutes: 0, createdAt: "2026-09-28T13:45:00Z",
     canEdit: true, workItemId: 2, workType: "Paint", progressPct: 45,
 } as Schemas["WorkEntryResponse"];
 
