@@ -9,7 +9,7 @@ export type ProjectPayPerson = Schemas["ProjectPayPersonResponse"];
 
 export type ProjectPayParams = { unit: PayUnit; date: string; projectId: number | null };
 
-/** Each Design project's time in a week, month or quarter and the pay it represents (salary:view). */
+/** Each project's and site's time in a week, month or quarter and the pay it represents (salary:view). */
 export function useProjectPay(params: ProjectPayParams) {
     return useQuery({
         // an entry's pay moves with its salaries, so it refreshes with them

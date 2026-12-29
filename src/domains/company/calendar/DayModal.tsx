@@ -20,7 +20,7 @@ type Props = {
 };
 
 /**
- * A day of the company calendar as the project Timeline shows a day, across every project: a lane per department,
+ * A day of the company calendar as the project Timeline shows a day, across every project and site: a lane per department,
  * each entry a card at its real time in its project's colour. Above it, the day's holiday and who was on time off.
  * A card opens its project's Timeline.
  */
@@ -42,7 +42,7 @@ export default function DayModal({ day, prev, next, onDay, onClose }: Props) {
     return (
         <DayStory history={source} dayKey={d.day} onClose={onClose}
             projectOf={projectOf}
-            onEntry={(id) => { const p = projectOf(id); if (p) { onClose(); navigate(`/design/projects/${p.id}?tab=timeline`); } }}
+            onEntry={(id) => { const p = projectOf(id); if (p) { onClose(); navigate(`/${p.domain}/projects/${p.id}?tab=timeline`); } }}
             move={{ prev: prev ? () => onDay(prev) : null, next: next ? () => onDay(next) : null }}
             extra={<DayNotes day={d} />} />
     );
@@ -51,7 +51,7 @@ export default function DayModal({ day, prev, next, onDay, onClose }: Props) {
 /** The day's entries as a day story: one day, its people, and each entry's project. */
 function storyOf(d: CalendarDay) {
     const start = dayStart(d.day), end = dayStart(addDays(d.day, 1));
-    const projects = new Map<number, { id: number; title: string; color: string }>();
+    const projects = new Map<number, { id: number; domain: string; title: string; color: string }>();
     const people = new Map<number, { name: string }>();
     const items: DayItem[] = [];
     for (const p of d.projects) {
@@ -59,7 +59,7 @@ function storyOf(d: CalendarDay) {
             people.set(person.id, { name: person.name });
             for (const e of person.entries) {
                 const s = +new Date(e.startedAt), en = +new Date(e.endedAt);
-                projects.set(e.id, { id: p.id, title: p.title, color: p.tint || "var(--accent)" });
+                projects.set(e.id, { id: p.id, domain: p.domain, title: p.title, color: p.tint || "var(--accent)" });
                 items.push({
                     entry: { id: e.id, userId: person.id, userName: person.name, team: person.department, description: e.description, start: s, end: en, minutes: e.minutes },
                     s: Math.max(s, start), e: Math.min(en, end), continued: s < start,

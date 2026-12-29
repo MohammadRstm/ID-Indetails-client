@@ -3,10 +3,12 @@
   "from": "2026-09-28",
   "to": "2026-10-04",
   "designProjects": 6,
+  "sites": 0,
   "projects": [
     {
       "projectId": 2,
       "title": "Villa Mounir interiors",
+      "domain": "design",
       "client": "Mounir Aoun",
       "normalMinutes": 1440,
       "overtimeMinutes": 140,
@@ -82,6 +84,7 @@
     {
       "projectId": 3,
       "title": "Cedar Bank branch refresh",
+      "domain": "design",
       "client": "Cedar Bank SAL",
       "normalMinutes": 1330,
       "overtimeMinutes": 90,
@@ -177,6 +180,7 @@
     {
       "projectId": 6,
       "title": "Portfolio and competition entries",
+      "domain": "design",
       "client": null,
       "normalMinutes": 1220,
       "overtimeMinutes": 30,
@@ -252,6 +256,7 @@
     {
       "projectId": 1,
       "title": "Haddad Holdings HQ fit-out",
+      "domain": "design",
       "client": "Haddad Holdings",
       "normalMinutes": 780,
       "overtimeMinutes": 0,
@@ -327,6 +332,7 @@
     {
       "projectId": 5,
       "title": "Studio Nour brand space",
+      "domain": "design",
       "client": "Studio Nour",
       "normalMinutes": 420,
       "overtimeMinutes": 30,
@@ -382,6 +388,7 @@
     {
       "projectId": 4,
       "title": "Beit Misk show apartment",
+      "domain": "design",
       "client": "Beit Misk Residences",
       "normalMinutes": 360,
       "overtimeMinutes": 0,
