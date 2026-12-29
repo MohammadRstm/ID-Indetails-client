@@ -4,11 +4,13 @@ import GroupedNumberInput from "@/shared/components/Forms/GroupedNumberInput";
 import MenuButton from "@/shared/components/Overlays/MenuButton";
 import Modal from "@/shared/components/Overlays/Modal";
 import { AMOUNT, BOQ_PERCENT, QUANTITY, UNIT_COST, WHOLE_AMOUNT, type NumberShape } from "@/shared/format/limits";
+import { exact } from "@/shared/format/money";
+import { fmtNumber } from "@/shared/format/time";
 import type { useFormErrors } from "@/shared/hooks/useFormErrors";
 import Icon from "@/shared/icons/Icon";
 import { cx } from "@/shared/utils/cx";
 import {
-    BLANK_ROWS, columnName, isFixed, isSingle, isWorkedOut, KIND_LABELS, MAX_COLUMNS, MAX_ROWS, MAX_WIDTH, MIN_WIDTH, moved, newColumnId, rowAmount, rowDraftUsed, rowOf,
+    BLANK_ROWS, columnName, isFixed, isSingle, isWorkedOut, KIND_LABELS, MAX_COLUMNS, MAX_ROWS, MAX_WIDTH, MIN_WIDTH, moved, newColumnId, rowAmount, rowDraftUsed, rowOf, rowShare,
     typeAmount, withBlankRows, type DraftErrors, type RowDraft,
 } from "./orderDraft";
 import type { ColumnKind, Currency, Direction, OrderColumn } from "./supplierOrdersApi";
@@ -20,6 +22,8 @@ type Props = {
     rows: RowDraft[];
     currency: Currency;
     readOnly: boolean;
+    /** The whole order has a share, so the rows take none of their own. */
+    shareLocked: boolean;
     /** What is wrong, keyed as the API keys it: "content.rows[2].amount", "content.columns[1].labelEn". */
     problems: DraftErrors;
     errors: ReturnType<typeof useFormErrors>;
@@ -35,7 +39,7 @@ const DIRECTIONS: { value: Direction; label: string }[] = [
 
 const numeric = (kind: ColumnKind) => kind !== "text";
 const shapeOf = (kind: ColumnKind, currency: Currency): NumberShape | null =>
-    kind === "quantity" ? QUANTITY : kind === "unit_price" ? UNIT_COST : kind === "discount" ? BOQ_PERCENT
+    kind === "quantity" ? QUANTITY : kind === "unit_price" ? UNIT_COST : kind === "discount" || kind === "my_share" ? BOQ_PERCENT
         : kind === "amount" ? (currency === "LBP" ? WHOLE_AMOUNT : AMOUNT) : null;
 
 function focusCell(root: HTMLElement | null, r: number, c: number) {
@@ -50,7 +54,7 @@ function focusCell(root: HTMLElement | null, r: number, c: number) {
  * back, the arrows between cells, and blank rows are added as the last ones are filled. The columns are changed where
  * they are: their names in the header, the rest from each column's menu, a new one from + and a width by dragging its edge.
  */
-export default function OrderSheet({ columns, rows, currency, readOnly, problems, errors, onColumns, onRows }: Props) {
+export default function OrderSheet({ columns, rows, currency, readOnly, shareLocked, problems, errors, onColumns, onRows }: Props) {
     const wrap = useRef<HTMLDivElement>(null);
     const table = useRef<HTMLTableElement>(null);
     const [dragging, setDragging] = useState<number | null>(null);
@@ -157,7 +161,7 @@ export default function OrderSheet({ columns, rows, currency, readOnly, problems
         const n = r + 1;
         const at = `content.rows[${r}]`;
         const key = col.kind === "quantity" ? `${at}.quantity` : col.kind === "unit_price" ? `${at}.unitPrice` : col.kind === "discount" ? `${at}.discount`
-            : col.kind === "amount" ? `${at}.amount` : `${at}.cells.${col.id}`;
+            : col.kind === "amount" ? `${at}.amount` : col.kind === "my_share" ? `${at}.myShare` : `${at}.cells.${col.id}`;
         const bad = errors.show(key, problems[key]);
         const aria = `${columnName(col)}, row ${n}`;
         const common = {
@@ -174,13 +178,24 @@ export default function OrderSheet({ columns, rows, currency, readOnly, problems
             // with a quantity and unit price it shows what they come to; typing over it changes the unit price
             const worked = isWorkedOut(row) ? String(rowAmount(row, currency) ?? "") : d.amount;
             input = <GroupedNumberInput {...common} shape={shapeOf("amount", currency)} value={worked} onChange={(v) => patchRow(r, (x) => typeAmount(x, v))} />;
+        } else if (col.kind === "my_share") {
+            const share = rowShare(row, currency);
+            // read-only rather than disabled when the whole order has the share, so Enter and the arrows still pass through it
+            input = (
+                <>
+                    {share != null && <span className="po-share-amt mono" title="Your share of this row's amount">{currency === "USD" ? exact(share, currency, { cents: true, twoDecimals: true }) : fmtNumber(share)}</span>}
+                    <GroupedNumberInput {...common} shape={BOQ_PERCENT} readOnly={shareLocked} placeholder={shareLocked ? "" : "0"}
+                        title={shareLocked ? "Your share is on the whole order, under the table" : undefined}
+                        value={d.myShare} onChange={(v) => patchRow(r, (x) => ({ ...x, myShare: v }))} />
+                </>
+            );
         } else if (col.kind === "number") {
             input = <GroupedNumberInput {...common} shape={null} signed value={d.cells[col.id] ?? ""} onChange={(v) => patchRow(r, (x) => ({ ...x, cells: { ...x.cells, [col.id]: v } }))} />;
         } else {
             input = <input {...common} dir={col.direction} value={d.cells[col.id] ?? ""} onChange={(e) => patchRow(r, (x) => ({ ...x, cells: { ...x.cells, [col.id]: e.target.value } }))} />;
         }
         return (
-            <td key={col.id} className={cx("sh-cell", numeric(col.kind) && "r", col.kind === "amount" && isWorkedOut(row) && "po-worked", bad && "bad")}>
+            <td key={col.id} className={cx("sh-cell", numeric(col.kind) && "r", col.kind === "amount" && isWorkedOut(row) && "po-worked", col.kind === "my_share" && shareLocked && "po-locked", bad && "bad")}>
                 {input}
             </td>
         );
@@ -301,6 +316,7 @@ function HeaderCell({ col, index, count, readOnly, bad, onChange, onLeave, onMov
     const n = index + 1;
     return (
         <div className={cx("po-head", bad && "bad")} title={bad}>
+            {isFixed(col.kind) && <span className="po-star" title="Every order has this column">*</span>}
             <div className="po-names">
                 <input className="po-hin" dir="rtl" lang="ar" value={col.labelAr ?? ""} placeholder="بالعربية" disabled={readOnly}
                     aria-label={`Column ${n}, Arabic name`} onChange={(e) => onChange({ labelAr: e.target.value })} onBlur={onLeave} />

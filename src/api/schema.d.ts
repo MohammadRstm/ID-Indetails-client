@@ -32631,12 +32631,14 @@ export interface components {
             width: number;
         };
         /** @enum {unknown} */
-        SupplierOrderColumnKind: "text" | "number" | "quantity" | "unit_price" | "discount" | "amount";
+        SupplierOrderColumnKind: "text" | "number" | "quantity" | "unit_price" | "discount" | "amount" | "my_share";
         SupplierOrderContent: {
             columns: components["schemas"]["SupplierOrderColumn"][];
             /** Format: double */
             discount: number;
             fields: components["schemas"]["SupplierOrderField"][];
+            /** Format: double */
+            myShare: number;
             note: null | string;
             rows: components["schemas"]["SupplierOrderRow"][];
             /** Format: double */
@@ -32697,6 +32699,8 @@ export interface components {
             /** Format: double */
             discount: null | number;
             /** Format: double */
+            myShare: null | number;
+            /** Format: double */
             quantity: null | number;
             /** Format: double */
             unitPrice: null | number;
@@ -32726,6 +32730,8 @@ export interface components {
             itemCount: number;
             /** Format: double */
             lbpPerUsd: null | number;
+            /** Format: double */
+            myShare: number;
             otherCurrency: string;
             /** Format: double */
             otherTotal: null | number;

@@ -14,14 +14,14 @@ import { FieldError } from "@/shared/components/Forms/Field";
 import NumberField from "@/shared/components/Forms/NumberField";
 import Select from "@/shared/components/Forms/Select";
 import Modal from "@/shared/components/Overlays/Modal";
-import { AMOUNT, WHOLE_AMOUNT, type NumberShape } from "@/shared/format/limits";
+import { AMOUNT, BOQ_PERCENT, WHOLE_AMOUNT, type NumberShape } from "@/shared/format/limits";
 import { exact } from "@/shared/format/money";
 import { fmtDateY, fmtNumber } from "@/shared/format/time";
 import { useFormErrors } from "@/shared/hooks/useFormErrors";
 import Icon from "@/shared/icons/Icon";
 import { cx } from "@/shared/utils/cx";
 import {
-    converted, draftErrors, forSave, MAX_SUPPLIER, otherCurrency, rowDraftOf, rowDraftUsed, rowOf, totalsOf, withBlankRows, type RowDraft,
+    converted, draftErrors, forSave, hasRowShares, MAX_SUPPLIER, otherCurrency, rowDraftOf, rowDraftUsed, rowOf, totalsOf, withBlankRows, type RowDraft,
 } from "./orderDraft";
 import OrderSheet from "./OrderSheet";
 import {
@@ -137,6 +137,8 @@ function OrderEditor({ order: initial }: { order: SupplierOrder }) {
 
     const totals = totalsOf(contentOf(draft), draft.currency);
     const rowCount = draft.rows.filter(rowDraftUsed).length;
+    const rowShares = hasRowShares(draft.rows.map(rowOf));
+    const wholeShare = draft.content.myShare > 0;
     const other = converted(totals.total, draft.currency, rate.data?.lbpPerUsd);
     const fmt = (n: number, currency: Currency = draft.currency) => exact(n, currency, { cents: true, twoDecimals: currency === "USD" });
 
@@ -202,12 +204,30 @@ function OrderEditor({ order: initial }: { order: SupplierOrder }) {
                             <span className="muted">
                                 Quantity and unit price are optional. With both, Amount is worked out for you; type an Amount over them and the unit price is adjusted to match.
                                 Without them, type the Amount. Rename a column in its header, and use its <b>⋯</b> menu or <b>+ Column</b> for the rest.
+                                Columns marked <span className="po-star-key">*</span> are on every order and can't be removed.
                             </span>
                         </div>
                     )}
-                    <OrderSheet columns={draft.content.columns} rows={draft.rows} currency={draft.currency} readOnly={!editable} problems={{ ...apiErrors, ...problems }} errors={errors}
+                    <OrderSheet columns={draft.content.columns} rows={draft.rows} currency={draft.currency} readOnly={!editable} shareLocked={wholeShare && !rowShares} problems={{ ...apiErrors, ...problems }} errors={errors}
                         onColumns={(columns, rows) => setDraft((d) => ({ ...d, content: { ...d.content, columns }, rows: rows ?? d.rows }))}
                         onRows={(rows) => setDraft((d) => ({ ...d, rows }))} />
+                    <div className="po-share">
+                        <label htmlFor="po-my-share">My share of the whole table · <span dir="rtl">حصتي من المجموع</span></label>
+                        <span className="po-share-in">
+                            <Num id="po-my-share" value={draft.content.myShare} shape={BOQ_PERCENT} zero disabled={rowShares && !wholeShare}
+                                onChange={(v) => setContent((c) => ({ ...c, myShare: v ?? 0 }))} onBlur={errors.touch("content.myShare")} />%
+                        </span>
+                        <span className="po-share-sum mono">{fmt(totals.myShare)}</span>
+                        {editable && (
+                            <span className="po-share-hint hint">
+                                {rowShares ? "The rows have their own shares, so this one is off."
+                                    : wholeShare ? "Set it back to 0 to give the rows their own shares instead."
+                                        : "Give your share on the rows, or here for the whole table: one or the other."}
+                                {rowShares && <button className="btn btn-sm btn-quiet" onClick={() => setDraft((d) => ({ ...d, rows: d.rows.map((r) => ({ ...r, myShare: "" })) }))}>Clear the rows' shares</button>}
+                            </span>
+                        )}
+                        <FieldError message={show("content.myShare")} />
+                    </div>
                     <div className="panel-body" style={{ paddingTop: 8 }}><FieldError message={show("content.columns")} /><FieldError message={show("content.rows")} /></div>
                 </section>
 
@@ -243,6 +263,7 @@ function OrderEditor({ order: initial }: { order: SupplierOrder }) {
                             <TotalLine en={`In ${otherCurrency(draft.currency)}`} ar={draft.currency === "LBP" ? "بالدولار" : "بالليرة"}
                                 value={other != null ? fmt(other, otherCurrency(draft.currency)) : "No rate for this date"}
                                 hint={rate.data?.lbpPerUsd ? `At ${fmtNumber(rate.data.lbpPerUsd)} LBP per dollar, the company's rate from ${fmtDateY(rate.data.effectiveFrom!)}` : undefined} />
+                            <TotalLine en="My share" ar="حصتي" value={fmt(totals.myShare)} hint="Not part of the total, and not printed on the order" />
                         </dl>
                     </div>
                     <div className="panel-body po-words">
@@ -269,7 +290,7 @@ function TotalLine({ en, ar, value, strong, hint }: { en: string; ar: string; va
 }
 
 /** A number box that hands up a number, or null when it is emptied (or 0 for `zero` boxes, which always have one). */
-function Num({ value, onChange, shape, zero, onBlur, ...rest }: { value: number | null; onChange: (v: number | null) => void; shape: NumberShape; zero?: boolean; id?: string; "aria-label"?: string; onBlur?: () => void }) {
+function Num({ value, onChange, shape, zero, onBlur, ...rest }: { value: number | null; onChange: (v: number | null) => void; shape: NumberShape; zero?: boolean; disabled?: boolean; id?: string; "aria-label"?: string; onBlur?: () => void }) {
     // the box keeps its own blur (it clears its "too many digits" note), so leaving it is caught around it
     return (
         <span className="po-num" onBlur={onBlur}>

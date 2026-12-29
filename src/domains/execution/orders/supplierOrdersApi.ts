@@ -15,7 +15,7 @@ export type Direction = Schemas["TextDirection"];
 
 export type OrderField = Schemas["SupplierOrderField"];
 export type OrderColumn = Schemas["SupplierOrderColumn"];
-/** The quantity, unit price, discount (percent) and amount are typed; the free columns' values are in `cells`, by column id. */
+/** The quantity, unit price, discount and my share (percents) and amount are typed; the free columns' values are in `cells`, by column id. */
 export type OrderRow = Schemas["SupplierOrderRow"];
 export type OrderContent = Schemas["SupplierOrderContent"];
 /** A project orders are kept under, with how it looks: its tile, or its photo. */

@@ -2266,6 +2266,18 @@ img.talent-cv { height: auto; max-height: 68vh; object-fit: contain; }
 .po-col-menu .ic { width: 14px; height: 14px; }
 .po-sheet .sh th.po-add { text-align: center; padding: 0 4px; text-transform: none; letter-spacing: 0; }
 .po-worked .sh-in { font-weight: 600; }
+/* the columns every order has, and the writer's own share: a percentage with what it comes to beside it */
+.po-star { position: absolute; top: 0; left: 2px; z-index: 1; font-size: 14px; line-height: 1; font-weight: 700; color: var(--now); cursor: help; }
+.po-star-key { font-weight: 700; color: var(--now); }
+.po-share-amt { position: absolute; left: 6px; top: 50%; transform: translateY(-50%); max-width: calc(100% - 54px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: var(--accent-ink); }
+.po-locked { background: var(--surface-2); }
+.po-share { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 12px; padding: 12px 16px; border-top: 1px solid var(--line); font-size: 13px; }
+.po-share label { font-weight: 600; }
+.po-share-in { display: inline-flex; align-items: center; gap: 6px; }
+.po-share-in .input { width: 84px; text-align: end; }
+.po-share-sum { min-width: 90px; text-align: end; font-weight: 600; }
+.po-share-hint { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 10px; }
+.po-share .err { flex: 1 0 100%; justify-content: flex-end; }
 .pop-item.po-danger { color: var(--now); }
 .pop-item.po-danger .ic { color: var(--now); }
 .pop-item:disabled { opacity: .45; cursor: default; }
