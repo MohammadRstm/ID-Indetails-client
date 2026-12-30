@@ -24,9 +24,9 @@ const LISTS: { key: ListKey; label: string; hint: string }[] = [
 /**
  * Edits the company profile (lead_search:run), saved whole. It is sent to the search providers, so it never names a
  * client, a contact, money or the company. A market or language an active objective still uses can't be removed: the
- * API says so.
+ * API says so. `onSaved` is given the profile as saved.
  */
-export default function ProfileWindow({ profile, onClose }: { profile: Profile; onClose: () => void }) {
+export default function ProfileWindow({ profile, onClose, onSaved }: { profile: Profile; onClose: () => void; onSaved?: (saved: Profile) => void }) {
     const save = useSaveProfile();
     const errors = useFormErrors();
     const [description, setDescription] = useState(profile.description);
@@ -63,7 +63,7 @@ export default function ProfileWindow({ profile, onClose }: { profile: Profile; 
             signals: linesOf(lists.signals), exclusions: linesOf(lists.exclusions),
             markets: markets.map((m) => ({ code: m.code.trim().toUpperCase(), name: m.name.trim(), languages: m.languages })),
             pagesToCheck: Number(pages),
-        }, { onSuccess: () => { toast({ text: "Profile saved", icon: "checkCircle" }); onClose(); } });
+        }, { onSuccess: (saved) => { toast({ text: "Profile saved", icon: "checkCircle" }); onSaved?.(saved); onClose(); } });
     }
 
     return (

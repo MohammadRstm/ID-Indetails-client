@@ -7,10 +7,11 @@ import Field from "@/shared/components/Forms/Field";
 import { Segmented, SwitchRow, Toggle } from "@/shared/components/Forms/Filters";
 import Select from "@/shared/components/Forms/Select";
 import Modal from "@/shared/components/Overlays/Modal";
+import { fmtDateY } from "@/shared/format/time";
 import { useFormErrors } from "@/shared/hooks/useFormErrors";
 import Icon from "@/shared/icons/Icon";
 import {
-    LEAD_INTENT, languageName, useSaveObjective,
+    LEAD_INTENT, languageName, useDiscardDraft, useSaveObjective,
     type LeadIntent, type Market, type Objective, type ObjectiveWindow as Window,
 } from "../leadSearchApi";
 import { WINDOW, linesOf } from "./setupForm";
@@ -26,7 +27,8 @@ type Props = {
 
 /**
  * One objective: what it looks for and the queries it runs. With lead_search:run it is changed here, switched off
- * (never deleted) or marked high value, which has Claude search the web for it too and costs more.
+ * (never deleted) or marked high value, which has Claude search the web for it too and costs more. A draft by Claude
+ * is read here, then switched on, which makes it an ordinary objective, or discarded, which deletes it.
  */
 export default function ObjectiveWindow({ objective, markets, canEdit, onClose }: Props) {
     if (!canEdit && objective) return <ObjectiveView objective={objective} onClose={onClose} />;
@@ -41,7 +43,7 @@ function ObjectiveView({ objective: o, onClose }: { objective: Objective; onClos
                 <div><dt className="muted">Looks for</dt><dd>{WINDOW[o.window].label}, {LEAD_INTENT[o.intent].toLowerCase()}</dd></div>
                 <div><dt className="muted">Brief</dt><dd style={{ whiteSpace: "pre-wrap" }}>{o.brief}</dd></div>
                 <div><dt className="muted">Queries</dt><dd>{o.queries.map((q, i) => <div key={i} dir="auto">{q}</div>)}</dd></div>
-                <div><dt className="muted">State</dt><dd>{[o.active ? "Active" : "Switched off", o.highValue && "high value", o.needsReview && "needs review"].filter(Boolean).join(", ")}</dd></div>
+                <div><dt className="muted">State</dt><dd>{[o.draftedAt ? `A draft by Claude, ${fmtDateY(o.draftedAt)}` : o.active ? "Active" : "Switched off", o.highValue && "high value", o.needsReview && "needs review"].filter(Boolean).join(", ")}</dd></div>
             </dl>
         </Modal>
     );
@@ -49,6 +51,8 @@ function ObjectiveView({ objective: o, onClose }: { objective: Objective; onClos
 
 function ObjectiveForm({ objective: o, markets, onClose }: { objective: Objective | null; markets: Market[]; onClose: () => void }) {
     const save = useSaveObjective(o?.id ?? null);
+    const discard = useDiscardDraft();
+    const [discarding, setDiscarding] = useState(false);
     const errors = useFormErrors();
     const [code, setCode] = useState(o?.code ?? "");
     const [market, setMarket] = useState(o?.market ?? markets[0]?.code ?? "");
@@ -101,12 +105,30 @@ function ObjectiveForm({ objective: o, markets, onClose }: { objective: Objectiv
         <Modal size="lg" title={o ? `Objective ${o.code}` : "Add an objective"} onClose={onClose}
             sub="Its brief and queries are sent to the search providers: never name a client, a contact, money or the company."
             foot={
-                <>
-                    <div className="grow">{save.error && Object.keys(fields).length === 0 ? <span className="err" role="alert"><Icon name="alert" /><ErrorMessage error={save.error} /></span> : null}</div>
-                    <button type="button" className="btn" onClick={onClose}>Cancel</button>
-                    <button type="button" className="btn btn-primary" disabled={save.isPending} onClick={submit}>{o ? "Save" : "Add"}</button>
-                </>
+                discarding && o ? (
+                    <div className="row grow" role="group" aria-label="Discard this draft?" style={{ justifyContent: "flex-end" }}>
+                        <span className="grow">{discard.error ? <span className="err" role="alert"><Icon name="alert" /><ErrorMessage error={discard.error} /></span> : "Discard this draft? It is deleted."}</span>
+                        <button type="button" className="btn" onClick={() => setDiscarding(false)}>Keep it</button>
+                        <button type="button" className="btn btn-primary" disabled={discard.isPending}
+                            onClick={() => discard.mutate(o.id, { onSuccess: () => { toast({ text: "Draft discarded", icon: "checkCircle" }); onClose(); } })}>Discard</button>
+                    </div>
+                ) : (
+                    <>
+                        <div className="grow">
+                            {save.error && Object.keys(fields).length === 0 ? <span className="err" role="alert"><Icon name="alert" /><ErrorMessage error={save.error} /></span>
+                                : o?.draftedAt && <button type="button" className="btn btn-quiet" onClick={() => { discard.reset(); setDiscarding(true); }}><Icon name="trash" />Discard draft</button>}
+                        </div>
+                        <button type="button" className="btn" onClick={onClose}>Cancel</button>
+                        <button type="button" className="btn btn-primary" disabled={save.isPending} onClick={submit}>{o ? "Save" : "Add"}</button>
+                    </>
+                )
             }>
+            {o?.draftedAt && (
+                <div className="banner hold" role="note" style={{ marginBottom: 12 }}>
+                    <Icon name="info" />
+                    <div><b>A draft by Claude</b>, {fmtDateY(o.draftedAt)}. Read it and change what needs it, then switch it on so searches run it, or discard it.</div>
+                </div>
+            )}
             <div className="grid g-2">
                 <Field id="lso-code" label="Code" required error={shown("code")}>
                     <input id="lso-code" className="input" value={code} placeholder="EN-02" onBlur={errors.touch("code")} onChange={(e) => setCode(e.target.value.toUpperCase())} />
@@ -141,7 +163,7 @@ function ObjectiveForm({ objective: o, markets, onClose }: { objective: Objectiv
                 <AutoGrowTextarea id="lso-queries" className="textarea" minRows={3} maxRows={8} value={queries} dir="auto"
                     onBlur={errors.touch("queries")} onChange={(e) => setQueries(e.target.value)} />
             </Field>
-            <SwitchRow title="Active" description="Searches run it. An objective is switched off, never deleted."
+            <SwitchRow title="Active" description={o?.draftedAt ? "Searches run it. Switched on, the draft becomes an ordinary objective, switched off from then on, never deleted." : "Searches run it. An objective is switched off, never deleted."}
                 control={<Toggle checked={active} onChange={setActive} label="Active" />} />
             <SwitchRow title="High value" description="Claude also searches the web for it itself, which costs more."
                 control={<Toggle checked={highValue} onChange={setHighValue} label="High value" />} />
