@@ -19,6 +19,7 @@ import MenuButton from "@/shared/components/Overlays/MenuButton";
 import useDebounce from "@/shared/hooks/useDebounce";
 import { Money } from "@/shared/components/Data/Money";
 import { money } from "@/shared/format/money";
+import { profitShade, shadeClass } from "@/shared/format/shade";
 import { companyToday, fmtH, fmtNumber, relDay } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import { cx } from "@/shared/utils/cx";
@@ -76,6 +77,10 @@ export default function ProjectsPage() {
         </div>
     );
 }
+
+/** A client project's colour by its margin; none while it is too early to tell, or for internal work. */
+const moneyShade = (p: ProjectSummary) =>
+    shadeClass(p.money?.marginKnown && p.billingType !== "internal" ? profitShade(p.money.revenue, p.money.cost) : undefined);
 
 /**
  * All the business's projects in a table (the prototype's P.AdminProjects). Employees get it without what isn't
@@ -173,17 +178,17 @@ function ProjectTable() {
         { key: "progress", header: "Progress", width: 110, cell: (p) => <Bar value={p.progressPct} tone={p.status === "completed" ? "ok" : p.status === "hold" ? "warn" : ""} /> },
         ...(seesWork ? [{ key: "hours", header: "Hours", right: true, mono: true, cell: (p: ProjectSummary) => fmtH(p.work?.totalMinutes ?? 0) }] : []),
         ...(seesMoney ? [
-            { key: "revenue", header: "Revenue", right: true, mono: true, cell: (p: ProjectSummary) => (p.billingType === "internal" ? <span className="muted">-</span> : <Money short value={p.money?.revenue ?? 0} />) },
-            { key: "cost", header: "Cost", right: true, mono: true, cell: (p: ProjectSummary) => <Money short value={p.money?.cost ?? 0} /> },
+            { key: "revenue", header: "Revenue", right: true, mono: true, cell: (p: ProjectSummary) => (p.billingType === "internal" ? <span className="muted">-</span> : <Money short value={p.money?.revenue ?? 0} className={moneyShade(p)} />) },
+            { key: "cost", header: "Cost", right: true, mono: true, cell: (p: ProjectSummary) => <Money short value={p.money?.cost ?? 0} className={moneyShade(p)} /> },
             {
                 key: "profit", header: "Profit", right: true,
                 cell: (p: ProjectSummary) => {
                     const internal = p.billingType === "internal";
                     const profit = p.money?.profit ?? 0;
-                    return <span className={cx("mono", internal ? "muted" : profit >= 0 ? "up" : "down")}><Money short value={internal ? -(p.money?.cost ?? 0) : profit} /></span>;
+                    return <span className={cx("mono", internal ? "muted" : moneyShade(p) ?? (profit >= 0 ? "up" : "down"))}><Money short value={internal ? -(p.money?.cost ?? 0) : profit} /></span>;
                 },
             },
-            { key: "margin", header: "Margin", cell: (p: ProjectSummary) => <MarginPill value={p.money?.marginKnown ? p.money.margin : null} internal={p.billingType === "internal"} label={false} /> },
+            { key: "margin", header: "Margin", cell: (p: ProjectSummary) => <MarginPill value={p.money?.marginKnown ? p.money.margin : null} internal={p.billingType === "internal"} label={false} shaded /> },
         ] : []),
         ...(seesWork ? [{
             key: "activity", header: "Activity", width: 110,
@@ -238,6 +243,7 @@ function ProjectTable() {
 
     const total = counts.all;
     const t = totals.data;
+    const profitable = t && profitShade(t.revenue, t.revenue - t.profit);
     const sub = total == null ? " " : `${total} project${total === 1 ? "" : "s"} · ${counts.active ?? 0} active${thisQuarter ? ` · ${fmtNumber(Math.round(thisQuarter.minutes / 60))}h logged this quarter` : ""}`;
     const newProject = permissions.has(P.PROJECT_CREATE) && (
         <button className="btn btn-primary" onClick={() => { params.set("new", "1"); setParams(params); }}><Icon name="plus" />New project</button>
@@ -253,14 +259,14 @@ function ProjectTable() {
                 <div style={{ marginBottom: 12 }}>
                     <KpiStrip spot="projects_totals" loading={!t} items={[
                         {
-                            key: "revenue", value: <Money short value={t?.revenue ?? 0} />, sub: <span>{t?.clientProjects ?? 0} client projects</span>,
+                            key: "revenue", shade: profitable, value: <Money short value={t?.revenue ?? 0} />, sub: <span>{t?.clientProjects ?? 0} client projects</span>,
                             label: <>Revenue<HelpHint article="revenue" label="revenue">What was agreed with the clients of these projects, whether paid yet or not.</HelpHint></>,
                         },
                         {
-                            key: "cost", value: <Money short value={t?.cost ?? 0} />, sub: <span>labour and project expenses</span>,
+                            key: "cost", shade: profitable, value: <Money short value={t?.cost ?? 0} />, sub: <span>labour and project expenses</span>,
                             label: <>Cost<HelpHint article="project-cost" label="cost">The hours logged at each person's rate, a share of paid breaks, and the projects' expenses.</HelpHint></>,
                         },
-                        { key: "profit", label: "Profit", value: <Money short value={t?.profit ?? 0} />, sub: <span>client work only</span> },
+                        { key: "profit", shade: profitable, label: "Profit", value: <Money short value={t?.profit ?? 0} />, sub: <span>client work only</span> },
                         {
                             key: "average", label: "Average price", value: t?.prices.average != null ? <Money value={t.prices.average} /> : "-",
                             sub: <span>{t?.prices.projects.length ?? 0} with a price</span>,

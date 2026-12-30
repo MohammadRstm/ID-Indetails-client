@@ -3,6 +3,7 @@ import HelpTip from "@/shared/components/Feedback/HelpTip";
 import Skeleton from "@/shared/components/Feedback/Skeleton";
 import { Segmented } from "@/shared/components/Forms/Filters";
 import Icon from "@/shared/icons/Icon";
+import { shadeClass, type Shade } from "@/shared/format/shade";
 import { cx } from "@/shared/utils/cx";
 import { spotProps, type ProtonSpot } from "@/shared/utils/protonSpot";
 
@@ -15,17 +16,19 @@ export type KpiProps = {
     /** A change against a previous period (see Delta). */
     delta?: ReactNode;
     sub?: ReactNode;
+    /** How good or bad the figure is, as its colour. */
+    shade?: Shade;
 };
 
 /** One figure with its label (the prototype's UI.KPI). */
-export function Kpi({ label, value, unit, hint, delta, sub }: KpiProps) {
+export function Kpi({ label, value, unit, hint, delta, sub, shade }: KpiProps) {
     return (
         <div className="kpi">
             <div className="kpi-label">
                 {label}
                 {hint && <HelpTip label={typeof label === "string" ? label.toLowerCase() : "this figure"}>{hint}</HelpTip>}
             </div>
-            <div className="kpi-val">
+            <div className={cx("kpi-val", shadeClass(shade))}>
                 {value}
                 {unit && <small> {unit}</small>}
             </div>
