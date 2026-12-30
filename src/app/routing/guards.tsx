@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Navigate, Outlet, useLocation, useParams } from "react-router";
+import { Navigate, Outlet, useLocation, useParams, type Location } from "react-router";
 import { usePermissions } from "@/app/permissions/usePermissions";
 import { useSession } from "@/app/session/useSession";
 import NotAuthorized from "@/app/pages/NotAuthorized";
@@ -24,11 +24,12 @@ export function RequirePasswordChanged() {
     return <Outlet />;
 }
 
-/** Pages for signed-out visitors only; someone signed in goes home. */
+/** Pages for signed-out visitors only; someone signed in goes to the page they were sent here from, else home. */
 export function PublicOnly({ children }: { children: ReactNode }) {
     const { status, user } = useSession();
+    const from = (useLocation().state as { from?: Location } | null)?.from;
     if (status === "loading") return <BootScreen />;
-    if (status === "signedIn" && user) return <HomeRedirect />;
+    if (status === "signedIn" && user) return from ? <Navigate to={from} replace /> : <HomeRedirect />;
     return <>{children}</>;
 }
 

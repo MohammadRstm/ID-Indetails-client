@@ -291,6 +291,13 @@ export const keys = {
         /** A CV's file, read once while its window is open: kept apart, so saving a status doesn't load it again. */
         cv: (id: number) => ["talent", "cv", id] as const,
     },
+    /** Claude and ChatGPT: the apps the person connected, one asking to connect, and a change waiting for their Confirm. */
+    connector: {
+        all: ["connector"] as const,
+        connections: ["connector", "connections"] as const,
+        app: (clientId: string) => ["connector", "app", clientId] as const,
+        change: (id: string) => ["connector", "change", id] as const,
+    },
     search: (q: string) => ["search", q] as const,
     /** Whether this browser gets the signed-in person's notifications (app/pwa/push.ts). */
     webPush: {

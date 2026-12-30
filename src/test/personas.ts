@@ -38,6 +38,8 @@ const SUPER_ADMIN_ONLY: PermissionCode[] = [
     P.EMPLOYEE_INVITE, P.EMPLOYEE_PAY_MANAGE, P.MESSAGE_ANNOUNCE, P.MESSAGE_MANAGE_GROUPS, P.PROJECT_DELETE, P.BOA_MANAGE,
     // Proton keeps a memory file for the people who run the company first
     P.PROTON_MEMORY_USE,
+    // connecting Claude or ChatGPT sends what they read outside the company
+    P.CONNECTOR_USE,
     P.WORK_ENTRY_REFUSE,
 ];
 const DESIGN_ONLY: PermissionCode[] = [

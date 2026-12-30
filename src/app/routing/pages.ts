@@ -117,6 +117,10 @@ export const PeoplePage = page(() => import("@/domains/design/people/PeoplePage"
 export const PersonProfilePage = named(() => import("@/domains/design/people/ProfilePage"), "PersonProfilePage");
 export const MyProfilePage = named(() => import("@/domains/design/people/ProfilePage"), "MyProfilePage");
 export const PushOpener = page(() => import("@/app/pwa/PushOpener"));
+// where Claude and ChatGPT send someone: to connect them, to confirm a change, or to a page
+export const ConnectPage = page(() => import("@/domains/shared/connector/ConnectPage"));
+export const ConnectorChangePage = page(() => import("@/domains/shared/connector/ConnectorChangePage"));
+export const OpenLinkPage = page(() => import("@/domains/shared/connector/OpenLinkPage"));
 export const ReportsPage = page(() => import("@/domains/design/reports/ReportsPage"));
 export const KitGallery = import.meta.env.DEV ? page(() => import("@/app/pages/KitGallery")) : () => null;
 // the preview of what a project's client would get, in a browser tab of its own, outside the shell

@@ -9,6 +9,7 @@ import { DOMAIN_LABEL, plural } from "@/shared/format/labels";
 import { fmtDateY } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import EditProfileModal from "../../design/people/EditProfileModal";
+import ConnectedApps from "../../shared/connector/ConnectedApps";
 import MyPermissionsModal from "../../shared/settings/MyPermissionsModal";
 import { useUrlFlag } from "@/shared/hooks/useUrlFlag";
 
@@ -66,6 +67,8 @@ export default function CompanyProfilePage() {
                         control={<button className="btn btn-sm" onClick={() => setViewingPermissions(true)}><Icon name="shield" />View {plural(me.permissions.length, "permission")}</button>} />
                 </div>
             </div>
+
+            <ConnectedApps />
 
             {viewingPermissions && <MyPermissionsModal onClose={() => setViewingPermissions(false)} />}
             {editing && (

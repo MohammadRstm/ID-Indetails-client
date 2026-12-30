@@ -495,6 +495,14 @@
     ]
   },
   {
+    "code": "connector:use",
+    "description": "Connect Claude or ChatGPT to Hourline, to read and change from there what they may read and change here",
+    "domain": null,
+    "defaultFor": [
+      "super_admin"
+    ]
+  },
+  {
     "code": "website:view",
     "description": "View the company website's content",
     "domain": "website",
