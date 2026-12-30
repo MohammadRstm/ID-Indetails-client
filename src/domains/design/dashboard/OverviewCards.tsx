@@ -16,6 +16,7 @@ import LoadError from "@/shared/components/Feedback/LoadError";
 import { SkeletonLines } from "@/shared/components/Feedback/Skeleton";
 import { Avatars } from "@/shared/components/Identity/People";
 import { money } from "@/shared/format/money";
+import { changeShade, marginShade, owedShade, shadeClass } from "@/shared/format/shade";
 import { fmtDate, fmtDateY, fmtDur, fmtH, fmtMonthY, fmtNumber, isoWeek, MONTHS, pct } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import { cx } from "@/shared/utils/cx";
@@ -55,7 +56,7 @@ export function HoursCard({ overview, label, prevLabel }: { overview: Overview |
                 <>
                     <div className="row" style={{ alignItems: "flex-end", gap: 16, marginBottom: 6, flexWrap: "wrap" }}>
                         <div>
-                            <div className="hero-val">{fmtNumber(Math.round(o.minutes / 60))}<small>h</small></div>
+                            <div className={cx("hero-val", shadeClass(changeShade(o.minutes, o.previousMinutes)))}>{fmtNumber(Math.round(o.minutes / 60))}<small>h</small></div>
                             <div className="row" style={{ gap: 8 }}><Delta value={o.minutes} prev={o.previousMinutes} label={`vs ${prevLabel}`} /></div>
                         </div>
                         <div className="grow" />
@@ -255,7 +256,7 @@ export function ProfitCard({ finance, projects }: { finance: FinanceProjects | u
             {!finance ? <SkeletonLines lines={6} /> : (
                 <ProfitBars onClick={(it) => open(`projects/${it.id}`)?.()}
                     items={rows.map((f) => ({
-                        id: f.projectId, label: f.title, value: f.profit, note: `${money.pct(f.margin)} margin`,
+                        id: f.projectId, label: f.title, value: f.profit, note: `${money.pct(f.margin)} margin`, shade: f.marginKnown ? marginShade(f.margin) : undefined,
                         node: <><Tile info={projects.get(f.projectId)} /><span className="trunc">{f.title}</span></>,
                     }))} />
             )}
@@ -284,6 +285,7 @@ export function InvoicedCard({ billing }: { billing: FinanceBilling | undefined 
 }
 
 const OWING_SHOWN = 5;
+const sum = <K extends string>(rows: Record<K, number>[], key: K) => rows.reduce((t, row) => t + row[key], 0);
 
 /** "Money owed to us": who still owes, the most first, and on which projects. Invoiced or not. */
 export function OwedCard({ billing }: { billing: FinanceBilling | undefined }) {
@@ -303,7 +305,7 @@ export function OwedCard({ billing }: { billing: FinanceBilling | undefined }) {
                 {!b ? <SkeletonLines lines={5} /> : (
                     <>
                         <div className="row wrap" style={{ gap: 10, alignItems: "baseline", marginBottom: 8 }}>
-                            <span className="money lg">{money.exact(b.owed)}</span>
+                            <span className={cx("money lg", shadeClass(owedShade(b.owed, b.received, b.overdue)))}>{money.exact(b.owed)}</span>
                             <span className="muted" style={{ fontSize: "11.5px" }}>
                                 {owing.length > 0 ? `from ${owing.length} client${owing.length === 1 ? "" : "s"} · ` : ""}<Money short value={b.received} /> received so far
                             </span>
@@ -316,7 +318,7 @@ export function OwedCard({ billing }: { billing: FinanceBilling | undefined }) {
                                     <div className="owing-client" {...clickable(open(`clients/${c.clientId}`), "button")}>
                                         <span className="client-mark">{c.name.slice(0, 1).toUpperCase()}</span>
                                         <b className="grow trunc">{c.name}</b>
-                                        <b className="mono">{money.exact(c.owed)}</b>
+                                        <b className={cx("mono", shadeClass(owedShade(c.owed, sum(c.projects, "received"), sum(c.projects, "overdue"))))}>{money.exact(c.owed)}</b>
                                     </div>
                                     {c.projects.map((p) => (
                                         <div key={p.projectId} className="owing-project" {...clickable(open(`projects/${p.projectId}`), "button")}>
@@ -324,7 +326,7 @@ export function OwedCard({ billing }: { billing: FinanceBilling | undefined }) {
                                                 <div className="trunc">{p.title}</div>
                                                 <div className="muted">{money.exact(p.received)} paid of {money.exact(p.price)}{p.overdue > 0.5 && <span className="down"> · {money.fmt(p.overdue)} overdue</span>}</div>
                                             </div>
-                                            <span className="mono">{money.exact(p.owed)}</span>
+                                            <span className={cx("mono", shadeClass(owedShade(p.owed, p.received, p.overdue)))}>{money.exact(p.owed)}</span>
                                         </div>
                                     ))}
                                 </section>
@@ -367,7 +369,7 @@ export function TopClientsCard({ clients }: { clients: FinanceClient[] | undefin
                         </div>
                         <div style={{ textAlign: "right" }}>
                             <div className="mono" style={{ fontSize: 12 }}><Money short value={c.money.revenue} /></div>
-                            <MarginPill value={c.money.marginKnown ? c.money.margin : null} label={false} />
+                            <MarginPill value={c.money.marginKnown ? c.money.margin : null} label={false} shaded />
                         </div>
                     </div>
                 ))}

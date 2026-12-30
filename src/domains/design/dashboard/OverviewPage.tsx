@@ -17,8 +17,9 @@ import { PersonAvatar } from "@/shared/components/Identity/People";
 import { Money } from "@/shared/components/Data/Money";
 import { DOMAIN_LABEL } from "@/shared/format/labels";
 import { money } from "@/shared/format/money";
+import { changeShade, marginShade, owedShade, profitShade, shareShade } from "@/shared/format/shade";
 import { customRange, periodRange, quarterLabel, quarterOf, type PeriodKind } from "@/shared/format/periods";
-import { addDays, companyToday, DAYS_LONG, fmtDayDateY, fmtH, fmtNumber, isoWeek, partsOf } from "@/shared/format/time";
+import { addDays, companyToday, DAYS_LONG, fmtDayDateY, fmtH, fmtNumber, isoWeek, partsOf, startOfWeek } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
 import { useClientOverview } from "../../shared/clients/clientsApi";
 import { MeetingsBoard } from "../../shared/meetings/Meetings";
@@ -125,6 +126,7 @@ function OverviewPage({ domain, tabs }: { domain: Domain; tabs: ReactNode }) {
     const q = quarterOf(today);
     const items = o ? followups(o.attention, seesMoney && design ? moneyAttention.data : [], today, (id) => projects.get(id)?.targetDate) : [];
     const weekStart = DAYS_LONG[company?.weekStart ?? 1];
+    const weekJustStarted = startOfWeek(today) === today;
 
     const activityFigures: KpiTab["items"] = [
         { key: "active", label: "Active projects", value: count("active"), sub: <span>{count("hold")} on hold · {count("completed")} completed</span> },
@@ -133,40 +135,45 @@ function OverviewPage({ domain, tabs }: { domain: Domain; tabs: ReactNode }) {
             sub: clientOverview.data ? <span className="link" {...clickable(() => navigate(`/${domain}/clients`), "link")}>{clientOverview.data.withActiveWork} with active work</span> : undefined,
         },
         ...(!design ? [] : [{
-            key: "hours", label: `Hours logged · ${range.label}`, value: fmtNumber(Math.round((o?.minutes ?? 0) / 60)), unit: "h",
+            key: "hours", shade: changeShade(o?.minutes ?? 0, o?.previousMinutes), label: `Hours logged · ${range.label}`, value: fmtNumber(Math.round((o?.minutes ?? 0) / 60)), unit: "h",
             sub: o?.overtimeMinutes ? <span className="ot-text">{fmtH(o.overtimeMinutes)} overtime</span> : undefined,
             delta: o && <Delta value={o.minutes} prev={o.previousMinutes} label={`vs ${range.prevLabel}`} />,
         },
-        { key: "entries", label: "Work entries", value: fmtNumber(o?.entries ?? 0), delta: o && <Delta value={o.entries} prev={o.previousEntries} label={`vs ${range.prevLabel}`} /> },
-        { key: "logging", label: "Logging this week", value: `${o?.peopleLoggingThisWeek ?? 0} of ${o?.people ?? 0}`, sub: <span>{fmtH(o?.thisWeekMinutes ?? 0)} logged since {weekStart}</span> }]),
+        { key: "entries", shade: changeShade(o?.entries ?? 0, o?.previousEntries), label: "Work entries", value: fmtNumber(o?.entries ?? 0), delta: o && <Delta value={o.entries} prev={o.previousEntries} label={`vs ${range.prevLabel}`} /> },
+        {
+            // a week that has just started says nothing yet
+            key: "logging", shade: weekJustStarted ? undefined : shareShade(o?.peopleLoggingThisWeek ?? 0, o?.people ?? 0), label: "Logging this week", value: `${o?.peopleLoggingThisWeek ?? 0} of ${o?.people ?? 0}`, sub: <span>{fmtH(o?.thisWeekMinutes ?? 0)} logged since {weekStart}</span>,
+        }]),
         ...(seesWork ? [{
             key: "online", label: "Online now", value: online.length,
             sub: <div className="av-stack">{online.slice(0, 6).map((r) => <PersonAvatar key={r.id} person={{ id: r.id, name: r.name, photoFileId: r.photoFileId }} size={18} />)}</div>,
         }] : []),
     ];
 
+    // what came in against what was spent: one answer, so revenue, cost and profit share its colour
+    const profitable = profitShade(s?.revenue ?? 0, s?.cost.total ?? 0);
     const moneyFigures: KpiTab["items"] = [
         {
-            key: "revenue", value: <Money short value={s?.revenue ?? 0} />, sub: <span>received from clients</span>,
+            key: "revenue", shade: profitable, value: <Money short value={s?.revenue ?? 0} />, sub: <span>received from clients</span>,
             label: <>Revenue · {range.label}<HelpHint article="revenue" label="revenue">The money clients paid in this period, counted on the day it arrived.</HelpHint></>,
         },
         {
-            key: "expected", value: <Money short value={s?.expectedRevenue ?? 0} />,
+            key: "expected", shade: profitShade(s?.expectedRevenue ?? 0, s?.cost.total ?? 0), value: <Money short value={s?.expectedRevenue ?? 0} />,
             label: <>Expected revenue<HelpHint article="expected-revenue" label="expected revenue">What was agreed with clients in this period. Revenue is what they actually paid.</HelpHint></>,
             sub: <span>{domain === "execution" ? "work and supervision agreed, in this period" : "payments agreed on projects, in this period"}</span>,
         },
         {
-            key: "cost", label: "Total cost", value: <Money short value={s?.cost.total ?? 0} />,
+            key: "cost", shade: profitable, label: "Total cost", value: <Money short value={s?.cost.total ?? 0} />,
             // "labour $12k · project expenses $1.6k"; a site's "site expenses $6k · ground labour $3k · staff hours $1k · other costs $0"
             sub: <span>{costPartsOf(domain).map((p) => `${(p.key === "labour" ? p.column : p.label).toLowerCase()} ${money.short(s?.cost[p.key] ?? 0)}`).join(" · ")}</span>,
         },
-        { key: "profit", label: "Net profit", value: <Money short value={s?.profit ?? 0} />, sub: <span>revenue less {costWords(domain).toLowerCase()}</span> },
+        { key: "profit", shade: profitable, label: "Net profit", value: <Money short value={s?.profit ?? 0} />, sub: <span>revenue less {costWords(domain).toLowerCase()}</span> },
         {
-            key: "margin", value: money.pct(s?.margin), sub: <span>in this period</span>,
+            key: "margin", shade: marginShade(s?.margin), value: money.pct(s?.margin), sub: <span>in this period</span>,
             label: <>Margin<HelpHint article="profit-margin" label="margin">Net profit as a share of the revenue received in this period.</HelpHint></>,
         },
         {
-            key: "owed", value: <Money short value={s?.billing.owed ?? 0} />,
+            key: "owed", shade: s && owedShade(s.billing.owed, s.billing.received, s.billing.overdue), value: <Money short value={s?.billing.owed ?? 0} />,
             label: <>Still owed<HelpHint article="billing-terms" label="still owed">What clients agreed to pay, TVA included, less everything received, as of today.</HelpHint></>,
             sub: <span className={s?.billing.overdue ? "down" : ""}><Money short value={s?.billing.received ?? 0} /> received so far{s?.billing.overdue ? ` · ${money.short(s.billing.overdue)} overdue` : ""}</span>,
         },

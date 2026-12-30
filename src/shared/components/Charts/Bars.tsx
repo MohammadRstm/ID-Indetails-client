@@ -4,6 +4,7 @@ import { Money } from "@/shared/components/Data/Money";
 import { money } from "@/shared/format/money";
 import { fmtH, pct } from "@/shared/format/time";
 import Icon from "@/shared/icons/Icon";
+import { shadeClass, type Shade } from "@/shared/format/shade";
 import { cx } from "@/shared/utils/cx";
 import { clickable } from "@/shared/utils/clickable";
 
@@ -38,7 +39,7 @@ export function RankBars({ items, format = fmtH, unit = "Hours", showPct, onClic
     );
 }
 
-export type ProfitItem = { id?: string | number; label: string; value: number; node?: ReactNode; note?: string };
+export type ProfitItem = { id?: string | number; label: string; value: number; node?: ReactNode; note?: string; shade?: Shade };
 
 /** Diverging bars: profit to the right, losses to the left (the prototype's V.ProfitBars). */
 export function ProfitBars({ items, unit, onClick }: { items: ProfitItem[]; unit?: string; onClick?: (item: ProfitItem) => void }) {
@@ -55,9 +56,9 @@ export function ProfitBars({ items, unit, onClick }: { items: ProfitItem[]; unit
                         <div className="pb-lab trunc">{it.node ?? it.label}</div>
                         <div className="pb-track">
                             <div className="pb-zero" />
-                            <div className={cx("pb-fill", pos ? "pos" : "neg")} style={pos ? { left: "50%", width: `${width}%` } : { right: "50%", width: `${width}%` }} />
+                            <div className={cx("pb-fill", pos ? "pos" : "neg", shadeClass(it.shade))} style={pos ? { left: "50%", width: `${width}%` } : { right: "50%", width: `${width}%` }} />
                         </div>
-                        <div className={cx("pb-val mono", pos ? "up" : "down")}><Money short value={it.value} /></div>
+                        <div className={cx("pb-val mono", shadeClass(it.shade) ?? (pos ? "up" : "down"))}><Money short value={it.value} /></div>
                     </div>
                 );
             })}

@@ -2439,6 +2439,16 @@ button.wi-row:hover { background: var(--surface-2); }
 .owing [role="button"] { cursor: pointer; }
 .owing [role="button"]:hover { color: var(--accent); }
 
+/* Good and bad figures (shared/format/shade.ts): red the darker the worse, green the lighter the better */
+:root { --bad-1:#D03F2B; --bad-2:#AB2618; --bad-3:#750E07; --good-1:#0B5E33; --good-2:#10723D; --good-3:#15854A; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bad-1:#FFA294; --bad-2:#FF6F5B; --bad-3:#EC4431; --good-1:#2FA466; --good-2:#3CCB80; --good-3:#8DF0B6; } }
+:root[data-theme="dark"] { --bad-1:#FFA294; --bad-2:#FF6F5B; --bad-3:#EC4431; --good-1:#2FA466; --good-2:#3CCB80; --good-3:#8DF0B6; }
+.shade.shade-bad-1 { color: var(--bad-1); } .shade.shade-bad-2 { color: var(--bad-2); } .shade.shade-bad-3 { color: var(--bad-3); }
+.shade.shade-good-1 { color: var(--good-1); } .shade.shade-good-2 { color: var(--good-2); } .shade.shade-good-3 { color: var(--good-3); }
+.badge.shade { background: color-mix(in srgb, currentColor 9%, transparent); }
+.pb-fill.shade { background: currentColor; }
+.owing .shade { font-weight: 650; }
+
 /* A page someone comes to from Claude or ChatGPT: one question, in the middle of the screen */
 .connect { position: relative; z-index: 1; width: min(460px, 100%); display: flex; flex-direction: column; gap: 18px; }
 .connect-h { font-size: 22px; font-weight: 650; letter-spacing: -.02em; line-height: 1.25; }

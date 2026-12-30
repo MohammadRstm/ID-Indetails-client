@@ -1,6 +1,7 @@
 import type { IconName } from "@/shared/icons/icons";
 import { PROJECT_STATUS, type ProjectStatusKey } from "./status";
 import Icon from "@/shared/icons/Icon";
+import { marginShade, shadeClass } from "@/shared/format/shade";
 import { cx } from "@/shared/utils/cx";
 
 /*
@@ -25,14 +26,16 @@ type MarginPillProps = {
     /** false leaves off the word "margin". */
     label?: boolean;
     hint?: string;
+    /** Coloured from the worst red to the best green, as the figures beside it. */
+    shaded?: boolean;
 };
 
 /** A project's margin, coloured by band (the prototype's UI.MarginPill). */
-export function MarginPill({ value, internal, label = true, hint }: MarginPillProps) {
+export function MarginPill({ value, internal, label = true, hint, shaded }: MarginPillProps) {
     if (internal) return <span className="badge">Internal</span>;
     if (value == null) return <span className="badge" title={hint ?? "Not enough work logged yet"}>Too early</span>;
     const cls = value < 0 ? "pill-neg" : value < 0.15 ? "pill-low" : value < 0.4 ? "pill-mid" : "pill-high";
-    return <span className={cx("badge pill", cls)}>{(value * 100).toFixed(1)}%{label ? " margin" : ""}</span>;
+    return <span className={cx("badge pill", shaded ? shadeClass(marginShade(value)) : cls)}>{(value * 100).toFixed(1)}%{label ? " margin" : ""}</span>;
 }
 
 /** A plain grey badge, optionally with an icon. */
