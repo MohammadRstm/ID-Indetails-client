@@ -3215,6 +3215,277 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/connector/answer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/*+json": components["schemas"]["AllowConnectorAppRequest"];
+                    "application/json": components["schemas"]["AllowConnectorAppRequest"];
+                    "text/json": components["schemas"]["AllowConnectorAppRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ConnectorAnswerResponse"];
+                        "text/json": components["schemas"]["ConnectorAnswerResponse"];
+                        "text/plain": components["schemas"]["ConnectorAnswerResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/connector/app": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    clientId?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ConnectorAppResponse"];
+                        "text/json": components["schemas"]["ConnectorAppResponse"];
+                        "text/plain": components["schemas"]["ConnectorAppResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/connector/changes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ConnectorChangeResponse"];
+                        "text/json": components["schemas"]["ConnectorChangeResponse"];
+                        "text/plain": components["schemas"]["ConnectorChangeResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/connector/changes/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ConnectorChangeResponse"];
+                        "text/json": components["schemas"]["ConnectorChangeResponse"];
+                        "text/plain": components["schemas"]["ConnectorChangeResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/connector/changes/{id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ConnectorChangeResponse"];
+                        "text/json": components["schemas"]["ConnectorChangeResponse"];
+                        "text/plain": components["schemas"]["ConnectorChangeResponse"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/connector/connections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ConnectorConnectionResponse"][];
+                        "text/json": components["schemas"]["ConnectorConnectionResponse"][];
+                        "text/plain": components["schemas"]["ConnectorConnectionResponse"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/connector/connections/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/content-store/objects/{token}": {
         parameters: {
             query?: never;
@@ -30715,6 +30986,51 @@ export interface components {
             domain: string;
             name: string;
         };
+        AllowConnectorAppRequest: {
+            allow?: boolean;
+            clientId?: string;
+            codeChallenge?: string;
+            codeChallengeMethod?: string;
+            redirectUri?: string;
+            resource?: null | string;
+            responseType?: string;
+            state?: null | string;
+        };
+        ConnectorAnswerResponse: {
+            redirectTo: string;
+        };
+        ConnectorAppResponse: {
+            name: string;
+        };
+        ConnectorChangeLine: {
+            after: string;
+            before: null | string;
+            label: string;
+        };
+        ConnectorChangeResponse: {
+            app: string;
+            changes: components["schemas"]["ConnectorChangeLine"][];
+            check: null | string;
+            /** Format: uuid */
+            id: string;
+            irreversible: boolean;
+            link: null | string;
+            message: null | string;
+            note: null | string;
+            reach: null | string;
+            status: components["schemas"]["ProtonActionStatus"];
+            title: string;
+        };
+        ConnectorConnectionResponse: {
+            app: components["schemas"]["RefreshTokenClient"];
+            /** Format: date-time */
+            connectedAt: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            lastUsedAt: string;
+            name: string;
+        };
         RenameExpenseCategoryRequest: {
             name: string;
         };
@@ -30732,6 +31048,8 @@ export interface components {
             jobTitle: null | string;
             status: components["schemas"]["JobApplicationStatus"];
         };
+        /** @enum {unknown} */
+        RefreshTokenClient: "web" | "mobile" | "installed" | "claude" | "chat_gpt";
         SiteExpenseEntryRequest: {
             /** Format: int64 */
             accountLabelId?: null | number;

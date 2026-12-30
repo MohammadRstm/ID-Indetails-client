@@ -46,6 +46,7 @@ import RefuseHours from "../work/RefuseHours";
 import type { WorkEntry } from "../work/workApi";
 import { SiteLogBrowser } from "../../execution/staff/SiteLogs";
 import SiteWork from "../../execution/staff/SiteWork";
+import ConnectedApps from "../../shared/connector/ConnectedApps";
 import MyPermissionsModal from "../../shared/settings/MyPermissionsModal";
 import PermissionsModal from "../../shared/settings/PermissionsModal";
 import EditProfileModal, { type ProfilePerson } from "./EditProfileModal";
@@ -212,6 +213,8 @@ function Profile({ person, self, extra }: { person: ProfilePerson; self: boolean
             ) : seesWork ? (
                 <DesignWork userId={self ? null : person.id} first={first} self={self} />
             ) : null}
+
+            {(self || own) && <ConnectedApps />}
 
             {editing && <EditProfileModal person={{ ...person, role: extra.role, status: extra.status }} self={self} onClose={closeEdit} />}
             {viewingMine && <MyPermissionsModal onClose={() => setViewingMine(false)} />}

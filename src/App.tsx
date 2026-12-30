@@ -27,8 +27,11 @@ import {
 import {
     AcceptInvitationPage,
     ChangePasswordPage,
+    ConnectorChangePage,
+    ConnectPage,
     ForgotPasswordPage,
     KitGallery,
+    OpenLinkPage,
     PortalForgotPasswordPage,
     PortalHomePage,
     PortalInvitePage,
@@ -126,6 +129,10 @@ export function AppRoutes() {
                             <Route index element={<HomeRedirect />} />
                             <Route path="/no-access" element={<NoAccess />} />
                             <Route path="/open-push" element={<PushOpener />} />
+                            {/* from Claude or ChatGPT: letting one connect, a change to confirm, and a link to a page */}
+                            <Route path="/connect" element={<ConnectPage />} />
+                            <Route path="/connect/change/:id" element={<ConnectorChangePage />} />
+                            <Route path="/open" element={<OpenLinkPage />} />
                             <Route path="/company" element={<CompanyLauncher />} />
                             {import.meta.env.DEV && <Route path="/dev/kit" element={<KitGallery />} />}
 
