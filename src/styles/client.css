@@ -2448,3 +2448,15 @@ button.wi-row:hover { background: var(--surface-2); }
 .badge.shade { background: color-mix(in srgb, currentColor 9%, transparent); }
 .pb-fill.shade { background: currentColor; }
 .owing .shade { font-weight: 650; }
+
+/* A page someone comes to from Claude or ChatGPT: one question, in the middle of the screen */
+.connect { position: relative; z-index: 1; width: min(460px, 100%); display: flex; flex-direction: column; gap: 18px; }
+.connect-h { font-size: 22px; font-weight: 650; letter-spacing: -.02em; line-height: 1.25; }
+.connect-terms { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.connect-terms li { display: flex; align-items: flex-start; gap: 9px; }
+.connect-terms svg { flex: none; width: 15px; height: 15px; margin-top: 3px; color: var(--accent); }
+.connect-me { font-size: 12.5px; overflow-wrap: anywhere; }
+.connect-foot { display: flex; justify-content: flex-end; gap: 8px; }
+.connect .proton-action { margin: 0; padding: 16px 18px; }
+.connect .proton-action-title { font-size: 17px; line-height: 1.3; }
+.connect .proton-action-foot .btn { min-width: 84px; justify-content: center; }
